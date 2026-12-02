@@ -56,13 +56,19 @@
     - windows_manage_stig_2019_control.stig_id != 'V-205697' or not (windows_manage_stig_2019_ftp_required | bool)
   block:
     - name: STIG 2019 | Read feature state before remediation
-      ansible.windows.win_powershell:
-        path: "{{ role_path }}/files/2019/read_feature.ps1"
-        parameters:
-          Feature: "{{ windows_manage_stig_2019_control.feature }}"
+      ansible.windows.win_feature_info:
+        name: "{{ windows_manage_stig_2019_control.feature }}"
       register: windows_manage_stig_2019_feature_before
-      check_mode: false
-      changed_when: false
+
+    - name: STIG 2019 | Validate exact feature evidence before remediation
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig_2019_feature_before.exists
+          - windows_manage_stig_2019_feature_before.features | length == 1
+          - windows_manage_stig_2019_feature_before.features[0].name == windows_manage_stig_2019_control.feature
+          - windows_manage_stig_2019_feature_before.features[0].installed is boolean
+          - windows_manage_stig_2019_feature_before.features[0].install_state in ['Available', 'Removed', 'Installed']
+        fail_msg: Expected exactly one named Windows feature; missing or ambiguous evidence cannot establish compliance.
 
     - name: STIG 2019 | Remove a prohibited installed feature
       ansible.windows.win_feature:
@@ -70,28 +76,34 @@
         state: absent
       register: windows_manage_stig_2019_feature_apply
       when:
-        - windows_manage_stig_2019_feature_before.result.installed
+        - windows_manage_stig_2019_feature_before.features[0].installed
         - not (windows_manage_stig_2019_audit_only | bool)
 
     - name: STIG 2019 | Read actual feature state after remediation
-      ansible.windows.win_powershell:
-        path: "{{ role_path }}/files/2019/read_feature.ps1"
-        parameters:
-          Feature: "{{ windows_manage_stig_2019_control.feature }}"
+      ansible.windows.win_feature_info:
+        name: "{{ windows_manage_stig_2019_control.feature }}"
       register: windows_manage_stig_2019_feature_after
-      check_mode: false
-      changed_when: false
+
+    - name: STIG 2019 | Validate exact feature evidence after remediation
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig_2019_feature_after.exists
+          - windows_manage_stig_2019_feature_after.features | length == 1
+          - windows_manage_stig_2019_feature_after.features[0].name == windows_manage_stig_2019_control.feature
+          - windows_manage_stig_2019_feature_after.features[0].installed is boolean
+          - windows_manage_stig_2019_feature_after.features[0].install_state in ['Available', 'Removed', 'Installed']
+        fail_msg: Expected exactly one named Windows feature; missing or ambiguous evidence cannot establish compliance.
 
     - name: STIG 2019 | Record feature state and pending reboot honestly
       ansible.builtin.set_fact:
         windows_manage_stig_2019_result:
-          status: "{{ 'FAIL' if windows_manage_stig_2019_feature_after.result.installed else 'PASS' }}"
+          status: "{{ 'FAIL' if windows_manage_stig_2019_feature_after.features[0].installed else 'PASS' }}"
           scored: true
-          current_value: "{{ windows_manage_stig_2019_feature_after.result.state }}"
+          current_value: "{{ windows_manage_stig_2019_feature_after.features[0].install_state }}"
           expected_value: Feature available or removed, not installed
           changed: >-
             {{ windows_manage_stig_2019_feature_apply.changed | default(false) and
-               windows_manage_stig_2019_feature_before.result.installed != windows_manage_stig_2019_feature_after.result.installed }}
+               windows_manage_stig_2019_feature_before.features[0].installed != windows_manage_stig_2019_feature_after.features[0].installed }}
           reboot_required: "{{ windows_manage_stig_2019_feature_apply.reboot_required | default(false) }}"
           manual_remediation: false
           remediation_notes: No automatic reboot; a pending reboot does not substitute for independent state evidence

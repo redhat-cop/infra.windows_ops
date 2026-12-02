@@ -28,3 +28,11 @@
     - "'2019' in ansible_distribution or ansible_distribution_version is match('10\\.0\\.17763')"
     - "'stig_2019_focused' in ansible_run_tags"
   tags: stig_2019_focused
+
+- name: Exercise native feature information without changing installed features
+  ansible.builtin.include_tasks:
+    file: 2019/feature_info.yml
+    apply:
+      tags: stig_feature_info
+  when: "'stig_feature_info' in ansible_run_tags"
+  tags: stig_feature_info

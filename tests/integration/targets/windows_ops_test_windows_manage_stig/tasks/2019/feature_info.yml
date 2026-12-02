@@ -1,0 +1,82 @@
+---
+# Exercise only the query handler on the available Windows Server fixture.
+# This does not invoke OS dispatch or claim whole-benchmark qualification.
+- name: Snapshot native feature state before read-only handler fixtures
+  ansible.windows.win_feature_info:
+  register: _stig_feature_snapshot_before
+  no_log: true
+
+- name: Require installed and absent features for the read-only fixture
+  ansible.builtin.assert:
+    that:
+      - _stig_feature_snapshot_before.features | selectattr('installed') | list | length > 0
+      - _stig_feature_snapshot_before.features | rejectattr('installed') | list | length > 0
+
+- name: Exercise installed and absent feature assessment in both execution modes
+  ansible.builtin.include_tasks: 2019/feature_info_case.yml
+  loop:
+    - {installed: true, check_mode: false}
+    - {installed: true, check_mode: true}
+    - {installed: false, check_mode: false}
+    - {installed: false, check_mode: true}
+  loop_control:
+    loop_var: _stig_feature_case
+
+- name: Reject missing feature information instead of reporting a false PASS
+  block:
+    - name: Query an intentionally nonexistent fixture feature
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+        tasks_from: 2019/checks/feature.yml
+        vars_from: stig_2019_v3r9.yml
+      vars:
+        windows_manage_stig_2019_control:
+          stig_id: FEATURE-INFO-FIXTURE
+          feature: Ansible-STIG-Nonexistent-Feature
+        windows_manage_stig_2019_audit_only: true
+
+    - name: Reject an unexpectedly accepted nonexistent feature
+      ansible.builtin.fail:
+        msg: An absent feature query must fail before any compliance finding.
+
+  rescue:
+    - name: Verify the exact-query guard rejected missing native evidence
+      ansible.builtin.assert:
+        that:
+          - ansible_failed_task.name == 'STIG 2019 | Validate exact feature evidence before remediation'
+          - not windows_manage_stig_2019_feature_before.exists
+          - windows_manage_stig_2019_feature_before.features | length == 0
+
+- name: Independently read the SMB1 feature used by registry applicability
+  ansible.windows.win_feature_info:
+    name: FS-SMB1
+  register: _stig_smb1_feature_info
+
+- name: Exercise the production SMB1 registry applicability alternative
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2019/checks/registry.yml
+    vars_from: stig_2019_v3r9.yml
+  vars:
+    windows_manage_stig_2019_audit_only: true
+    windows_manage_stig_2019_control: "{{ windows_manage_stig_2019_catalog | selectattr('stig_id', 'equalto', 'V-205683') | first }}"
+
+- name: Verify actual SMB1 information controls the applicability finding
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_2019_smb1_feature.features == _stig_smb1_feature_info.features
+      - windows_manage_stig_2019_registry_applicable == _stig_smb1_feature_info.features[0].installed
+      - windows_manage_stig_2019_result.status in (['PASS', 'FAIL'] if _stig_smb1_feature_info.features[0].installed else ['NOT_APPLICABLE'])
+      - not windows_manage_stig_2019_result.changed
+
+- name: Independently snapshot native feature state after all read-only fixtures
+  ansible.windows.win_feature_info:
+  register: _stig_feature_snapshot_after
+  no_log: true
+
+- name: Verify every feature retained its original installation state
+  ansible.builtin.assert:
+    that:
+      - not _stig_feature_snapshot_before.changed
+      - not _stig_feature_snapshot_after.changed
+      - _stig_feature_snapshot_before.features | items2dict(key_name='name', value_name='install_state') == _stig_feature_snapshot_after.features | items2dict(key_name='name', value_name='install_state')

@@ -32,7 +32,7 @@
 - name: STIG 2019 | Record source-specific audit flag evidence
   ansible.builtin.set_fact:
     windows_manage_stig_2019_result:
-      status: "{{ 'PASS' if windows_manage_stig_2019_control.audit_type in actual else 'FAIL' }}"
+      status: "{{ 'PASS' if windows_manage_stig_2019_control.audit_type in (actual | regex_findall('success|failure')) else 'FAIL' }}"
       scored: true
       current_value: "{{ actual }}"
       expected_value: "{{ windows_manage_stig_2019_control.subcategory ~ ': ' ~ windows_manage_stig_2019_control.audit_type }}"

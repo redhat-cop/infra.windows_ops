@@ -153,6 +153,11 @@ Use `--tags stig_2019_focused` to rerun the focused fixtures with independent
 security snapshots, or `--tags stig_report_fixture` for synthetic unresolved
 report outcomes. Both fixtures verify their cleanup.
 
+Run the read-only feature-handler regression fixtures with the Windows
+integration target and `--tags stig_feature_info`. These cover installed, absent
+and unknown feature queries, check mode and installation-state nonmutation
+on the available Windows Server fixture; they do not qualify its whole benchmark.
+
 ### STIG Control Metadata
 
 * **windows_manage_stig_classification**: Security classification level. Default: **Unclassified**

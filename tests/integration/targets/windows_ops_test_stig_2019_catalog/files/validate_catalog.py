@@ -1,4 +1,4 @@
-"""Compare shipped rule identities and instructions with the retained DISA XML."""
+"""Compare shipped rule identities and instructions with the DISA XML."""
 
 import hashlib
 import gzip
@@ -15,7 +15,9 @@ data = yaml.safe_load((role / "vars/stig_2019_v3r9.yml").read_text())
 rules = data["windows_manage_stig_2019_catalog"]
 xml = (
     repo
-    / "tests/integration/targets/windows_ops_test_windows_manage_stig/files/2019/U_MS_Windows_Server_2019_STIG_V3R9_Manual-xccdf.xml.gz"
+    / "tests/integration/targets/windows_ops_test_windows_manage_stig"
+    / "files/2019"
+    / "U_MS_Windows_Server_2019_STIG_V3R9_Manual-xccdf.xml.gz"
 )
 source_bytes = gzip.decompress(xml.read_bytes())
 assert (
