@@ -1,0 +1,161 @@
+---
+- name: Snapshot the effective password-history policy
+  ansible.windows.win_powershell:
+    path: "{{ _stig_2019_role_path }}/files/2019/read_policy.ps1"
+    parameters:
+      Area: SECURITYPOLICY
+      Section: System Access
+      Key: PasswordHistorySize
+  register: _stig_2019_history_before
+
+- name: Exercise the supported account-policy parameter and idempotence
+  block:
+    - name: Seed the noncompliant password-history fixture
+      community.windows.win_security_policy:
+        section: System Access
+        key: PasswordHistorySize
+        value: 0
+
+    - name: Remediate only password history with its supported parameter value
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+      vars:
+        windows_manage_stig_only_rules: [V-205660]
+        windows_manage_stig_skip_rules: []
+        windows_manage_stig_categories: [account_policies]
+        windows_manage_stig_password_history_size: 24
+        windows_manage_stig_generate_report: false
+        windows_manage_stig_2019_audit_only: false
+
+    - name: Independently export actual password history
+      ansible.windows.win_powershell:
+        path: "{{ _stig_2019_role_path }}/files/2019/read_policy.ps1"
+        parameters:
+          Area: SECURITYPOLICY
+          Section: System Access
+          Key: PasswordHistorySize
+      register: _stig_2019_history_applied
+
+    - name: Assert exact selected account-policy override and result identity
+      ansible.builtin.assert:
+        that:
+          - _stig_2019_history_applied.result.value | int == 24
+          - windows_manage_stig_results | map(attribute='stig_id') | list == ['V-205660']
+          - windows_manage_stig_results[0].status == 'PASS'
+
+    - name: Repeat with the source default and verify no second policy change
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+      vars:
+        windows_manage_stig_only_rules: [V-205660]
+        windows_manage_stig_skip_rules: []
+        windows_manage_stig_categories: [account_policies]
+        windows_manage_stig_generate_report: false
+        windows_manage_stig_2019_audit_only: false
+
+    - name: Assert no second account-policy change
+      ansible.builtin.assert:
+        that:
+          - not windows_manage_stig_results[0].changed
+          - windows_manage_stig_results[0].status == 'PASS'
+
+  always:
+    - name: Restore original password-history policy
+      community.windows.win_security_policy:
+        section: System Access
+        key: PasswordHistorySize
+        value: "{{ _stig_2019_history_before.result.value }}"
+      failed_when: false
+
+    - name: Independently export restored password history
+      ansible.windows.win_powershell:
+        path: "{{ _stig_2019_role_path }}/files/2019/read_policy.ps1"
+        parameters:
+          Area: SECURITYPOLICY
+          Section: System Access
+          Key: PasswordHistorySize
+      register: _stig_2019_history_restored
+
+    - name: Assert original password history is restored
+      ansible.builtin.assert:
+        that:
+          - _stig_2019_history_restored.result.value == _stig_2019_history_before.result.value
+
+- name: Snapshot the effective Logon audit flags
+  ansible.windows.win_audit_policy_system:
+    subcategory: Logon
+    audit_type: [success]
+  register: _stig_2019_logon_before
+  check_mode: true
+  changed_when: false
+
+- name: Exercise independently selected paired audit rules
+  block:
+    - name: Seed a failure-only Logon audit fixture
+      ansible.windows.win_audit_policy_system:
+        subcategory: Logon
+        audit_type: [failure]
+
+    - name: Enable only the canonical Logon success requirement
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+      vars:
+        windows_manage_stig_only_rules: [V-205634]
+        windows_manage_stig_skip_rules: []
+        windows_manage_stig_categories: [audit_policies]
+        windows_manage_stig_generate_report: false
+        windows_manage_stig_2019_audit_only: false
+
+    - name: Independently read both effective Logon flags
+      ansible.windows.win_audit_policy_system:
+        subcategory: Logon
+        audit_type: [success, failure]
+      register: _stig_2019_logon_applied
+      check_mode: true
+      changed_when: false
+
+    - name: Assert the selected success rule preserved failure auditing
+      ansible.builtin.assert:
+        that:
+          - _stig_2019_logon_applied.current_audit_policy.values() | list | first == 'success and failure'
+          - windows_manage_stig_results | map(attribute='stig_id') | list == ['V-205634']
+          - windows_manage_stig_results[0].status == 'PASS'
+
+    - name: Reconcile only the paired failure requirement
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+      vars:
+        windows_manage_stig_only_rules: [V-205635]
+        windows_manage_stig_skip_rules: []
+        windows_manage_stig_categories: [audit_policies]
+        windows_manage_stig_generate_report: false
+        windows_manage_stig_2019_audit_only: false
+
+    - name: Assert paired audit rules do not flap or duplicate results
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig_results | map(attribute='stig_id') | list == ['V-205635']
+          - windows_manage_stig_results[0].status == 'PASS'
+          - not windows_manage_stig_results[0].changed
+
+  always:
+    - name: Restore the original audit flag set
+      ansible.windows.win_audit_policy_system:
+        subcategory: Logon
+        audit_type: "{{ _stig_2019_original_audit_types if _stig_2019_original_audit_types | length > 0 else ['none'] }}"
+      vars:
+        _stig_2019_original_audit_types: "{{ (_stig_2019_logon_before.current_audit_policy.values() | list | first) | regex_findall('success|failure') }}"
+      failed_when: false
+
+    - name: Independently read restored audit flags
+      ansible.windows.win_audit_policy_system:
+        subcategory: Logon
+        audit_type: [success]
+      register: _stig_2019_logon_restored
+      check_mode: true
+      changed_when: false
+
+    - name: Assert original audit state is restored
+      ansible.builtin.assert:
+        that:
+          - _stig_2019_logon_restored.current_audit_policy == _stig_2019_logon_before.current_audit_policy

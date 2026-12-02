@@ -1,0 +1,103 @@
+---
+- name: STIG 2019 | Initialize compound registry evidence
+  ansible.builtin.set_fact:
+    windows_manage_stig_2019_registry_evidence: []
+    windows_manage_stig_2019_registry_applicable: true
+
+- name: STIG 2019 | Check the source SMB1 feature-removal alternative
+  when: windows_manage_stig_2019_control.stig_id in ['V-205683', 'V-205684']
+  block:
+    - name: STIG 2019 | Read SMB1 installation state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2019/read_feature.ps1"
+        parameters:
+          Feature: FS-SMB1
+      register: windows_manage_stig_2019_smb1_feature
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2019 | Preserve the already-removed SMB1 applicability alternative
+      ansible.builtin.set_fact:
+        windows_manage_stig_2019_registry_applicable: "{{ windows_manage_stig_2019_smb1_feature.result.installed }}"
+        windows_manage_stig_2019_result:
+          status: NOT_APPLICABLE
+          scored: false
+          current_value: SMB1 feature is not installed
+          expected_value: Source permits feature removal instead of these SMB1 registry controls
+          changed: false
+          manual_remediation: false
+          remediation_notes: Independently verified FS-SMB1 feature state
+      when: not windows_manage_stig_2019_smb1_feature.result.installed
+
+- name: STIG 2019 | Assess every registry value required by this control
+  ansible.builtin.include_tasks: 2019/checks/registry_setting.yml
+  loop: "{{ windows_manage_stig_2019_control.settings }}"
+  loop_control:
+    loop_var: windows_manage_stig_2019_setting
+    label: "{{ windows_manage_stig_2019_setting.name }}"
+  when:
+    - windows_manage_stig_2019_registry_applicable | bool
+    - windows_manage_stig_2019_control.stig_id != 'V-205797' or windows_manage_stig_2019_security_log_size_kb | int > 0
+    - windows_manage_stig_2019_control.stig_id != 'V-205797' or not (windows_manage_stig_2019_direct_audit_forwarding | bool)
+    - windows_manage_stig_2019_control.stig_id not in ['V-205796', 'V-205798'] or not (windows_manage_stig_2019_direct_audit_forwarding | bool)
+
+- name: STIG 2019 | Aggregate actual compound registry evidence
+  ansible.builtin.include_tasks: 2019/checks/registry_aggregate.yml
+  when: windows_manage_stig_2019_registry_evidence | length > 0
+
+- name: STIG 2019 | Preserve the documented direct-audit-server exception
+  ansible.builtin.set_fact:
+    windows_manage_stig_2019_result:
+      status: NOT_APPLICABLE
+      scored: false
+      current_value: "{{ windows_manage_stig_2019_forwarding_evidence }}"
+      expected_value: Events written directly to an audit server as documented by the operator
+      changed: false
+      manual_remediation: false
+      remediation_notes: Operator-supplied applicability evidence; local log capacity was not changed
+  when:
+    - windows_manage_stig_2019_control.stig_id in ['V-205796', 'V-205797', 'V-205798']
+    - windows_manage_stig_2019_direct_audit_forwarding | bool
+
+- name: STIG 2019 | Retain the operator's measured retention evidence
+  ansible.builtin.set_fact:
+    windows_manage_stig_2019_result: >-
+      {{ windows_manage_stig_2019_result | combine({
+         'retention_sizing_evidence': windows_manage_stig_2019_security_log_sizing_evidence}) }}
+  when: windows_manage_stig_2019_control.stig_id == 'V-205797'
+
+- name: STIG 2019 | Verify hardware-dependent security actually runs
+  when: windows_manage_stig_2019_control.runtime_check is defined
+  block:
+    - name: STIG 2019 | Read Device Guard effective runtime evidence
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2019/read_device_guard.ps1"
+        parameters:
+          Check: "{{ windows_manage_stig_2019_control.runtime_check }}"
+      register: windows_manage_stig_2019_device_guard
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2019 | Require both registry configuration and actual runtime compliance
+      ansible.builtin.set_fact:
+        windows_manage_stig_2019_result: >-
+          {{ windows_manage_stig_2019_result | combine({
+             'status': 'PASS' if windows_manage_stig_2019_device_guard.result.compliant and windows_manage_stig_2019_result.status == 'PASS' else 'FAIL',
+             'current_value': windows_manage_stig_2019_device_guard.result | to_json,
+             'runtime_evidence': windows_manage_stig_2019_device_guard.result,
+             'remediation_notes': 'Registry values alone do not prove VBS/Credential Guard is running; hardware/reboot actions require administrator review'}) }}
+
+- name: STIG 2019 | Require measured one-week retention capacity
+  ansible.builtin.set_fact:
+    windows_manage_stig_2019_result:
+      status: MANUAL
+      scored: false
+      current_value: No measured one-week security-log capacity was supplied
+      expected_value: Set windows_manage_stig_2019_security_log_size_kb from measured audit volume
+      changed: false
+      manual_remediation: true
+      remediation_notes: The source 5120000 KB figure is an example, not a universal minimum
+  when:
+    - windows_manage_stig_2019_control.stig_id == 'V-205797'
+    - not (windows_manage_stig_2019_direct_audit_forwarding | bool)
+    - windows_manage_stig_2019_security_log_size_kb | int == 0

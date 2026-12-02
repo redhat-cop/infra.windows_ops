@@ -55,7 +55,7 @@
         <div class="header">
             <h1>DISA STIG Compliance Report</h1>
             <p><strong>Benchmark:</strong> {{ windows_manage_stig_benchmark_name }} {{ windows_manage_stig_benchmark_version }}</p>
-            <p><strong>System:</strong> {{ inventory_hostname }} | <strong>Mode:</strong> {{ 'AUDIT ONLY' if ansible_check_mode else 'REMEDIATION APPLIED' }}</p>
+            <p><strong>System:</strong> {{ inventory_hostname }} | <strong>Mode:</strong> {{ 'AUDIT ONLY' if ansible_check_mode or (windows_manage_stig_detected_version | default('') == '2019' and windows_manage_stig_2019_audit_only | default(false) | bool) else 'REMEDIATION APPLIED' }}</p>
             <p><strong>Generated:</strong> {{ ansible_date_time.iso8601 }}</p>
         </div>
 
@@ -93,6 +93,29 @@
                      style="width: {{ windows_manage_stig_compliance_score }}%;"></div>
             </div>
         </div>
+
+        {% if windows_manage_stig_detected_version | default('') == '2019' %}
+        {% for outcome, heading in [('ERROR', 'Assessment Errors Requiring Investigation'), ('NOT_APPLICABLE', 'Not Applicable Controls')] %}
+        {% set outcome_controls = windows_manage_stig_results | selectattr('status', 'equalto', outcome) | list %}
+        {% if outcome_controls | length > 0 %}
+        <div class="section">
+            <div class="section-header"><h2>{{ heading }} ({{ outcome_controls | length }})</h2></div>
+            <table>
+                <thead><tr><th>ID</th><th>Requirement / Outcome</th><th>Evidence / Next Action</th></tr></thead>
+                <tbody>
+                    {% for control in outcome_controls %}
+                    <tr>
+                        <td><strong>{{ control.stig_id | e }}</strong></td>
+                        <td>{{ control.title | e }}<div class="details">{{ outcome }} | {{ control.severity | e }}</div></td>
+                        <td>{{ control.current_value | e }}<div class="details">{{ control.remediation_notes | e }}</div></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+        {% endfor %}
+        {% endif %}
 
         {% if windows_manage_stig_failed_controls | length > 0 %}
         <div class="section">

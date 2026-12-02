@@ -12,7 +12,7 @@ Requirements
 * Collection dependencies (see `galaxy.yml` and `meta/runtime.yml` for version requirements)
 
 **Supported STIG Versions:**
-* Windows Server 2019: V3R7 (276 controls)
+* Windows Server 2019: V3R9 (282 source rules; DISA sunset publication)
 * Windows Server 2022: V2R7 (283 controls)
 * Windows Server 2025: V1R1 (295 controls)
 
@@ -49,10 +49,109 @@ Role Variables
 * **windows_manage_stig_categories**: List of STIG control categories to execute. Default includes:
   - account_policies (Password and lockout policies)
   - audit_policies (Audit configuration)
-  - user_rights_assignment (User rights and privileges)
+  - user_rights (User rights and privileges)
   - security_options (Security policy settings)
   - registry_settings (Registry-based controls)
   - system_services (Windows service hardening)
+  - manual_controls (Source instructions and unresolved manual evidence)
+
+### Windows Server 2019 V3R9
+
+The 2019 implementation uses the complete, versioned DISA V3R9 source catalog.
+Each selected V-ID produces one finding carrying the exact source title,
+severity, rule revision, CCI references, check/fix references and source hash.
+Source inventory, applicability, assessed findings and compliance are separate
+counts; a catalog entry is not evidence that its control passed.
+
+V3R9 is a **sunset DISA publication**. This role retains that baseline for
+Windows Server 2019; it does not claim ongoing DISA updates or formal scanner
+certification. Downloaded manual XCCDF rule definitions are not an executable
+SCC/SCAP benchmark.
+
+For Windows Server 2019:
+
+* `windows_manage_stig_2019_audit_only: true` reads security state without
+  remediation. Actual Ansible `--check` also preserves security state. Reports
+  and temporary assessment exports may still be created and cleaned.
+* `windows_manage_stig_only_rules`, `windows_manage_stig_skip_rules` and
+  `windows_manage_stig_categories` apply before rule execution. Skip takes
+  precedence; excluded rules produce no finding. Empty `only_rules` retains the
+  role's intentional run-all default. A selective-remediation caller must reject
+  an empty selection before invoking that default.
+* Select canonical V3R9 vulnerability IDs such as `V-205660`. Removed IDs such as
+  `V-205728`, fabricated suffixes and unknown IDs fail validation. They are not
+  silently translated to a different requirement. Use `user_rights` for the
+  user-rights category.
+* Automated paths read actual state after remediation. Check-mode predictions
+  are never promoted to PASS. Audit success/failure controls preserve the paired
+  flag; source-permitted ranges, absent values and principal-set alternatives
+  are assessed explicitly.
+  A finding's `changed` value requires both a module change indication and an
+  independently observed before/after state difference.
+* Account-policy and user-right findings record `policy_scope`. Standalone
+  servers use the local security-policy export; domain-joined servers require
+  merged domain/local evidence. A missing export section remains an error.
+* Registry configuration does not by itself establish running VBS/Credential
+  Guard. Those checks also query effective runtime state. Server Core,
+  domain/member and feature-removal applicability are evaluated explicitly.
+* `MANUAL`, `ERROR` and `NOT_APPLICABLE` are distinct from PASS. Manual findings
+  retain the complete authoritative check/fix instructions, including servicing
+  support review, application/organizational evidence and all-user policy/ACL
+  verification. DC-specific automation is outside this implementation's
+  productization scope: DC controls are not applicable on member/standalone
+  hosts and retain manual instructions on DCs.
+  `windows_manage_stig_2019_manual_evidence` accepts a mapping from canonical
+  V-ID to operator evidence notes/references. The finding retains that evidence
+  for review; supplying it never automatically changes MANUAL to PASS.
+* `windows_manage_stig_2019_allow_disruptive` defaults to `false`. Rules that
+  may interrupt AAP/WinRM, authentication or hardware-backed protection remain
+  manual in apply mode until explicitly approved. Audit and check-mode reads
+  remain available. Before opting in, review the reported impact and arrange an
+  independent recovery path; the role does not reboot automatically.
+* Set `windows_manage_stig_2019_security_log_size_kb` to the capacity measured to
+  hold at least one week of the system's audit records, and supply the supporting
+  measurement in `windows_manage_stig_2019_security_log_sizing_evidence`.
+  The default `0` requests
+  manual review and makes no retention-capacity change. DISA's 5120000 KB example
+  is not an unconditional minimum. Registry readback validates the supplied
+  capacity; the operator must retain the audit-volume evidence supporting it.
+* `windows_manage_stig_2019_direct_audit_forwarding: true` requires nonempty
+  `windows_manage_stig_2019_forwarding_evidence`. It records the documented
+  direct-audit-server applicability exception for event-log capacity rules.
+* `windows_manage_stig_2019_ftp_required: true` requires
+  `windows_manage_stig_2019_ftp_approval` documenting the ISSO-approved FTP role;
+  the role then preserves the FTP service. The normal path targets the source's
+  `Web-Ftp-Service` feature.
+* `windows_manage_stig_2019_sharepoint_host: true` requires
+  `windows_manage_stig_2019_sharepoint_evidence` and records the source FIPS
+  applicability exception. These evidence inputs are explicit operator
+  attestations, not automatic detection of organizational approval.
+* The complete USG banner is the default for
+  `windows_manage_stig_2019_legal_notice_text`. The legacy
+  `windows_manage_stig_legal_notice_text` override remains recognized. Abbreviated
+  text cannot pass the source comparison. The caption default is
+  `DoD Notice and Consent Banner`; source-equivalent organization-defined
+  captions require manual review.
+
+JSON reports include canonical findings, benchmark provenance and observed
+outcome counts. The compliance score uses applicable selected rules, includes
+unresolved manual/error outcomes in that denominator and never counts them as
+passes. No fixed implementation-coverage percentage is advertised.
+
+Run the controller source/selection/comparison suite with
+`ansible-test integration windows_ops_test_stig_2019_catalog --docker default`.
+Run the existing Windows target with
+`ansible-test windows-integration windows_ops_test_windows_manage_stig --docker default --inventory /absolute/path/to/tests/integration/inventory.winrm`
+against a disposable host. Its 2019 branch performs a full audit-only/check-mode
+assessment and focused registry, account-policy and paired-audit remediation,
+with independent state reads, emitted JSON/HTML report assertions and verified
+restoration. Use an absolute inventory path across supported controller versions.
+It does not run blanket
+hardening before the focused fixtures. Passing these cases does not replace
+separate domain/Core, disruptive-control, all-rule and product-level qualification.
+Use `--tags stig_2019_focused` to rerun the focused fixtures with independent
+security snapshots, or `--tags stig_report_fixture` for synthetic unresolved
+report outcomes. Both fixtures verify their cleanup.
 
 ### STIG Control Metadata
 
@@ -80,7 +179,11 @@ The role automatically detects the Windows Server version and applies appropriat
 Tags
 ----
 
-This role supports granular execution control through Ansible tags:
+Windows Server 2019 selection uses the `only_rules`, `skip_rules` and category
+variables documented above. AAP `job_tags` integration must translate and
+validate its rule selection at the caller boundary and qualify the full
+assess/remediate/verify path. The historical tag examples below require
+qualification against the selected OS implementation.
 
 ### Category Tags
 

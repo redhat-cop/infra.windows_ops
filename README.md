@@ -109,19 +109,22 @@ The `windows_manage_cis` role supports the following Windows Server versions:
 
 The `windows_manage_stig` role supports the following Windows Server versions:
 
-- **Windows Server 2019** - DISA STIG V3R7
+- **Windows Server 2019** - DISA STIG V3R9 (282 source rules; sunset publication)
 - **Windows Server 2022** - DISA STIG V2R7
 - **Windows Server 2025** - DISA STIG V1R0
 
 ### Coverage Statistics
 
-The role achieves **100% coverage** of DISA STIG requirements through a combination of automated enforcement and detailed manual verification documentation.
+Source-rule inventory, automated assessment, supported remediation and verified
+compliance are distinct. Manual documentation does not establish a passed control
+or complete automated coverage. Reports retain manual, error and not-applicable
+outcomes separately. See the role README for qualification scope and limitations.
 
-| Platform | STIG Version | Automated Controls | Manual Controls | Total Coverage |
-|----------|--------------|-------------------|-----------------|----------------|
-| Windows Server 2019 | V3R7 | 248 automated | 36 documented | **100%** |
-| Windows Server 2022 | V2R7 | 274 automated | 9 documented | **100%** |
-| Windows Server 2025 | V1R0 | 248 automated | 33 documented | **100%** |
+| Platform | STIG Version | Inventory and qualification |
+|----------|--------------|-----------------------------|
+| Windows Server 2019 | V3R9 | 282 canonical source rules; observed outcomes and applicability reported per run; full qualification tracked separately |
+| Windows Server 2022 | V2R7 | Existing implementation; latest-source revalidation tracked separately |
+| Windows Server 2025 | V1R0-1 | Existing implementation; latest-source revalidation tracked separately |
 
 ### Key Features
 

@@ -21,32 +21,40 @@
   tags:
     - reporting
 
+- name: STIG | REPORT | Construct structured report data before serialization
+  no_log: true
+  ansible.builtin.set_fact:
+    windows_manage_stig_report_data:
+      benchmark: "{{ windows_manage_stig_benchmark_name }}"
+      version: "{{ windows_manage_stig_benchmark_version }}"
+      profile: "{{ windows_manage_stig_profile }}"
+      classification: "{{ windows_manage_stig_classification }}"
+      system: "{{ inventory_hostname }}"
+      execution_id: "{{ windows_manage_stig_execution_id }}"
+      execution_start: "{{ windows_manage_stig_execution_start }}"
+      execution_end: "{{ ansible_date_time.iso8601 }}"
+      compliance_score: "{{ windows_manage_stig_compliance_score | default(0) }}"
+      total_controls: "{{ windows_manage_stig_total_controls | default(0) }}"
+      passed_controls: "{{ windows_manage_stig_passed_controls | default(0) }}"
+      passed_controls_list: "{{ windows_manage_stig_results | selectattr('status', 'equalto', 'PASS') | list }}"
+      failed_controls: "{{ windows_manage_stig_failed_controls_count | default(0) }}"
+      failed_controls_list: "{{ windows_manage_stig_failed_controls | default([]) }}"
+      manual_controls_list: "{{ windows_manage_stig_manual_controls | default([]) }}"
+      execution_mode: "{{ 'audit' if ansible_check_mode or (windows_manage_stig_detected_version == '2019' and windows_manage_stig_2019_audit_only | bool) else 'remediation' }}"
+      detected_version: "{{ windows_manage_stig_detected_version }}"
+      benchmark_version: "{{ windows_manage_stig_benchmark_versions[windows_manage_stig_detected_version] }}"
+      benchmark_metadata: "{{ windows_manage_stig_benchmark_metadata | default({}) }}"
+      coverage: "{{ windows_manage_stig_2019_coverage if windows_manage_stig_detected_version == '2019' else {} }}"
+      version_features: "{{ windows_manage_stig_version_features | default({}) }}"
+      system_validation: "{{ windows_manage_stig_validation_summary | default({}) }}"
+      results: "{{ windows_manage_stig_results | default([]) }}"
+  tags:
+    - reporting
+
 - name: STIG | REPORT | Generate JSON compliance report for government audit
+  no_log: true
   ansible.windows.win_copy:
-    content: |
-      {
-        "benchmark": "{{ windows_manage_stig_benchmark_name }}",
-        "version": "{{ windows_manage_stig_benchmark_version }}",
-        "profile": "{{ windows_manage_stig_profile }}",
-        "classification": "{{ windows_manage_stig_classification }}",
-        "system": "{{ inventory_hostname }}",
-        "execution_id": "{{ windows_manage_stig_execution_id }}",
-        "execution_start": "{{ windows_manage_stig_execution_start }}",
-        "execution_end": "{{ ansible_date_time.iso8601 }}",
-        "compliance_score": {{ windows_manage_stig_compliance_score | default(0) }},
-        "total_controls": {{ windows_manage_stig_total_controls | default(0) }},
-        "passed_controls": {{ windows_manage_stig_passed_controls | default(0) }},
-        "passed_controls_list": {{ windows_manage_stig_results | selectattr('status', 'equalto', 'PASS') | list | default([]) | to_json }},
-        "failed_controls": {{ windows_manage_stig_failed_controls_count | default(0) }},
-        "failed_controls_list": {{ windows_manage_stig_failed_controls | default([]) | to_json }},
-        "manual_controls_list": {{ windows_manage_stig_manual_controls | default([]) | to_json }},
-        "execution_mode": "{{ 'audit' if ansible_check_mode else 'remediation' }}",
-        "detected_version": "{{ windows_manage_stig_detected_version | default('unknown') }}",
-        "benchmark_version": "{{ windows_manage_stig_benchmark_versions[windows_manage_stig_detected_version] | default('unknown') }}",
-        "version_features": {{ windows_manage_stig_version_features | default({}) | to_json }},
-        "system_validation": {{ windows_manage_stig_validation_summary | default({}) | to_json }},
-        "results": {{ windows_manage_stig_results | default([]) | to_json }}
-      }
+    content: "{{ windows_manage_stig_report_data | to_nice_json }}"
     dest: "{{ windows_manage_stig_final_output_dir }}\\{{ inventory_hostname }}_stig_compliance.json"
   check_mode: false
   when:
@@ -57,6 +65,7 @@
     - json
 
 - name: STIG | REPORT | Generate HTML compliance report for human review
+  no_log: true
   ansible.windows.win_copy:
     content: "{{ lookup('ansible.builtin.template', 'stig_report.html.j2') }}"
     dest: "{{ windows_manage_stig_final_output_dir }}\\{{ inventory_hostname }}_stig_compliance.html"
@@ -82,7 +91,7 @@
       - "Total Controls: {{ windows_manage_stig_total_controls | default(0) }}"
       - "Controls Passed: {{ windows_manage_stig_passed_controls | default(0) }}"
       - "Controls Failed: {{ windows_manage_stig_failed_controls_count | default(0) }}"
-      - "Execution Mode: {{ 'Audit Only' if ansible_check_mode else 'Remediation Applied' }}"
+      - "Execution Mode: {{ 'Audit Only' if ansible_check_mode or (windows_manage_stig_detected_version == '2019' and windows_manage_stig_2019_audit_only | bool) else 'Remediation Applied' }}"
       - ===========================================
   tags:
     - reporting

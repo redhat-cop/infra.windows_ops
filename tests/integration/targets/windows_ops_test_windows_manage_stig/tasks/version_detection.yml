@@ -87,7 +87,7 @@
         that:
           - _version_report.benchmark_version is defined
           - |
-            (_version_report.detected_version == '2019' and _version_report.benchmark_version == 'V3R7') or
+            (_version_report.detected_version == '2019' and _version_report.benchmark_version == 'V3R9') or
             (_version_report.detected_version == '2022' and _version_report.benchmark_version == 'V2R7') or
             (_version_report.detected_version == '2025' and _version_report.benchmark_version == 'V1R0-1')
         fail_msg: "Benchmark version mapping incorrect for {{ _version_report.detected_version }}"

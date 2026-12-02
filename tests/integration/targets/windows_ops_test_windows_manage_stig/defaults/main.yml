@@ -1,7 +1,7 @@
 ---
 # Test defaults for windows_manage_stig role
 test_stig_output_dir: 'C:\temp\stig_test_output'
-test_stig_check_report_filename: 'compliance_test_host_stig_compliance.json'
+test_stig_check_report_filename: "{{ inventory_hostname }}_stig_compliance.json"
 
 # Filtering test directory
 test_stig_filtered_output_dir: 'C:\temp\stig_filtered_test'
