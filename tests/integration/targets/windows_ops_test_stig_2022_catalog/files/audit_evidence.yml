@@ -1,0 +1,34 @@
+---
+- name: present flags and override pass
+  flags: success and failure
+  override:
+    exists: true
+    type: REG_DWORD
+    value: 1
+  status: PASS
+- name: present flags cannot bypass disabled override
+  flags: success and failure
+  override:
+    exists: true
+    type: REG_DWORD
+    value: 0
+  status: FAIL
+- name: missing override cannot pass
+  flags: success and failure
+  override:
+    exists: false
+  status: FAIL
+- name: wrong override type cannot pass
+  flags: success and failure
+  override:
+    exists: true
+    type: REG_SZ
+    value: '1'
+  status: FAIL
+- name: missing success flag cannot pass
+  flags: failure
+  override:
+    exists: true
+    type: REG_DWORD
+    value: 1
+  status: FAIL

@@ -1,0 +1,164 @@
+- id: V-254357
+  actual:
+    exists: true
+    type: REG_DWORD
+    value: 0
+  compliant: true
+- id: V-254357
+  actual:
+    exists: true
+    type: REG_DWORD
+    value: 1
+  compliant: true
+- id: V-254357
+  actual:
+    exists: true
+    type: REG_DWORD
+    value: 2
+  compliant: true
+- id: V-254357
+  actual:
+    exists: true
+    type: REG_DWORD
+    value: 3
+  compliant: false
+- id: V-254357
+  actual:
+    exists: true
+    type: REG_DWORD
+    value: 98
+  compliant: false
+- id: V-254357
+  actual:
+    exists: true
+    type: REG_DWORD
+    value: 99
+  compliant: true
+- id: V-254357
+  actual:
+    exists: true
+    type: REG_DWORD
+    value: 100
+  compliant: false
+- id: V-254357
+  actual:
+    exists: true
+    type: REG_DWORD
+    value: 101
+  compliant: false
+- id: V-254357
+  actual:
+    exists: true
+    type: REG_DWORD
+    value: invalid
+  compliant: false
+- id: V-254357
+  actual:
+    exists: true
+    type: REG_SZ
+    value: '1'
+  compliant: false
+- id: V-254357
+  actual:
+    exists: false
+  compliant: false
+- id: V-254484
+  actual:
+    exists: true
+    type: REG_DWORD
+    value: 0
+  compliant: false
+- id: V-254484
+  actual:
+    exists: true
+    type: REG_DWORD
+    value: 1
+  compliant: true
+- id: V-254484
+  actual:
+    exists: true
+    type: REG_DWORD
+    value: 2
+  compliant: true
+- id: V-254484
+  actual:
+    exists: true
+    type: REG_DWORD
+    value: 3
+  compliant: false
+- id: V-254484
+  actual:
+    exists: true
+    type: REG_DWORD
+    value: 5
+  compliant: false
+- id: V-254340
+  actual:
+    exists: true
+    type: REG_SZ
+    value: RequireMutualAuthentication=1,RequireIntegrity=1
+  compliant: true
+  property: \\*\NETLOGON
+- id: V-254340
+  actual:
+    exists: true
+    type: REG_SZ
+    value: RequireMutualAuthentication=1,RequireIntegrity=1,RequirePrivacy=1
+  compliant: true
+  property: \\*\NETLOGON
+- id: V-254340
+  actual:
+    exists: true
+    type: REG_SZ
+    value: RequireMutualAuthentication=1
+  compliant: false
+  property: \\*\NETLOGON
+- id: V-254340
+  actual:
+    exists: true
+    type: REG_SZ
+    value: RequireMutualAuthentication=1,RequireIntegrity=1,RequireIntegrity=0
+  compliant: false
+  property: \\*\NETLOGON
+- id: V-254340
+  actual:
+    exists: true
+    type: REG_SZ
+    value: RequireMutualAuthentication=1,RequireMutualAuthentication=1,RequireIntegrity=1
+  compliant: false
+  property: \\*\NETLOGON
+- id: V-254340
+  actual:
+    exists: true
+    type: REG_SZ
+    value: RequireMutualAuthentication=1,RequireIntegrity=1
+  compliant: true
+  property: \\*\SYSVOL
+- id: V-254340
+  actual:
+    exists: true
+    type: REG_SZ
+    value: RequireMutualAuthentication=1,RequireIntegrity=1,RequirePrivacy=1
+  compliant: true
+  property: \\*\SYSVOL
+- id: V-254340
+  actual:
+    exists: true
+    type: REG_SZ
+    value: RequireMutualAuthentication=1
+  compliant: false
+  property: \\*\SYSVOL
+- id: V-254340
+  actual:
+    exists: true
+    type: REG_SZ
+    value: RequireMutualAuthentication=1,RequireIntegrity=1,RequireIntegrity=0
+  compliant: false
+  property: \\*\SYSVOL
+- id: V-254340
+  actual:
+    exists: true
+    type: REG_SZ
+    value: RequireMutualAuthentication=1,RequireMutualAuthentication=1,RequireIntegrity=1
+  compliant: false
+  property: \\*\SYSVOL
