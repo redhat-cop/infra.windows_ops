@@ -1,0 +1,206 @@
+---
+- name: Load the role catalog and prepare a focused selection without Windows access
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2019/prepare.yml
+    vars_from: stig_2019_v3r9.yml
+    public: true
+  vars:
+    windows_manage_stig_system_info:
+      DomainRole: 3
+      InstallationType: Server
+    windows_manage_stig_categories: [account_policies, registry_settings, manual_controls]
+    windows_manage_stig_only_rules: [V-205660, V-205686, V-205849]
+    windows_manage_stig_skip_rules: [V-205660]
+
+- name: Validate the shipped catalog against the independent DISA fixture
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - "{{ role_path }}/files/validate_catalog.py"
+      - "{{ windows_manage_stig_2019_role_path }}/../.."
+  changed_when: false
+
+- name: Verify exact rule selection and skip precedence
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_2019_selected_rules | map(attribute='stig_id') | sort == ['V-205686', 'V-205849']
+
+- name: Exercise source-bound comparisons without a Windows host
+  ansible.builtin.include_tasks: comparison.yml
+  loop: "{{ lookup('ansible.builtin.file', role_path ~ '/files/comparisons.yml') | from_yaml }}"
+  loop_control:
+    loop_var: stig_comparison
+    label: "{{ stig_comparison.name }}"
+
+- name: Preserve manual review of organization-defined captions
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2019/checks/registry_aggregate.yml
+  vars:
+    windows_manage_stig_2019_registry_evidence:
+      - compliant: false
+        manual: true
+        changed: false
+        actual: Organization-approved caption awaiting equivalence review
+
+- name: Initialize isolated actual-change evidence
+  ansible.builtin.set_fact:
+    windows_manage_stig_2019_registry_evidence: []
+
+- name: Exercise actual-change evidence independently of a module prediction
+  ansible.builtin.include_tasks: change_evidence.yml
+  loop:
+    - {before: {exists: true, type: REG_DWORD, value: 0}, after: {exists: true, type: REG_DWORD, value: 0}, changed: false}
+    - {before: {exists: true, type: REG_DWORD, value: 0}, after: {exists: true, type: REG_DWORD, value: 1}, changed: true}
+    - {before: {exists: false}, after: {exists: true, type: REG_DWORD, value: 0}, changed: true}
+  loop_control:
+    loop_var: stig_change_case
+
+- name: Verify an organization-defined caption is not a false failure or pass
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_2019_result.status == 'MANUAL'
+      - not windows_manage_stig_2019_result.scored
+      - not windows_manage_stig_2019_result.changed
+
+- name: Reject retired or fabricated selection aliases
+  block:
+    - name: Try a retired rule ID
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+        tasks_from: 2019/prepare.yml
+        vars_from: stig_2019_v3r9.yml
+      vars:
+        windows_manage_stig_only_rules: [V-205728]
+
+    - name: Fail if invalid selection was accepted
+      ansible.builtin.fail:
+        msg: The retired rule unexpectedly passed selection validation
+  rescue:
+    - name: Confirm the expected selection-validation failure
+      ansible.builtin.assert:
+        that:
+          - ansible_failed_task.name == 'STIG 2019 | Validate canonical selection and catalog'
+
+- name: Validate the complete source banner default before any remediation
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2019/prepare.yml
+    vars_from: stig_2019_v3r9.yml
+  vars:
+    windows_manage_stig_system_info: {DomainRole: 0, InstallationType: Server}
+    windows_manage_stig_only_rules: [V-205631]
+    windows_manage_stig_skip_rules: []
+    windows_manage_stig_categories: [registry_settings]
+
+- name: Reject an abbreviated mandatory warning before it can be written
+  block:
+    - name: Try an incomplete USG warning override
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+        tasks_from: 2019/prepare.yml
+        vars_from: stig_2019_v3r9.yml
+      vars:
+        windows_manage_stig_system_info: {DomainRole: 0, InstallationType: Server}
+        windows_manage_stig_only_rules: [V-205631]
+        windows_manage_stig_skip_rules: []
+        windows_manage_stig_categories: [registry_settings]
+        windows_manage_stig_2019_legal_notice_text: Abbreviated warning
+
+    - name: Fail if the incomplete warning was accepted
+      ansible.builtin.fail:
+        msg: The incomplete warning unexpectedly passed source validation
+  rescue:
+    - name: Verify the source-text guard rejected the override
+      ansible.builtin.assert:
+        that:
+          - ansible_failed_task.name == 'STIG 2019 | Reject an abbreviated or altered mandatory USG banner before remediation'
+
+- name: Verify invalid booleans and nonnumeric durations fail before remediation
+  ansible.builtin.include_tasks: invalid_input.yml
+  loop:
+    - {audit_only: invalid, duration: 15}
+    - {audit_only: false, duration: invalid}
+  loop_control:
+    loop_var: stig_invalid_input
+
+- name: Verify supported string booleans preserve the required policy values
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2019/prepare.yml
+    vars_from: stig_2019_v3r9.yml
+  vars:
+    windows_manage_stig_system_info: {DomainRole: 0, InstallationType: Server}
+    windows_manage_stig_only_rules: [V-205652, V-205653]
+    windows_manage_stig_skip_rules: []
+    windows_manage_stig_categories: [account_policies]
+    windows_manage_stig_password_complexity_enabled: 'true'
+    windows_manage_stig_password_reversible_encryption: 'false'
+
+- name: Assert string booleans cannot disable required password complexity
+  ansible.builtin.assert:
+    that:
+      - (windows_manage_stig_2019_selected_rules | selectattr('stig_id', 'equalto', 'V-205652') | first).value | int == 1
+      - (windows_manage_stig_2019_selected_rules | selectattr('stig_id', 'equalto', 'V-205653') | first).value | int == 0
+
+- name: Initialize isolated manual and not-applicable findings
+  ansible.builtin.set_fact:
+    windows_manage_stig_results: []
+    windows_manage_stig_is_domain_controller: false
+    windows_manage_stig_2019_is_core: true
+    windows_manage_stig_2019_domain_joined: false
+    windows_manage_stig_2019_selected_rules: "{{ windows_manage_stig_2019_catalog | selectattr('stig_id', 'in', ['V-205849', 'V-205645', 'V-205716']) | list }}"
+
+- name: Exercise truthful manual, DC and Server Core applicability without Windows calls
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: "2019/{{ stig_outcome_category }}.yml"
+  vars:
+    windows_manage_stig_2019_manual_evidence:
+      V-205849:
+        reference: Administrator servicing evidence awaiting review
+  loop: [manual_controls, registry_settings]
+  loop_control:
+    loop_var: stig_outcome_category
+
+- name: Verify one canonical manual or not-applicable result per rule
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_results | length == 3
+      - windows_manage_stig_results | map(attribute='stig_id') | unique | length == 3
+      - windows_manage_stig_results | selectattr('status', 'equalto', 'MANUAL') | list | length == 1
+      - windows_manage_stig_results | selectattr('status', 'equalto', 'NOT_APPLICABLE') | list | length == 2
+      - windows_manage_stig_results | selectattr('status', 'equalto', 'PASS') | list | length == 0
+      - (windows_manage_stig_results | selectattr('stig_id', 'equalto', 'V-205849') | first).operator_evidence.reference == 'Administrator servicing evidence awaiting review'
+
+- name: Exercise malformed assessment evidence without touching a Windows host
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2019/rule.yml
+  vars:
+    windows_manage_stig_2019_control: "{{ (windows_manage_stig_2019_catalog | selectattr('stig_id', 'equalto', 'V-205686') | first) | combine({'kind': 'registry_compare'}) }}"
+    windows_manage_stig_2019_setting: {type: dword, comparator: equal, data: 1}
+    windows_manage_stig_2019_registry_read: {}
+
+- name: Verify errors remain unresolved with unknown mutation state
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_results | length == 4
+      - windows_manage_stig_results[-1].status == 'ERROR'
+      - windows_manage_stig_results[-1].changed is none
+      - windows_manage_stig_results[-1].change_verification == 'unknown_after_error'
+
+- name: Exercise outcome-aware metrics
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2019/metrics.yml
+
+- name: Verify manual and not-applicable outcomes cannot inflate compliance
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_compliance_score | float == 0
+      - windows_manage_stig_2019_coverage.applicable_rules | int == 2
+      - windows_manage_stig_2019_coverage.outcomes.MANUAL | int == 1
+      - windows_manage_stig_2019_coverage.outcomes.NOT_APPLICABLE | int == 2
+      - windows_manage_stig_2019_coverage.outcomes.ERROR | int == 1

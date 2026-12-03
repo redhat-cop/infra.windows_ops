@@ -1,0 +1,12 @@
+---
+- name: STIG 2019 | Compare user-right SID sets and source-permitted alternatives
+  ansible.builtin.set_fact:
+    windows_manage_stig_2019_right_compliant: >-
+      {{ (windows_manage_stig_2019_control.comparator == 'allowed' and actual | difference(expected) | length == 0) or
+         (windows_manage_stig_2019_control.comparator == 'required' and missing | length == 0) or
+         (windows_manage_stig_2019_control.comparator == 'exact' and actual | sort == expected | sort) }}
+  vars:
+    actual: "{{ windows_manage_stig_2019_right_read.result.value }}"
+    expected: "{{ windows_manage_stig_2019_right_before.result.expected_sids }}"
+    alternatives: "{{ windows_manage_stig_2019_control.local_account_alternatives | default([]) }}"
+    missing: "{{ expected | difference(actual) | difference(alternatives if actual | intersect(alternatives) | length > 0 else []) }}"

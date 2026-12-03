@@ -1,0 +1,8 @@
+minor_changes:
+  - windows_manage_stig - Update Windows Server 2019 to the DISA V3R9 sunset catalog with 282 canonical rule identities, complete check/fix provenance, explicit applicability and observed outcome counts (https://github.com/redhat-cop/infra.windows_ops/pull/116).
+  - windows_manage_stig - Add Windows Server 2019 audit-only execution, documented one-week security-log sizing and organizational exceptions, and explicit approval for potentially disruptive remediation (https://github.com/redhat-cop/infra.windows_ops/pull/116).
+bugfixes:
+  - windows_manage_stig - Correct Windows Server 2019 audit, registry, member-server privilege and banner associations; preserve paired audit flags and permitted settings; independently read actual state after remediation (https://github.com/redhat-cop/infra.windows_ops/pull/116).
+  - windows_manage_stig - Apply Windows Server 2019 rule, skip and category selection consistently, reject retired or fabricated IDs, and keep manual, error and not-applicable findings distinct from passes (https://github.com/redhat-cop/infra.windows_ops/pull/116).
+  - windows_manage_stig - Serialize report data as structured JSON and remove hard-coded Windows Server 2019 coverage claims (https://github.com/redhat-cop/infra.windows_ops/pull/116).
+  - windows_manage_stig - Record standalone-local versus merged-domain policy scope, distinguish audit-only and unresolved HTML report outcomes, and require independent before/after state differences for actual-change findings (https://github.com/redhat-cop/infra.windows_ops/pull/116).

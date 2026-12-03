@@ -18,6 +18,7 @@
       'Edition' = $info.WindowsEditionId
       'Architecture' = $info.OsArchitecture
       'DomainRole' = $info.CsDomainRole
+      'InstallationType' = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').InstallationType
       'TotalMemoryGB' = [Math]::Round($info.CsTotalPhysicalMemory / 1GB, 2)
     } | ConvertTo-Json
   register: windows_manage_stig_system_info_raw
@@ -77,7 +78,7 @@
       Version-specific STIG controls not found for Windows Server {{ windows_manage_stig_detected_version }}!
 
       Supported versions with implemented controls:
-      - Windows Server 2019 (DISA STIG V3R7)
+      - Windows Server 2019 (DISA STIG V3R9, sunset baseline)
       - Windows Server 2022 (DISA STIG V2R7)
 
       Detected version: {{ windows_manage_stig_detected_version }}
@@ -115,7 +116,7 @@
 
       Supported Versions: {{ windows_manage_stig_supported_versions | join(', ') }}
 
-      This DISA STIG role is certified for:
+      This role declares support for the following STIG baseline (not a certification claim):
       {{ windows_manage_stig_benchmark_name }} {{ windows_manage_stig_benchmark_version }}
 
       Please ensure you are using the correct STIG version for your Windows release.
@@ -269,6 +270,7 @@
 # =============================================================================
 
 - name: STIG V-254283 | AUDIT | Check UEFI firmware mode (not Legacy BIOS)
+  when: windows_manage_stig_detected_version != '2019'
   ansible.windows.win_powershell:
     script: |
       $Ansible.Changed = $false
@@ -288,6 +290,7 @@
   failed_when: false
 
 - name: STIG V-254284 | AUDIT | Check Secure Boot status
+  when: windows_manage_stig_detected_version != '2019'
   ansible.windows.win_powershell:
     script: |
       $Ansible.Changed = $false
@@ -344,6 +347,7 @@
     _uefi_id: "{{ (windows_manage_stig_detected_version == '2019') | ternary('V-205856', (windows_manage_stig_detected_version == '2022') | ternary('V-254283', 'V-278031')) }}"
     _secureboot_id: "{{ (windows_manage_stig_detected_version == '2019') | ternary('V-205857', (windows_manage_stig_detected_version == '2022') | ternary('V-254284', 'V-278032')) }}"
   when:
+    - windows_manage_stig_detected_version != '2019'
     - windows_manage_stig_only_rules | length == 0 or _uefi_id in windows_manage_stig_only_rules or _secureboot_id in windows_manage_stig_only_rules
 
 - name: STIG | VALIDATE | Set system validation facts for DISA STIG compliance

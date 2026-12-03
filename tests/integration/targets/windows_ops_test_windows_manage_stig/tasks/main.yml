@@ -1,44 +1,38 @@
 ---
-# =============================================================================
-# Windows STIG Role Integration Tests
-# =============================================================================
+- name: Gather Windows version facts for the test dispatcher
+  ansible.builtin.setup:
+  tags: always
 
-- name: Execute STIG integration tests
-  block:
-    - name: Initialize test history
-      ansible.builtin.set_fact:
-        stig_test_history: []
+- name: Run the focused Windows Server 2019 regression suite
+  ansible.builtin.include_tasks: 2019/main.yml
+  when: "'2019' in ansible_distribution or ansible_distribution_version is match('10\\.0\\.17763')"
 
-    - name: Run version detection test
-      ansible.builtin.include_tasks: version_detection.yml
+- name: Run existing tests for the other supported OS implementations
+  ansible.builtin.include_tasks: legacy.yml
+  when: "'2019' not in ansible_distribution and ansible_distribution_version is not match('10\\.0\\.17763')"
 
-    - name: Run full STIG execution test
-      ansible.builtin.include_tasks: full_execution.yml
+- name: Exercise synthetic error and applicability reports on Windows Server 2019
+  ansible.builtin.include_tasks:
+    file: 2019/report_fixture.yml
+    apply:
+      tags: stig_report_fixture
+  when: "'2019' in ansible_distribution or ansible_distribution_version is match('10\\.0\\.17763')"
+  tags: stig_report_fixture
 
-    - name: Run Advanced Features verification
-      ansible.builtin.include_tasks: advanced_features_verification.yml
+- name: Rerun focused Windows Server 2019 fixtures without repeating the full assessment
+  ansible.builtin.include_tasks:
+    file: 2019/focused.yml
+    apply:
+      tags: stig_2019_focused
+  when:
+    - "'2019' in ansible_distribution or ansible_distribution_version is match('10\\.0\\.17763')"
+    - "'stig_2019_focused' in ansible_run_tags"
+  tags: stig_2019_focused
 
-    - name: Run STIG rule filtering test
-      ansible.builtin.include_tasks: rule_filtering.yml
-
-    - name: Display final consolidated summary
-      ansible.builtin.include_tasks: final_summary.yml
-
-  always:
-    - name: Final cleanup - Remove version detection test directory
-      ansible.windows.win_file:
-        path: "{{ test_stig_output_dir }}_version"
-        state: absent
-      failed_when: false
-
-    - name: Final cleanup - Remove full execution test directory
-      ansible.windows.win_file:
-        path: "{{ test_stig_output_dir }}"
-        state: absent
-      failed_when: false
-
-    - name: Final cleanup - Remove filtering test directory
-      ansible.windows.win_file:
-        path: "{{ test_stig_filtered_output_dir }}"
-        state: absent
-      failed_when: false
+- name: Exercise native feature information without changing installed features
+  ansible.builtin.include_tasks:
+    file: 2019/feature_info.yml
+    apply:
+      tags: stig_feature_info
+  when: "'stig_feature_info' in ansible_run_tags"
+  tags: stig_feature_info
