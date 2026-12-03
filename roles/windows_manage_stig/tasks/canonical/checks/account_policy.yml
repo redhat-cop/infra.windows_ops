@@ -1,0 +1,58 @@
+---
+- name: STIG | CATALOG | Read effective account policy before remediation
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/canonical/read_policy.ps1"
+    parameters:
+      Area: SECURITYPOLICY
+      Section: "{{ windows_manage_stig_canonical_control.section }}"
+      Key: "{{ windows_manage_stig_canonical_control.key }}"
+  register: windows_manage_stig_canonical_policy_before
+  check_mode: false
+  changed_when: false
+
+- name: STIG | CATALOG | Assess source bounds before changing an account policy
+  ansible.builtin.include_tasks: canonical/checks/policy_compare.yml
+  vars:
+    windows_manage_stig_canonical_policy_read: "{{ windows_manage_stig_canonical_policy_before }}"
+
+- name: STIG | CATALOG | Remediate the selected account policy
+  community.windows.win_security_policy:
+    section: "{{ windows_manage_stig_canonical_control.section }}"
+    key: "{{ windows_manage_stig_canonical_control.key }}"
+    # Only LockoutDuration translates UI zero to the Windows INF sentinel.
+    value: "{{ -1 if windows_manage_stig_canonical_control.key == 'LockoutDuration' and windows_manage_stig_canonical_control.value | int == 0 else windows_manage_stig_canonical_control.value }}"
+  register: windows_manage_stig_canonical_policy_apply
+  when:
+    - not (windows_manage_stig_canonical_audit_only | bool)
+    - not (windows_manage_stig_canonical_policy_compliant | bool)
+
+- name: STIG | CATALOG | Read effective account policy after remediation
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/canonical/read_policy.ps1"
+    parameters:
+      Area: SECURITYPOLICY
+      Section: "{{ windows_manage_stig_canonical_control.section }}"
+      Key: "{{ windows_manage_stig_canonical_control.key }}"
+  register: windows_manage_stig_canonical_policy_after
+  check_mode: false
+  changed_when: false
+
+- name: STIG | CATALOG | Evaluate effective account policy after remediation
+  ansible.builtin.include_tasks: canonical/checks/policy_compare.yml
+  vars:
+    windows_manage_stig_canonical_policy_read: "{{ windows_manage_stig_canonical_policy_after }}"
+
+- name: STIG | CATALOG | Record independently read account policy against source bounds
+  ansible.builtin.set_fact:
+    windows_manage_stig_canonical_result:
+      status: "{{ 'PASS' if windows_manage_stig_canonical_policy_compliant | bool else 'FAIL' }}"
+      scored: true
+      current_value: "{{ windows_manage_stig_canonical_policy_after.result.value | default('Not configured') }}"
+      expected_value: "{{ windows_manage_stig_canonical_control.value | string }}"
+      changed: >-
+        {{ windows_manage_stig_canonical_policy_apply.changed | default(false) and (
+           windows_manage_stig_canonical_policy_before.result.exists != windows_manage_stig_canonical_policy_after.result.exists or
+           windows_manage_stig_canonical_policy_before.result.value != windows_manage_stig_canonical_policy_after.result.value) }}
+      manual_remediation: false
+      policy_scope: "{{ windows_manage_stig_canonical_policy_after.result.policy_scope }}"
+      remediation_notes: Effective security-policy readback; scope is explicit. LockoutDuration -1 is Windows INF representation of UI zero (administrator unlock).

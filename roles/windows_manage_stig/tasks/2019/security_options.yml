@@ -1,7 +1,7 @@
 ---
-- name: STIG 2019 | security_options | Assess selected canonical rules
-  ansible.builtin.include_tasks: 2019/rule.yml
-  loop: '{{ windows_manage_stig_2019_selected_rules | selectattr("category", "equalto", "security_options") | list }}'
+- name: STIG | CATALOG | security_options | Assess selected canonical rules
+  ansible.builtin.include_tasks: canonical/rule.yml
+  loop: '{{ windows_manage_stig_canonical_selected_rules | selectattr("category", "equalto", "security_options") | list }}'
   loop_control:
-    loop_var: windows_manage_stig_2019_control
-    label: '{{ windows_manage_stig_2019_control.stig_id }}'
+    loop_var: windows_manage_stig_canonical_control
+    label: '{{ windows_manage_stig_canonical_control.stig_id }}'
