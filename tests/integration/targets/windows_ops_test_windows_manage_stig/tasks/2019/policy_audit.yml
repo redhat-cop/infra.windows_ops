@@ -1,7 +1,7 @@
 ---
 - name: Snapshot the effective password-history policy
   ansible.windows.win_powershell:
-    path: "{{ _stig_2019_role_path }}/files/2019/read_policy.ps1"
+    path: "{{ _stig_2019_role_path }}/files/canonical/read_policy.ps1"
     parameters:
       Area: SECURITYPOLICY
       Section: System Access
@@ -29,7 +29,7 @@
 
     - name: Independently export actual password history
       ansible.windows.win_powershell:
-        path: "{{ _stig_2019_role_path }}/files/2019/read_policy.ps1"
+        path: "{{ _stig_2019_role_path }}/files/canonical/read_policy.ps1"
         parameters:
           Area: SECURITYPOLICY
           Section: System Access
@@ -42,6 +42,7 @@
           - _stig_2019_history_applied.result.value | int == 24
           - windows_manage_stig_results | map(attribute='stig_id') | list == ['V-205660']
           - windows_manage_stig_results[0].status == 'PASS'
+          - windows_manage_stig_results[0].changed
 
     - name: Repeat with the source default and verify no second policy change
       ansible.builtin.include_role:
@@ -69,7 +70,7 @@
 
     - name: Independently export restored password history
       ansible.windows.win_powershell:
-        path: "{{ _stig_2019_role_path }}/files/2019/read_policy.ps1"
+        path: "{{ _stig_2019_role_path }}/files/canonical/read_policy.ps1"
         parameters:
           Area: SECURITYPOLICY
           Section: System Access
@@ -89,8 +90,21 @@
   check_mode: true
   changed_when: false
 
+- name: Snapshot the audit override prerequisite before the owned fixture
+  ansible.windows.win_reg_stat:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
+    name: SCENoApplyLegacyAuditPolicy
+  register: _stig_2019_override_before
+
 - name: Exercise independently selected paired audit rules
   block:
+    - name: Enable the source prerequisite only for this owned fixture
+      ansible.windows.win_regedit:
+        path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
+        name: SCENoApplyLegacyAuditPolicy
+        type: dword
+        data: 1
+
     - name: Seed a failure-only Logon audit fixture
       ansible.windows.win_audit_policy_system:
         subcategory: Logon
@@ -120,6 +134,7 @@
           - _stig_2019_logon_applied.current_audit_policy.values() | list | first == 'success and failure'
           - windows_manage_stig_results | map(attribute='stig_id') | list == ['V-205634']
           - windows_manage_stig_results[0].status == 'PASS'
+          - windows_manage_stig_results[0].changed
 
     - name: Reconcile only the paired failure requirement
       ansible.builtin.include_role:
@@ -147,6 +162,15 @@
         _stig_2019_original_audit_types: "{{ (_stig_2019_logon_before.current_audit_policy.values() | list | first) | regex_findall('success|failure') }}"
       failed_when: false
 
+    - name: Restore the original audit override property
+      ansible.windows.win_regedit:
+        path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
+        name: SCENoApplyLegacyAuditPolicy
+        state: "{{ 'present' if _stig_2019_override_before.exists else 'absent' }}"
+        type: "{{ {'REG_DWORD': 'dword', 'REG_SZ': 'string', 'REG_QWORD': 'qword', 'REG_EXPAND_SZ': 'expandstring', 'REG_MULTI_SZ': 'multistring', 'REG_BINARY': 'binary', 'REG_NONE': 'none'}[_stig_2019_override_before.type] if _stig_2019_override_before.exists else omit }}"
+        data: "{{ _stig_2019_override_before.raw_value if _stig_2019_override_before.exists else omit }}"
+      failed_when: false
+
     - name: Independently read restored audit flags
       ansible.windows.win_audit_policy_system:
         subcategory: Logon
@@ -159,3 +183,16 @@
       ansible.builtin.assert:
         that:
           - _stig_2019_logon_restored.current_audit_policy == _stig_2019_logon_before.current_audit_policy
+
+    - name: Independently read the restored audit override property
+      ansible.windows.win_reg_stat:
+        path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
+        name: SCENoApplyLegacyAuditPolicy
+      register: _stig_2019_override_restored
+
+    - name: Assert audit override fixture restoration
+      ansible.builtin.assert:
+        that:
+          - _stig_2019_override_restored.exists == _stig_2019_override_before.exists
+          - not _stig_2019_override_before.exists or _stig_2019_override_restored.type == _stig_2019_override_before.type
+          - not _stig_2019_override_before.exists or _stig_2019_override_restored.raw_value == _stig_2019_override_before.raw_value

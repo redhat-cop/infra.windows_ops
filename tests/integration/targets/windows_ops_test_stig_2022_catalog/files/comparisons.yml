@@ -1,0 +1,378 @@
+---
+- name: Registry minimum accepts a larger permitted log capacity
+  kind: registry
+  setting:
+    type: dword
+    comparator: minimum
+    data: 32768
+    allow_absent: false
+  actual:
+    exists: true
+    type: REG_DWORD
+    value: 65536
+  compliant: true
+- name: Registry type mismatch cannot pass on numeric equality
+  kind: registry
+  setting:
+    type: dword
+    comparator: equal
+    data: 1
+    allow_absent: false
+  actual:
+    exists: true
+    type: REG_SZ
+    value: '1'
+  compliant: false
+- name: Missing required registry value is a failure
+  kind: registry
+  setting:
+    type: dword
+    comparator: equal
+    data: 0
+    allow_absent: false
+  actual:
+    exists: false
+  compliant: false
+- name: Source-permitted absent registry value passes
+  kind: registry
+  setting:
+    type: dword
+    comparator: equal
+    data: 0
+    allow_absent: true
+  actual:
+    exists: false
+  compliant: true
+- name: Maximum machine password age excludes zero
+  kind: registry
+  setting:
+    type: dword
+    comparator: maximum
+    data: 30
+    minimum: 1
+  actual:
+    exists: true
+    type: REG_DWORD
+    value: 0
+  compliant: false
+- name: Smart-card removal accepts the second permitted option
+  kind: registry
+  setting:
+    type: string
+    comparator: one_of
+    data: '1'
+    allowed:
+    - '1'
+    - '2'
+  actual:
+    exists: true
+    type: REG_SZ
+    value: '2'
+  compliant: true
+- name: Hardened UNC path needs both required protections
+  kind: registry
+  setting:
+    type: string
+    comparator: hardened_path
+    data: RequireMutualAuthentication=1,RequireIntegrity=1
+  actual:
+    exists: true
+    type: REG_SZ
+    value: RequireMutualAuthentication=1
+  compliant: false
+- name: Hardened UNC path permits whitespace and additional protection
+  kind: registry
+  setting:
+    type: string
+    comparator: hardened_path
+    data: RequireMutualAuthentication=1,RequireIntegrity=1
+  actual:
+    exists: true
+    type: REG_SZ
+    value: RequireIntegrity=1, RequireMutualAuthentication=1,RequirePrivacy=1
+  compliant: true
+- name: Abbreviated legal banner cannot pass
+  kind: registry
+  setting:
+    type: string
+    comparator: banner
+    data: Short
+    canonical_text: Full approved warning text
+  actual:
+    exists: true
+    type: REG_SZ
+    value: Short
+  compliant: false
+- name: Password maximum age excludes nonexpiring zero
+  kind: policy
+  setting:
+    comparator: maximum
+    value: 60
+    minimum: 1
+  actual:
+    exists: true
+    value: '0'
+  compliant: false
+- name: Password minimum accepts a stronger allowed value
+  kind: policy
+  setting:
+    comparator: minimum
+    value: 14
+  actual:
+    exists: true
+    value: '20'
+  compliant: true
+- name: Indefinite account lockout is source-permitted
+  kind: policy
+  setting:
+    comparator: minimum_or_zero
+    value: 15
+  actual:
+    exists: true
+    value: '0'
+  compliant: true
+- name: A failed or missing account-policy read is not a pass
+  kind: policy
+  setting:
+    comparator: equal
+    value: 0
+  actual:
+    exists: false
+  compliant: false
+- name: Member network right excludes Enterprise Domain Controllers
+  kind: rights
+  setting:
+    comparator: allowed
+  expected_sids:
+  - S-1-5-32-544
+  - S-1-5-11
+  actual:
+  - S-1-5-32-544
+  - S-1-5-11
+  - S-1-5-9
+  compliant: false
+- name: A more restrictive allowed allow-right subset passes
+  kind: rights
+  setting:
+    comparator: allowed
+  expected_sids:
+  - S-1-5-32-544
+  - S-1-5-11
+  actual:
+  - S-1-5-32-544
+  compliant: true
+- name: Required deny-right permits additional denied principals
+  kind: rights
+  setting:
+    comparator: required
+  expected_sids:
+  - S-1-5-32-546
+  actual:
+  - S-1-5-32-546
+  - S-1-5-113
+  compliant: true
+- name: Local account is a permitted alternative to local administrator account
+  kind: rights
+  setting:
+    comparator: required
+    local_account_alternatives:
+    - S-1-5-113
+    - S-1-5-114
+  expected_sids:
+  - S-1-5-32-546
+  - S-1-5-114
+  actual:
+  - S-1-5-32-546
+  - S-1-5-113
+  compliant: true
+- name: Empty exact user right rejects any assigned group
+  kind: rights
+  setting:
+    comparator: exact
+  expected_sids: []
+  actual:
+  - S-1-5-32-546
+  compliant: false
+- name: Malformed cached-logon count cannot become numeric zero
+  kind: registry
+  setting:
+    type: string
+    comparator: maximum
+    data: '4'
+    minimum: 0
+  actual:
+    exists: true
+    type: REG_SZ
+    value: invalid
+  compliant: false
+- name: Malformed security-policy value cannot pass a zero-valued control
+  kind: policy
+  setting:
+    comparator: equal
+    value: 0
+  actual:
+    exists: true
+    value: invalid
+  compliant: false
+- name: Numeric zero is preserved for indefinite account lockout
+  kind: policy
+  setting:
+    comparator: minimum_or_zero
+    value: 15
+  actual:
+    exists: true
+    value: 0
+  compliant: true
+- name: An indefinite-lockout target does not accept an invalid short duration
+  kind: policy
+  setting:
+    comparator: minimum_or_zero
+    value: 0
+  actual:
+    exists: true
+    value: '5'
+  compliant: false
+- name: 2022 source permits a 180-day maximum age
+  kind: policy
+  setting:
+    comparator: maximum
+    value: 180
+    minimum: 1
+  actual:
+    exists: true
+    value: '180'
+  compliant: true
+- name: 2022 rejects 181-day maximum age
+  kind: policy
+  setting:
+    comparator: maximum
+    value: 180
+    minimum: 1
+  actual:
+    exists: true
+    value: '181'
+  compliant: false
+- name: 2022 rejects nonexpiring zero age
+  kind: policy
+  setting:
+    comparator: maximum
+    value: 180
+    minimum: 1
+  actual:
+    exists: true
+    value: '0'
+  compliant: false
+- name: 2022 telemetry value 0 follows V2R11
+  kind: registry
+  setting:
+    type: dword
+    comparator: one_of
+    allowed:
+    - 1
+    - 3
+    data: 1
+  actual:
+    exists: true
+    type: REG_DWORD
+    value: 0
+  compliant: false
+- name: 2022 telemetry value 1 follows V2R11
+  kind: registry
+  setting:
+    type: dword
+    comparator: one_of
+    allowed:
+    - 1
+    - 3
+    data: 1
+  actual:
+    exists: true
+    type: REG_DWORD
+    value: 1
+  compliant: true
+- name: 2022 telemetry value 2 follows V2R11
+  kind: registry
+  setting:
+    type: dword
+    comparator: one_of
+    allowed:
+    - 1
+    - 3
+    data: 1
+  actual:
+    exists: true
+    type: REG_DWORD
+    value: 2
+  compliant: false
+- name: 2022 telemetry value 3 follows V2R11
+  kind: registry
+  setting:
+    type: dword
+    comparator: one_of
+    allowed:
+    - 1
+    - 3
+    data: 1
+  actual:
+    exists: true
+    type: REG_DWORD
+    value: 3
+  compliant: true
+- name: Malformed DWORD evidence cannot coerce to allowed zero
+  kind: registry
+  setting:
+    type: dword
+    comparator: one_of
+    allowed:
+    - 0
+    - 1
+    data: 0
+  actual:
+    exists: true
+    type: REG_DWORD
+    value: invalid
+  compliant: false
+- name: Native indefinite lockout satisfies the source alternative
+  kind: policy
+  setting:
+    key: LockoutDuration
+    comparator: minimum_or_zero
+    value: 15
+    minimum: 1
+  actual:
+    exists: true
+    value: -1
+  compliant: true
+- name: Native indefinite lockout satisfies requested UI zero
+  kind: policy
+  setting:
+    key: LockoutDuration
+    comparator: minimum_or_zero
+    value: 0
+    minimum: 1
+  actual:
+    exists: true
+    value: -1
+  compliant: true
+- name: Other negative lockout sentinels cannot pass
+  kind: policy
+  setting:
+    key: LockoutDuration
+    comparator: minimum_or_zero
+    value: 15
+    minimum: 1
+  actual:
+    exists: true
+    value: -2
+  compliant: false
+- name: A negative maximum password age is not indefinite lockout
+  kind: policy
+  setting:
+    key: MaximumPasswordAge
+    comparator: maximum
+    value: 180
+    minimum: 1
+  actual:
+    exists: true
+    value: -1
+  compliant: false

@@ -2,7 +2,7 @@
 - name: Load source metadata for the synthetic reporting fixture
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_stig
-    tasks_from: 2019/prepare.yml
+    tasks_from: canonical/prepare.yml
     vars_from: stig_2019_v3r9.yml
     public: true
   vars:
@@ -56,7 +56,7 @@
     - name: Calculate real metrics for the synthetic outcomes
       ansible.builtin.include_role:
         name: infra.windows_ops.windows_manage_stig
-        tasks_from: 2019/metrics.yml
+        tasks_from: canonical/metrics.yml
 
     - name: Write actual JSON and HTML reports in normal audit-only mode
       ansible.builtin.include_role:

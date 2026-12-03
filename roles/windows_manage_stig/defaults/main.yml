@@ -10,7 +10,7 @@
 
 # DISA STIG Benchmark Information
 windows_manage_stig_benchmark_name: Microsoft Windows Server 2022 Security Technical Implementation Guide
-windows_manage_stig_benchmark_version: V2R7
+windows_manage_stig_benchmark_version: V2R11
 windows_manage_stig_profile: STIG
 windows_manage_stig_classification: UNCLASSIFIED
 
@@ -23,13 +23,13 @@ windows_manage_stig_supported_versions:
 # Benchmark version mapping (auto-loaded based on detected OS)
 windows_manage_stig_benchmark_versions:
   "2019": "V3R9"
-  "2022": "V2R7"
+  "2022": "V2R11"
   "2025": "V1R0-1"
 
 # Expected rule counts by version (for validation)
 windows_manage_stig_expected_rule_counts:
   "2019": 282
-  "2022": 283
+  "2022": 277
   "2025": 281
 
 # Version-specific feature flags (overridden by var files)
@@ -74,6 +74,7 @@ windows_manage_stig_2019_allow_disruptive: false
 windows_manage_stig_2019_sharepoint_host: false
 windows_manage_stig_2019_sharepoint_evidence: ""
 windows_manage_stig_2019_manual_evidence: {}
+windows_manage_stig_2019_manual_review_rules: []
 # Supply measured one-week capacity. Zero requests manual review, not a guessed size.
 windows_manage_stig_2019_security_log_size_kb: 0
 windows_manage_stig_2019_security_log_sizing_evidence: ""
@@ -81,58 +82,74 @@ windows_manage_stig_2019_direct_audit_forwarding: false
 windows_manage_stig_2019_forwarding_evidence: ""
 windows_manage_stig_2019_ftp_required: false
 windows_manage_stig_2019_ftp_approval: ""
-windows_manage_stig_2019_legal_notice_text: "{{ windows_manage_stig_legal_notice_text | default(windows_manage_stig_2019_legal_notice_default) }}"
+windows_manage_stig_2019_legal_notice_text: "{{ windows_manage_stig_legal_notice_text | default(windows_manage_stig_canonical_legal_notice_default) }}"
 windows_manage_stig_2019_legal_notice_caption: "{{ windows_manage_stig_legal_notice_caption | default('DoD Notice and Consent Banner') }}"
+
+# Windows Server 2022 V2R11 execution and documented exception inputs.
+windows_manage_stig_2022_audit_only: false
+windows_manage_stig_2022_allow_disruptive: false
+windows_manage_stig_2022_sharepoint_host: false
+windows_manage_stig_2022_sharepoint_evidence: ""
+windows_manage_stig_2022_manual_evidence: {}
+windows_manage_stig_2022_manual_review_rules: []
+# Supply measured one-week capacity. Zero requests manual review, not a guessed size.
+windows_manage_stig_2022_security_log_size_kb: 0
+windows_manage_stig_2022_security_log_sizing_evidence: ""
+windows_manage_stig_2022_direct_audit_forwarding: false
+windows_manage_stig_2022_forwarding_evidence: ""
+windows_manage_stig_2022_ftp_required: false
+windows_manage_stig_2022_ftp_approval: ""
+windows_manage_stig_2022_legal_notice_text: "{{ windows_manage_stig_legal_notice_text | default(windows_manage_stig_canonical_legal_notice_default) }}"
 
 # =============================================================================
 # COMPLIANCE REPORTING CONFIGURATION
 # =============================================================================
 
 # Report generation settings
-windows_manage_stig_report_format: json # json, html, yaml, all
+windows_manage_stig_report_format: json # Compatibility input; current writer emits JSON and HTML.
 windows_manage_stig_report_output_dir: C:\temp\stig_compliance_report
 
 # =============================================================================
-# STIG V-254238 through V-254244 - PASSWORD POLICY CONFIGURATION
+# CANONICAL PASSWORD POLICY INPUTS (WN19/WN22-AC-000040 through AC-000090)
 # =============================================================================
 
-# STIG V-254238 - Password history (24+ passwords required)
+# AC-000040 - Password history (Windows local policy supports 24)
 # Recommendation: Enforce 24 or more passwords remembered
 windows_manage_stig_password_history_size: 24
 
-# STIG V-254239 - Maximum password age (60 days maximum)
-# Recommendation: 60 days or less for government systems
-windows_manage_stig_maximum_password_age: 60
+# AC-000050 - Maximum age: 60 days for 2019, 180 days for 2022 V2R11
+# An explicit stricter value remains supported within the loaded source limits.
+windows_manage_stig_maximum_password_age: "{{ windows_manage_stig_version_defaults.maximum_password_age | default(60) }}"
 
-# STIG V-254240 - Minimum password age (1+ days required)
+# AC-000060 - Minimum password age (one or more days)
 # Recommendation: 1 day minimum to prevent rapid password cycling
 windows_manage_stig_minimum_password_age: 1
 
-# STIG V-254241 - Minimum password length (14+ characters required)
+# AC-000070 - Minimum password length (14 or more characters)
 # Recommendation: 14 characters minimum for government systems
 windows_manage_stig_minimum_password_length: 14
 
-# STIG V-254242 - Password complexity (must be enabled)
+# AC-000080 - Password complexity (source exception requires manual review)
 # Requirement: Password must meet complexity requirements
 windows_manage_stig_password_complexity_enabled: true
 
-# STIG V-254243 - Reversible encryption (must be disabled)
+# AC-000090 - Reversible encryption must be disabled
 # Requirement: Store passwords using reversible encryption disabled
 windows_manage_stig_password_reversible_encryption: false
 
 # =============================================================================
-# STIG V-254244 through V-254246 - ACCOUNT LOCKOUT POLICY
+# CANONICAL ACCOUNT LOCKOUT INPUTS (WN19/WN22-AC-000010 through AC-000030)
 # =============================================================================
 
-# STIG V-254244 - Account lockout duration (15+ minutes required)
+# AC-000010 - Lockout duration (15+ minutes or administrator unlock)
 # Recommendation: 15 minutes or indefinite lockout
 windows_manage_stig_account_lockout_duration: 15
 
-# STIG V-254245 - Account lockout threshold (3 or fewer attempts)
+# AC-000020 - Lockout threshold (one to three attempts)
 # Requirement: 3 or fewer invalid logon attempts
 windows_manage_stig_account_lockout_threshold: 3
 
-# STIG V-254246 - Reset lockout counter (15+ minutes required)
+# AC-000030 - Reset lockout counter (15+ minutes)
 # Requirement: 15 minutes or more to reset counter
 windows_manage_stig_reset_account_lockout_counter: 15
 

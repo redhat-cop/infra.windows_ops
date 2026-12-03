@@ -79,7 +79,7 @@
 
       Supported versions with implemented controls:
       - Windows Server 2019 (DISA STIG V3R9, sunset baseline)
-      - Windows Server 2022 (DISA STIG V2R7)
+      - Windows Server 2022 (DISA STIG V2R11)
 
       Detected version: {{ windows_manage_stig_detected_version }}
       Product name: {{ windows_manage_stig_system_info.ProductName }}
@@ -270,7 +270,7 @@
 # =============================================================================
 
 - name: STIG V-254283 | AUDIT | Check UEFI firmware mode (not Legacy BIOS)
-  when: windows_manage_stig_detected_version != '2019'
+  when: windows_manage_stig_detected_version not in ['2019', '2022']
   ansible.windows.win_powershell:
     script: |
       $Ansible.Changed = $false
@@ -290,7 +290,7 @@
   failed_when: false
 
 - name: STIG V-254284 | AUDIT | Check Secure Boot status
-  when: windows_manage_stig_detected_version != '2019'
+  when: windows_manage_stig_detected_version not in ['2019', '2022']
   ansible.windows.win_powershell:
     script: |
       $Ansible.Changed = $false
@@ -315,7 +315,7 @@
     windows_manage_stig_results: >-
       {{ windows_manage_stig_results | default([]) + [
         {
-          'stig_id': (windows_manage_stig_detected_version == '2019') | ternary('V-205856', (windows_manage_stig_detected_version == '2022') | ternary('V-254283', 'V-278031')),
+          'stig_id': (windows_manage_stig_detected_version in ['2019', '2022']) | ternary('V-205856', (windows_manage_stig_detected_version == '2022') | ternary('V-254283', 'V-278031')),
           'title': 'UEFI firmware mode (not Legacy BIOS)',
           'rule_section': 'System Validation',
           'severity': 'CAT II',
@@ -329,7 +329,7 @@
           'check_mode': ansible_check_mode
         },
         {
-          'stig_id': (windows_manage_stig_detected_version == '2019') | ternary('V-205857', (windows_manage_stig_detected_version == '2022') | ternary('V-254284', 'V-278032')),
+          'stig_id': (windows_manage_stig_detected_version in ['2019', '2022']) | ternary('V-205857', (windows_manage_stig_detected_version == '2022') | ternary('V-254284', 'V-278032')),
           'title': 'Secure Boot enabled',
           'rule_section': 'System Validation',
           'severity': 'CAT II',
@@ -344,10 +344,10 @@
         }
       ] }}
   vars:
-    _uefi_id: "{{ (windows_manage_stig_detected_version == '2019') | ternary('V-205856', (windows_manage_stig_detected_version == '2022') | ternary('V-254283', 'V-278031')) }}"
-    _secureboot_id: "{{ (windows_manage_stig_detected_version == '2019') | ternary('V-205857', (windows_manage_stig_detected_version == '2022') | ternary('V-254284', 'V-278032')) }}"
+    _uefi_id: "{{ (windows_manage_stig_detected_version in ['2019', '2022']) | ternary('V-205856', (windows_manage_stig_detected_version == '2022') | ternary('V-254283', 'V-278031')) }}"
+    _secureboot_id: "{{ (windows_manage_stig_detected_version in ['2019', '2022']) | ternary('V-205857', (windows_manage_stig_detected_version == '2022') | ternary('V-254284', 'V-278032')) }}"
   when:
-    - windows_manage_stig_detected_version != '2019'
+    - windows_manage_stig_detected_version not in ['2019', '2022']
     - windows_manage_stig_only_rules | length == 0 or _uefi_id in windows_manage_stig_only_rules or _secureboot_id in windows_manage_stig_only_rules
 
 - name: STIG | VALIDATE | Set system validation facts for DISA STIG compliance
@@ -366,6 +366,13 @@
       uefi_mode: "{{ windows_manage_stig_uefi_check.output.mode | default('Unknown') }}"
       secure_boot: "{{ windows_manage_stig_secureboot_check.output.enabled | default(false) }}"
       validation_timestamp: "{{ ansible_date_time.iso8601 }}"
+
+- name: STIG | VALIDATE | Keep unassessed prerequisite firmware state unknown
+  ansible.builtin.set_fact:
+    windows_manage_stig_validation_summary: >-
+      {{ windows_manage_stig_validation_summary | combine({
+         'secure_boot': none, 'uefi_mode': 'Not assessed in prerequisite checks'}) }}
+  when: windows_manage_stig_detected_version in ['2019', '2022']
 
 - name: STIG | VALIDATE | Display system readiness summary for DISA STIG
   ansible.builtin.debug:

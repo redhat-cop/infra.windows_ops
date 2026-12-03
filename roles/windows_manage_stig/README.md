@@ -13,8 +13,8 @@ Requirements
 
 **Supported STIG Versions:**
 * Windows Server 2019: V3R9 (282 source rules; DISA sunset publication)
-* Windows Server 2022: V2R7 (283 controls)
-* Windows Server 2025: V1R1 (295 controls)
+* Windows Server 2022: V2R11 (277 canonical source rules)
+* Windows Server 2025: legacy implementation; latest-source qualification remains pending
 
 Role Variables
 --------------
@@ -22,14 +22,14 @@ Role Variables
 ### Execution Controls
 
 * **windows_manage_stig_generate_report**: Enable/disable compliance report generation. Default: **true**
-* **windows_manage_stig_report_format**: Report output format. Valid values: **json**, **html**, **yaml**. Default: **json**
-* **windows_manage_stig_report_path**: Directory path for report output. Default: **C:\temp\stig_compliance_report.json**
+* Reports for the canonical 2019/2022 workflows are written as JSON and HTML when reporting is enabled.
+* **windows_manage_stig_report_output_dir**: Report directory. Default: **C:\temp\stig_compliance_report**
 * **windows_manage_stig_fail_on_non_compliance**: Fail playbook if compliance threshold not met. Default: **false**
 * **windows_manage_stig_compliance_threshold**: Minimum compliance percentage required. Default: **95**
 
 ### Benchmark Configuration
 
-* **windows_manage_stig_benchmark_version**: DISA STIG version. Default: **V2R7**
+* **windows_manage_stig_benchmark_version**: DISA STIG version. Default: **V2R11** for Windows Server 2022; automatically loaded by OS
 * **windows_manage_stig_profile**: STIG compliance profile. Default: **STIG**
 * **windows_manage_stig_skip_rules**: List of STIG rule IDs to skip (e.g., ["V-254238", "V-254292"]). Default: **[]**
 * **windows_manage_stig_only_rules**: List of specific STIG rule IDs to run (empty = run all). Default: **[]**
@@ -37,10 +37,10 @@ Role Variables
 ### Policy Controls (STIG Defaults)
 
 * **windows_manage_stig_password_history_size**: Enforce password history. Default: **24**
-* **windows_manage_stig_maximum_password_age**: Maximum password age in days. Default: **60**
+* **windows_manage_stig_maximum_password_age**: Maximum password age in days. Default: **180 for 2022 V2R11; 60 for 2019**
 * **windows_manage_stig_minimum_password_age**: Minimum password age in days. Default: **1**
 * **windows_manage_stig_minimum_password_length**: Minimum password length. Default: **14**
-* **windows_manage_stig_password_complexity**: Require complex passwords. Default: **true**
+* **windows_manage_stig_password_complexity_enabled**: Require complex passwords. Default: **true**
 * **windows_manage_stig_account_lockout_threshold**: Failed login attempts before lockout. Default: **3**
 * **windows_manage_stig_account_lockout_duration**: Account lockout duration in minutes. Default: **15**
 
@@ -54,6 +54,68 @@ Role Variables
   - registry_settings (Registry-based controls)
   - system_services (Windows service hardening)
   - manual_controls (Source instructions and unresolved manual evidence)
+
+### Windows Server 2022 V2R11
+
+The 2022 workflow uses its own complete 277-rule DISA V2R11 catalog and the
+shared canonical execution helpers. Every finding retains the exact 2022
+rule revision, severity, CCI, check/fix text and references, benchmark and source
+hash. Source inventory counts are separate from applicable or automated coverage.
+
+Previous 2022 releases assigned some IDs to unrelated settings and emitted
+custom/suffixed IDs. Review existing selectors against V2R11 canonical V-IDs.
+Unknown and noncanonical selections fail validation; no sequence-based aliases
+are applied. The old custom DoH/SMB-QUIC/TLS/LAPS extra-hardening path is outside
+the official 2022 workflow. Edition/build-dependent capability flags are null
+until independently qualified; they do not establish compliance outcomes.
+
+Account lockout duration `0` requests administrator unlock. Windows security
+templates store that value as `-1` ([MS-GPSB](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpsb/2cd39c97-97cd-4859-a7b4-1229dad5f53d));
+the role translates the requested value and recognizes existing indefinite
+lockout without repeated changes.
+
+V2R11 permits a maximum password age of 180 days. The default is 180 on 2022;
+explicit stricter overrides remain supported. The telemetry rule permits DWORD
+values 1 or 3. The old separate banner-caption requirement is absent; the
+source-prescribed full banner body remains required.
+
+The 2022 options mirror the versioned 2019 controls below:
+
+| Purpose | Windows Server 2022 options |
+| --- | --- |
+| Read-only assessment | `windows_manage_stig_2022_audit_only: true` |
+| Potential disruption | `windows_manage_stig_2022_allow_disruptive: false` by default |
+| Measured one-week retention | `windows_manage_stig_2022_security_log_size_kb` and `windows_manage_stig_2022_security_log_sizing_evidence`; zero retains MANUAL |
+| Direct audit-server forwarding | `windows_manage_stig_2022_direct_audit_forwarding` and `windows_manage_stig_2022_forwarding_evidence` |
+| Documented FTP requirement | `windows_manage_stig_2022_ftp_required` and `windows_manage_stig_2022_ftp_approval` |
+| SharePoint applicability | `windows_manage_stig_2022_sharepoint_host` and `windows_manage_stig_2022_sharepoint_evidence` |
+| Approved full banner | `windows_manage_stig_2022_legal_notice_text` |
+| Evidence and explicit manual review | `windows_manage_stig_2022_manual_evidence` and `windows_manage_stig_2022_manual_review_rules` |
+
+Explicit manual-review IDs require nonempty evidence and retain MANUAL rather
+than automatically passing or changing settings. Use this for organizational,
+application-account, Exchange/Credential Guard or external password-filter
+exceptions requiring independent review. A disabled password-complexity input
+is accepted only when its canonical rule is explicitly retained for manual
+review with evidence. DC-specific automation remains outside scope; DC source
+rules are NOT_APPLICABLE on member/standalone systems and MANUAL on DCs.
+
+```yaml
+- name: Assess Windows Server 2022 without security changes
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+  vars:
+    windows_manage_stig_2022_audit_only: true
+```
+
+Run both controller targets with `ansible-test integration
+windows_ops_test_stig_2019_catalog windows_ops_test_stig_2022_catalog --docker
+default`. The Windows target dispatches by actual OS. Use an absolute inventory
+path and `--tags stig_2022_focused` for focused 2022 apply/read-back/idempotence
+and restoration checks, or `--tags stig_report_fixture` for unresolved-report
+fixtures. Without tags, the 2022 branch runs the full source audit/report/safety
+and focused mutation scenarios. These tests do not replace qualification of
+other applicable rule variants, domain/Core, exceptions or disruptive behavior.
 
 ### Windows Server 2019 V3R9
 
@@ -163,85 +225,51 @@ on the available Windows Server fixture; they do not qualify its whole benchmark
 * **windows_manage_stig_classification**: Security classification level. Default: **Unclassified**
 * **windows_manage_stig_organization**: Organization name for audit trails. Default: **Organization Name**
 
-### Version-Specific Features
+### Platform capabilities and legacy hardening
 
-The role automatically detects the Windows Server version and applies appropriate controls. Version-specific variables:
+The canonical 2019/2022 paths execute source-mapped controls. They do not infer
+STIG conformance from optional platform capability flags or run unrelated
+version-feature hardening. Existing 2019 public options remain supported.
+The 2025 implementation retains its legacy behavior pending a separate update.
 
-**Windows Server 2019:**
-* **windows_manage_stig_laps_msi_path**: Path to LAPS MSI installer. Default: **C:\\temp\\LAPS.x64.msi**
+The focused Windows target includes indefinite-lockout check-mode, native
+read-back, idempotence and restoration cases. Run only that fixture with
+`--tags stig_2022_lockout` when using the documented Windows integration command.
 
-**Windows Server 2022+:**
-* **windows_manage_stig_dns_over_https_enabled**: Enable DNS-over-HTTPS. Default: **true**
-* **windows_manage_stig_dns_over_https_mode**: DoH mode (2=automatic, 3=enforce). Default: **2**
-* **windows_manage_stig_smb_over_quic_required**: Enable SMB over QUIC (edge scenarios). Default: **false**
+Rule selection
+--------------
 
-**Windows Server 2025:**
-* **windows_manage_stig_hotpatching_enabled**: Enable hotpatching (requires Azure Arc). Default: **true**
-* **windows_manage_stig_credential_guard_enabled**: Enable Next-Gen Credential Guard. Default: **true**
+For Windows Server 2019 and 2022, select canonical V-IDs with
+`windows_manage_stig_only_rules`, exclude them with
+`windows_manage_stig_skip_rules`, and restrict categories with
+`windows_manage_stig_categories`. Skip takes precedence. An empty `only_rules`
+list retains the role's run-all default; callers implementing selected
+remediation must reject an unintended empty selection before invoking the role.
 
-**Note:** The role automatically selects the correct implementation method based on detected OS version. No manual configuration required for version-specific features.
+Supported categories are `account_policies`, `audit_policies`, `user_rights`,
+`security_options`, `registry_settings`, `system_services` and `manual_controls`.
+Use these variables for canonical selection. Rule-ID, severity and execution
+mode tags are not implemented selectors for these workflows. AAP `job_tags`
+integration must translate and validate the requested selection at the caller
+boundary and qualify the complete assess/remediate/verify workflow.
 
-Tags
-----
+Select only password history on Windows Server 2022:
 
-Windows Server 2019 selection uses the `only_rules`, `skip_rules` and category
-variables documented above. AAP `job_tags` integration must translate and
-validate its rule selection at the caller boundary and qualify the full
-assess/remediate/verify path. The historical tag examples below require
-qualification against the selected OS implementation.
-
-### Category Tags
-
-* **account_policies**: Password and account lockout policies
-* **audit_policies**: Audit policy configuration
-* **user_rights_assignment**: User rights and privilege assignment
-* **security_options**: Security policy settings
-* **registry_settings**: Registry-based security controls
-* **system_services**: Windows service configuration
-
-### Execution Control Tags
-
-* **setup**: Variable and configuration initialization
-* **audit**: Audit-only tasks (no changes)
-* **hardened**: Apply hardening changes
-* **compliance**: Compliance validation tasks
-
-### STIG Rule ID Tags
-
-Individual STIG controls can be targeted using tags like **stig_V-254238**, **stig_V-254292**, etc.
-
-### Severity Tags
-
-* **cat_i**: CAT I (High severity) controls
-* **cat_ii**: CAT II (Medium severity) controls
-* **cat_iii**: CAT III (Low severity) controls
-
-### Example Tag Usage
-
-Run only account policies:
 ```bash
-ansible-playbook playbook.yml --tags account_policies
+ansible-playbook playbook.yml -e '{"windows_manage_stig_only_rules":["V-254288"]}'
 ```
 
-Run only CAT I (high severity) controls:
-```bash
-ansible-playbook playbook.yml --tags cat_i
-```
+Select only account-policy controls:
 
-Skip registry settings:
 ```bash
-ansible-playbook playbook.yml --skip-tags registry_settings
-```
-
-Run specific STIG control:
-```bash
-ansible-playbook playbook.yml --tags stig_V-254238
+ansible-playbook playbook.yml -e '{"windows_manage_stig_categories":["account_policies"]}'
 ```
 
 Dependencies
 ------------
 
-- NA
+The role uses `ansible.windows` and `community.windows`; install the collection
+dependencies declared in `galaxy.yml`. No other role is an implicit dependency.
 
 Example Playbook
 ----------------
@@ -264,6 +292,7 @@ Example Playbook
 
 ```yaml
 - hosts: windows_servers
+  check_mode: true
   tasks:
     - name: Validate STIG compliance
       ansible.builtin.include_role:
@@ -273,19 +302,18 @@ Example Playbook
         windows_manage_stig_report_format: "json"
         windows_manage_stig_fail_on_non_compliance: true
         windows_manage_stig_compliance_threshold: 95
-      check_mode: true
 ```
 
-### High Severity Controls Only
+### Category Selection
 
 ```yaml
 - hosts: windows_servers
   tasks:
-    - name: Apply CAT I controls
+    - name: Apply selected registry controls
       ansible.builtin.include_role:
         name: infra.windows_ops.windows_manage_stig
-      tags:
-        - cat_i
+      vars:
+        windows_manage_stig_categories: [registry_settings]
 ```
 
 ### Selective Control Application
@@ -298,9 +326,9 @@ Example Playbook
         name: infra.windows_ops.windows_manage_stig
       vars:
         windows_manage_stig_only_rules:
-          - "V-254238"
-          - "V-254239"
-          - "V-254240"
+          - "V-254288"  # Password history
+          - "V-254289"  # Maximum password age
+          - "V-254290"  # Minimum password age
 ```
 
 ### Windows Server 2025 with Advanced Features

@@ -1,0 +1,252 @@
+---
+- name: Snapshot the effective password-history policy
+  ansible.windows.win_powershell:
+    path: "{{ _stig_2022_role_path }}/files/canonical/read_policy.ps1"
+    parameters:
+      Area: SECURITYPOLICY
+      Section: System Access
+      Key: PasswordHistorySize
+  register: _stig_2022_history_before
+
+- name: Exercise the supported account-policy parameter and idempotence
+  block:
+    - name: Seed the noncompliant password-history fixture
+      community.windows.win_security_policy:
+        section: System Access
+        key: PasswordHistorySize
+        value: 0
+
+    - name: Remediate only password history with its supported parameter value
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+      vars:
+        windows_manage_stig_only_rules: [V-254288]
+        windows_manage_stig_skip_rules: []
+        windows_manage_stig_categories: [account_policies]
+        windows_manage_stig_password_history_size: 24
+        windows_manage_stig_generate_report: false
+        windows_manage_stig_2022_audit_only: false
+
+    - name: Independently export actual password history
+      ansible.windows.win_powershell:
+        path: "{{ _stig_2022_role_path }}/files/canonical/read_policy.ps1"
+        parameters:
+          Area: SECURITYPOLICY
+          Section: System Access
+          Key: PasswordHistorySize
+      register: _stig_2022_history_applied
+
+    - name: Assert exact selected account-policy override and result identity
+      ansible.builtin.assert:
+        that:
+          - _stig_2022_history_applied.result.value | int == 24
+          - windows_manage_stig_results | map(attribute='stig_id') | list == ['V-254288']
+          - windows_manage_stig_results[0].status == 'PASS'
+          - windows_manage_stig_results[0].changed
+
+    - name: Repeat with the source default and verify no second policy change
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+      vars:
+        windows_manage_stig_only_rules: [V-254288]
+        windows_manage_stig_skip_rules: []
+        windows_manage_stig_categories: [account_policies]
+        windows_manage_stig_generate_report: false
+        windows_manage_stig_2022_audit_only: false
+
+    - name: Assert no second account-policy change
+      ansible.builtin.assert:
+        that:
+          - not windows_manage_stig_results[0].changed
+          - windows_manage_stig_results[0].status == 'PASS'
+
+  always:
+    - name: Restore original password-history policy
+      community.windows.win_security_policy:
+        section: System Access
+        key: PasswordHistorySize
+        value: "{{ _stig_2022_history_before.result.value }}"
+      failed_when: false
+
+    - name: Independently export restored password history
+      ansible.windows.win_powershell:
+        path: "{{ _stig_2022_role_path }}/files/canonical/read_policy.ps1"
+        parameters:
+          Area: SECURITYPOLICY
+          Section: System Access
+          Key: PasswordHistorySize
+      register: _stig_2022_history_restored
+
+    - name: Assert original password history is restored
+      ansible.builtin.assert:
+        that:
+          - _stig_2022_history_restored.result.value == _stig_2022_history_before.result.value
+
+- name: Snapshot the effective Logon audit flags
+  ansible.windows.win_audit_policy_system:
+    subcategory: Logon
+    audit_type: [success]
+  register: _stig_2022_logon_before
+  check_mode: true
+  changed_when: false
+
+- name: Snapshot the audit override prerequisite before the owned fixture
+  ansible.windows.win_reg_stat:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
+    name: SCENoApplyLegacyAuditPolicy
+  register: _stig_2022_override_before
+
+- name: Exercise independently selected paired audit rules
+  block:
+    - name: Seed disabled detailed-policy override for the negative assessment fixture
+      ansible.windows.win_regedit:
+        path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
+        name: SCENoApplyLegacyAuditPolicy
+        type: dword
+        data: 0
+
+    - name: Seed both Logon flags while their policy prerequisite is disabled
+      ansible.windows.win_audit_policy_system:
+        subcategory: Logon
+        audit_type: [success, failure]
+
+    - name: Audit only the selected success rule without changing its prerequisite
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+      vars:
+        windows_manage_stig_only_rules: [V-254312]
+        windows_manage_stig_skip_rules: []
+        windows_manage_stig_categories: [audit_policies]
+        windows_manage_stig_generate_report: false
+        windows_manage_stig_2022_audit_only: true
+
+    - name: Independently verify the unselected prerequisite was not changed
+      ansible.windows.win_reg_stat:
+        path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
+        name: SCENoApplyLegacyAuditPolicy
+      register: _stig_2022_override_after_negative
+
+    - name: Assert audit flags alone cannot establish source compliance
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig_results[0].status == 'FAIL'
+          - not windows_manage_stig_results[0].changed
+          - not windows_manage_stig_results[0].audit_override_evidence.compliant
+          - _stig_2022_override_after_negative.value == 0
+
+    - name: Remediate the selected prerequisite before its dependent audit rule
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+      vars:
+        windows_manage_stig_only_rules: [V-254449, V-254312]
+        windows_manage_stig_skip_rules: []
+        windows_manage_stig_categories: [security_options, audit_policies]
+        windows_manage_stig_generate_report: false
+        windows_manage_stig_2022_audit_only: false
+
+    - name: Independently read the explicitly selected prerequisite after apply
+      ansible.windows.win_reg_stat:
+        path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
+        name: SCENoApplyLegacyAuditPolicy
+      register: _stig_2022_override_selected
+
+    - name: Assert selected dependency ordering and independently verified changes
+      ansible.builtin.assert:
+        that:
+          - _stig_2022_override_selected.value == 1
+          - windows_manage_stig_results | map(attribute='stig_id') | list == ['V-254449', 'V-254312']
+          - windows_manage_stig_results | map(attribute='status') | unique | list == ['PASS']
+          - windows_manage_stig_results[0].changed
+          - not windows_manage_stig_results[1].changed
+
+    - name: Seed a failure-only Logon audit fixture
+      ansible.windows.win_audit_policy_system:
+        subcategory: Logon
+        audit_type: [failure]
+
+    - name: Enable only the canonical Logon success requirement
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+      vars:
+        windows_manage_stig_only_rules: [V-254312]
+        windows_manage_stig_skip_rules: []
+        windows_manage_stig_categories: [audit_policies]
+        windows_manage_stig_generate_report: false
+        windows_manage_stig_2022_audit_only: false
+
+    - name: Independently read both effective Logon flags
+      ansible.windows.win_audit_policy_system:
+        subcategory: Logon
+        audit_type: [success, failure]
+      register: _stig_2022_logon_applied
+      check_mode: true
+      changed_when: false
+
+    - name: Assert the selected success rule preserved failure auditing
+      ansible.builtin.assert:
+        that:
+          - _stig_2022_logon_applied.current_audit_policy.values() | list | first == 'success and failure'
+          - windows_manage_stig_results | map(attribute='stig_id') | list == ['V-254312']
+          - windows_manage_stig_results[0].status == 'PASS'
+          - windows_manage_stig_results[0].changed
+
+    - name: Reconcile only the paired failure requirement
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+      vars:
+        windows_manage_stig_only_rules: [V-254313]
+        windows_manage_stig_skip_rules: []
+        windows_manage_stig_categories: [audit_policies]
+        windows_manage_stig_generate_report: false
+        windows_manage_stig_2022_audit_only: false
+
+    - name: Assert paired audit rules do not flap or duplicate results
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig_results | map(attribute='stig_id') | list == ['V-254313']
+          - windows_manage_stig_results[0].status == 'PASS'
+          - not windows_manage_stig_results[0].changed
+
+  always:
+    - name: Restore the original audit flag set
+      ansible.windows.win_audit_policy_system:
+        subcategory: Logon
+        audit_type: "{{ _stig_2022_original_audit_types if _stig_2022_original_audit_types | length > 0 else ['none'] }}"
+      vars:
+        _stig_2022_original_audit_types: "{{ (_stig_2022_logon_before.current_audit_policy.values() | list | first) | regex_findall('success|failure') }}"
+      failed_when: false
+
+    - name: Restore the original audit override property
+      ansible.windows.win_regedit:
+        path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
+        name: SCENoApplyLegacyAuditPolicy
+        state: "{{ 'present' if _stig_2022_override_before.exists else 'absent' }}"
+        type: "{{ {'REG_DWORD': 'dword', 'REG_SZ': 'string', 'REG_QWORD': 'qword', 'REG_EXPAND_SZ': 'expandstring', 'REG_MULTI_SZ': 'multistring', 'REG_BINARY': 'binary', 'REG_NONE': 'none'}[_stig_2022_override_before.type] if _stig_2022_override_before.exists else omit }}"
+        data: "{{ _stig_2022_override_before.raw_value if _stig_2022_override_before.exists else omit }}"
+      failed_when: false
+
+    - name: Independently read restored audit flags
+      ansible.windows.win_audit_policy_system:
+        subcategory: Logon
+        audit_type: [success]
+      register: _stig_2022_logon_restored
+      check_mode: true
+      changed_when: false
+
+    - name: Assert original audit state is restored
+      ansible.builtin.assert:
+        that:
+          - _stig_2022_logon_restored.current_audit_policy == _stig_2022_logon_before.current_audit_policy
+
+    - name: Independently read the restored audit override property
+      ansible.windows.win_reg_stat:
+        path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
+        name: SCENoApplyLegacyAuditPolicy
+      register: _stig_2022_override_restored
+
+    - name: Assert audit override fixture restoration
+      ansible.builtin.assert:
+        that:
+          - _stig_2022_override_restored.exists == _stig_2022_override_before.exists
+          - not _stig_2022_override_before.exists or _stig_2022_override_restored.type == _stig_2022_override_before.type
+          - not _stig_2022_override_before.exists or _stig_2022_override_restored.raw_value == _stig_2022_override_before.raw_value

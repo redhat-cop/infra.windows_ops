@@ -1,0 +1,60 @@
+---
+- name: Read actual Windows context for the focused fixtures
+  ansible.windows.win_powershell:
+    script: |
+      $Ansible.Changed = $false
+      $Ansible.Result = @{
+        DomainRole = [int](Get-CimInstance Win32_ComputerSystem).DomainRole
+        InstallationType = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').InstallationType
+      }
+  register: _stig_2022_host_context
+
+- name: Load the canonical catalog without executing controls
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: canonical/prepare.yml
+    vars_from: stig_2022_v2r11.yml
+    public: true
+  vars:
+    windows_manage_stig_system_info: "{{ _stig_2022_host_context.result }}"
+    windows_manage_stig_only_rules: []
+    windows_manage_stig_skip_rules: []
+    windows_manage_stig_categories: []
+
+- name: Preserve fixture and role source paths
+  ansible.builtin.set_fact:
+    _stig_2022_target_path: "{{ role_path }}"
+    _stig_2022_role_path: "{{ windows_manage_stig_canonical_role_path }}"
+
+- name: Snapshot actual security state before focused fixtures
+  ansible.windows.win_powershell:
+    path: "{{ _stig_2022_target_path }}/files/2022/snapshot.ps1"
+    parameters:
+      RegistrySettingsJson: "{{ windows_manage_stig_canonical_catalog | selectattr('kind', 'equalto', 'registry') | map(attribute='settings') | flatten | to_json }}"
+  register: _stig_2022_focused_before
+
+- name: Run focused remediation and independently verify complete restoration
+  block:
+    - name: Exercise registry selection and check-mode readback
+      ansible.builtin.include_tasks: 2022/registry.yml
+      when: not (_stig_2022_lockout_only | default(false) | bool)
+
+    - name: Exercise account-policy and paired audit requirements
+      ansible.builtin.include_tasks: 2022/policy_audit.yml
+      when: not (_stig_2022_lockout_only | default(false) | bool)
+
+    - name: Exercise native indefinite-lockout policy translation
+      ansible.builtin.include_tasks: 2022/lockout.yml
+
+  always:
+    - name: Independently snapshot actual security state after fixture cleanup
+      ansible.windows.win_powershell:
+        path: "{{ _stig_2022_target_path }}/files/2022/snapshot.ps1"
+        parameters:
+          RegistrySettingsJson: "{{ windows_manage_stig_canonical_catalog | selectattr('kind', 'equalto', 'registry') | map(attribute='settings') | flatten | to_json }}"
+      register: _stig_2022_focused_after
+
+    - name: Assert focused fixtures restored the complete tracked security state
+      ansible.builtin.assert:
+        that:
+          - _stig_2022_focused_before.result == _stig_2022_focused_after.result
