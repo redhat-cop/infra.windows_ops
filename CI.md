@@ -11,7 +11,8 @@ Windows integration is defined in
 | Docs lint | Shared collection documentation and link checks. |
 | changelog | Shared changelog fragment validation; label changes re-evaluate `skip-changelog`. |
 | Linters | Existing collection lint checks retained during migration. |
-| Azure Windows integration | Existing file-creation role target on Windows Server 2019, 2022, and 2025. |
+| Azure Windows integration | All discoverable Windows targets, including STIG, on Windows Server 2019, 2022, and 2025. |
+| Azure controller integration | All controller integration targets, including STIG catalogue checks. |
 
 The shared certification, changelog, and docs lint callers are pinned to the
 commit tagged as release `0.0.3` of `eco-ansible-content/collections-standards`.
@@ -24,22 +25,39 @@ filters. The collection's minimum supported Core version remains 2.18.
 The pipeline follows the Linux agent, container, and remote Windows provisioning
 model used by
 [`ansible.windows`](https://github.com/ansible-collections/ansible.windows/tree/c4cd59bc8cae21dde6b1da1d81f6be6c25e7cbac/.azure-pipelines).
-It runs three matrix jobs, targeting Windows Server 2019, 2022, and 2025 through
-WinRM HTTPS. Each job uses a Docker controller and an Ansible Core CI-provisioned
-Windows target using the standard Core CI provider, with
-`--remote-terminate always` for cleanup.
+It discovers Windows targets separately for Windows Server 2019, 2022, and 2025
+with `ansible-test windows-integration --list-targets`. The discovery job publishes
+a [dynamic Azure matrix](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/phases#multi-job-configuration)
+with one job per target and OS, limited to three concurrent Windows jobs. New
+targets are included automatically; discovery errors and empty OS selections fail
+the pipeline. Ansible-test's platform and eligibility aliases remain in effect.
+
+Each job uses a Docker controller and a fresh Ansible Core CI-provisioned Windows
+guest through WinRM using the standard Core CI provider, with
+`--remote-terminate always` for cleanup. Tests that reboot, harden the system, or
+change networking cannot contaminate another target's guest. A failed target
+fails its job without preventing the other matrix jobs from running.
+The WinRM configuration target uses HTTP with NTLM because its tests remove HTTPS
+listeners; the other targets use HTTPS.
 
 The integration controller uses stable ansible-core 2.22, which supports all three
 Windows target versions. Collection dependencies are read from `galaxy.yml` and
 installed into the expected `ansible_collections` layout.
 
-Each matrix job executes
-`ansible-test windows-integration windows_ops_test_windows_manage_file_create`.
-That existing target verifies directory creation, idempotency, and file creation,
-then removes its test directory. JUnit results are published, and missing test
-results fail the job. This is a smoke test of one role, not the full Windows suite.
-Other targets can change networking, reboot, or apply security hardening; use a
-suitable dedicated environment as described in `CONTRIBUTING.md`.
+Each Windows job executes `ansible-test windows-integration <discovered-target>`.
+The STIG target also receives `--tags all,stig_<version>_focused,stig_<version>_lockout,stig_feature_info`
+to enable the focused, lockout, and native feature fixtures where implemented;
+their existing OS guards select the appropriate cases. Tags absent from a test
+target do not add tests. New opt-in fixtures with other tag names must be added to
+the CI invocation. No commit-message flag or role variable is required to select
+Windows 2022: the matrix selects the guest, and tests use OS facts for dispatch.
+
+A separate job executes `ansible-test integration --controller docker:default`
+without a target allowlist, covering the controller-only STIG catalogue tests and
+future controller targets. It continues through target failures and fails the job
+if any target fails. Both integration jobs publish JUnit results, and failed or
+missing results fail the job. CI covers the existing test suite; adding coverage
+for untested role behavior still requires tests in the corresponding content PR.
 
 To activate the pipeline, connect this GitHub repository in the intended Azure
 DevOps project and select `.azure-pipelines/azure-pipelines.yml`. The YAML uses
