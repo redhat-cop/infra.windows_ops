@@ -1,0 +1,96 @@
+---
+trigger:
+  batch: true
+  branches:
+    include:
+      - main
+      - stable-*
+
+pr:
+  autoCancel: true
+  branches:
+    include:
+      - main
+      - stable-*
+
+schedules:
+  - cron: '0 9 * * *'
+    displayName: Nightly Windows integration
+    always: true
+    branches:
+      include:
+        - main
+        - stable-*
+
+# Match the Linux agent pool/container model used by ansible.windows.
+# The Azure project must be authorized for Ansible Core CI remote provisioning.
+pool: Standard
+
+jobs:
+  - job: windows_integration
+    displayName: Windows integration
+    timeoutInMinutes: 60
+    container: quay.io/ansible/azure-pipelines-test-container:8.0.0
+    workspace:
+      clean: all
+    strategy:
+      maxParallel: 3
+      matrix:
+        Windows_Server_2019:
+          windowsVersion: '2019'
+        Windows_Server_2022:
+          windowsVersion: '2022'
+        Windows_Server_2025:
+          windowsVersion: '2025'
+    steps:
+      - checkout: self
+        fetchDepth: 0
+        path: ansible_collections/infra/windows_ops
+
+      - bash: |
+          set -euo pipefail
+          sudo chown -R "$(whoami)" "$(Pipeline.Workspace)/ansible_collections"
+          python -m pip install --disable-pip-version-check 'ansible-core>=2.22,<2.23'
+          python - "$(Agent.TempDirectory)/collection-requirements.yml" <<'PY'
+          import pathlib
+          import sys
+          import yaml
+
+          metadata = yaml.safe_load(pathlib.Path('galaxy.yml').read_text())
+          requirements = {'collections': [
+              {'name': name, 'version': version}
+              for name, version in metadata['dependencies'].items()
+          ]}
+          pathlib.Path(sys.argv[1]).write_text(yaml.safe_dump(requirements))
+          PY
+          ansible-galaxy collection install \
+              -r "$(Agent.TempDirectory)/collection-requirements.yml" \
+              -p "$(Pipeline.Workspace)"
+        workingDirectory: $(Pipeline.Workspace)/ansible_collections/infra/windows_ops
+        displayName: Install controller and declared collection dependencies
+
+      - bash: |
+          set -euo pipefail
+          export PYTHONIOENCODING=utf-8
+          ansible-test env --dump --show --timeout 50 --color -v
+          ansible-test windows-integration windows_ops_test_windows_manage_file_create \
+              --color -v --junit --requirements \
+              --controller docker:default \
+              --target "remote:windows/${WINDOWS_VERSION},connection=winrm+https,provider=default" \
+              --remote-terminate always --remote-stage prod
+        workingDirectory: $(Pipeline.Workspace)/ansible_collections/infra/windows_ops
+        displayName: Run file-creation role integration on Windows $(windowsVersion)
+        env:
+          WINDOWS_VERSION: $(windowsVersion)
+
+      - task: PublishTestResults@2
+        condition: succeededOrFailed()
+        displayName: Publish Windows $(windowsVersion) integration results
+        inputs:
+          testResultsFormat: JUnit
+          searchFolder: $(Pipeline.Workspace)/ansible_collections/infra/windows_ops/tests/output/junit
+          testResultsFiles: '*.xml'
+          testRunTitle: Windows Server $(windowsVersion) integration
+          failTaskOnFailedTests: true
+          failTaskOnMissingResultsFile: true
+          publishRunAttachments: false
