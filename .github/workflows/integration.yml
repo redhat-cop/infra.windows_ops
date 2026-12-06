@@ -1,0 +1,68 @@
+---
+name: Windows integration
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - stable-*
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    name: File creation on Windows Server 2022
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - name: Preserve LF line endings for WSL scripts
+        shell: powershell
+        run: git config --global core.autocrlf false
+
+      - name: Check out the collection
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: ansible_collections/infra/windows_ops
+          persist-credentials: false
+
+      - name: Set up the Linux controller
+        uses: Vampire/setup-wsl@4c48163d9f981914dd8caa0fc335fe19cca5bff4 # v7.2.0
+        with:
+          distribution: Ubuntu-24.04
+          wsl-version: 1
+          additional-packages: python3-venv python3-pip
+
+      - name: Prepare the disposable Windows target
+        shell: powershell
+        run: >-
+          & ./ansible_collections/infra/windows_ops/.github/scripts/setup-windows-integration.ps1
+
+      - name: Run the existing Windows role integration test
+        shell: wsl-bash {0}
+        run: |
+          bash ansible_collections/infra/windows_ops/.github/scripts/prepare-windows-integration.sh
+          source "$HOME/ansible-test-venv/bin/activate"
+          export ANSIBLE_COLLECTIONS_PATH="$HOME:$HOME/.ansible/collections"
+          cd "$HOME/ansible_collections/infra/windows_ops"
+          trap 'rm -f tests/integration/inventory.winrm' EXIT
+          ansible-test windows-integration windows_ops_test_windows_manage_file_create \
+              --inventory tests/integration/inventory.winrm \
+              --python 3.12 --requirements -v
+
+      - name: Remove temporary credentials
+        if: always()
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $inventory = Join-Path $env:GITHUB_WORKSPACE 'ansible_collections/infra/windows_ops/tests/integration/inventory.winrm'
+          Remove-Item -LiteralPath $inventory -Force -ErrorAction SilentlyContinue
+          if (Get-LocalUser -Name 'ansible_test' -ErrorAction SilentlyContinue) {
+              Remove-LocalUser -Name 'ansible_test'
+          }

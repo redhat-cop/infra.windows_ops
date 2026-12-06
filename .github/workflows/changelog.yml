@@ -14,9 +14,10 @@ on:
     branches:
       - main
       - stable-*
-    tags:
-      - '*'
+
+permissions:
+  contents: read
 
 jobs:
-  test:
-    uses: ansible-network/github_actions/.github/workflows/changelog.yml@main
+  changelog:
+    uses: eco-ansible-content/collections-standards/.github/workflows/changelog.yml@49c5370064753b62b01792f25473cf58b05b5d47 # 0.0.3
