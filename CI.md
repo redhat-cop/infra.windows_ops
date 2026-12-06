@@ -26,7 +26,8 @@ model used by
 [`ansible.windows`](https://github.com/ansible-collections/ansible.windows/tree/c4cd59bc8cae21dde6b1da1d81f6be6c25e7cbac/.azure-pipelines).
 It runs three matrix jobs, targeting Windows Server 2019, 2022, and 2025 through
 WinRM HTTPS. Each job uses a Docker controller and an Ansible Core CI-provisioned
-Windows target with `--remote-terminate always` for cleanup.
+Windows target using the standard Core CI provider, with
+`--remote-terminate always` for cleanup.
 
 The integration controller uses stable ansible-core 2.22, which supports all three
 Windows target versions. Collection dependencies are read from `galaxy.yml` and
@@ -44,7 +45,7 @@ To activate the pipeline, connect this GitHub repository in the intended Azure
 DevOps project and select `.azure-pipelines/azure-pipelines.yml`. The YAML uses
 the `Standard` Linux agent pool and test container version `8.0.0`, matching the
 reference collection. The Azure organization/project must be authorized to use
-Ansible Core CI's Azure Windows provisioning; copying the YAML alone does not
+Ansible Core CI's remote Windows provisioning; copying the YAML alone does not
 establish that authorization. PR triggers, pushes to `main`/`stable-*`, and a daily
 scheduled run are configured.
 

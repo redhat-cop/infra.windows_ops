@@ -76,7 +76,7 @@ jobs:
           ansible-test windows-integration windows_ops_test_windows_manage_file_create \
               --color -v --junit --requirements \
               --controller docker:default \
-              --target "remote:windows/${WINDOWS_VERSION},connection=winrm+https,provider=azure" \
+              --target "remote:windows/${WINDOWS_VERSION},connection=winrm+https,provider=default" \
               --remote-terminate always --remote-stage prod
         workingDirectory: $(Pipeline.Workspace)/ansible_collections/infra/windows_ops
         displayName: Run file-creation role integration on Windows $(windowsVersion)
