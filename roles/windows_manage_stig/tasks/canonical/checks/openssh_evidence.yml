@@ -1,0 +1,24 @@
+---
+- name: STIG | CATALOG | Validate native OpenSSH capability and service evidence
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_canonical_openssh_capabilities.capabilities | map(attribute='name') | sort == ['OpenSSH.Client~~~~0.0.1.0', 'OpenSSH.Server~~~~0.0.1.0']
+      - windows_manage_stig_canonical_openssh_capabilities.capabilities | map(attribute='state') | difference(['Installed', 'NotPresent']) | length == 0
+      - windows_manage_stig_canonical_openssh_service.exists is boolean
+      - windows_manage_stig_canonical_openssh_service.services | length == (1 if windows_manage_stig_canonical_openssh_service.exists else 0)
+      - not windows_manage_stig_canonical_openssh_service.exists or windows_manage_stig_canonical_openssh_service.services[0].name | lower == 'sshd'
+      - not windows_manage_stig_canonical_openssh_service.exists or windows_manage_stig_canonical_openssh_service.services[0].state in ['started', 'stopped', 'paused', 'start_pending', 'stop_pending', 'continue_pending', 'pause_pending']
+
+- name: STIG | CATALOG | Retain installation evidence and unresolved OpenSSH checks
+  ansible.builtin.set_fact:
+    windows_manage_stig_canonical_result:
+      status: "{{ 'NOT_APPLICABLE' if not (present | bool) else ('PASS' if running | bool else 'FAIL') if windows_manage_stig_canonical_control.openssh_check == 'service' else 'MANUAL' }}"
+      scored: "{{ present | bool and windows_manage_stig_canonical_control.openssh_check == 'service' }}"
+      changed: false
+      current_value: "{{ {'capabilities': windows_manage_stig_canonical_openssh_capabilities.capabilities | items2dict(key_name='name', value_name='state'), 'service_exists': windows_manage_stig_canonical_openssh_service.exists, 'service_state': windows_manage_stig_canonical_openssh_service.services[0].state if windows_manage_stig_canonical_openssh_service.exists else 'absent'} | to_json }}"
+      expected_value: "{{ windows_manage_stig_canonical_control.title }}"
+      manual_remediation: "{{ present | bool and (windows_manage_stig_canonical_control.openssh_check != 'service' or not (running | bool)) }}"
+      remediation_notes: Capability and service evidence establish presence; only the running-service control is scored here. Configuration, MFA exceptions, the emitted banner and every key/config ACL require source-prescribed review. No SSH service or file is changed.
+  vars:
+    present: "{{ windows_manage_stig_canonical_openssh_service.exists or windows_manage_stig_canonical_openssh_capabilities.capabilities | selectattr('state', 'equalto', 'Installed') | list | length > 0 }}"
+    running: "{{ windows_manage_stig_canonical_openssh_service.exists and windows_manage_stig_canonical_openssh_service.services[0].state == 'started' }}"

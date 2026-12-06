@@ -1,26 +1,45 @@
 ---
+- name: Resolve native task modules before contacting Windows
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - "{{ role_path }}/files/2025/validate_actions.py"
+      - "{{ role_path }}/../../../.."
+  delegate_to: localhost
+  run_once: true
+  check_mode: false
+  changed_when: false
+  tags: always
+
 - name: Gather Windows version facts for the test dispatcher
   ansible.builtin.setup:
   tags: always
 
+- name: Require a supported Windows Server fixture before any policy tests
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['os_product_type'] in ['server', 'domain_controller']
+      - ansible_facts['distribution_version'] is match('^10\\.0\\.(17763|20348|26100)(?:\\.|$)')
+  tags: always
+
 - name: Run the focused Windows Server 2019 regression suite
   ansible.builtin.include_tasks: 2019/main.yml
-  when: "'2019' in ansible_facts['distribution'] or ansible_facts['distribution_version'] is match('10\\.0\\.17763')"
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.17763(?:\\.|$)')"
 
 - name: Run the focused Windows Server 2022 regression suite
   ansible.builtin.include_tasks: 2022/main.yml
-  when: "'2022' in ansible_facts['distribution'] or ansible_facts['distribution_version'] is match('10\\.0\\.20348')"
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.20348(?:\\.|$)')"
 
-- name: Run existing tests for the other supported OS implementations
-  ansible.builtin.include_tasks: legacy.yml
-  when: "'2019' not in ansible_facts['distribution'] and '2022' not in ansible_facts['distribution'] and ansible_facts['distribution_version'] is not match('10\\.0\\.(17763|20348)')"
+- name: Run the focused Windows Server 2025 regression suite
+  ansible.builtin.include_tasks: 2025/main.yml
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.26100(?:\\.|$)')"
 
 - name: Exercise synthetic error and applicability reports on Windows Server 2019
   ansible.builtin.include_tasks:
     file: 2019/report_fixture.yml
     apply:
       tags: stig_report_fixture
-  when: "'2019' in ansible_facts['distribution'] or ansible_facts['distribution_version'] is match('10\\.0\\.17763')"
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.17763(?:\\.|$)')"
   tags: stig_report_fixture
 
 - name: Rerun focused Windows Server 2019 fixtures without repeating the full assessment
@@ -29,7 +48,7 @@
     apply:
       tags: stig_2019_focused
   when:
-    - "'2019' in ansible_facts['distribution'] or ansible_facts['distribution_version'] is match('10\\.0\\.17763')"
+    - "ansible_facts['distribution_version'] is match('^10\\.0\\.17763(?:\\.|$)')"
     - "'stig_2019_focused' in ansible_run_tags"
   tags: stig_2019_focused
 
@@ -38,7 +57,7 @@
     file: 2022/report_fixture.yml
     apply:
       tags: stig_report_fixture
-  when: "'2022' in ansible_facts['distribution'] or ansible_facts['distribution_version'] is match('10\\.0\\.20348')"
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.20348(?:\\.|$)')"
   tags: stig_report_fixture
 
 - name: Rerun focused Windows Server 2022 fixtures without repeating the full assessment
@@ -47,7 +66,7 @@
     apply:
       tags: stig_2022_focused
   when:
-    - "'2022' in ansible_facts['distribution'] or ansible_facts['distribution_version'] is match('10\\.0\\.20348')"
+    - "ansible_facts['distribution_version'] is match('^10\\.0\\.20348(?:\\.|$)')"
     - "'stig_2022_focused' in ansible_run_tags"
   tags: stig_2022_focused
 
@@ -59,7 +78,7 @@
   vars:
     _stig_2022_lockout_only: true
   when:
-    - "'2022' in ansible_facts['distribution'] or ansible_facts['distribution_version'] is match('10\\.0\\.20348')"
+    - "ansible_facts['distribution_version'] is match('^10\\.0\\.20348(?:\\.|$)')"
     - "'stig_2022_lockout' in ansible_run_tags"
   tags: stig_2022_lockout
 
@@ -70,3 +89,63 @@
       tags: stig_feature_info
   when: "'stig_feature_info' in ansible_run_tags"
   tags: stig_feature_info
+
+- name: Exercise synthetic error and applicability reports on Windows Server 2025
+  ansible.builtin.include_tasks:
+    file: 2025/report_fixture.yml
+    apply:
+      tags: stig_report_fixture
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.26100(?:\\.|$)')"
+  tags: stig_report_fixture
+
+- name: Rerun focused Windows Server 2025 fixtures without repeating the full assessment
+  ansible.builtin.include_tasks:
+    file: 2025/focused.yml
+    apply:
+      tags: stig_2025_focused
+  when:
+    - "ansible_facts['distribution_version'] is match('^10\\.0\\.26100(?:\\.|$)')"
+    - "'stig_2025_focused' in ansible_run_tags"
+  tags: stig_2025_focused
+
+- name: Verify native Windows Server 2025 indefinite lockout without repeating other fixtures
+  ansible.builtin.include_tasks:
+    file: 2025/focused.yml
+    apply:
+      tags: stig_2025_lockout
+  vars:
+    _stig_2025_lockout_only: true
+  when:
+    - "ansible_facts['distribution_version'] is match('^10\\.0\\.26100(?:\\.|$)')"
+    - "'stig_2025_lockout' in ansible_run_tags"
+  tags: stig_2025_lockout
+
+- name: Exercise new Windows Server 2025 native assessment families
+  ansible.builtin.include_tasks:
+    file: 2025/assessment.yml
+    apply:
+      tags: stig_2025_assessment
+  when:
+    - "ansible_facts['distribution_version'] is match('^10\\.0\\.26100(?:\\.|$)')"
+    - "'stig_2025_assessment' in ansible_run_tags"
+  tags: stig_2025_assessment
+
+- name: Verify native Device Guard evidence and production runtime predicates
+  ansible.builtin.include_tasks:
+    file: 2025/runtime.yml
+    apply:
+      tags: stig_2025_runtime
+  when:
+    - "ansible_facts['distribution_version'] is match('^10\\.0\\.26100(?:\\.|$)')"
+    - "'stig_2025_runtime' in ansible_run_tags"
+  tags: stig_2025_runtime
+
+- name: Preserve a permitted native UAC alternative with verified restoration
+  ansible.builtin.include_tasks:
+    file: 2025/allowed_alternative.yml
+    apply:
+      tags: stig_2025_allowed_alternative
+  when:
+    - "ansible_facts['distribution_version'] is match('^10\\.0\\.26100(?:\\.|$)')"
+    - "'stig_2025_allowed_alternative' in ansible_run_tags"
+  tags: stig_2025_allowed_alternative

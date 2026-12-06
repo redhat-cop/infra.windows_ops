@@ -1,0 +1,45 @@
+---
+- name: Run the role's source-bound registry comparison
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: canonical/checks/registry_compare.yml
+  vars:
+    windows_manage_stig_canonical_setting: "{{ stig_comparison.setting }}"
+    windows_manage_stig_canonical_registry_read: "{{ stig_comparison.actual }}"
+  when: stig_comparison.kind == 'registry'
+
+- name: Run the role's source-bound policy comparison
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: canonical/checks/policy_compare.yml
+  vars:
+    windows_manage_stig_canonical_control: "{{ stig_comparison.setting }}"
+    windows_manage_stig_canonical_policy_read:
+      result: "{{ stig_comparison.actual }}"
+  when: stig_comparison.kind == 'policy'
+
+- name: Run the role's source-bound user-right comparison
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: canonical/checks/rights_compare.yml
+  vars:
+    windows_manage_stig_canonical_control: "{{ stig_comparison.setting }}"
+    windows_manage_stig_canonical_right_before:
+      result:
+        expected_sids: "{{ stig_comparison.expected_sids }}"
+    windows_manage_stig_canonical_right_read:
+      result:
+        value: "{{ stig_comparison.actual }}"
+  when: stig_comparison.kind == 'rights'
+
+- name: Verify the comparison returns the expected boolean
+  ansible.builtin.assert:
+    that:
+      - stig_actual is boolean
+      - stig_actual == stig_comparison.compliant
+    fail_msg: "{{ stig_comparison.name }}: expected {{ stig_comparison.compliant }}, received {{ stig_actual }}"
+  vars:
+    stig_actual: >-
+      {{ windows_manage_stig_canonical_registry_compliant if stig_comparison.kind == 'registry' else
+         windows_manage_stig_canonical_policy_compliant if stig_comparison.kind == 'policy' else
+         windows_manage_stig_canonical_right_compliant }}

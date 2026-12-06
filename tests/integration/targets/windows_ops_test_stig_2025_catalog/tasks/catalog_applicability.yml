@@ -1,0 +1,26 @@
+---
+- name: Initialize a source-bound applicability-only fixture
+  ansible.builtin.set_fact:
+    windows_manage_stig_results: []
+    windows_manage_stig_is_domain_controller: "{{ stig_applicability_case.role in [4, 5] }}"
+    windows_manage_stig_canonical_is_core: "{{ stig_applicability_case.core }}"
+    windows_manage_stig_canonical_domain_joined: "{{ stig_applicability_case.role in [1, 3, 4, 5] }}"
+
+- name: Exercise actual source gates with a non-Windows implementation stub
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: canonical/rule.yml
+  vars:
+    # Only the implementation is stubbed; applicability comes from the catalog.
+    windows_manage_stig_canonical_control: "{{ (windows_manage_stig_canonical_catalog | selectattr('stig_id', 'equalto', stig_applicability_case.id) | first) | combine({'kind': 'manual'}) }}"
+    windows_manage_stig_classification: "{{ stig_applicability_case.classification }}"
+    windows_manage_stig_2025_sharepoint_host: "{{ stig_applicability_case.sharepoint | default(false) }}"
+    windows_manage_stig_2025_sharepoint_evidence: Explicit test attestation without a 2025 source exemption
+
+- name: Verify source applicability and preserve unresolved assessment honestly
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_canonical_applicable == stig_applicability_case.expected
+      - windows_manage_stig_results | length == 1
+      - windows_manage_stig_results[0].status == ('MANUAL' if stig_applicability_case.expected else 'NOT_APPLICABLE')
+      - not windows_manage_stig_results[0].changed

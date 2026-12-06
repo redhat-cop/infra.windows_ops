@@ -55,7 +55,7 @@
         <div class="header">
             <h1>DISA STIG Compliance Report</h1>
             <p><strong>Benchmark:</strong> {{ windows_manage_stig_benchmark_name }} {{ windows_manage_stig_benchmark_version }}</p>
-            <p><strong>System:</strong> {{ inventory_hostname }} | <strong>Mode:</strong> {{ 'AUDIT ONLY' if ansible_check_mode or (windows_manage_stig_detected_version | default('') in ['2019', '2022'] and windows_manage_stig_canonical_audit_only | default(false) | bool) else 'REMEDIATION APPLIED' }}</p>
+            <p><strong>System:</strong> {{ inventory_hostname }} | <strong>Mode:</strong> {{ 'AUDIT ONLY' if ansible_check_mode or (windows_manage_stig_detected_version | default('') in ['2019', '2022', '2025'] and windows_manage_stig_canonical_audit_only | default(false) | bool) else 'REMEDIATION APPLIED' }}</p>
             <p><strong>Generated:</strong> {{ ansible_date_time.iso8601 }}</p>
         </div>
 
@@ -94,7 +94,7 @@
             </div>
         </div>
 
-        {% if windows_manage_stig_detected_version | default('') in ['2019', '2022'] %}
+        {% if windows_manage_stig_detected_version | default('') in ['2019', '2022', '2025'] %}
         {% for outcome, heading in [('ERROR', 'Assessment Errors Requiring Investigation'), ('NOT_APPLICABLE', 'Not Applicable Controls')] %}
         {% set outcome_controls = windows_manage_stig_results | selectattr('status', 'equalto', outcome) | list %}
         {% if outcome_controls | length > 0 %}

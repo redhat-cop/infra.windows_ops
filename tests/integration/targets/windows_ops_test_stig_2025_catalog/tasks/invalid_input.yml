@@ -1,0 +1,24 @@
+---
+- name: Reject invalid configuration before any security setting can change
+  block:
+    - name: Try invalid execution or numeric input
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+        tasks_from: canonical/prepare.yml
+        vars_from: stig_2025_v1r4.yml
+      vars:
+        windows_manage_stig_system_info: {DomainRole: 0, InstallationType: Server}
+        windows_manage_stig_only_rules: [V-278080]
+        windows_manage_stig_skip_rules: []
+        windows_manage_stig_categories: [registry_settings]
+        windows_manage_stig_2025_audit_only: "{{ stig_invalid_input.audit_only }}"
+        windows_manage_stig_account_lockout_duration: "{{ stig_invalid_input.duration }}"
+
+    - name: Fail if an invalid value was accepted
+      ansible.builtin.fail:
+        msg: Invalid parameter unexpectedly passed validation
+  rescue:
+    - name: Verify invalid input was rejected by the type guard
+      ansible.builtin.assert:
+        that:
+          - ansible_failed_task.name == 'STIG | CATALOG | Validate parameter types before interpreting execution or policy settings'

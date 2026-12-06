@@ -1,0 +1,11 @@
+---
+- name: STIG | VALIDATE | Require a supported Windows Server product and build family
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_system_info.ProductType | string in ['2', '3']
+      - windows_manage_stig_system_info.BuildNumber | string in ['17763', '20348', '26100']
+    fail_msg: This benchmark requires a qualified Windows Server build family (2019 17763, 2022 20348, or 2025 26100). Client Windows and unknown build families are unsupported.
+
+- name: STIG | VALIDATE | Select the catalog from the native server build
+  ansible.builtin.set_fact:
+    windows_manage_stig_detected_version: "{{ {'17763': '2019', '20348': '2022', '26100': '2025'}[windows_manage_stig_system_info.BuildNumber | string] }}"

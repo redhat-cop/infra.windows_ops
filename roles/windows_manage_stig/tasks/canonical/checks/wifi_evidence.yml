@@ -1,0 +1,20 @@
+---
+- name: STIG | CATALOG | Validate the physical adapter query evidence
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_canonical_wifi_read.result.compliant is boolean
+      - windows_manage_stig_canonical_wifi_read.result.value is sequence
+      - windows_manage_stig_canonical_wifi_read.result.value is not string
+      - windows_manage_stig_canonical_wifi_read.result.value is not mapping
+      - windows_manage_stig_canonical_wifi_read.result.compliant == (windows_manage_stig_canonical_wifi_read.result.value | length == 0)
+
+- name: STIG | CATALOG | Record the Wi-Fi finding without changing network access
+  ansible.builtin.set_fact:
+    windows_manage_stig_canonical_result:
+      status: "{{ 'PASS' if windows_manage_stig_canonical_wifi_read.result.compliant else 'FAIL' }}"
+      scored: true
+      changed: false
+      current_value: "{{ windows_manage_stig_canonical_wifi_read.result.value | to_json }}"
+      expected_value: No physical Native 802.11 Wi-Fi adapter reported by the source query
+      manual_remediation: true
+      remediation_notes: Review source-prescribed ISSO/AO approval and disable or remove unapproved connections separately. This check does not change adapter state.

@@ -64,7 +64,7 @@
       - windows_manage_stig_password_history_size | int == 24
       - windows_manage_stig_maximum_password_age | int >= 1 and windows_manage_stig_maximum_password_age | int <= windows_manage_stig_benchmark_metadata.account_policy_maximum_password_age
       - windows_manage_stig_minimum_password_age | int >= 1
-      - windows_manage_stig_minimum_password_length | int >= 14
+      - windows_manage_stig_benchmark_metadata.get('account_policy_minimum_password_length', 14) is none or windows_manage_stig_minimum_password_length | int >= windows_manage_stig_benchmark_metadata.get('account_policy_minimum_password_length', 14)
       - windows_manage_stig_password_complexity_enabled | bool or windows_manage_stig_canonical_bindings.password_complexity in windows_manage_stig_canonical_manual_review_rules
       - not (windows_manage_stig_password_reversible_encryption | bool)
       - windows_manage_stig_account_lockout_threshold | int >= 1 and windows_manage_stig_account_lockout_threshold | int <= 3

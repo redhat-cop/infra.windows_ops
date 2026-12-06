@@ -1,0 +1,120 @@
+---
+- name: Read actual host context for runtime-only fixtures
+  ansible.windows.win_powershell:
+    script: |
+      $Ansible.Changed = $false
+      $Ansible.Result = @{
+        DomainRole = [int](Get-CimInstance Win32_ComputerSystem).DomainRole
+        InstallationType = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').InstallationType
+      }
+  register: _stig_2025_runtime_context
+
+- name: Load runtime source bindings without applying any control
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: canonical/prepare.yml
+    vars_from: stig_2025_v1r4.yml
+    public: true
+  vars:
+    windows_manage_stig_system_info: "{{ _stig_2025_runtime_context.result }}"
+    windows_manage_stig_only_rules: []
+    windows_manage_stig_skip_rules: []
+    windows_manage_stig_categories: []
+
+- name: Preserve runtime fixture paths and actual source check names
+  ansible.builtin.set_fact:
+    _stig_2025_runtime_target_path: "{{ role_path }}"
+    _stig_2025_runtime_checks: "{{ windows_manage_stig_canonical_catalog | selectattr('runtime_check', 'defined') | map(attribute='runtime_check') | unique | sort }}"
+
+- name: Require both independent hardware-dependent source checks
+  ansible.builtin.assert:
+    that:
+      - _stig_2025_runtime_checks == ['credential_guard', 'vbs']
+
+- name: Query actual Device Guard evidence without changing security state
+  ansible.windows.win_powershell:
+    path: "{{ windows_manage_stig_canonical_role_path }}/files/canonical/read_device_guard.ps1"
+    parameters:
+      Check: "{{ stig_runtime_check }}"
+  loop: "{{ _stig_2025_runtime_checks }}"
+  loop_control:
+    loop_var: stig_runtime_check
+  register: _stig_2025_runtime_reads
+  check_mode: false
+
+- name: Require real typed evidence instead of registry-only runtime claims
+  ansible.builtin.assert:
+    that:
+      - not stig_runtime_read.changed
+      - stig_runtime_read.result.compliant is boolean
+      - stig_runtime_read.result.compliant == ((stig_runtime_read.result.vbs_status == 2 and 2 in stig_runtime_read.result.required_properties) if stig_runtime_read.stig_runtime_check == 'vbs' else (1 in stig_runtime_read.result.services_running))
+  loop: "{{ _stig_2025_runtime_reads.results }}"
+  loop_control:
+    loop_var: stig_runtime_read
+    label: "{{ stig_runtime_read.stig_runtime_check }}"
+
+- name: Exercise the actual runtime consumer with real native evidence
+  ansible.builtin.include_tasks: 2025/runtime_consumer.yml
+  loop: "{{ _stig_2025_runtime_reads.results }}"
+  loop_control:
+    loop_var: stig_runtime_read
+    label: "{{ stig_runtime_read.stig_runtime_check }}"
+
+- name: Exercise the production script on explicit runtime and missing-evidence fixtures
+  ansible.windows.win_powershell:
+    path: "{{ _stig_2025_runtime_target_path }}/files/2025/runtime_contract.ps1"
+    depth: 4
+    parameters:
+      ScriptText: "{{ lookup('ansible.builtin.file', windows_manage_stig_canonical_role_path ~ '/files/canonical/read_device_guard.ps1') }}"
+      MockCasesJson: "{{ stig_runtime_cases | to_json }}"
+  register: _stig_2025_runtime_contract
+  vars:
+    stig_runtime_cases:
+      - {name: VBS disabled, check: vbs, data: {VirtualizationBasedSecurityStatus: 0, RequiredSecurityProperties: [2], SecurityServicesRunning: []}, expected: false}
+      - {name: VBS configured but not running, check: vbs, data: {VirtualizationBasedSecurityStatus: 1, RequiredSecurityProperties: [2], SecurityServicesRunning: []}, expected: false}
+      - {name: VBS running without required secure boot, check: vbs, data: {VirtualizationBasedSecurityStatus: 2, RequiredSecurityProperties: [1], SecurityServicesRunning: []}, expected: false}
+      - {name: VBS running with secure boot, check: vbs, data: {VirtualizationBasedSecurityStatus: 2, RequiredSecurityProperties: [1, 2], SecurityServicesRunning: []}, expected: true}
+      - {name: Credential Guard absent, check: credential_guard, data: {VirtualizationBasedSecurityStatus: 2, RequiredSecurityProperties: [1, 2], SecurityServicesRunning: []}, expected: false}
+      - {name: Other service is not Credential Guard, check: credential_guard, data: {VirtualizationBasedSecurityStatus: 2, RequiredSecurityProperties: [1, 2], SecurityServicesRunning: [2]}, expected: false}
+      - {name: Credential Guard actually running, check: credential_guard, data: {VirtualizationBasedSecurityStatus: 2, RequiredSecurityProperties: [1, 2], SecurityServicesRunning: [1]}, expected: true}
+      - {name: Missing CIM object, check: vbs, data: null, error: true}
+
+- name: Require all eight runtime predicate fixtures without changes
+  ansible.builtin.assert:
+    that:
+      - not _stig_2025_runtime_contract.changed
+      - _stig_2025_runtime_contract.result.cases | length == 8
+      - _stig_2025_runtime_contract.result.cases | rejectattr('passed') | list | length == 0
+
+- name: Exercise the actual Wi-Fi producer with renamed adapters and query failure
+  ansible.windows.win_powershell:
+    path: "{{ _stig_2025_runtime_target_path }}/files/2025/runtime_contract.ps1"
+    depth: 4
+    parameters:
+      ScriptText: "{{ lookup('ansible.builtin.file', windows_manage_stig_canonical_role_path ~ '/files/2025/read_wifi.ps1') }}"
+      MockCasesJson: "{{ stig_wifi_cases | to_json }}"
+      TestKind: wifi
+  register: _stig_2025_wifi_contract
+  vars:
+    stig_wifi_cases:
+      - {name: No adapters, data: [], expected: true, count: 0}
+      - name: Ethernet is not Wi-Fi
+        data: [{Name: Ethernet, PhysicalMediaType: '802.3', Status: Up}]
+        expected: true
+        count: 0
+      - name: Renamed wireless adapter
+        data: [{Name: Renamed radio, PhysicalMediaType: 'Native 802.11', Status: Up}]
+        expected: false
+        count: 1
+      - name: Mixed adapters retain wireless evidence
+        data: [{Name: Ethernet, PhysicalMediaType: '802.3', Status: Up}, {Name: Radio, PhysicalMediaType: 'Native 802.11', Status: Up}]
+        expected: false
+        count: 1
+      - {name: Failed query cannot mean no Wi-Fi, data: [], query_error: true, error: true}
+
+- name: Require all five actual-producer adapter fixtures without changes
+  ansible.builtin.assert:
+    that:
+      - not _stig_2025_wifi_contract.changed
+      - _stig_2025_wifi_contract.result.cases | length == 5
+      - _stig_2025_wifi_contract.result.cases | rejectattr('passed') | list | length == 0

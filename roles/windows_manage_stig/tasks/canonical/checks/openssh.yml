@@ -1,0 +1,16 @@
+---
+- name: STIG | CATALOG | Read native OpenSSH capability states
+  ansible.windows.win_capability_info:
+    name:
+      - OpenSSH.Client~~~~0.0.1.0
+      - OpenSSH.Server~~~~0.0.1.0
+    disable_windows_update: true
+  register: windows_manage_stig_canonical_openssh_capabilities
+
+- name: STIG | CATALOG | Read the OpenSSH service including out-of-band installations
+  ansible.windows.win_service_info:
+    name: sshd
+  register: windows_manage_stig_canonical_openssh_service
+
+- name: STIG | CATALOG | Record OpenSSH applicability and verification limits
+  ansible.builtin.include_tasks: canonical/checks/openssh_evidence.yml

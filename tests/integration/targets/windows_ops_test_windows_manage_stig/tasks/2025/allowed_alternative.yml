@@ -1,0 +1,100 @@
+---
+- name: Require Desktop Experience for the source UAC alternative fixture
+  ansible.builtin.assert:
+    that:
+      - "'core' not in (ansible_facts['os_installation_type'] | lower)"
+    fail_msg: This UAC alternative fixture requires Desktop Experience; the source exempts Server Core.
+
+- name: Read the original UAC registry value and key independently
+  ansible.windows.win_reg_stat:
+    path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+    name: ConsentPromptBehaviorAdmin
+  register: _stig_2025_uac_original
+
+- name: Require the qualified fixture's existing DWORD UAC value before mutation
+  ansible.builtin.assert:
+    that:
+      - _stig_2025_uac_original.exists
+      - _stig_2025_uac_original.type == 'REG_DWORD'
+
+- name: Verify a permitted stricter alternative is preserved with restoration
+  block:
+    - name: Seed the source-permitted credential prompt alternative
+      ansible.windows.win_regedit:
+        path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+        name: ConsentPromptBehaviorAdmin
+        data: 1
+        type: dword
+
+    - name: Apply only the UAC prompt rule while its valid alternative is present
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+      vars:
+        windows_manage_stig_only_rules: [V-278234]
+        windows_manage_stig_skip_rules: []
+        windows_manage_stig_categories: [registry_settings]
+        windows_manage_stig_2025_audit_only: false
+        windows_manage_stig_2025_allow_disruptive: true
+        windows_manage_stig_generate_report: false
+
+    - name: Independently read the UAC value after the no-op apply
+      ansible.windows.win_reg_stat:
+        path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+        name: ConsentPromptBehaviorAdmin
+      register: _stig_2025_uac_after
+
+    - name: Reject false failure or unnecessary rewriting of a permitted value
+      ansible.builtin.assert:
+        that:
+          - _stig_2025_uac_after.type == 'REG_DWORD'
+          - _stig_2025_uac_after.value | int == 1
+          - windows_manage_stig_results | map(attribute='stig_id') | list == ['V-278234']
+          - windows_manage_stig_results[0].status == 'PASS'
+          - not windows_manage_stig_results[0].changed
+
+    - name: Repeat the same source alternative in actual check mode
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+        apply:
+          check_mode: true
+      vars:
+        windows_manage_stig_only_rules: [V-278234]
+        windows_manage_stig_skip_rules: []
+        windows_manage_stig_categories: [registry_settings]
+        windows_manage_stig_2025_audit_only: false
+        windows_manage_stig_generate_report: false
+
+    - name: Read UAC after check mode independently
+      ansible.windows.win_reg_stat:
+        path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+        name: ConsentPromptBehaviorAdmin
+      register: _stig_2025_uac_check_after
+
+    - name: Verify check-mode idempotence and immutable valid state
+      ansible.builtin.assert:
+        that:
+          - _stig_2025_uac_check_after.value | int == 1
+          - windows_manage_stig_results[0].status == 'PASS'
+          - not windows_manage_stig_results[0].changed
+
+  always:
+    - name: Restore only the test-owned UAC value mutation
+      ansible.windows.win_regedit:
+        path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+        name: ConsentPromptBehaviorAdmin
+        data: "{{ _stig_2025_uac_original.value }}"
+        type: dword
+      failed_when: false
+
+    - name: Independently read back original UAC policy restoration
+      ansible.windows.win_reg_stat:
+        path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+        name: ConsentPromptBehaviorAdmin
+      register: _stig_2025_uac_restored
+
+    - name: Require exact UAC type and value restoration
+      ansible.builtin.assert:
+        that:
+          - _stig_2025_uac_restored.exists
+          - _stig_2025_uac_restored.type == _stig_2025_uac_original.type
+          - _stig_2025_uac_restored.value == _stig_2025_uac_original.value

@@ -1,7 +1,7 @@
 windows_manage_stig
 ===================
 
-A role to enforce DISA STIG (Security Technical Implementation Guide) compliance controls for Windows Server with automated hardening, security validation, and comprehensive audit reporting. Supports Windows Server 2019, 2022, and 2025 with version-specific feature detection.
+A role to enforce DISA STIG (Security Technical Implementation Guide) compliance controls for Windows Server with automated hardening, security validation, and comprehensive audit reporting. Supports Windows Server 2019, 2022, and 2025 with source-specific rule catalogs.
 
 Requirements
 ------------
@@ -14,7 +14,7 @@ Requirements
 **Supported STIG Versions:**
 * Windows Server 2019: V3R9 (282 source rules; DISA sunset publication)
 * Windows Server 2022: V2R11 (277 canonical source rules)
-* Windows Server 2025: legacy implementation; latest-source qualification remains pending
+* Windows Server 2025: V1R4 (291 canonical source rules)
 
 Role Variables
 --------------
@@ -22,7 +22,7 @@ Role Variables
 ### Execution Controls
 
 * **windows_manage_stig_generate_report**: Enable/disable compliance report generation. Default: **true**
-* Reports for the canonical 2019/2022 workflows are written as JSON and HTML when reporting is enabled.
+* Reports for the canonical 2019/2022/2025 workflows are written as JSON and HTML when reporting is enabled.
 * **windows_manage_stig_report_output_dir**: Report directory. Default: **C:\temp\stig_compliance_report**
 * **windows_manage_stig_fail_on_non_compliance**: Fail playbook if compliance threshold not met. Default: **false**
 * **windows_manage_stig_compliance_threshold**: Minimum compliance percentage required. Default: **95**
@@ -37,9 +37,9 @@ Role Variables
 ### Policy Controls (STIG Defaults)
 
 * **windows_manage_stig_password_history_size**: Enforce password history. Default: **24**
-* **windows_manage_stig_maximum_password_age**: Maximum password age in days. Default: **180 for 2022 V2R11; 60 for 2019**
+* **windows_manage_stig_maximum_password_age**: Maximum password age in days. Default: **180 for 2022 V2R11 and 2025 V1R4; 60 for 2019**
 * **windows_manage_stig_minimum_password_age**: Minimum password age in days. Default: **1**
-* **windows_manage_stig_minimum_password_length**: Minimum password length. Default: **14**
+* **windows_manage_stig_minimum_password_length**: Minimum password length for the 2019/2022 source controls. Default: **14**. V1R4 has no corresponding 2025 AC-000070 rule; this input does not create one.
 * **windows_manage_stig_password_complexity_enabled**: Require complex passwords. Default: **true**
 * **windows_manage_stig_account_lockout_threshold**: Failed login attempts before lockout. Default: **3**
 * **windows_manage_stig_account_lockout_duration**: Account lockout duration in minutes. Default: **15**
@@ -54,6 +54,81 @@ Role Variables
   - registry_settings (Registry-based controls)
   - system_services (Windows service hardening)
   - manual_controls (Source instructions and unresolved manual evidence)
+
+### Windows Server 2025 V1R4
+
+The 2025 workflow uses an independent 291-rule V1R4 catalog. Each selected
+finding retains exact source identity, severity, CCI, check/fix instructions,
+references and SHA-256 provenance. Native server product type and build select
+2019 (17763), 2022 (20348) or 2025 (26100); client Windows and unknown build
+families fail before security remediation. Marketing product names do not
+select a catalog.
+
+V1R4 permits telemetry values 0 or 1 and Delivery Optimization values 0, 1, 2,
+99 or 100; value 3 fails. The administrator UAC prompt permits 1 or 2;
+valid existing alternatives are preserved. Maximum password age is 180 days. There is no
+AC-000070 minimum-length control in this source. Its FIPS rule has no SharePoint
+exemption. The updated DC LDAP requirement is retained for manual review on DCs
+and is not applicable on member/standalone servers. Source reconciliation does
+not establish compliance or executable SCC benchmark qualification.
+
+The versioned options below use the same evidence and safety semantics as 2019:
+
+| Purpose | Windows Server 2025 options |
+| --- | --- |
+| Read-only assessment | `windows_manage_stig_2025_audit_only: true` |
+| Potential disruption | `windows_manage_stig_2025_allow_disruptive: false` by default |
+| Measured one-week retention | `windows_manage_stig_2025_security_log_size_kb` and `windows_manage_stig_2025_security_log_sizing_evidence`; zero retains MANUAL |
+| Direct audit-server forwarding | `windows_manage_stig_2025_direct_audit_forwarding` and `windows_manage_stig_2025_forwarding_evidence` |
+| Documented FTP requirement | `windows_manage_stig_2025_ftp_required` and `windows_manage_stig_2025_ftp_approval` |
+| Approved full banner | `windows_manage_stig_2025_legal_notice_text` |
+| Evidence and explicit manual review | `windows_manage_stig_2025_manual_evidence` and `windows_manage_stig_2025_manual_review_rules` |
+
+Evidence notes never automatically grant PASS. The common SharePoint inputs do
+not exempt the 2025 FIPS rule. PowerShell transcription remains MANUAL because
+its output directory and existing log ACLs must be reviewed along with the
+enable bit. Patch timeliness, approved hardware and supported servicing require
+independent evidence. A build number alone cannot pass those controls.
+
+Wi-Fi adapter and Bluetooth service-start checks read native state and report
+PASS/FAIL without changing adapters or services. OpenSSH checks query both
+Windows capabilities and the `sshd` service. All 11 source rules are
+NOT_APPLICABLE only when neither capability is installed and the service is
+absent. When present, the running-service rule is assessed; the other ten
+configuration, banner, MFA and key/config ACL rules remain MANUAL. No SSH
+service or file is changed. A missing PNRP feature is accepted only for its
+2025 prohibition, after a successful native query; unknown feature queries
+still produce ERROR.
+
+```yaml
+- name: Assess Windows Server 2025 without security changes
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+  vars:
+    windows_manage_stig_2025_audit_only: true
+```
+
+Run the controller suite with `ansible-test integration
+windows_ops_test_stig_2025_catalog --docker default`. Against an approved
+disposable Server 2025 fixture, run:
+
+```bash
+ansible-test windows-integration windows_ops_test_windows_manage_stig \
+  --inventory /absolute/path/to/tests/integration/inventory.winrm --docker default
+```
+
+Without tags, this runs the complete check-mode assessment, reports, security
+snapshot immutability and selected registry/account/audit/indefinite-lockout
+apply/read-back/idempotence/restoration cases. Use `--tags stig_2025_focused`
+for selected mutations, `--tags stig_2025_lockout` for the lockout sentinel,
+`--tags stig_2025_assessment` for 14 read-only Wi-Fi/Bluetooth/PNRP/OpenSSH checks,
+`--tags stig_2025_runtime` for actual runtime API contracts plus controlled
+Device Guard and Wi-Fi producer fixtures,
+`--tags stig_2025_allowed_alternative` for the restored Desktop Experience UAC
+alternative fixture, or
+`--tags stig_report_fixture` for synthetic unresolved report outcomes. Shared
+handler and selected native tests do not qualify every rule variant, domain/Core,
+classification, disruptive control or complete ANSTRAT workflow.
 
 ### Windows Server 2022 V2R11
 
@@ -231,10 +306,10 @@ on the available Windows Server fixture; they do not qualify its whole benchmark
 
 ### Platform capabilities and legacy hardening
 
-The canonical 2019/2022 paths execute source-mapped controls. They do not infer
+The canonical 2019/2022/2025 paths execute source-mapped controls. They do not infer
 STIG conformance from optional platform capability flags or run unrelated
 version-feature hardening. Existing 2019 public options remain supported.
-The 2025 implementation retains its legacy behavior pending a separate update.
+
 
 The focused Windows target includes indefinite-lockout check-mode, native
 read-back, idempotence and restoration cases. Run only that fixture with
@@ -243,7 +318,7 @@ read-back, idempotence and restoration cases. Run only that fixture with
 Rule selection
 --------------
 
-For Windows Server 2019 and 2022, select canonical V-IDs with
+For Windows Server 2019, 2022 and 2025, select canonical V-IDs with
 `windows_manage_stig_only_rules`, exclude them with
 `windows_manage_stig_skip_rules`, and restrict categories with
 `windows_manage_stig_categories`. Skip takes precedence. An empty `only_rules`
@@ -335,20 +410,6 @@ Example Playbook
           - "V-254290"  # Minimum password age
 ```
 
-### Windows Server 2025 with Advanced Features
-
-```yaml
-- hosts: windows_2025_servers
-  tasks:
-    - name: Apply STIG with 2025 features
-      ansible.builtin.include_role:
-        name: infra.windows_ops.windows_manage_stig
-      vars:
-        windows_manage_stig_generate_report: true
-        windows_manage_stig_hotpatching_enabled: true
-        windows_manage_stig_credential_guard_enabled: true
-        windows_manage_stig_dns_over_https_enabled: true
-```
 
 License
 -------

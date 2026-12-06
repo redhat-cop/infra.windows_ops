@@ -63,12 +63,13 @@
     - name: STIG | CATALOG | Validate exact feature evidence before remediation
       ansible.builtin.assert:
         that:
-          - windows_manage_stig_canonical_feature_before.exists
-          - windows_manage_stig_canonical_feature_before.features | length == 1
-          - windows_manage_stig_canonical_feature_before.features[0].name == windows_manage_stig_canonical_control.feature
-          - windows_manage_stig_canonical_feature_before.features[0].installed is boolean
-          - windows_manage_stig_canonical_feature_before.features[0].install_state in ['Available', 'Removed', 'Installed']
-        fail_msg: Expected exactly one named Windows feature; missing or ambiguous evidence cannot establish compliance.
+          - windows_manage_stig_canonical_feature_before.exists is boolean
+          - windows_manage_stig_canonical_feature_before.exists or windows_manage_stig_canonical_control.allow_missing_feature | default(false) | bool
+          - windows_manage_stig_canonical_feature_before.features | length == (1 if windows_manage_stig_canonical_feature_before.exists else 0)
+          - not windows_manage_stig_canonical_feature_before.exists or windows_manage_stig_canonical_feature_before.features[0].name == windows_manage_stig_canonical_control.feature
+          - not windows_manage_stig_canonical_feature_before.exists or windows_manage_stig_canonical_feature_before.features[0].installed is boolean
+          - not windows_manage_stig_canonical_feature_before.exists or windows_manage_stig_canonical_feature_before.features[0].install_state in ['Available', 'Removed', 'Installed']
+        fail_msg: Require unambiguous named-feature evidence; absence is accepted only when explicitly permitted by the pinned source descriptor.
 
     - name: STIG | CATALOG | Remove a prohibited installed feature
       ansible.windows.win_feature:
@@ -76,7 +77,7 @@
         state: absent
       register: windows_manage_stig_canonical_feature_apply
       when:
-        - windows_manage_stig_canonical_feature_before.features[0].installed
+        - windows_manage_stig_canonical_feature_before.exists and windows_manage_stig_canonical_feature_before.features[0].installed
         - not (windows_manage_stig_canonical_audit_only | bool)
 
     - name: STIG | CATALOG | Read actual feature state after remediation
@@ -87,23 +88,26 @@
     - name: STIG | CATALOG | Validate exact feature evidence after remediation
       ansible.builtin.assert:
         that:
-          - windows_manage_stig_canonical_feature_after.exists
-          - windows_manage_stig_canonical_feature_after.features | length == 1
-          - windows_manage_stig_canonical_feature_after.features[0].name == windows_manage_stig_canonical_control.feature
-          - windows_manage_stig_canonical_feature_after.features[0].installed is boolean
-          - windows_manage_stig_canonical_feature_after.features[0].install_state in ['Available', 'Removed', 'Installed']
-        fail_msg: Expected exactly one named Windows feature; missing or ambiguous evidence cannot establish compliance.
+          - windows_manage_stig_canonical_feature_after.exists is boolean
+          - windows_manage_stig_canonical_feature_after.exists or windows_manage_stig_canonical_control.allow_missing_feature | default(false) | bool
+          - windows_manage_stig_canonical_feature_after.features | length == (1 if windows_manage_stig_canonical_feature_after.exists else 0)
+          - not windows_manage_stig_canonical_feature_after.exists or windows_manage_stig_canonical_feature_after.features[0].name == windows_manage_stig_canonical_control.feature
+          - not windows_manage_stig_canonical_feature_after.exists or windows_manage_stig_canonical_feature_after.features[0].installed is boolean
+          - not windows_manage_stig_canonical_feature_after.exists or windows_manage_stig_canonical_feature_after.features[0].install_state in ['Available', 'Removed', 'Installed']
+        fail_msg: Require unambiguous named-feature evidence; absence is accepted only when explicitly permitted by the pinned source descriptor.
 
     - name: STIG | CATALOG | Record feature state and pending reboot honestly
       ansible.builtin.set_fact:
         windows_manage_stig_canonical_result:
-          status: "{{ 'FAIL' if windows_manage_stig_canonical_feature_after.features[0].installed else 'PASS' }}"
+          status: "{{ 'FAIL' if windows_manage_stig_canonical_feature_after.exists and windows_manage_stig_canonical_feature_after.features[0].installed else 'PASS' }}"
           scored: true
-          current_value: "{{ windows_manage_stig_canonical_feature_after.features[0].install_state }}"
+          current_value: "{{ windows_manage_stig_canonical_feature_after.features[0].install_state if windows_manage_stig_canonical_feature_after.exists else 'Feature not registered on this native OS' }}"
           expected_value: Feature available or removed, not installed
           changed: >-
             {{ windows_manage_stig_canonical_feature_apply.changed | default(false) and
-               windows_manage_stig_canonical_feature_before.features[0].installed != windows_manage_stig_canonical_feature_after.features[0].installed }}
+               (windows_manage_stig_canonical_feature_before.exists != windows_manage_stig_canonical_feature_after.exists or
+                (windows_manage_stig_canonical_feature_before.exists and windows_manage_stig_canonical_feature_after.exists and
+                 windows_manage_stig_canonical_feature_before.features[0].installed != windows_manage_stig_canonical_feature_after.features[0].installed)) }}
           reboot_required: "{{ windows_manage_stig_canonical_feature_apply.reboot_required | default(false) }}"
           manual_remediation: false
-          remediation_notes: No automatic reboot; a pending reboot does not substitute for independent state evidence
+          remediation_notes: "{{ windows_manage_stig_canonical_control.missing_feature_reason if not windows_manage_stig_canonical_feature_after.exists else 'No automatic reboot; a pending reboot does not substitute for independent state evidence' }}"

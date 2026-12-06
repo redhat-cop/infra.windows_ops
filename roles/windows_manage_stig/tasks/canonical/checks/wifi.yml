@@ -1,0 +1,10 @@
+---
+- name: STIG | CATALOG | Read physical Wi-Fi adapter evidence
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2025/read_wifi.ps1"
+    depth: 4
+  register: windows_manage_stig_canonical_wifi_read
+  check_mode: false
+
+- name: STIG | CATALOG | Record physical adapter evidence
+  ansible.builtin.include_tasks: canonical/checks/wifi_evidence.yml

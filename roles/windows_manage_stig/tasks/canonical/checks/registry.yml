@@ -83,14 +83,8 @@
       check_mode: false
       changed_when: false
 
-    - name: STIG | CATALOG | Require both registry configuration and actual runtime compliance
-      ansible.builtin.set_fact:
-        windows_manage_stig_canonical_result: >-
-          {{ windows_manage_stig_canonical_result | combine({
-             'status': 'PASS' if windows_manage_stig_canonical_device_guard.result.compliant and windows_manage_stig_canonical_result.status == 'PASS' else 'FAIL',
-             'current_value': windows_manage_stig_canonical_device_guard.result | to_json,
-             'runtime_evidence': windows_manage_stig_canonical_device_guard.result,
-             'remediation_notes': 'Registry values alone do not prove VBS/Credential Guard is running; hardware/reboot actions require administrator review'}) }}
+    - name: STIG | CATALOG | Combine verified configuration and runtime evidence
+      ansible.builtin.include_tasks: canonical/checks/device_guard_evidence.yml
 
 - name: STIG | CATALOG | Require measured one-week retention capacity
   ansible.builtin.set_fact:

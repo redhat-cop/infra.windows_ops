@@ -1,0 +1,124 @@
+---
+- name: Read the actual host role and installation context
+  ansible.windows.win_powershell:
+    script: |
+      $Ansible.Changed = $false
+      $Ansible.Result = @{
+        DomainRole = [int](Get-CimInstance Win32_ComputerSystem).DomainRole
+        InstallationType = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').InstallationType
+      }
+  register: _stig_2025_host_context
+
+- name: Locate the installed role and load the canonical catalog without executing controls
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: canonical/prepare.yml
+    vars_from: stig_2025_v1r4.yml
+    public: true
+  vars:
+    windows_manage_stig_system_info: "{{ _stig_2025_host_context.result }}"
+    windows_manage_stig_only_rules: []
+    windows_manage_stig_skip_rules: []
+    windows_manage_stig_categories: []
+
+- name: Initialize the Windows Server 2025 test paths
+  ansible.builtin.set_fact:
+    _stig_2025_target_path: "{{ role_path }}"
+    _stig_2025_role_path: "{{ windows_manage_stig_canonical_role_path }}"
+
+- name: Create an isolated report directory owned by this test run
+  ansible.windows.win_tempfile:
+    state: directory
+    suffix: stig-2025-tests
+  register: _stig_2025_temp
+
+- name: Run source inventory, audit-safety and focused remediation cases
+  block:
+    - name: Snapshot effective security state before full assessment
+      ansible.windows.win_powershell:
+        path: "{{ _stig_2025_target_path }}/files/2025/snapshot.ps1"
+        parameters:
+          RegistrySettingsJson: "{{ windows_manage_stig_canonical_catalog | selectattr('kind', 'equalto', 'registry') | map(attribute='settings') | flatten | to_json }}"
+      register: _stig_2025_initial
+
+    - name: Assess the full source catalog in actual Ansible check mode
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+        apply:
+          check_mode: true
+      vars:
+        windows_manage_stig_2025_audit_only: true
+        windows_manage_stig_only_rules: []
+        windows_manage_stig_skip_rules: []
+        windows_manage_stig_categories: [account_policies, audit_policies, user_rights, security_options, registry_settings, system_services, manual_controls]
+        windows_manage_stig_generate_report: true
+        windows_manage_stig_report_output_dir: "{{ _stig_2025_temp.path }}"
+
+    - name: Verify all canonical findings are present and unresolved outcomes are honest
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig_results | length == 291
+          - windows_manage_stig_results | map(attribute='stig_id') | unique | length == 291
+          - windows_manage_stig_results | selectattr('changed') | list | length == 0
+          - windows_manage_stig_results | selectattr('status', 'equalto', 'MANUAL') | list | length > 0
+          - windows_manage_stig_results | selectattr('stig_id', 'equalto', 'V-205728') | list | length == 0
+          - windows_manage_stig_benchmark_metadata.version == 'V1R4'
+
+    - name: Verify emitted audit reports against the complete assessed findings
+      ansible.builtin.include_tasks: 2025/report.yml
+
+    - name: Require successful automated reads on the qualified fixture
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig_results | selectattr('status', 'equalto', 'ERROR') | list | length == 0
+        fail_msg: "Automated assessments returned ERROR: {{ windows_manage_stig_results | selectattr('status', 'equalto', 'ERROR') | map(attribute='stig_id') | list }}"
+
+    - name: Snapshot effective security state after full assessment
+      ansible.windows.win_powershell:
+        path: "{{ _stig_2025_target_path }}/files/2025/snapshot.ps1"
+        parameters:
+          RegistrySettingsJson: "{{ windows_manage_stig_canonical_catalog | selectattr('kind', 'equalto', 'registry') | map(attribute='settings') | flatten | to_json }}"
+      register: _stig_2025_after_audit
+
+    - name: Prove full check-mode assessment did not change security state
+      ansible.builtin.assert:
+        that:
+          - _stig_2025_initial.result == _stig_2025_after_audit.result
+
+    - name: Exercise registry selection, check mode, readback, idempotence and restoration
+      ansible.builtin.include_tasks: 2025/registry.yml
+
+    - name: Exercise account-policy and paired audit-flag remediation with restoration
+      ansible.builtin.include_tasks: 2025/policy_audit.yml
+
+    - name: Exercise native indefinite-lockout policy translation
+      ansible.builtin.include_tasks: 2025/lockout.yml
+
+    - name: Verify original security state after all focused fixtures are restored
+      ansible.windows.win_powershell:
+        path: "{{ _stig_2025_target_path }}/files/2025/snapshot.ps1"
+        parameters:
+          RegistrySettingsJson: "{{ windows_manage_stig_canonical_catalog | selectattr('kind', 'equalto', 'registry') | map(attribute='settings') | flatten | to_json }}"
+      register: _stig_2025_restored
+
+    - name: Assert verified security-state restoration
+      ansible.builtin.assert:
+        that:
+          - _stig_2025_initial.result == _stig_2025_restored.result
+
+  always:
+    - name: Remove the test-owned report directory
+      ansible.windows.win_file:
+        path: "{{ _stig_2025_temp.path }}"
+        state: absent
+      failed_when: false
+
+    - name: Independently verify report cleanup
+      ansible.windows.win_stat:
+        path: "{{ _stig_2025_temp.path }}"
+      register: _stig_2025_cleanup
+
+    - name: Assert no test report directory remains
+      ansible.builtin.assert:
+        that:
+          - not _stig_2025_cleanup.stat.exists

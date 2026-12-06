@@ -48,7 +48,10 @@ Each Windows job executes `ansible-test windows-integration <discovered-target>`
 The STIG target also receives `--tags all,stig_<version>_focused,stig_<version>_lockout,stig_feature_info`
 to enable the focused, lockout, and native feature fixtures where implemented;
 their existing OS guards select the appropriate cases. Tags absent from a test
-target do not add tests. New opt-in fixtures with other tag names must be added to
+target do not add tests. The 2025 STIG job additionally selects
+`stig_2025_assessment`, `stig_2025_runtime`, and `stig_2025_allowed_alternative`
+for the native assessment, runtime evidence, and restored UAC alternative tests.
+New opt-in fixtures with other tag names must be added to
 the CI invocation. No commit-message flag or role variable is required to select
 Windows 2022: the matrix selects the guest, and tests use OS facts for dispatch.
 
