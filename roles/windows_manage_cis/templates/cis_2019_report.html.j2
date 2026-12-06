@@ -1,0 +1,29 @@
+{{ ansible_managed | comment('xml') }}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ windows_manage_cis__benchmark.benchmark | e }} — {{ windows_manage_cis_profile | e }}</title>
+<style>
+body { font-family: sans-serif; margin: 2rem; color: #17202a; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ccd1d1; padding: .5rem; text-align: left; }
+th { background: #eef2f3; }
+</style>
+</head>
+<body>
+<h1>{{ windows_manage_cis__benchmark.benchmark | e }}</h1>
+<p>Version {{ windows_manage_cis__benchmark.version | e }} · {{ windows_manage_cis__benchmark.profile_names[windows_manage_cis_profile] | e }}</p>
+<p>Host: {{ inventory_hostname | e }} · Selected: {{ windows_manage_cis_total_controls }} · Passing: {{ windows_manage_cis_passed_controls }} · Score: {{ windows_manage_cis_compliance_score }}%</p>
+<p>Execution: {{ windows_manage_cis__report.report_metadata.execution_mode | e }} · Check mode: {{ windows_manage_cis__report.report_metadata.check_mode }}</p>
+<p>Manual and unimplemented recommendations remain unresolved. This report does not establish complete benchmark automation, domain-account policy verification or certification. Standalone hosts provide configuration evidence only.</p>
+<table>
+<thead><tr><th>ID</th><th>Recommendation</th><th>Outcome</th><th>Configuration</th><th>Changed</th><th>PDF page</th></tr></thead>
+<tbody>
+{% for result in windows_manage_cis_results %}
+<tr><td>{{ result.rule_id | e }}</td><td>{{ result.title | e }}</td><td>{{ result.status | e }}</td><td>{{ result.configuration_status | default('Not assessed') | e }}</td><td>{{ result.changed }}</td><td>{{ result.source_pdf_page }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</body>
+</html>

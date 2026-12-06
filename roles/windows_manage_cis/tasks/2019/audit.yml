@@ -1,0 +1,32 @@
+---
+- name: CIS 2019 | Read the selected audit subcategory without changing flags
+  ansible.windows.win_audit_policy_system:
+    subcategory: "{{ windows_manage_cis__control.subcategory }}"
+    audit_type: "{{ windows_manage_cis__control.required_flags }}"
+  register: windows_manage_cis__audit_before
+  check_mode: true
+  changed_when: false
+
+- name: CIS 2019 | Build an exact or inclusive audit plan from validated evidence
+  ansible.builtin.include_tasks: 2019/audit_plan.yml
+
+- name: CIS 2019 | Apply only the selected audit recommendation when necessary
+  ansible.windows.win_audit_policy_system:
+    subcategory: "{{ windows_manage_cis__control.subcategory }}"
+    audit_type: "{{ windows_manage_cis__audit_desired }}"
+  register: windows_manage_cis__audit_apply
+  when:
+    - not windows_manage_cis__check_mode
+    - not (windows_manage_cis_audit_only | bool)
+    - not windows_manage_cis__audit_before_compliant
+
+- name: CIS 2019 | Independently read the actual audit flags after execution
+  ansible.windows.win_audit_policy_system:
+    subcategory: "{{ windows_manage_cis__control.subcategory }}"
+    audit_type: "{{ windows_manage_cis__control.required_flags }}"
+  register: windows_manage_cis__audit_after
+  check_mode: true
+  changed_when: false
+
+- name: CIS 2019 | Retain a single read-back audit finding
+  ansible.builtin.include_tasks: 2019/audit_result.yml

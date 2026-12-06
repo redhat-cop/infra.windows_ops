@@ -1,0 +1,16 @@
+---
+- name: Select source recommendations through the production preparation path
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2019/prepare.yml
+  vars:
+    windows_manage_cis_profile: "{{ cis_selection_case.profile }}"
+    windows_manage_cis_only_rules: "{{ cis_selection_case.only }}"
+    windows_manage_cis_skip_rules: "{{ cis_selection_case.skip }}"
+
+- name: Require exact selected IDs or complete inherited profile membership
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis__selected | length == (cis_selection_case.expected_count | default(cis_selection_case.expected | default([]) | length))
+      - cis_selection_case.expected is not defined or windows_manage_cis__selected | map(attribute='rule_id') | sort == cis_selection_case.expected | default([]) | sort
+      - windows_manage_cis__selected | map(attribute='rule_id') | unique | length == windows_manage_cis__selected | length

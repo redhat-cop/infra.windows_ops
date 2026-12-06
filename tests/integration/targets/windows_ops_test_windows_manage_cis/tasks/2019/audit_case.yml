@@ -1,0 +1,49 @@
+---
+- name: Execute the actual role with exact audit IDs and mode controls
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    apply:
+      check_mode: "{{ cis_native_audit_case.check }}"
+  vars:
+    windows_manage_cis_profile: Level 1
+    windows_manage_cis_categories: [advanced_audit_policies]
+    windows_manage_cis_only_rules: ['17.8.1', '17.2.5']
+    windows_manage_cis_skip_rules: "{{ ['17.8.1', '17.2.5'] if cis_native_audit_case.skipped else [] }}"
+    windows_manage_cis_audit_only: "{{ cis_native_audit_case.audit }}"
+    windows_manage_cis_generate_report: false
+    windows_manage_cis_fail_on_non_compliance: false
+
+- name: Independently read all source GUIDs after actual role execution
+  ansible.windows.win_powershell:
+    path: "{{ cis_native_audit_reader }}"
+    parameters:
+      Guids: "{{ cis_native_audit_catalog | map(attribute='subcategory_guid') | list }}"
+  register: cis_native_audit_after
+
+- name: Require exact selection and actual change reporting
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis_results | map(attribute='rule_id') | sort == ([] if cis_native_audit_case.skipped else ['17.2.5', '17.8.1'])
+      - windows_manage_cis__check_mode == cis_native_audit_case.check
+      - windows_manage_cis_results | selectattr('changed') | list | length == (2 if cis_native_audit_case.changed else 0)
+      - cis_native_audit_after.result.policies['{0cce9228-69ae-11d9-bed3-505054503030}'].mask | int == (1 if cis_native_audit_case.remediated else 2)
+      - cis_native_audit_after.result.policies['{0cce9237-69ae-11d9-bed3-505054503030}'].mask | int == (3 if cis_native_audit_case.remediated else 2)
+
+- name: Require every finding to agree with independent GUID evidence
+  ansible.builtin.assert:
+    that:
+      - cis_native_finding.current_value | sort == cis_native_audit_after.result.policies[cis_native_finding.subcategory_guid].audit_type.split(',') | sort
+      - cis_native_finding.configuration_status == ('PASS' if cis_native_audit_case.remediated else 'FAIL')
+      - cis_native_finding.status == (cis_native_finding.configuration_status if windows_manage_cis__member_server else 'AUDITED')
+  loop: "{{ windows_manage_cis_results }}"
+  loop_control:
+    loop_var: cis_native_finding
+
+- name: Prove unselected audit subcategories remain unchanged
+  ansible.builtin.assert:
+    that:
+      - cis_native_audit_after.result.policies[cis_native_unselected.subcategory_guid] == cis_native_audit_seeded.result.policies[cis_native_unselected.subcategory_guid]
+  loop: "{{ cis_native_audit_catalog | rejectattr('rule_id', 'in', ['17.8.1', '17.2.5']) | list }}"
+  loop_control:
+    loop_var: cis_native_unselected
+    label: "{{ cis_native_unselected.rule_id }}"

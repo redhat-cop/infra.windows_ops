@@ -1,0 +1,89 @@
+---
+- name: CIS 2019 | Require native Windows Server product identity before policy execution
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['os_product_type'] == 'server'
+      - "ansible_facts['distribution_version'] is match('^10\\.0\\.17763(?:\\.|$)')"
+    fail_msg: The 2019 Member Server implementation requires native Server build 17763; client Windows and domain controllers are outside this profile.
+
+- name: CIS 2019 | Prepare source and exact selection before any policy execution
+  ansible.builtin.include_tasks: 2019/prepare.yml
+
+- name: CIS 2019 | Read native domain-role context without changing security
+  ansible.windows.win_powershell:
+    script: |
+      [CmdletBinding(SupportsShouldProcess)]
+      param()
+      $ErrorActionPreference = 'Stop'
+      $Ansible.Changed = $false
+      $computer = Get-CimInstance Win32_ComputerSystem -ErrorAction Stop
+      $os = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
+      $Ansible.Result = @{
+          DomainRole = [int]$computer.DomainRole
+          ProductName = $os.Caption
+          Build = $os.BuildNumber
+          CheckMode = $Ansible.CheckMode
+      }
+  register: windows_manage_cis__context
+  changed_when: false
+
+- name: CIS 2019 | Require a member or standalone configuration fixture
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis__context.result.DomainRole | int in [2, 3]
+      - windows_manage_cis__context.result.CheckMode is boolean
+
+- name: CIS 2019 | Initialize source-pinned assessment metadata and findings
+  ansible.builtin.set_fact:
+    windows_manage_cis_results: []
+    windows_manage_cis__check_mode: "{{ windows_manage_cis__context.result.CheckMode }}"
+    windows_manage_cis__member_server: "{{ windows_manage_cis__context.result.DomainRole | int == 3 }}"
+    windows_manage_cis_system_info: "{{ windows_manage_cis__context.result }}"
+    windows_manage_cis_detected_version: '2019'
+    windows_manage_cis_benchmark_name: "{{ windows_manage_cis__benchmark.benchmark }}"
+    windows_manage_cis_benchmark_version: "v{{ windows_manage_cis__benchmark.version }}"
+    windows_manage_cis_execution_start: "{{ ansible_facts['date_time']['iso8601'] }}"
+    windows_manage_cis_execution_id: "{{ ansible_facts['date_time']['epoch'] }}"
+
+- name: CIS 2019 | Assess and selectively reconcile implemented account controls
+  ansible.builtin.include_tasks: 2019/account.yml
+  when: windows_manage_cis__account_controls | length > 0
+
+- name: CIS 2019 | Assess and selectively reconcile source-pinned audit controls
+  ansible.builtin.include_tasks: 2019/audit.yml
+  loop: "{{ windows_manage_cis__audit_controls }}"
+  loop_control:
+    loop_var: windows_manage_cis__control
+    label: "{{ windows_manage_cis__control.rule_id }}"
+
+- name: CIS 2019 | Preserve unimplemented and source-manual requirements honestly
+  ansible.builtin.include_tasks: 2019/manual.yml
+  loop: "{{ windows_manage_cis__manual_controls }}"
+  loop_control:
+    loop_var: windows_manage_cis__control
+    label: "{{ windows_manage_cis__control.rule_id }}"
+
+- name: CIS 2019 | Verify exact unique selected-rule reporting
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis_results | length == windows_manage_cis__selected | length
+      - windows_manage_cis_results | map(attribute='rule_id') | unique | length == windows_manage_cis_results | length
+      - windows_manage_cis_results | map(attribute='rule_id') | sort == windows_manage_cis__selected | map(attribute='rule_id') | sort
+
+- name: CIS 2019 | Derive reporting and coverage from actual outcomes
+  ansible.builtin.include_tasks: 2019/metrics.yml
+
+- name: CIS 2019 | Write reports when explicitly enabled for this execution mode
+  ansible.builtin.include_tasks: 2019/report.yml
+  when:
+    - windows_manage_cis_generate_report | bool
+    - not (windows_manage_cis__check_mode or windows_manage_cis_audit_only | bool) or windows_manage_cis_report_in_check_mode | bool
+
+- name: CIS 2019 | Require assessed passing outcomes when failure enforcement is enabled
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis_total_controls | int > 0
+      - windows_manage_cis_results | rejectattr('status', 'equalto', 'PASS') | list | length == 0
+      - windows_manage_cis_compliance_score | float >= windows_manage_cis_compliance_threshold | float
+    fail_msg: Selected CIS recommendations include failed or unassessed findings; unimplemented or standalone-only evidence cannot certify this profile.
+  when: windows_manage_cis_fail_on_non_compliance | bool

@@ -249,7 +249,7 @@
       - System is ready for CIS benchmark implementation
       - "Target: {{ windows_manage_cis_validation_summary.product_name }}"
       - "Benchmark: {{ windows_manage_cis_validation_summary.benchmark_compatibility }}"
-      - "Execution Mode: {{ 'CHECK ONLY' if ansible_check_mode else 'APPLY CHANGES' }}"
+      - "Execution Mode: {{ 'CHECK ONLY' if ansible_check_mode or (windows_manage_cis_audit_only | bool) else 'APPLY CHANGES' }}"
       - "Domain Controller: {{ 'Yes (WARNING)' if windows_manage_cis_is_domain_controller else 'No' }}"
       - "Validated: {{ windows_manage_cis_validation_summary.validation_timestamp }}"
       - ==========================================

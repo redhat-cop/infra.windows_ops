@@ -1,0 +1,15 @@
+---
+- name: Bind the observed fixture to the actual current recommendation
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2019/account_compare.yml
+  vars:
+    windows_manage_cis__control: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', cis_comparison.rule) | first }}"
+    windows_manage_cis__observed:
+      policies: "{{ windows_manage_cis__account_before.result.policies | combine({(windows_manage_cis__catalog | selectattr('rule_id', 'equalto', cis_comparison.rule) | first).key: cis_comparison.value}) | combine({'LockoutDuration': cis_comparison.duration} if cis_comparison.duration is defined else {}) }}"
+
+- name: Require independently specified source-bound comparison outcomes
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis__account_compliant is boolean
+      - windows_manage_cis__account_compliant == cis_comparison.compliant

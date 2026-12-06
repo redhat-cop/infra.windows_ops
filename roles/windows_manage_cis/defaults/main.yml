@@ -9,6 +9,11 @@
 # ROLE EXECUTION CONTROLS
 # =============================================================================
 
+# Audit selected controls without applying security policy changes.
+windows_manage_cis_audit_only: false
+# Lockout policy changes can affect access and require explicit approval.
+windows_manage_cis_allow_disruptive: false
+
 # Report generation settings
 windows_manage_cis_generate_report: true
 windows_manage_cis_report_in_check_mode: true
@@ -35,7 +40,7 @@ windows_manage_cis_supported_versions:
 
 # Benchmark version mapping (auto-loaded based on detected OS)
 windows_manage_cis_benchmark_versions:
-  "2019": "v3.0.0"
+  "2019": "v5.0.1"
   "2022": "v3.0.0"
   "2025": "v1.0.0"
 
@@ -67,7 +72,7 @@ windows_manage_cis_categories:
   - security_options # CIS 2.3.x
   - system_services # CIS 5.x
   - advanced_audit_policies # CIS 17.x
-  - event_log # CIS 17.9.x
+  - event_log # CIS 18.10.26.x for the 2019 source
   - administrative_templates # CIS 18.x
   - windows_firewall # CIS 9.x
   - additional_registry # CIS 19.x
@@ -111,7 +116,7 @@ windows_manage_cis_account_lockout_duration: 15
 # Recommendation: 5 or fewer invalid attempts (0 = disabled)
 windows_manage_cis_account_lockout_threshold: 5
 
-# CIS 1.2.3 - Reset account lockout counter
+# CIS 1.2.4 in 2019 v5.0.1 (legacy other OS catalogs: 1.2.3) - Reset account lockout counter
 # Recommendation: 15 or more minutes
 windows_manage_cis_reset_account_lockout_counter: 15
 

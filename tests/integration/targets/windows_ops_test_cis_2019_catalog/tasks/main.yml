@@ -1,0 +1,275 @@
+---
+- name: Load the source-pinned CIS catalog without contacting Windows
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2019/prepare.yml
+    public: true
+  vars:
+    windows_manage_cis_only_rules: []
+    windows_manage_cis_skip_rules: []
+
+- name: Validate source identity, profile inheritance and reviewed account semantics
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - "{{ role_path }}/files/validate_catalog.py"
+      - "{{ windows_manage_cis__role_path }}/../.."
+  changed_when: false
+
+- name: Exercise exact source selection and L1/L2 isolation
+  ansible.builtin.include_tasks: selection.yml
+  loop: "{{ lookup('ansible.builtin.file', role_path ~ '/files/selections.yml') | from_yaml }}"
+  loop_control:
+    loop_var: cis_selection_case
+
+- name: Reject malformed inputs and inappropriate source selections
+  ansible.builtin.include_tasks: invalid.yml
+  loop: "{{ lookup('ansible.builtin.file', role_path ~ '/files/invalid.yml') | from_yaml }}"
+  loop_control:
+    loop_var: cis_invalid_case
+
+- name: Restore the complete L1 selection for comparison and reporting contracts
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2019/prepare.yml
+  vars:
+    windows_manage_cis_only_rules: []
+    windows_manage_cis_skip_rules: []
+    windows_manage_cis_profile: Level 1
+
+- name: Supply independent effective-state fixtures and member context
+  ansible.builtin.set_fact:
+    windows_manage_cis__account_before:
+      result:
+        policy_scope: merged_domain_and_local
+        policies: {PasswordHistorySize: '23', MaximumPasswordAge: '90', MinimumPasswordAge: '1', MinimumPasswordLength: '14', PasswordComplexity: '1', ClearTextPassword: '0', LockoutDuration: '30', LockoutBadCount: '5', ResetLockoutCount: '15'}
+    windows_manage_cis__member_server: true
+    windows_manage_cis__changed_keys: []
+    windows_manage_cis_results: []
+
+- name: Exercise real account descriptors at permitted and rejected boundaries
+  ansible.builtin.include_tasks: comparison.yml
+  loop: "{{ lookup('ansible.builtin.file', role_path ~ '/files/comparisons.yml') | from_yaml }}"
+  loop_control:
+    loop_var: cis_comparison
+
+- name: Verify remediation plans preserve compliant values and require lockout approval
+  ansible.builtin.include_tasks: plan.yml
+  loop:
+    - {rule: '1.1.1', key: PasswordHistorySize, actual: 23, approved: false, compliant: false, allowed: true, target: 24}
+    - {rule: '1.1.2', key: MaximumPasswordAge, actual: 30, approved: false, compliant: true, allowed: false, target: 365}
+    - {rule: '1.2.1', key: LockoutDuration, actual: 0, approved: false, compliant: false, allowed: false, target: 15}
+    - {rule: '1.2.1', key: LockoutDuration, actual: 0, approved: true, compliant: false, allowed: true, target: 15}
+    - {rule: '1.2.1', key: LockoutDuration, actual: -1, reset: 30, approved: true, compliant: false, allowed: true, target: 30}
+    - {rule: '1.2.4', key: ResetLockoutCount, actual: 14, approved: false, compliant: false, allowed: false, target: 15}
+    - {rule: '1.2.4', key: ResetLockoutCount, actual: 14, approved: true, compliant: false, allowed: true, target: 15}
+  loop_control:
+    loop_var: cis_plan_case
+
+- name: Reject incomplete independent account-policy evidence
+  ansible.builtin.include_tasks: evidence.yml
+  loop:
+    - {policies: {}, policy_scope: standalone_local}
+    - {policies: invalid, policy_scope: standalone_local}
+    - {policies: "{{ windows_manage_cis__account_before.result.policies }}", policy_scope: standalone_local}
+  loop_control:
+    loop_var: cis_bad_evidence
+
+- name: Exercise actual read-back, prediction and applicability outcome contracts
+  ansible.builtin.include_tasks: result.yml
+  loop:
+    - {before: '23', after: '23', predicted: true, member: true, status: FAIL, changed: false}
+    - {before: '23', after: '24', predicted: true, member: true, status: PASS, changed: true}
+    - {before: '24', after: '23', predicted: true, member: true, status: FAIL, changed: true}
+    - {before: '24', after: '24', predicted: false, member: false, status: AUDITED, changed: false}
+  loop_control:
+    loop_var: cis_result_case
+
+- name: Initialize one unresolved source-manual control
+  ansible.builtin.set_fact:
+    windows_manage_cis_results: []
+
+- name: Exercise the actual current 1.2.3 recommendation without changing reset time
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2019/manual.yml
+  vars:
+    windows_manage_cis__control: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', '1.2.3') | first }}"
+
+- name: Keep administrator lockout unresolved rather than misreport another setting
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis_results | length == 1
+      - windows_manage_cis_results[0].rule_id == '1.2.3'
+      - windows_manage_cis_results[0].status == 'MANUAL'
+      - not windows_manage_cis_results[0].changed
+      - windows_manage_cis_results[0].implementation_status == 'manual_assessment_required'
+
+- name: Pin independent exact-state recommendation identities
+  ansible.builtin.set_fact:
+    cis_audit_exact_ids: ['17.1.1', '17.2.1', '17.2.6', '17.5.4', '17.5.5', '17.6.2', '17.6.3', '17.6.4', '17.7.4', '17.8.1', '17.9.1', '17.9.2', '17.9.5']
+
+- name: Test all implemented audit descriptors against all possible native flag sets
+  ansible.builtin.include_tasks: audit_descriptor.yml
+  loop: "{{ windows_manage_cis__audit_controls }}"
+  loop_control:
+    loop_var: cis_audit_control
+    label: "{{ cis_audit_control.rule_id }}"
+
+- name: Reject missing, ambiguous, malformed and localized audit evidence
+  ansible.builtin.include_tasks: audit_invalid.yml
+  loop:
+    - {}
+    - {sensitive privilege use: unknown}
+    - {sensitive privilege use: Erfolg}
+    - {logon: success}
+    - {sensitive privilege use: success, logon: failure}
+  loop_control:
+    loop_var: cis_bad_audit
+
+- name: Exercise audit read-back and mutation outcomes independently of module predictions
+  ansible.builtin.include_tasks: audit_result.yml
+  loop:
+    - {before: [failure], after: failure, member: true, predicted: true, status: FAIL, configuration: FAIL, changed: false}
+    - {before: [failure], after: success, member: true, predicted: true, status: PASS, configuration: PASS, changed: true}
+    - {before: [success], after: success, member: true, predicted: true, status: PASS, configuration: PASS, changed: false}
+    - {before: [success], after: success and failure, member: true, predicted: true, status: FAIL, configuration: FAIL, changed: true}
+    - {before: [success], after: success, member: false, predicted: false, status: AUDITED, configuration: PASS, changed: false}
+  loop_control:
+    loop_var: cis_audit_result
+
+- name: Build a full-profile metric fixture with every unimplemented rule retained
+  ansible.builtin.set_fact:
+    windows_manage_cis_results: "{{ (windows_manage_cis__account_controls | map('combine', {'status': 'PASS', 'changed': false}) | list) + (windows_manage_cis__audit_controls | map('combine', {'status': 'PASS', 'changed': false}) | list) + (windows_manage_cis__manual_controls | map('combine', {'status': 'MANUAL', 'changed': false}) | list) }}"
+    windows_manage_cis__member_server: true
+
+- name: Exercise the actual coverage and metric calculations
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2019/metrics.yml
+
+- name: Reject inflated compliance from counting only implemented controls
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis_total_controls | int == 297
+      - windows_manage_cis_passed_controls | int == 36
+      - windows_manage_cis_compliance_score | float == 12.12
+      - not windows_manage_cis__coverage.full_benchmark_automation_qualified
+      - windows_manage_cis__coverage.manual_or_unimplemented | int == 261
+
+- name: Supply report metadata without Windows access
+  ansible.builtin.set_fact:
+    windows_manage_cis__check_mode: false
+    windows_manage_cis_system_info: {ProductName: Microsoft Windows Server 2019, Build: '17763'}
+    windows_manage_cis_execution_start: '2026-12-06T00:00:00Z'
+    windows_manage_cis_execution_id: fixture
+
+- name: Prepare the actual serializable report data
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2019/report_prepare.yml
+
+- name: Verify exact report identity and preserve every unresolved finding
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis__report.report_metadata.benchmark_version == '5.0.1'
+      - windows_manage_cis__report.report_metadata.profile == 'Level 1 - Member Server'
+      - windows_manage_cis__report.report_metadata.target_build == '17763'
+      - windows_manage_cis__report.control_results | length == 297
+      - windows_manage_cis__report.control_results | selectattr('status', 'equalto', 'MANUAL') | list | length == 261
+      - (windows_manage_cis__report | to_json | from_json).control_results | length == 297
+
+- name: Render the actual report template with unresolved findings
+  ansible.builtin.set_fact:
+    cis_report_html: "{{ lookup('ansible.builtin.template', windows_manage_cis__role_path ~ '/templates/cis_2019_report.html.j2') }}"
+
+- name: Verify rendered report scope and unresolved outcomes
+  ansible.builtin.assert:
+    that:
+      - "'5.0.1' in cis_report_html"
+      - "'Level 1 - Member Server' in cis_report_html"
+      - "'MANUAL' in cis_report_html"
+      - "'standalone' in cis_report_html | lower"
+
+- name: Exercise the actual effective-policy reader with controlled exports
+  ansible.builtin.command:
+    argv:
+      - pwsh
+      - -NoProfile
+      - -NonInteractive
+      - -File
+      - "{{ role_path }}/files/test_read_account.ps1"
+      - -SourceScript
+      - "{{ windows_manage_cis__role_path }}/files/read_account_policies.ps1"
+  register: cis_reader_contract
+  changed_when: false
+
+- name: Require all read-scope, parsing, failure and cleanup contracts
+  ansible.builtin.assert:
+    that:
+      - (cis_reader_contract.stdout | from_json).count == 6
+      - (cis_reader_contract.stdout | from_json).cases | rejectattr('passed') | list | length == 0
+
+- name: Model caller check mode independently of the CLI mode
+  ansible.builtin.set_fact:
+    windows_manage_cis__check_mode: true
+
+- name: Serialize actual-context report mode with audit-only disabled
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2019/report_prepare.yml
+  vars:
+    windows_manage_cis_audit_only: false
+
+- name: Require caller check mode to remain identified as assessment
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis__report.report_metadata.check_mode
+      - windows_manage_cis__report.report_metadata.execution_mode == 'audit'
+
+- name: Select no recommendations through exact skip precedence
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2019/prepare.yml
+  vars:
+    windows_manage_cis_only_rules: ['1.1.1']
+    windows_manage_cis_skip_rules: ['1.1.1']
+    windows_manage_cis_profile: Level 1
+
+- name: Supply no findings for the empty selected set
+  ansible.builtin.set_fact:
+    windows_manage_cis_results: []
+
+- name: Exercise production metrics with no selected recommendations
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2019/metrics.yml
+
+- name: Verify empty selection has no invented compliance credit
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis__selected | length == 0
+      - windows_manage_cis_total_controls | int == 0
+      - windows_manage_cis_compliance_score | float == 0
+      - windows_manage_cis__coverage.configuration_assessed | int == 0
+      - not windows_manage_cis__coverage.complete_profile_selected
+      - not windows_manage_cis__coverage.full_benchmark_automation_qualified
+
+- name: Exercise independent native audit-reader parsing and restoration arguments
+  ansible.builtin.command:
+    argv:
+      - pwsh
+      - -NoProfile
+      - -NonInteractive
+      - -File
+      - "{{ role_path }}/files/test_read_audit.ps1"
+      - -SourceScript
+      - "{{ windows_manage_cis__role_path }}/../../tests/integration/targets/windows_ops_test_windows_manage_cis/files/read_audit_flags.ps1"
+  register: cis_audit_reader_contract
+  changed_when: false
+
+- name: Require all independent flag-mask and error contracts
+  ansible.builtin.assert:
+    that:
+      - (cis_audit_reader_contract.stdout | from_json).count == 7
+      - (cis_audit_reader_contract.stdout | from_json).cases | rejectattr('passed') | list | length == 0
