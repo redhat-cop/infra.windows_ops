@@ -53,7 +53,7 @@ jobs:
           cd "$HOME/ansible_collections/infra/windows_ops"
           trap 'rm -f tests/integration/inventory.winrm' EXIT
           ansible-test windows-integration windows_ops_test_windows_manage_file_create \
-              --inventory tests/integration/inventory.winrm \
+              --inventory "$PWD/tests/integration/inventory.winrm" \
               --python 3.12 --requirements -v
 
       - name: Remove temporary credentials

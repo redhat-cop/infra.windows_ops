@@ -8,7 +8,7 @@ New-LocalUser -Name 'ansible_test' -Password $securePassword -PasswordNeverExpir
 Add-LocalGroupMember -Group 'Administrators' -Member 'ansible_test'
 
 Enable-PSRemoting -SkipNetworkProfileCheck -Force
-New-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' `
+New-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' `
     -Name 'LocalAccountTokenFilterPolicy' -Value 1 -PropertyType DWord -Force | Out-Null
 
 # WSL 1 shares the runner's loopback network. NTLM encrypts WinRM messages.
