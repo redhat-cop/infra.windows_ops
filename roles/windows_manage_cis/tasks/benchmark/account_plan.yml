@@ -1,0 +1,15 @@
+---
+- name: CIS | Evaluate actual policy before planning a write
+  ansible.builtin.include_tasks: benchmark/account_compare.yml
+  vars:
+    windows_manage_cis__observed: "{{ windows_manage_cis__account_before.result }}"
+
+- name: CIS | Plan only selected failing settings and preserve valid alternatives
+  ansible.builtin.set_fact:
+    windows_manage_cis__account_plan: >-
+      {{ windows_manage_cis__account_plan + [windows_manage_cis__control | combine({
+         'before_compliant': windows_manage_cis__account_compliant,
+         'apply_value': ([windows_manage_cis__control.value | int, windows_manage_cis__account_before.result.policies.ResetLockoutCount | int] | max)
+                        if windows_manage_cis__control.key == 'LockoutDuration' else windows_manage_cis__control.value | int,
+         'write_allowed': not windows_manage_cis__account_compliant and
+                          (not windows_manage_cis__control.requires_disruption_approval or windows_manage_cis_allow_disruptive | bool)})] }}

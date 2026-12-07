@@ -1,0 +1,10 @@
+---
+- name: CIS | Require complete numeric effective-policy evidence
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis__observed.policies is mapping
+      - windows_manage_cis__observed.policy_scope in ['standalone_local', 'merged_domain_and_local']
+      - windows_manage_cis__observed.policy_scope == ('merged_domain_and_local' if windows_manage_cis__member_server else 'standalone_local')
+      - windows_manage_cis__account_keys | difference(windows_manage_cis__observed.policies.keys() | list) | length == 0
+      - windows_manage_cis__account_keys | map('extract', windows_manage_cis__observed.policies) | map('string') | select('match', '^-?[0-9]+$') | list | length == windows_manage_cis__account_keys | length
+    fail_msg: Missing or malformed independent policy evidence cannot establish compliance or authorize remediation.

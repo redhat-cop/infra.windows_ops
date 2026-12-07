@@ -1,0 +1,6 @@
+---
+- name: CIS 2022 | Validate source selection before policy execution
+  ansible.builtin.include_tasks: 2022/prepare.yml
+
+- name: CIS 2022 | Execute the shared source-pinned policy engine
+  ansible.builtin.include_tasks: benchmark/main.yml

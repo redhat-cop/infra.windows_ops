@@ -1,0 +1,108 @@
+---
+- name: CIS | Read all effective account settings without applying a policy
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/read_account_policies.ps1"
+    parameters:
+      Keys: "{{ windows_manage_cis__account_keys }}"
+  register: windows_manage_cis__account_before
+  check_mode: false
+  changed_when: false
+
+- name: CIS | Validate independent before-state evidence
+  ansible.builtin.include_tasks: benchmark/validate_read.yml
+  vars:
+    windows_manage_cis__observed: "{{ windows_manage_cis__account_before.result }}"
+
+- name: CIS | Initialize the selected account execution plan
+  ansible.builtin.set_fact:
+    windows_manage_cis__account_plan: []
+    windows_manage_cis__planned_effective: "{{ windows_manage_cis__account_before.result.policies }}"
+
+- name: CIS | Build the plan from actual selected recommendation descriptors
+  ansible.builtin.include_tasks: benchmark/account_plan.yml
+  loop: "{{ windows_manage_cis__account_controls }}"
+  loop_control:
+    loop_var: windows_manage_cis__control
+    label: "{{ windows_manage_cis__control.rule_id }}"
+
+- name: CIS | Calculate the proposed effective account policy vector
+  ansible.builtin.set_fact:
+    windows_manage_cis__planned_effective: "{{ windows_manage_cis__planned_effective | combine({windows_manage_cis__planned_control.key: windows_manage_cis__planned_control.apply_value}) }}"
+  loop: "{{ windows_manage_cis__account_plan | selectattr('write_allowed') | list }}"
+  loop_control:
+    loop_var: windows_manage_cis__planned_control
+
+- name: CIS | Read native support before raising the minimum password length past fourteen
+  ansible.windows.win_reg_stat:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SAM
+    name: RelaxMinimumPasswordLengthLimits
+  register: windows_manage_cis__password_length_support
+  check_mode: false
+  changed_when: false
+  when:
+    - windows_manage_cis__benchmark.os_version == '2022'
+    - not windows_manage_cis__check_mode
+    - not (windows_manage_cis_audit_only | bool)
+    - windows_manage_cis__account_plan | selectattr('key', 'equalto', 'MinimumPasswordLength') | selectattr('write_allowed') | list | length > 0
+    - windows_manage_cis__planned_effective.MinimumPasswordLength | int > 14
+
+- name: CIS | Require supported password-length configuration before any account write
+  ansible.builtin.include_tasks: benchmark/password_length_guard.yml
+  when:
+    - windows_manage_cis__benchmark.os_version == '2022'
+    - not windows_manage_cis__check_mode
+    - not (windows_manage_cis_audit_only | bool)
+    - windows_manage_cis__account_plan | selectattr('key', 'equalto', 'MinimumPasswordLength') | selectattr('write_allowed') | list | length > 0
+    - windows_manage_cis__planned_effective.MinimumPasswordLength | int > 14
+
+- name: CIS | Reject incompatible selected changes before any account policy write
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis__write_keys | intersect(['MinimumPasswordAge', 'MaximumPasswordAge']) | length == 0 or windows_manage_cis__planned_effective.MaximumPasswordAge | int in [-1, 0] or windows_manage_cis__planned_effective.MinimumPasswordAge | int <= windows_manage_cis__planned_effective.MaximumPasswordAge | int
+      - windows_manage_cis__write_keys | intersect(['LockoutDuration', 'ResetLockoutCount']) | length == 0 or windows_manage_cis__planned_effective.LockoutDuration | int in [-1, 0] or windows_manage_cis__planned_effective.ResetLockoutCount | int <= windows_manage_cis__planned_effective.LockoutDuration | int
+    fail_msg: Selected changes conflict with effective dependent settings. Select compatible related controls or correct the dependency explicitly; unselected settings will not be changed.
+  vars:
+    windows_manage_cis__write_keys: "{{ windows_manage_cis__account_plan | selectattr('write_allowed') | map(attribute='key') | list }}"
+  when:
+    - not windows_manage_cis__check_mode
+    - not (windows_manage_cis_audit_only | bool)
+
+- name: CIS | Remediate only selected failing and approved account settings
+  community.windows.win_security_policy:
+    section: "{{ windows_manage_cis__planned_control.section }}"
+    key: "{{ windows_manage_cis__planned_control.key }}"
+    value: "{{ windows_manage_cis__planned_control.apply_value }}"
+  loop: "{{ windows_manage_cis__account_plan }}"
+  loop_control:
+    loop_var: windows_manage_cis__planned_control
+    label: "{{ windows_manage_cis__planned_control.rule_id }}"
+  register: windows_manage_cis__account_apply
+  when:
+    - not windows_manage_cis__check_mode
+    - not (windows_manage_cis_audit_only | bool)
+    - windows_manage_cis__planned_control.write_allowed
+
+- name: CIS | Independently read effective account policy after execution
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/read_account_policies.ps1"
+    parameters:
+      Keys: "{{ windows_manage_cis__account_keys }}"
+  register: windows_manage_cis__account_after
+  check_mode: false
+  changed_when: false
+
+- name: CIS | Validate independent after-state evidence
+  ansible.builtin.include_tasks: benchmark/validate_read.yml
+  vars:
+    windows_manage_cis__observed: "{{ windows_manage_cis__account_after.result }}"
+
+- name: CIS | Retain actual module change candidates for read-back verification
+  ansible.builtin.set_fact:
+    windows_manage_cis__changed_keys: "{{ windows_manage_cis__account_apply.results | selectattr('changed', 'defined') | selectattr('changed') | map(attribute='windows_manage_cis__planned_control.key') | list }}"
+
+- name: CIS | Record each independently verified account finding once
+  ansible.builtin.include_tasks: benchmark/account_result.yml
+  loop: "{{ windows_manage_cis__account_controls }}"
+  loop_control:
+    loop_var: windows_manage_cis__control
+    label: "{{ windows_manage_cis__control.rule_id }}"

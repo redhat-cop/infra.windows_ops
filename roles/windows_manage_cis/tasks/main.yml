@@ -10,9 +10,14 @@
 - name: CIS | Execute the source-pinned Windows Server 2019 benchmark
   # Preserve caller task-level check mode. ansible_check_mode reflects the CLI;
   # forcing its false value here would override include_role.apply.check_mode.
-  # All 2019 policy writers separately guard audit_only and honor inherited mode.
+  # Source-pinned policy writers also guard audit_only and honor inherited mode.
   ansible.builtin.include_tasks: 2019/main.yml
   when: "ansible_facts['distribution_version'] is match('^10\\.0\\.17763(?:\\.|$)')"
+  tags: always
+
+- name: CIS | Execute the source-pinned Windows Server 2022 benchmark
+  ansible.builtin.include_tasks: 2022/main.yml
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.20348(?:\\.|$)')"
   tags: always
 
 - name: CIS | Execute other OS implementations pending their source migration
@@ -20,5 +25,5 @@
     file: execute.yml
     apply:
       check_mode: "{{ ansible_check_mode or (windows_manage_cis_audit_only | bool) }}"
-  when: "ansible_facts['distribution_version'] is not match('^10\\.0\\.17763(?:\\.|$)')"
+  when: "ansible_facts['distribution_version'] is not match('^10\\.0\\.(17763|20348)(?:\\.|$)')"
   tags: always

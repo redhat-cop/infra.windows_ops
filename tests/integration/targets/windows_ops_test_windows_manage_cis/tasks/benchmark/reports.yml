@@ -1,0 +1,156 @@
+---
+- name: Load source metadata independently of the mutation fixtures
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: "{{ cis_native_year }}/prepare.yml"
+    public: true
+  vars:
+    windows_manage_cis_profile: Level 1
+    windows_manage_cis_only_rules: []
+    windows_manage_cis_skip_rules: []
+    windows_manage_cis_categories: [password_policies, account_lockout, advanced_audit_policies]
+
+- name: Preserve independent report fixture source paths and descriptors
+  ansible.builtin.set_fact:
+    cis_report_role_path: "{{ windows_manage_cis__role_path }}"
+    cis_report_audit_reader: "{{ role_path }}/files/read_audit_flags.ps1"
+    cis_report_audit_guids: "{{ windows_manage_cis__audit_controls | map(attribute='subcategory_guid') | list }}"
+
+- name: Snapshot all account policy before report execution
+  ansible.windows.win_powershell:
+    path: "{{ cis_report_role_path }}/files/read_account_policies.ps1"
+    parameters:
+      Keys: "{{ windows_manage_cis__account_keys }}"
+  register: cis_report_original_accounts
+
+- name: Snapshot all source audit GUIDs before report execution
+  ansible.windows.win_powershell:
+    path: "{{ cis_report_audit_reader }}"
+    parameters:
+      Guids: "{{ cis_report_audit_guids }}"
+  register: cis_report_original_audits
+
+- name: Snapshot the additional 2022 registry recommendation before report execution
+  ansible.windows.win_reg_stat:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SAM
+    name: RelaxMinimumPasswordLengthLimits
+  register: cis_report_original_registry
+  when: cis_native_year == '2022'
+
+- name: Create a test-owned directory for real Windows report verification
+  ansible.windows.win_tempfile:
+    state: directory
+    suffix: cis_reports
+  register: cis_native_report_dir
+
+- name: Retain the owned report directory path for recovery after disconnection
+  ansible.builtin.debug:
+    msg: "Owned CIS report fixture directory: {{ cis_native_report_dir.path }}"
+
+- name: Verify source identity and report fidelity without policy mutation
+  ignore_unreachable: true # Continue owned-directory cleanup after disconnects.
+  block:
+    - name: Assess selected implemented and manual recommendations with real reports
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_cis
+      vars:
+        windows_manage_cis_profile: Level 1
+        windows_manage_cis_only_rules: "{{ cis_native_report_ids }}"
+        windows_manage_cis_skip_rules: []
+        windows_manage_cis_categories: [password_policies, account_lockout, advanced_audit_policies]
+        windows_manage_cis_audit_only: true
+        windows_manage_cis_generate_report: true
+        windows_manage_cis_report_in_check_mode: true
+        windows_manage_cis_report_output_dir: "{{ cis_native_report_dir.path }}"
+        windows_manage_cis_fail_on_non_compliance: false
+
+    - name: Independently read the actual JSON and HTML report files
+      ansible.windows.slurp:
+        src: "{{ cis_native_report_dir.path }}\\{{ inventory_hostname }}_cis_compliance.{{ cis_native_report_extension }}"
+      loop: [json, html]
+      loop_control:
+        loop_var: cis_native_report_extension
+      register: cis_native_report_files
+
+    - name: Decode serialized Windows report data for independent assertions
+      ansible.builtin.set_fact:
+        cis_native_report_json: "{{ cis_native_report_files.results[0].content | b64decode | from_json }}"
+        cis_native_report_html: "{{ cis_native_report_files.results[1].content | b64decode }}"
+
+    - name: Verify source metadata, exact findings and unresolved coverage survive serialization
+      ansible.builtin.assert:
+        that:
+          - cis_native_report_json.report_metadata.benchmark_version == cis_native_version
+          - cis_native_report_json.report_metadata.profile == 'Level 1 - Member Server'
+          - cis_native_report_json.report_metadata.source_pdf_sha256 == windows_manage_cis__benchmark.pdf_sha256
+          - cis_native_report_json.report_metadata.execution_mode == 'audit'
+          - not cis_native_report_json.report_metadata.check_mode
+          - cis_native_report_json.control_results | map(attribute='rule_id') | sort == cis_native_report_ids | sort
+          - cis_native_report_json.control_results | selectattr('rule_id', 'equalto', '1.2.3') | map(attribute='status') | list == ['MANUAL']
+          - cis_native_report_json.control_results | selectattr('changed') | list | length == 0
+          - cis_native_report_json.coverage.profile_recommendations | int == cis_native_profile_total
+          - cis_native_report_json.coverage.configuration_assessed | int == cis_native_report_ids | length - 1
+          - cis_native_report_json.coverage.manual_or_unimplemented | int == 1
+          - not cis_native_report_json.coverage.full_benchmark_automation_qualified
+          - cis_native_version in cis_native_report_html
+          - "'MANUAL' in cis_native_report_html"
+
+    - name: Verify caller check-mode reporting suppression and metadata
+      ansible.builtin.include_tasks: benchmark/report_check_case.yml
+      loop: [false, true]
+      loop_control:
+        loop_var: cis_check_report_enabled
+
+    - name: Independently read all account policies after report generation
+      ansible.windows.win_powershell:
+        path: "{{ cis_report_role_path }}/files/read_account_policies.ps1"
+        parameters:
+          Keys: "{{ windows_manage_cis__account_keys }}"
+      register: cis_native_report_accounts
+
+    - name: Independently read every source audit GUID after report generation
+      ansible.windows.win_powershell:
+        path: "{{ cis_report_audit_reader }}"
+        parameters:
+          Guids: "{{ cis_report_audit_guids }}"
+      register: cis_native_report_audits
+
+    - name: Require report assessment to leave all tested policy state unchanged
+      ansible.builtin.assert:
+        that:
+          - cis_native_report_accounts.result == cis_report_original_accounts.result
+          - cis_native_report_audits.result == cis_report_original_audits.result
+
+    - name: Independently read the additional registry recommendation after reporting
+      ansible.windows.win_reg_stat:
+        path: HKLM:\SYSTEM\CurrentControlSet\Control\SAM
+        name: RelaxMinimumPasswordLengthLimits
+      register: cis_native_report_registry
+      when: cis_native_year == '2022'
+
+    - name: Require the reported registry policy to remain unchanged
+      ansible.builtin.assert:
+        that:
+          - cis_native_report_registry.exists == cis_report_original_registry.exists
+          - cis_native_report_registry.type | default(none) == cis_report_original_registry.type | default(none)
+          - cis_native_report_registry.value | default(none) == cis_report_original_registry.value | default(none)
+      when: cis_native_year == '2022'
+
+  always:
+    - name: Remove only the test-owned report directory and its contents
+      ansible.windows.win_file:
+        path: "{{ cis_native_report_dir.path }}"
+        state: absent
+
+    - name: Independently verify report fixture cleanup
+      ansible.windows.win_stat:
+        path: "{{ cis_native_report_dir.path }}"
+      register: cis_native_report_cleanup
+
+    - name: Require the owned report directory to be absent
+      ansible.builtin.assert:
+        that:
+          - not (cis_native_report_cleanup.unreachable | default(false))
+          - cis_native_report_cleanup.stat is defined
+          - not cis_native_report_cleanup.stat.exists
+        fail_msg: Owned report-directory cleanup could not be verified; reconnect the fixture and verify its recorded path.

@@ -92,7 +92,7 @@
 - name: Exercise the actual current 1.2.3 recommendation without changing reset time
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_cis
-    tasks_from: 2019/manual.yml
+    tasks_from: benchmark/manual.yml
   vars:
     windows_manage_cis__control: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', '1.2.3') | first }}"
 
@@ -146,7 +146,7 @@
 - name: Exercise the actual coverage and metric calculations
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_cis
-    tasks_from: 2019/metrics.yml
+    tasks_from: benchmark/metrics.yml
 
 - name: Reject inflated compliance from counting only implemented controls
   ansible.builtin.assert:
@@ -167,7 +167,7 @@
 - name: Prepare the actual serializable report data
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_cis
-    tasks_from: 2019/report_prepare.yml
+    tasks_from: benchmark/report_prepare.yml
 
 - name: Verify exact report identity and preserve every unresolved finding
   ansible.builtin.assert:
@@ -181,7 +181,7 @@
 
 - name: Render the actual report template with unresolved findings
   ansible.builtin.set_fact:
-    cis_report_html: "{{ lookup('ansible.builtin.template', windows_manage_cis__role_path ~ '/templates/cis_2019_report.html.j2') }}"
+    cis_report_html: "{{ lookup('ansible.builtin.template', windows_manage_cis__role_path ~ '/templates/cis_report.html.j2') }}"
 
 - name: Verify rendered report scope and unresolved outcomes
   ansible.builtin.assert:
@@ -217,7 +217,7 @@
 - name: Serialize actual-context report mode with audit-only disabled
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_cis
-    tasks_from: 2019/report_prepare.yml
+    tasks_from: benchmark/report_prepare.yml
   vars:
     windows_manage_cis_audit_only: false
 
@@ -243,7 +243,7 @@
 - name: Exercise production metrics with no selected recommendations
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_cis
-    tasks_from: 2019/metrics.yml
+    tasks_from: benchmark/metrics.yml
 
 - name: Verify empty selection has no invented compliance credit
   ansible.builtin.assert:
@@ -273,3 +273,15 @@
     that:
       - (cis_audit_reader_contract.stdout | from_json).count == 7
       - (cis_audit_reader_contract.stdout | from_json).cases | rejectattr('passed') | list | length == 0
+
+- name: Reject wrong native builds and domain controllers before policy access
+  ansible.builtin.include_tasks: context.yml
+  loop:
+    - {observed: {Build: '17763', ProductType: 3, DomainRole: 2, CheckMode: false}, allowed: true}
+    - {observed: {Build: '17763', ProductType: 3, DomainRole: 3, CheckMode: true}, allowed: true}
+    - {observed: {Build: '20348', ProductType: 3, DomainRole: 2, CheckMode: false}, allowed: false}
+    - {observed: {Build: '17763', ProductType: 2, DomainRole: 5, CheckMode: false}, allowed: false}
+    - {observed: {Build: '17763', ProductType: 1, DomainRole: 1, CheckMode: false}, allowed: false}
+    - {observed: {Build: '17763', ProductType: 3, DomainRole: 2, CheckMode: 'true'}, allowed: false}
+  loop_control:
+    loop_var: cis_context_case

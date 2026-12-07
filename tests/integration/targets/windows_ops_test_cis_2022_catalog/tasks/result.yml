@@ -1,0 +1,31 @@
+---
+- name: Supply independent before and after observations
+  ansible.builtin.set_fact:
+    windows_manage_cis_results: []
+    windows_manage_cis__member_server: "{{ cis_result_case.member }}"
+    windows_manage_cis__changed_keys: "{{ ['PasswordHistorySize'] if cis_result_case.predicted else [] }}"
+    windows_manage_cis__account_before:
+      result:
+        policy_scope: merged_domain_and_local
+        policies: "{{ windows_manage_cis__account_before.result.policies | combine({'PasswordHistorySize': cis_result_case.before}) }}"
+    windows_manage_cis__account_after:
+      result:
+        policy_scope: "{{ 'merged_domain_and_local' if cis_result_case.member else 'standalone_local' }}"
+        policies: "{{ windows_manage_cis__account_before.result.policies | combine({'PasswordHistorySize': cis_result_case.after}) }}"
+
+- name: Record the real source descriptor through the production result path
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: benchmark/account_result.yml
+  vars:
+    windows_manage_cis__control: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', '1.1.1') | first }}"
+
+- name: Require exactly one actual-state result with honest scope
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis_results | length == 1
+      - windows_manage_cis_results[0].rule_id == '1.1.1'
+      - windows_manage_cis_results[0].status == cis_result_case.status
+      - windows_manage_cis_results[0].changed == cis_result_case.changed
+      - windows_manage_cis_results[0].scored == cis_result_case.member
+      - not windows_manage_cis_results[0].domain_account_policy_verified

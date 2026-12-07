@@ -29,4 +29,4 @@
         that:
           - ansible_failed_task.name == cis_expected_guard
       vars:
-        cis_expected_guard: "{{ {'options': 'CIS | Validate selectors, profile and audit input', 'source': 'CIS 2019 | Validate exact source identities and policy override types', 'bounds': 'CIS 2019 | Keep requested policy overrides within source bounds'}[cis_invalid_case.guard] }}"
+        cis_expected_guard: "{{ {'options': 'CIS | Validate selectors, profile and audit input', 'source': 'CIS | Validate exact source identities and policy override types', 'bounds': 'CIS | Keep requested policy overrides within source bounds'}[cis_invalid_case.guard] }}"

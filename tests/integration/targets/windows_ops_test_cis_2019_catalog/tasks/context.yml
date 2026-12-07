@@ -1,0 +1,22 @@
+---
+- name: Exercise native identity evidence against the selected source
+  vars:
+    windows_manage_cis__context:
+      result: "{{ cis_context_case.observed }}"
+  block:
+    - name: Require source-pinned native identity
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_cis
+        tasks_from: benchmark/validate_context.yml
+
+    - name: Require only supported native identity to pass
+      ansible.builtin.assert:
+        that:
+          - cis_context_case.allowed
+
+  rescue:
+    - name: Reject unsupported identity before reading or changing policy
+      ansible.builtin.assert:
+        that:
+          - not cis_context_case.allowed
+          - ansible_failed_task.name == 'CIS | Require native product and build evidence matching the pinned source'

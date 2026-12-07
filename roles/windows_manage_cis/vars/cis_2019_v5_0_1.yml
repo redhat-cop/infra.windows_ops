@@ -1,5 +1,9 @@
 ---
 windows_manage_cis__benchmark:
+  os_version: '2019'
+  os_build: '17763'
+  build_pattern: '^10\.0\.17763(?:\.|$)'
+  implemented_registry_rules: 0
   benchmark: CIS Microsoft Windows Server 2019 Benchmark
   version: 5.0.1
   benchmark_date: '2026-11-19'
