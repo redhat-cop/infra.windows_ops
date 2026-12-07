@@ -1,4 +1,4 @@
 ---
 minor_changes:
-  - windows_manage_cis - pin Windows Server 2025 CIS v2.1.1 to 312 L1 and 390 cumulative L2 Member Server recommendations, with nine account-policy, 27 audit-policy and one registry configuration handler; remaining recommendations are explicit manual or pending findings.
-  - windows_manage_cis - reuse the source-pinned policy engine for Windows Server 2025, preserving audit and caller check mode, typed registry read-back, password-length dependencies and unscored standalone evidence.
+  - windows_manage_cis - pin Windows Server 2025 CIS v2.1.1 to 312 L1 and 390 cumulative L2 Member Server recommendations, with nine account-policy, 27 audit-policy and one registry configuration handler; remaining recommendations are explicit manual or pending findings (https://github.com/redhat-cop/infra.windows_ops/pull/125).
+  - windows_manage_cis - reuse the source-pinned policy engine for Windows Server 2025, preserving audit and caller check mode, typed registry read-back, password-length dependencies and unscored standalone evidence (https://github.com/redhat-cop/infra.windows_ops/pull/125).
