@@ -30,12 +30,12 @@
       Guids: "{{ cis_report_audit_guids }}"
   register: cis_report_original_audits
 
-- name: Snapshot the additional 2022 registry recommendation before report execution
+- name: Snapshot the additional native registry recommendation before report execution
   ansible.windows.win_reg_stat:
     path: HKLM:\SYSTEM\CurrentControlSet\Control\SAM
     name: RelaxMinimumPasswordLengthLimits
   register: cis_report_original_registry
-  when: cis_native_year == '2022'
+  when: cis_native_year in ['2022', '2025']
 
 - name: Create a test-owned directory for real Windows report verification
   ansible.windows.win_tempfile:
@@ -126,7 +126,7 @@
         path: HKLM:\SYSTEM\CurrentControlSet\Control\SAM
         name: RelaxMinimumPasswordLengthLimits
       register: cis_native_report_registry
-      when: cis_native_year == '2022'
+      when: cis_native_year in ['2022', '2025']
 
     - name: Require the reported registry policy to remain unchanged
       ansible.builtin.assert:
@@ -134,7 +134,7 @@
           - cis_native_report_registry.exists == cis_report_original_registry.exists
           - cis_native_report_registry.type | default(none) == cis_report_original_registry.type | default(none)
           - cis_native_report_registry.value | default(none) == cis_report_original_registry.value | default(none)
-      when: cis_native_year == '2022'
+      when: cis_native_year in ['2022', '2025']
 
   always:
     - name: Remove only the test-owned report directory and its contents

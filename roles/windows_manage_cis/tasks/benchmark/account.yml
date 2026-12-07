@@ -40,7 +40,7 @@
   check_mode: false
   changed_when: false
   when:
-    - windows_manage_cis__benchmark.os_version == '2022'
+    - windows_manage_cis__benchmark.os_version in ['2022', '2025']
     - not windows_manage_cis__check_mode
     - not (windows_manage_cis_audit_only | bool)
     - windows_manage_cis__account_plan | selectattr('key', 'equalto', 'MinimumPasswordLength') | selectattr('write_allowed') | list | length > 0
@@ -49,7 +49,7 @@
 - name: CIS | Require supported password-length configuration before any account write
   ansible.builtin.include_tasks: benchmark/password_length_guard.yml
   when:
-    - windows_manage_cis__benchmark.os_version == '2022'
+    - windows_manage_cis__benchmark.os_version in ['2022', '2025']
     - not windows_manage_cis__check_mode
     - not (windows_manage_cis_audit_only | bool)
     - windows_manage_cis__account_plan | selectattr('key', 'equalto', 'MinimumPasswordLength') | selectattr('write_allowed') | list | length > 0

@@ -2,8 +2,7 @@
 # Windows Server CIS Benchmark Role - Default Variables
 # Role: windows_manage_cis
 # Collection: infra.windows_ops
-# Source-pinned benchmarks: Server 2019 v5.0.1 and Server 2022 v5.1.0.
-# Server 2025 retains the legacy execution path pending source migration.
+# Source-pinned benchmarks: Server 2019 v5.0.1, 2022 v5.1.0 and 2025 v2.1.1.
 # Documentation: https://www.cisecurity.org/benchmark/microsoft_windows_server
 
 # =============================================================================
@@ -43,7 +42,7 @@ windows_manage_cis_supported_versions:
 windows_manage_cis_benchmark_versions:
   "2019": "v5.0.1"
   "2022": "v5.1.0"
-  "2025": "v1.0.0"
+  "2025": "v2.1.1"
 
 # Version-specific feature flags (overridden by var files)
 windows_manage_cis_version_features:
