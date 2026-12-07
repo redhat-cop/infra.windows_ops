@@ -73,6 +73,7 @@
           ansible.builtin.include_role:
             name: infra.windows_ops.windows_manage_cis
           vars:
+            windows_manage_cis__junit_suffix: ' EXPECTED FAILURE'
             windows_manage_cis_profile: Level 1
             windows_manage_cis_categories: [password_policies]
             windows_manage_cis_only_rules: ['1.1.4']
@@ -90,7 +91,7 @@
         - name: Require the actual dependency guard to reject the request
           ansible.builtin.assert:
             that:
-              - ansible_failed_task.name == 'CIS | Require the native policy enabling longer local passwords'
+              - ansible_failed_task.name == 'CIS | Require the native policy enabling longer local passwords EXPECTED FAILURE'
 
         - name: Independently read every account value after the rejected request
           ansible.windows.win_powershell:

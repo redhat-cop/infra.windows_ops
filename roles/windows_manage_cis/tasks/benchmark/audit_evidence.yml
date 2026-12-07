@@ -1,5 +1,5 @@
 ---
-- name: CIS | Reject missing or ambiguous audit-policy evidence
+- name: "CIS | Reject missing or ambiguous audit-policy evidence{{ windows_manage_cis__junit_suffix | default('') }}"
   ansible.builtin.assert:
     that:
       - windows_manage_cis__audit_observed is mapping

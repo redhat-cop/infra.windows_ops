@@ -6,7 +6,7 @@
           (windows_manage_cis__catalog | selectattr('profiles', 'contains', 'Level 2 - Member Server') | list
            if windows_manage_cis_profile == 'Level 2' else [])) | unique(attribute='rule_id') | list }}
 
-- name: CIS | Validate exact source identities and policy override types
+- name: "CIS | Validate exact source identities and policy override types{{ windows_manage_cis__junit_suffix | default('') }}"
   ansible.builtin.assert:
     that:
       - windows_manage_cis__catalog | length == windows_manage_cis__benchmark.source_recommendations | int
@@ -28,7 +28,7 @@
       - "{{ windows_manage_cis_account_lockout_threshold }}"
       - "{{ windows_manage_cis_reset_account_lockout_counter }}"
 
-- name: CIS | Keep requested policy overrides within source bounds
+- name: "CIS | Keep requested policy overrides within source bounds{{ windows_manage_cis__junit_suffix | default('') }}"
   ansible.builtin.assert:
     that:
       - windows_manage_cis_password_history_size | int == 24

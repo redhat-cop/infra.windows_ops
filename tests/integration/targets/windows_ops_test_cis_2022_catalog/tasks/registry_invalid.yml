@@ -6,6 +6,7 @@
         name: infra.windows_ops.windows_manage_cis
         tasks_from: benchmark/registry_compare.yml
       vars:
+        windows_manage_cis__junit_suffix: ' EXPECTED FAILURE'
         windows_manage_cis__control: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', '1.1.6') | first }}"
         windows_manage_cis__registry_observed: "{{ cis_bad_registry }}"
 
@@ -17,4 +18,4 @@
     - name: Require the production registry evidence guard to reject the result
       ansible.builtin.assert:
         that:
-          - ansible_failed_task.name == 'CIS | Require complete native registry evidence'
+          - ansible_failed_task.name == 'CIS | Require complete native registry evidence EXPECTED FAILURE'

@@ -1,5 +1,5 @@
 ---
-- name: CIS | Require complete native registry evidence
+- name: "CIS | Require complete native registry evidence{{ windows_manage_cis__junit_suffix | default('') }}"
   ansible.builtin.assert:
     that:
       - windows_manage_cis__registry_observed is mapping

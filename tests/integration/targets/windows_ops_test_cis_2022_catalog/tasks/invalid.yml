@@ -1,6 +1,7 @@
 ---
 - name: Reject invalid CIS execution and source selectors before policy reads
   vars:
+    windows_manage_cis__junit_suffix: ' EXPECTED FAILURE'
     windows_manage_cis_profile: "{{ cis_invalid_case.profile | default('Level 1') }}"
     windows_manage_cis_only_rules: "{{ cis_invalid_case.only | default([]) }}"
     windows_manage_cis_skip_rules: "{{ cis_invalid_case.skip | default([]) }}"
@@ -27,6 +28,6 @@
     - name: Require the relevant production guard failure
       ansible.builtin.assert:
         that:
-          - ansible_failed_task.name == cis_expected_guard
+          - ansible_failed_task.name == cis_expected_guard ~ ' EXPECTED FAILURE'
       vars:
         cis_expected_guard: "{{ {'options': 'CIS | Validate selectors, profile and audit input', 'source': 'CIS | Validate exact source identities and policy override types', 'bounds': 'CIS | Keep requested policy overrides within source bounds'}[cis_invalid_case.guard] }}"

@@ -6,6 +6,7 @@
         name: infra.windows_ops.windows_manage_cis
         tasks_from: benchmark/validate_read.yml
       vars:
+        windows_manage_cis__junit_suffix: ' EXPECTED FAILURE'
         windows_manage_cis__observed: "{{ cis_bad_evidence }}"
 
     - name: Fail if incomplete evidence was accepted
@@ -16,4 +17,4 @@
     - name: Require failure at the complete-evidence guard
       ansible.builtin.assert:
         that:
-          - ansible_failed_task.name == 'CIS | Require complete numeric effective-policy evidence'
+          - ansible_failed_task.name == 'CIS | Require complete numeric effective-policy evidence EXPECTED FAILURE'
