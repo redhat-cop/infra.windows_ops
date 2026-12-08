@@ -18,6 +18,12 @@ Enable-PSRemoting -SkipNetworkProfileCheck -Force
 New-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' `
     -Name 'LocalAccountTokenFilterPolicy' -Value 1 -PropertyType DWord -Force | Out-Null
 
+# Initialize the new user's WinRM session/profile before the Linux controller
+# connects. Report a local endpoint error separately from an Ansible role error.
+$credential = [PSCredential]::new("$env:COMPUTERNAME\ansible_test", $securePassword)
+$session = New-PSSession -ComputerName 127.0.0.1 -Credential $credential -Authentication Negotiate
+Remove-PSSession -Session $session
+
 # WSL 1 shares the runner's loopback network. NTLM encrypts WinRM messages.
 # HTTP also allows the WinRM test to create and remove HTTPS listeners.
 $inventory = Join-Path $env:GITHUB_WORKSPACE 'ansible_collections/infra/windows_ops/tests/integration/inventory.winrm'
@@ -32,6 +38,7 @@ ansible_password=$password
 ansible_port=5985
 ansible_winrm_transport=ntlm
 ansible_winrm_message_encryption=always
+ansible_winrm_connection_timeout=30
 
 [winrm:children]
 windows

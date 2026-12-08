@@ -24,3 +24,16 @@ pathlib.Path('/tmp/collection-requirements.yml').write_text(
     yaml.safe_dump(requirements))
 PY
 ansible-galaxy collection install -r /tmp/collection-requirements.yml -p "$HOME"
+
+# Wait for the newly configured WinRM endpoint to be usable from WSL. This
+# checks transport readiness only; role failures are never retried or suppressed.
+for attempt in {1..10}; do
+    if ansible windows -i "$PWD/tests/integration/inventory.winrm" \
+        -m ansible.windows.win_ping -v; then
+        exit 0
+    fi
+    echo "WinRM is not ready from WSL (attempt $attempt/10)" >&2
+    sleep 3
+done
+echo 'WinRM transport did not become ready from the WSL controller' >&2
+exit 1
