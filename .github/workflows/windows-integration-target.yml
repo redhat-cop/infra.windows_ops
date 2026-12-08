@@ -1,0 +1,82 @@
+---
+name: Windows integration target
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        required: true
+        type: string
+      version:
+        required: true
+        type: string
+      target:
+        required: true
+        type: string
+      phase:
+        default: integration
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ inputs.target }} (Windows ${{ inputs.version }})
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 60
+    env:
+      TEST_TARGET: ${{ inputs.target }}
+      WINDOWS_VERSION: ${{ inputs.version }}
+    steps:
+      - name: Preserve LF line endings for WSL scripts
+        shell: powershell
+        run: git config --global core.autocrlf false
+
+      - name: Check out the collection
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: ansible_collections/infra/windows_ops
+          persist-credentials: false
+
+      - name: Set up the Linux controller
+        uses: Vampire/setup-wsl@4c48163d9f981914dd8caa0fc335fe19cca5bff4 # v7.2.0
+        with:
+          distribution: Ubuntu-26.04
+          wsl-version: 1
+          wsl-shell-user: root
+          additional-packages: python3-venv python3-pip
+
+      - name: Prepare the disposable Windows target
+        shell: powershell
+        run: >-
+          & ./ansible_collections/infra/windows_ops/.github/scripts/setup-windows-integration.ps1
+
+      - name: Install the controller and collection dependencies
+        shell: wsl-bash {0}
+        run: bash "$GITHUB_WORKSPACE/ansible_collections/infra/windows_ops/.github/scripts/prepare-windows-integration.sh"
+
+      - name: Run the selected integration target
+        shell: wsl-bash {0}
+        run: bash "$GITHUB_WORKSPACE/ansible_collections/infra/windows_ops/.github/scripts/run-windows-integration.sh"
+
+      - name: Remove temporary credentials
+        if: always()
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $inventory = Join-Path $env:GITHUB_WORKSPACE 'ansible_collections/infra/windows_ops/tests/integration/inventory.winrm'
+          Remove-Item -LiteralPath $inventory -Force -ErrorAction SilentlyContinue
+          wsl.exe --distribution Ubuntu-26.04 --user root --exec rm -f /root/ansible_collections/infra/windows_ops/tests/integration/inventory.winrm
+          if (Get-LocalUser -Name 'ansible_test' -ErrorAction SilentlyContinue) {
+              Remove-LocalUser -Name 'ansible_test'
+          }
+
+      - name: Upload JUnit results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ${{ inputs.phase }}-windows-${{ inputs.version }}-${{ inputs.target }}
+          path: integration-results/*.xml
+          if-no-files-found: error
+          retention-days: 7
