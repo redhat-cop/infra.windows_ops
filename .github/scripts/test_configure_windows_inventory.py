@@ -1,6 +1,10 @@
 """Regressions for WSL 2 host selection and safe inventory rewriting."""
 
+import tempfile
 import unittest
+
+from ansible.inventory.manager import InventoryManager
+from ansible.parsing.dataloader import DataLoader
 
 from configure_windows_inventory import configure_inventory, windows_host
 
@@ -39,3 +43,20 @@ class InventoryTests(unittest.TestCase):
             with self.subTest(contents=contents):
                 with self.assertRaisesRegex(RuntimeError, 'one CI inventory'):
                     configure_inventory(contents, '172.31.0.1')
+
+    def test_preserves_typed_dns_fixtures_in_real_inventory_parser(self):
+        original = ('[windows]\nci ansible_host=127.0.0.1 '
+                    'windows_manage_dns_client_test_adapter=\'"Ethernet 0"\' '
+                    'windows_manage_dns_client_test_dns_a=\'["168.63.129.16",'
+                    '"8.8.8.8"]\'\n')
+        with tempfile.NamedTemporaryFile(mode='w', suffix='.ini') as source:
+            source.write(configure_inventory(original, '172.31.0.1'))
+            source.flush()
+            inventory = InventoryManager(loader=DataLoader(),
+                                         sources=[source.name])
+            variables = inventory.get_host('ci').get_vars()
+        self.assertEqual(variables['ansible_host'], '172.31.0.1')
+        self.assertEqual(variables['windows_manage_dns_client_test_adapter'],
+                         'Ethernet 0')
+        self.assertEqual(variables['windows_manage_dns_client_test_dns_a'],
+                         ['168.63.129.16', '8.8.8.8'])

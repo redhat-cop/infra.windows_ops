@@ -28,7 +28,7 @@ def windows_host(kernel, routes):
 
 def configure_inventory(contents, host):
     """Replace the generated host placeholder without changing credentials."""
-    updated, count = re.subn(r'(?m)^ci ansible_host=127\.0\.0\.1$',
+    updated, count = re.subn(r'(?m)^ci ansible_host=127\.0\.0\.1(?=\s|$)',
                              f'ci ansible_host={host}', contents)
     if count != 1:
         raise RuntimeError('Expected one CI inventory host placeholder')

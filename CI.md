@@ -42,6 +42,10 @@ the password is masked, inventories are removed, and the account is deleted afte
 execution. Only JUnit XML results are uploaded, never inventories or credentials.
 The collection is copied into WSL's native filesystem in the required
 `ansible_collections/infra/windows_ops` layout. Dependencies come from `galaxy.yml`.
+Runner setup supplies a compliant Administrator password for CIS and the actual
+primary network adapter/DNS settings for the DNS target, preserving the working
+DNS server. The DSC v3 target installs the official 3.3.0 engine, verifies its
+pinned SHA-256, and checks that it is accessible through WinRM before testing.
 
 The discovery job runs `ansible-test windows-integration --list-targets` against
 an inventory placeholder, without contacting a target. New eligible targets are
