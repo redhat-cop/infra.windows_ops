@@ -47,14 +47,10 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          $process = Start-Process -FilePath "$env:WINDIR\System32\wsl.exe" `
-              -ArgumentList '--update', '--web-download' -NoNewWindow -PassThru
-          if (-not $process.WaitForExit(300000)) {
-              Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
-              throw 'WSL platform update exceeded five minutes'
-          }
-          if ($process.ExitCode -ne 0) {
-              throw "WSL platform update failed: $($process.ExitCode)"
+          $env:WSL_UTF8 = '1'
+          & "$env:WINDIR\System32\wsl.exe" --update --web-download
+          if ($LASTEXITCODE -ne 0) {
+              throw "WSL platform update failed: $LASTEXITCODE"
           }
 
       - name: Set up the Linux controller
