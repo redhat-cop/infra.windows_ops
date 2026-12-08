@@ -47,7 +47,7 @@ ci ansible_host=127.0.0.1
 
 [windows:vars]
 ansible_connection=winrm
-ansible_user=$env:COMPUTERNAME\ansible_test
+ansible_user=ansible_test
 ansible_password=$password
 ansible_port=5985
 ansible_winrm_transport=ntlm
