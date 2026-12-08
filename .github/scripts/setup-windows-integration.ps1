@@ -8,6 +8,8 @@ if ([Environment]::OSVersion.Version.Build -ne $expectedBuild) {
 
 $password = [Guid]::NewGuid().ToString('N') + 'aA1!'
 Write-Output "::add-mask::$password"
+$fixturePassword = [Guid]::NewGuid().ToString('N') + 'bB2@'
+Write-Output "::add-mask::$fixturePassword"
 $securePassword = [Security.SecureString]::new()
 foreach ($character in $password.ToCharArray()) { $securePassword.AppendChar($character) }
 $securePassword.MakeReadOnly()
@@ -53,6 +55,7 @@ ansible_port=5985
 ansible_winrm_transport=ntlm
 ansible_winrm_message_encryption=always
 ansible_winrm_connection_timeout=30
+windows_manage_accounts_test_password=$fixturePassword
 
 [winrm:children]
 windows

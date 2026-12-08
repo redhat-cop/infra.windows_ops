@@ -28,7 +28,8 @@ class InventoryTests(unittest.TestCase):
     def test_keeps_authentication_and_other_groups(self):
         original = ('[windows]\nci ansible_host=127.0.0.1\n\n[windows:vars]\n'
                     'ansible_user=ansible_test\nansible_password=fixture\n'
-                    'ansible_winrm_transport=ntlm\n')
+                    'ansible_winrm_transport=ntlm\n'
+                    'windows_manage_accounts_test_password=test-fixture\n')
         self.assertEqual(configure_inventory(original, '172.31.0.1'),
                          original.replace('127.0.0.1', '172.31.0.1'))
 
