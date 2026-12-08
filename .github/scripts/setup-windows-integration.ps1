@@ -26,9 +26,11 @@ Remove-PSSession -Session $session
 
 # Accept WinRM only on the host-side WSL NAT interface, from its local subnet.
 # The Linux controller replaces the inventory placeholder with this NAT gateway.
-$wslAddresses = @(Get-NetIPAddress -AddressFamily IPv4 | Where-Object {
-    $_.InterfaceAlias -like 'vEthernet (WSL*)'
-} | Select-Object -ExpandProperty IPAddress)
+$wslAddresses = @(
+    Get-NetIPAddress -AddressFamily IPv4 | Where-Object {
+        $_.InterfaceAlias -like 'vEthernet (WSL*)'
+    } | Select-Object -ExpandProperty IPAddress
+)
 if ($wslAddresses.Count -eq 0) {
     throw 'No host-side WSL NAT interface was found'
 }
