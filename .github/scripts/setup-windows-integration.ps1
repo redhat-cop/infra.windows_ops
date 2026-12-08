@@ -24,8 +24,20 @@ $credential = [PSCredential]::new("$env:COMPUTERNAME\ansible_test", $securePassw
 $session = New-PSSession -ComputerName 127.0.0.1 -Credential $credential -Authentication Negotiate
 Remove-PSSession -Session $session
 
-# WSL 1 shares the runner's loopback network. NTLM encrypts WinRM messages.
-# HTTP also allows the WinRM test to create and remove HTTPS listeners.
+# Accept WinRM only on the host-side WSL NAT interface, from its local subnet.
+# The Linux controller replaces the inventory placeholder with this NAT gateway.
+$wslAddresses = @(Get-NetIPAddress -AddressFamily IPv4 | Where-Object {
+    $_.InterfaceAlias -like 'vEthernet (WSL*)'
+} | Select-Object -ExpandProperty IPAddress)
+if ($wslAddresses.Count -eq 0) {
+    throw 'No host-side WSL NAT interface was found'
+}
+New-NetFirewallRule -DisplayName 'Ansible CI WinRM from WSL' -Direction Inbound `
+    -Action Allow -Protocol TCP -LocalPort 5985 -LocalAddress $wslAddresses `
+    -RemoteAddress LocalSubnet -Profile Any | Out-Null
+
+# NTLM encrypts WinRM messages over HTTP. The WinRM target can manage HTTPS
+# listeners independently. This placeholder must be replaced before connecting.
 $inventory = Join-Path $env:GITHUB_WORKSPACE 'ansible_collections/infra/windows_ops/tests/integration/inventory.winrm'
 @"
 [windows]

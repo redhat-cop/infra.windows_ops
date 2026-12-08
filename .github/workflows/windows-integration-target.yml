@@ -39,26 +39,24 @@ jobs:
           path: ansible_collections/infra/windows_ops
           persist-credentials: false
 
-      # setup-wsl skips the WSL platform update for WSL 1, but Windows 2022's
-      # inbox platform must be updated to install current Ubuntu .wsl images.
-      - name: Update the Windows 2022 WSL platform
-        if: inputs.version == '2022'
-        timeout-minutes: 6
+      - name: Bound Linux controller resources and use NAT networking
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          $env:WSL_UTF8 = '1'
-          & "$env:WINDIR\System32\wsl.exe" --update --web-download
-          if ($LASTEXITCODE -ne 0) {
-              throw "WSL platform update failed: $LASTEXITCODE"
-          }
+          @'
+          [wsl2]
+          memory=4GB
+          processors=2
+          swap=0
+          networkingMode=nat
+          '@ | Set-Content -LiteralPath (Join-Path $env:USERPROFILE '.wslconfig') -Encoding Ascii
 
       - name: Set up the Linux controller
         timeout-minutes: 15
         uses: Vampire/setup-wsl@4c48163d9f981914dd8caa0fc335fe19cca5bff4 # v7.2.0
         with:
           distribution: Ubuntu-22.04
-          wsl-version: 1
+          wsl-version: 2
           wsl-shell-user: root
           additional-packages: python3-venv python3-pip
 

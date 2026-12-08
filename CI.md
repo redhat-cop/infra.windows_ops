@@ -29,11 +29,14 @@ four jobs concurrently and does not cancel other targets when one fails. PRs to
 dispatch trigger the workflow. Azure Pipelines and Core CI provisioning are not
 used; no external Windows credentials or repository secrets are required.
 
-An Ubuntu 22.04 WSL 1 distribution provides a Linux Ansible controller on each
+An Ubuntu 22.04 WSL 2 distribution provides a Linux Ansible controller on each
 Windows runner. A managed Python 3.13, installed with uv in the disposable WSL
 environment, supports ansible-core 2.22 independently of the system Python.
-WSL 1 shares the runner's
-loopback network, so WinRM uses `127.0.0.1`, HTTP, and NTLM message encryption. A
+The WSL VM is limited to 4 GB RAM and two CPUs. Its NAT gateway is the Windows
+host; the controller reads `/proc/net/route` and rewrites its generated inventory
+to that private address. Linux loopback is not used for the Windows connection.
+WinRM uses HTTP and NTLM message encryption. A host firewall rule allows traffic
+only on the WSL NAT interface from its local subnet. A
 temporary local administrator account and inventory are created for the test;
 the password is masked, inventories are removed, and the account is deleted after
 execution. Only JUnit XML results are uploaded, never inventories or credentials.
