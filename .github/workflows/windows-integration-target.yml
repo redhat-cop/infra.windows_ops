@@ -57,7 +57,7 @@ jobs:
         timeout-minutes: 15
         uses: Vampire/setup-wsl@4c48163d9f981914dd8caa0fc335fe19cca5bff4 # v7.2.0
         with:
-          distribution: Ubuntu-26.04
+          distribution: Ubuntu-22.04
           wsl-version: 1
           wsl-shell-user: root
           additional-packages: python3-venv python3-pip
@@ -85,7 +85,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $inventory = Join-Path $env:GITHUB_WORKSPACE 'ansible_collections/infra/windows_ops/tests/integration/inventory.winrm'
           Remove-Item -LiteralPath $inventory -Force -ErrorAction SilentlyContinue
-          wsl.exe --distribution Ubuntu-26.04 --user root --exec rm -f /root/ansible_collections/infra/windows_ops/tests/integration/inventory.winrm
+          wsl.exe --distribution Ubuntu-22.04 --user root --exec rm -f /root/ansible_collections/infra/windows_ops/tests/integration/inventory.winrm
           if (Get-LocalUser -Name 'ansible_test' -ErrorAction SilentlyContinue) {
               Remove-LocalUser -Name 'ansible_test'
           }

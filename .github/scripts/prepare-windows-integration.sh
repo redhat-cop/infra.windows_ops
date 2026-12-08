@@ -6,7 +6,12 @@ set -euo pipefail
 collection_dir="$HOME/ansible_collections/infra/windows_ops"
 mkdir -p "$(dirname "$collection_dir")"
 cp -a "$GITHUB_WORKSPACE/ansible_collections/infra/windows_ops" "$collection_dir"
-python3 -m venv "$HOME/ansible-test-venv"
+# Keep a conservative WSL userspace for Windows 2022, while running Core 2.22
+# on a supported interpreter independently of the distro's system Python.
+python3 -m venv "$HOME/python-bootstrap"
+"$HOME/python-bootstrap/bin/python" -m pip install --disable-pip-version-check 'uv>=0.9,<1'
+"$HOME/python-bootstrap/bin/uv" python install 3.13
+"$HOME/python-bootstrap/bin/uv" venv --python 3.13 --seed "$HOME/ansible-test-venv"
 source "$HOME/ansible-test-venv/bin/activate"
 python -m pip install --disable-pip-version-check 'ansible-core>=2.22,<2.23' pywinrm
 export ANSIBLE_COLLECTIONS_PATH="$HOME:$HOME/.ansible/collections"

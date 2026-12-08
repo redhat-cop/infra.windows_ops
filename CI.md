@@ -29,8 +29,10 @@ four jobs concurrently and does not cancel other targets when one fails. PRs to
 dispatch trigger the workflow. Azure Pipelines and Core CI provisioning are not
 used; no external Windows credentials or repository secrets are required.
 
-An Ubuntu 26.04 WSL 1 distribution provides a Linux Ansible controller on each
-Windows runner. Its Python supports ansible-core 2.22. WSL 1 shares the runner's
+An Ubuntu 22.04 WSL 1 distribution provides a Linux Ansible controller on each
+Windows runner. A managed Python 3.13, installed with uv in the disposable WSL
+environment, supports ansible-core 2.22 independently of the system Python.
+WSL 1 shares the runner's
 loopback network, so WinRM uses `127.0.0.1`, HTTP, and NTLM message encryption. A
 temporary local administrator account and inventory are created for the test;
 the password is masked, inventories are removed, and the account is deleted after
