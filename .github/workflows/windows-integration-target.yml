@@ -40,6 +40,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up the Linux controller
+        timeout-minutes: 15
         uses: Vampire/setup-wsl@4c48163d9f981914dd8caa0fc335fe19cca5bff4 # v7.2.0
         with:
           distribution: Ubuntu-26.04
@@ -53,6 +54,7 @@ jobs:
           & ./ansible_collections/infra/windows_ops/.github/scripts/setup-windows-integration.ps1
 
       - name: Install the controller and collection dependencies
+        timeout-minutes: 10
         shell: wsl-bash {0}
         run: bash "$GITHUB_WORKSPACE/ansible_collections/infra/windows_ops/.github/scripts/prepare-windows-integration.sh"
 

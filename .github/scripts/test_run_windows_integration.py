@@ -43,7 +43,8 @@ class RunnerTests(unittest.TestCase):
                                GITHUB_WORKSPACE=str(workspace),
                                TEST_TARGET='fixture', WINDOWS_VERSION='2022')
             result = subprocess.run(['bash', str(SCRIPT)], env=environment,
-                                    capture_output=True, text=True)
+                                    capture_output=True, text=True,
+                                    check=False)
             return (result.returncode, inventory.exists(),
                     (workspace / 'integration-results/result.xml').exists(),
                     (collection / 'executed').exists())
