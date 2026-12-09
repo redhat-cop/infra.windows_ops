@@ -8,15 +8,16 @@
     - name: Exercise the actual audit evidence validator with invalid data
       ansible.builtin.include_role:
         name: infra.windows_ops.windows_manage_cis
-        tasks_from: 2019/audit_evidence.yml
+        tasks_from: benchmark/audit_evidence.yml
       vars:
+        windows_manage_cis__junit_suffix: ' EXPECTED FAILURE'
         windows_manage_cis__control: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', '17.8.1') | first }}"
         windows_manage_cis__audit_observed: "{{ cis_bad_audit }}"
   rescue:
     - name: Require the precise evidence precondition failure
       ansible.builtin.assert:
         that:
-          - ansible_failed_task.name == 'CIS 2019 | Reject missing or ambiguous audit-policy evidence'
+          - ansible_failed_task.name == 'CIS | Reject missing or ambiguous audit-policy evidence EXPECTED FAILURE'
 
     - name: Record the expected evidence rejection
       ansible.builtin.set_fact:

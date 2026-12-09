@@ -1,0 +1,21 @@
+---
+- name: "CIS | Require complete native registry evidence{{ windows_manage_cis__junit_suffix | default('') }}"
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis__registry_observed is mapping
+      - windows_manage_cis__registry_observed.exists is boolean
+      - not windows_manage_cis__registry_observed.exists or (windows_manage_cis__registry_observed.type is defined and windows_manage_cis__registry_observed.value is defined)
+      - not windows_manage_cis__registry_observed.exists or windows_manage_cis__registry_observed.type in ['REG_SZ', 'REG_EXPAND_SZ', 'REG_MULTI_SZ', 'REG_DWORD', 'REG_QWORD', 'REG_BINARY', 'REG_NONE']
+      - not windows_manage_cis__registry_observed.exists or windows_manage_cis__registry_observed.type != windows_manage_cis__control.expected_type or (windows_manage_cis__registry_observed.value is integer and windows_manage_cis__registry_observed.value is not boolean)
+    fail_msg: Missing or malformed registry evidence cannot establish compliance or authorize remediation.
+
+- name: CIS | Compare both registry type and value with the source
+  ansible.builtin.set_fact:
+    windows_manage_cis__registry_compliant: >-
+      {{ windows_manage_cis__registry_observed.exists and
+         windows_manage_cis__registry_observed.type == windows_manage_cis__control.expected_type and
+         windows_manage_cis__registry_observed.value == windows_manage_cis__control.value }}
+    windows_manage_cis__registry_state: >-
+      {{ {'exists': windows_manage_cis__registry_observed.exists,
+          'type': windows_manage_cis__registry_observed.type | default(none),
+          'value': windows_manage_cis__registry_observed.value | default(none)} }}

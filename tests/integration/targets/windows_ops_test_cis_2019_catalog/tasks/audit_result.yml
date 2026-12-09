@@ -13,7 +13,7 @@
 - name: Exercise the actual read-back audit finding recorder
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_cis
-    tasks_from: 2019/audit_result.yml
+    tasks_from: benchmark/audit_result.yml
   vars:
     windows_manage_cis__control: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', '17.8.1') | first }}"
 

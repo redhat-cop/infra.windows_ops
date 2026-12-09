@@ -6,7 +6,7 @@
 - name: Exercise production planning with independent current values
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_cis
-    tasks_from: 2019/account_plan.yml
+    tasks_from: benchmark/account_plan.yml
   vars:
     windows_manage_cis_allow_disruptive: "{{ cis_plan_case.approved }}"
     windows_manage_cis__control: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', cis_plan_case.rule) | first }}"

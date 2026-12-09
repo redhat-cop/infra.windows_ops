@@ -1,0 +1,41 @@
+---
+- name: CIS | Read the selected source registry value without changing policy
+  ansible.windows.win_reg_stat:
+    path: "{{ windows_manage_cis__control.path }}"
+    name: "{{ windows_manage_cis__control.name }}"
+  register: windows_manage_cis__registry_before
+  check_mode: false
+  changed_when: false
+
+- name: CIS | Validate source registry evidence before planning a change
+  ansible.builtin.include_tasks: benchmark/registry_compare.yml
+  vars:
+    windows_manage_cis__registry_observed: "{{ windows_manage_cis__registry_before }}"
+
+- name: CIS | Preserve the actual registry before-state
+  ansible.builtin.set_fact:
+    windows_manage_cis__registry_before_state: "{{ windows_manage_cis__registry_state }}"
+
+- name: CIS | Reconcile only the selected noncompliant registry recommendation
+  ansible.windows.win_regedit:
+    path: "{{ windows_manage_cis__control.path }}"
+    name: "{{ windows_manage_cis__control.name }}"
+    type: "{{ windows_manage_cis__control.registry_type }}"
+    data: "{{ windows_manage_cis__control.value }}"
+    state: present
+  register: windows_manage_cis__registry_apply
+  when:
+    - not windows_manage_cis__check_mode
+    - not (windows_manage_cis_audit_only | bool)
+    - not windows_manage_cis__registry_compliant
+
+- name: CIS | Independently read the actual registry after-state
+  ansible.windows.win_reg_stat:
+    path: "{{ windows_manage_cis__control.path }}"
+    name: "{{ windows_manage_cis__control.name }}"
+  register: windows_manage_cis__registry_after
+  check_mode: false
+  changed_when: false
+
+- name: CIS | Record the independently verified source registry finding
+  ansible.builtin.include_tasks: benchmark/registry_result.yml

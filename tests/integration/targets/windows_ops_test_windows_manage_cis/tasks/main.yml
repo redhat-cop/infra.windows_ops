@@ -9,30 +9,92 @@
       - ansible_facts['os_product_type'] == 'server'
   tags: always
 
-- name: Verify Windows Server 2019 password execution safety and restoration
+- name: Verify Windows Server 2019 CIS password safety and restoration
   ansible.builtin.include_tasks:
-    file: 2019/password_policies.yml
+    file: benchmark/password_policies.yml
     apply:
       tags: cis_2019_password
+  vars:
+    cis_native_year: '2019'
+    cis_native_version: '5.0.1'
+    cis_native_profile_total: 297
+    cis_native_report_ids: ['1.1.1', '17.8.1', '1.2.3']
   when: "ansible_facts['distribution_version'] is match('^10\\.0\\.17763(?:\\.|$)')"
   tags: cis_2019_password
 
-- name: Verify Windows Server 2019 source-specific audit flags and restoration
+- name: Verify Windows Server 2019 CIS audit safety and restoration
   ansible.builtin.include_tasks:
-    file: 2019/audit_policies.yml
+    file: benchmark/audit_policies.yml
     apply:
       tags: cis_2019_audit
+  vars:
+    cis_native_year: '2019'
+    cis_native_version: '5.0.1'
+    cis_native_profile_total: 297
+    cis_native_report_ids: ['1.1.1', '17.8.1', '1.2.3']
   when: "ansible_facts['distribution_version'] is match('^10\\.0\\.17763(?:\\.|$)')"
   tags: cis_2019_audit
 
-- name: Verify Windows Server 2019 source-identified reports and nonmutation
+- name: Verify Windows Server 2019 CIS reports safety and restoration
   ansible.builtin.include_tasks:
-    file: 2019/reports.yml
+    file: benchmark/reports.yml
     apply:
       tags: cis_2019_reports
+  vars:
+    cis_native_year: '2019'
+    cis_native_version: '5.0.1'
+    cis_native_profile_total: 297
+    cis_native_report_ids: ['1.1.1', '17.8.1', '1.2.3']
   when: "ansible_facts['distribution_version'] is match('^10\\.0\\.17763(?:\\.|$)')"
   tags: cis_2019_reports
 
-- name: Retain report assessment for other OS implementations in actual check mode
+- name: Verify Windows Server 2022 CIS password safety and restoration
+  ansible.builtin.include_tasks:
+    file: benchmark/password_policies.yml
+    apply:
+      tags: cis_2022_password
+  vars:
+    cis_native_year: '2022'
+    cis_native_version: '5.1.0'
+    cis_native_profile_total: 299
+    cis_native_report_ids: ['1.1.1', '1.1.6', '17.8.1', '1.2.3']
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.20348(?:\\.|$)')"
+  tags: cis_2022_password
+
+- name: Verify Windows Server 2022 CIS audit safety and restoration
+  ansible.builtin.include_tasks:
+    file: benchmark/audit_policies.yml
+    apply:
+      tags: cis_2022_audit
+  vars:
+    cis_native_year: '2022'
+    cis_native_version: '5.1.0'
+    cis_native_profile_total: 299
+    cis_native_report_ids: ['1.1.1', '1.1.6', '17.8.1', '1.2.3']
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.20348(?:\\.|$)')"
+  tags: cis_2022_audit
+
+- name: Verify Windows Server 2022 CIS reports safety and restoration
+  ansible.builtin.include_tasks:
+    file: benchmark/reports.yml
+    apply:
+      tags: cis_2022_reports
+  vars:
+    cis_native_year: '2022'
+    cis_native_version: '5.1.0'
+    cis_native_profile_total: 299
+    cis_native_report_ids: ['1.1.1', '1.1.6', '17.8.1', '1.2.3']
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.20348(?:\\.|$)')"
+  tags: cis_2022_reports
+
+- name: Verify Windows Server 2022 relaxed password-length registry policy and restoration
+  ansible.builtin.include_tasks:
+    file: 2022/registry.yml
+    apply:
+      tags: cis_2022_registry
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.20348(?:\\.|$)')"
+  tags: cis_2022_registry
+
+- name: Retain report assessment for the remaining legacy OS implementation
   ansible.builtin.include_tasks: legacy.yml
-  when: "ansible_facts['distribution_version'] is not match('^10\\.0\\.17763(?:\\.|$)')"
+  when: "ansible_facts['distribution_version'] is not match('^10\\.0\\.(17763|20348)(?:\\.|$)')"
