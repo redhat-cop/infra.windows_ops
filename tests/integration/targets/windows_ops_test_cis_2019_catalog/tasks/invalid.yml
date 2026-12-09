@@ -1,0 +1,32 @@
+---
+- name: Reject invalid CIS execution and source selectors before policy reads
+  vars:
+    windows_manage_cis_profile: "{{ cis_invalid_case.profile | default('Level 1') }}"
+    windows_manage_cis_only_rules: "{{ cis_invalid_case.only | default([]) }}"
+    windows_manage_cis_skip_rules: "{{ cis_invalid_case.skip | default([]) }}"
+    windows_manage_cis_categories: "{{ cis_invalid_case.categories | default(['password_policies']) }}"
+    windows_manage_cis_audit_only: "{{ cis_invalid_case.audit | default(false) }}"
+    windows_manage_cis_maximum_password_age: "{{ cis_invalid_case.age | default(365) }}"
+    windows_manage_cis_account_lockout_threshold: "{{ cis_invalid_case.threshold | default(5) }}"
+  block:
+    - name: Exercise production input validation
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_cis
+        tasks_from: validate_options.yml
+
+    - name: Exercise production source and policy-bound validation
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_cis
+        tasks_from: 2019/prepare.yml
+
+    - name: Fail if invalid source or execution input passed
+      ansible.builtin.fail:
+        msg: Invalid CIS input was accepted.
+
+  rescue:
+    - name: Require the relevant production guard failure
+      ansible.builtin.assert:
+        that:
+          - ansible_failed_task.name == cis_expected_guard
+      vars:
+        cis_expected_guard: "{{ {'options': 'CIS | Validate selectors, profile and audit input', 'source': 'CIS 2019 | Validate exact source identities and policy override types', 'bounds': 'CIS 2019 | Keep requested policy overrides within source bounds'}[cis_invalid_case.guard] }}"

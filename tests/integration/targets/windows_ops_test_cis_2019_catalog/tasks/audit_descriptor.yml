@@ -1,0 +1,10 @@
+---
+- name: Exercise all four effective flag combinations for this source descriptor
+  ansible.builtin.include_tasks: audit_case.yml
+  loop:
+    - {text: no auditing, flags: []}
+    - {text: success, flags: [success]}
+    - {text: failure, flags: [failure]}
+    - {text: success and failure, flags: [success, failure]}
+  loop_control:
+    loop_var: cis_audit_flags

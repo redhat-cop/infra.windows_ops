@@ -22,7 +22,7 @@ remains 2.18; integration uses stable ansible-core 2.22.
 
 ## GitHub-hosted Windows integration
 
-PRs to `main` and `stable-*` run
+PRs to any base branch, including the feature branches used by stacked PRs, run
 [integration.yml](.github/workflows/integration.yml).
 Selection uses the merge-base diff between the PR's base and head commits, with
 full Git history. Renames and deletions are included, without a changed-file API

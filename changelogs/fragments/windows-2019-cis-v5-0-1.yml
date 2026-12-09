@@ -1,0 +1,8 @@
+minor_changes:
+  - windows_manage_cis - Add the source-pinned Windows Server 2019 CIS v5.0.1 catalog with 297 L1 Member Server recommendations and 366 L2 recommendations including L1; retain explicit unresolved findings for unimplemented automation (https://github.com/redhat-cop/infra.windows_ops/pull/123).
+  - windows_manage_cis - Implement nine source-bound password/account-lockout configuration checks with exact selectors, supported stricter policy values, independent effective-state read-back and explicit lockout-change approval (https://github.com/redhat-cop/infra.windows_ops/pull/123).
+bugfixes:
+  - windows_manage_cis - Preserve caller task-level check mode for 2019 policy writes, report suppression and execution metadata using actual module context (https://github.com/redhat-cop/infra.windows_ops/pull/123).
+  - windows_manage_cis - Implement all 27 source-bound 2019 Member Server advanced-audit recommendations, distinguish exact from inclusive flags, and retain independent effective-state read-back (https://github.com/redhat-cop/infra.windows_ops/pull/123).
+  - windows_manage_cis - Correct the 2019 administrator-account-lockout and reset-counter identities to 1.2.3 and 1.2.4 respectively; never apply the reset-counter setting under the manual administrator-lockout recommendation (https://github.com/redhat-cop/infra.windows_ops/pull/123).
+  - windows_manage_cis - Protect audit execution with actual check mode, emit one finding per selected recommendation, preserve unassessed outcomes in coverage and identify standalone evidence separately from Member Server assessment (https://github.com/redhat-cop/infra.windows_ops/pull/123).
