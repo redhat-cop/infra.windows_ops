@@ -2,70 +2,129 @@
 
 GitHub Actions workflows are maintained in
 [`.github/workflows`](https://github.com/redhat-cop/infra.windows_ops/tree/main/.github/workflows).
-Windows integration is defined in
-[`.azure-pipelines/azure-pipelines.yml`](https://github.com/redhat-cop/infra.windows_ops/blob/main/.azure-pipelines/azure-pipelines.yml).
+Integration tests run in
+separate PR and daily workflows that call
+[`.github/workflows/integration-suite.yml`](.github/workflows/integration-suite.yml).
 
 | Workflow | Coverage |
 | --- | --- |
 | Certification | Shared collection build/import, lint, and sanity checks. |
 | Docs lint | Shared collection documentation and link checks. |
-| changelog | Shared changelog fragment validation; label changes re-evaluate `skip-changelog`. |
-| Linters | Existing collection lint checks retained during migration. |
-| Azure Windows integration | All discoverable Windows targets, including STIG, on Windows Server 2019, 2022, and 2025. |
-| Azure controller integration | All controller integration targets, including STIG catalogue checks. |
+| changelog | Shared fragment validation; label changes re-evaluate `skip-changelog`. |
+| Linters | Collection lint checks. |
+| Integration (PR) | Integration targets affected by the PR diff, on Windows Server 2022/2025 and/or the Linux controller. |
+| Integration (daily) | Every eligible Windows and controller target, once a day at 09:00 UTC; also supports manual dispatch. |
 
-The shared certification, changelog, and docs lint callers are pinned to the
-commit tagged as release `0.0.3` of `eco-ansible-content/collections-standards`.
-Dependabot checks GitHub Actions dependencies weekly. Shared certification
-replaces the previous standalone sanity wrapper and retains its valid PR branch
-filters. The collection's minimum supported Core version remains 2.18.
+The shared certification, changelog, and docs lint callers are pinned to release
+`0.0.3` of `eco-ansible-content/collections-standards`. Dependabot checks GitHub
+Actions dependencies weekly. The collection's minimum supported Core version
+remains 2.18; integration uses stable ansible-core 2.22.
 
-## Azure Windows integration
+## GitHub-hosted Windows integration
 
-The pipeline follows the Linux agent, container, and remote Windows provisioning
-model used by
-[`ansible.windows`](https://github.com/ansible-collections/ansible.windows/tree/c4cd59bc8cae21dde6b1da1d81f6be6c25e7cbac/.azure-pipelines).
-It discovers Windows targets separately for Windows Server 2019, 2022, and 2025
-with `ansible-test windows-integration --list-targets`. The discovery job publishes
-a [dynamic Azure matrix](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/phases#multi-job-configuration)
-with one job per target and OS, limited to three concurrent Windows jobs. New
-targets are included automatically; discovery errors and empty OS selections fail
-the pipeline. Ansible-test's platform and eligibility aliases remain in effect.
+PRs to any base branch, including the feature branches used by stacked PRs, run
+[integration.yml](.github/workflows/integration.yml).
+Selection uses the merge-base diff between the PR's base and head commits, with
+full Git history. Renames and deletions are included, without a changed-file API
+limit. Role changes select their integration targets and indirect consumers;
+test/fixture changes select that target and any tests that consume it. For
+example, a .NET role change also selects updates tests, while a STIG role change
+selects its Windows target and controller catalogue checks. A selected Windows
+target runs on both Windows versions; OS guards choose version-specific cases.
 
-Each job uses a Docker controller and a fresh Ansible Core CI-provisioned Windows
-guest through WinRM using the standard Core CI provider, with
-`--remote-terminate always` for cleanup. Tests that reboot, harden the system, or
-change networking cannot contaminate another target's guest. A failed target
-fails its job without preventing the other matrix jobs from running.
-The WinRM configuration target uses HTTP with NTLM because its tests remove HTTPS
-listeners; the other targets use HTTPS.
+CI helper/workflow changes run the runner preflights without unrelated role
+tests. Documentation-only changes select no integration jobs. Shared dependency,
+runtime, plugin or integration configuration changes select the full suite;
+unmapped changes and dynamic role dependencies also use full selection rather
+than silently dropping affected tests. The uploaded coverage manifest records
+the diff, selection, reasons and unsupported targets.
 
-The integration controller uses stable ansible-core 2.22, which supports all three
-Windows target versions. Collection dependencies are read from `galaxy.yml` and
-installed into the expected `ansible_collections` layout.
+[integration-daily.yml](.github/workflows/integration-daily.yml)
+runs the entire eligible suite on the default branch daily and on manual
+dispatch. It has no diff filter. Daily and PR runs have separate concurrency
+groups, so a PR update cannot cancel the daily run. Pushes after merge do not
+trigger a second full suite; the next daily run covers the merged codebase.
 
-Each Windows job executes `ansible-test windows-integration <discovered-target>`.
-The STIG target also receives `--tags all,stig_<version>_focused,stig_<version>_lockout,stig_feature_info`
-to enable the focused, lockout, and native feature fixtures where implemented;
-their existing OS guards select the appropriate cases. Tags absent from a test
-target do not add tests. New opt-in fixtures with other tag names must be added to
-the CI invocation. No commit-message flag or role variable is required to select
-Windows 2022: the matrix selects the guest, and tests use OS facts for dispatch.
+GitHub supplies [`windows-2022` and `windows-2025` runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
+Each target/OS combination receives a fresh runner, isolating changes to security,
+services, files, and networking from other tests. The Windows matrix runs up to
+four jobs concurrently and does not cancel other targets when one fails.
+Azure Pipelines and Core CI provisioning are not used; no external Windows
+credentials or repository secrets are required.
 
-A separate job executes `ansible-test integration --controller docker:default`
-without a target allowlist, covering the controller-only STIG catalogue tests and
-future controller targets. It continues through target failures and fails the job
-if any target fails. Both integration jobs publish JUnit results, and failed or
-missing results fail the job. CI covers the existing test suite; adding coverage
-for untested role behavior still requires tests in the corresponding content PR.
+An Ubuntu 22.04 WSL 2 distribution provides a Linux Ansible controller on each
+Windows runner. A managed Python 3.13, installed with uv in the disposable WSL
+environment, supports ansible-core 2.22 independently of the system Python.
+On Windows 2022, provisioning installs Microsoft's WSL 3.0.5 x64 MSI from its
+fixed GitHub release URL and verifies its pinned SHA-256 before installation.
+The installer runs quietly with automatic reboot disabled; installer errors or
+a reboot requirement fail provisioning. Canonical's checksum-pinned Ubuntu image
+is imported before the setup action configures it. Neither `wsl --update` nor
+its `--web-download` variant is used, avoiding the updater discovery/download
+path that returned HTTP 403/500. The WSL import helper and Galaxy installation
+allow at most three attempts; role execution is never retried by these helpers.
+The WSL VM is limited to 4 GB RAM and two CPUs. Its NAT gateway is the Windows
+host; the controller reads `/proc/net/route` and rewrites its generated inventory
+to that private address. Linux loopback is not used for the Windows connection.
+WinRM uses HTTP and NTLM message encryption. A host firewall rule allows traffic
+only on the WSL NAT interface from its local subnet. A
+temporary local administrator account and inventory are created for the test;
+the password is masked, inventories are removed, and the account is deleted after
+execution. Only JUnit XML results are uploaded, never inventories or credentials.
+The collection is copied into WSL's native filesystem in the required
+`ansible_collections/infra/windows_ops` layout. Dependencies come from `galaxy.yml`.
+Runner setup supplies a compliant Administrator password for CIS and the actual
+primary network adapter/DNS settings for the DNS target, preserving the working
+DNS server. Adapter discovery uses default routes and interface indices and runs
+only for the DNS target. The DSC v3 target installs the official 3.3.0 engine,
+verifies its pinned SHA-256, and checks that it is accessible through WinRM before
+testing.
 
-To activate the pipeline, connect this GitHub repository in the intended Azure
-DevOps project and select `.azure-pipelines/azure-pipelines.yml`. The YAML uses
-the `Standard` Linux agent pool and test container version `8.0.0`, matching the
-reference collection. The Azure organization/project must be authorized to use
-Ansible Core CI's remote Windows provisioning; copying the YAML alone does not
-establish that authorization. PR triggers, pushes to `main`/`stable-*`, and a daily
-scheduled run are configured.
+The discovery job runs `ansible-test windows-integration --list-targets` against
+an inventory placeholder, without contacting a target. New eligible targets are
+included in full runs automatically, except for hosted-runner limitations.
+An empty or failed discovery fails CI. Test-level OS guards remain responsible
+for selecting version-specific cases. No commit-message flag is needed.
 
-Unit tests, shared unit-version coverage, and SonarCloud are not required for
-this Tier 2 validated-content collection.
+Before a full matrix, a file-creation preflight verifies the WSL controller and
+WinRM transport on both OS images. CI-only changes run these preflights too.
+Content-only PRs run the affected targets directly, without unrelated preflight
+role executions. A required preflight failure blocks the Windows matrix and
+fails the aggregate check. Selected controller targets run separately on Ubuntu
+using `ansible-test integration --controller docker:default`. Both runners verify
+the exact selected targets and reject unexpectedly broadened selections.
+
+The STIG target also enables `all,stig_<version>_focused,stig_<version>_lockout,stig_feature_info`
+where implemented. New opt-in fixtures with other tag names need corresponding
+CI updates. Failed targets and missing JUnit results fail CI. The final
+`Supported integration results` check requires discovery and every selected job
+to succeed. Only jobs explicitly unselected by discovery may be skipped; a
+skipped required job or cancelled/failed job fails the aggregate. A green PR
+check validates its reported selection, not the entire collection.
+
+## Explicit coverage limits
+
+Reboot-dependent tests need a Windows target separate from the Actions runner.
+Rebooting the runner would stop both its Actions agent and WSL controller. The
+following targets are reported as unsupported, not executed or counted as passed:
+
+| Target | Reason |
+| --- | --- |
+| `windows_ops_test_windows_manage_reboot` | Reboots the managed machine. |
+| `windows_ops_test_windows_manage_hostname` | Reboots after a hostname change and during cleanup. |
+
+The discovery job emits warnings, writes its coverage summary, and publishes
+`integration-coverage.json` listing scheduled and unsupported target/OS pairs.
+A green supported-integration check does not imply these reboot tests passed.
+
+Windows Server 2019 is not covered because GitHub does not provide that hosted
+runner image. The WSL target retains its existing check-mode default; its opt-in
+real install/uninstall cycle is not enabled because it can reboot the runner and
+remove the controller itself. If another test unexpectedly requires a reboot,
+that job fails; CI does not override the role's reboot variables or assertions.
+
+These limits are infrastructure gaps, not changes to the role tests. Full reboot
+and WSL installation coverage requires a separately managed disposable Windows
+host. CI covers existing tests; new role behavior still needs tests in its content
+PR. Collection unit-version matrices and SonarCloud are not required for this
+Tier 2 validated-content collection.
