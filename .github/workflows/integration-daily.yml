@@ -1,0 +1,20 @@
+---
+name: Integration (daily)
+
+on:
+  schedule:
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: integration-daily-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  integration:
+    uses: ./.github/workflows/integration-suite.yml
+    with:
+      scope: full
