@@ -55,7 +55,7 @@
         <div class="header">
             <h1>DISA STIG Compliance Report</h1>
             <p><strong>Benchmark:</strong> {{ windows_manage_stig_benchmark_name }} {{ windows_manage_stig_benchmark_version }}</p>
-            <p><strong>System:</strong> {{ inventory_hostname }} | <strong>Mode:</strong> {{ 'AUDIT ONLY' if ansible_check_mode or (windows_manage_stig_detected_version | default('') in ['2019', '2022'] and windows_manage_stig_canonical_audit_only | default(false) | bool) else 'REMEDIATION APPLIED' }}</p>
+            <p><strong>System:</strong> {{ inventory_hostname }} | <strong>Mode:</strong> {{ 'AUDIT ONLY' if ansible_check_mode or (windows_manage_stig_detected_version | default('') == '2019' and windows_manage_stig_2019_audit_only | default(false) | bool) or (windows_manage_stig_detected_version | default('') == '2022' and windows_manage_stig_2022_audit_only | default(false) | bool) else 'REMEDIATION APPLIED' }}</p>
             <p><strong>Generated:</strong> {{ ansible_date_time.iso8601 }}</p>
         </div>
 
@@ -257,7 +257,7 @@
                 <tr><td>Architecture</td><td>{{ windows_manage_stig_validation_summary.architecture }}</td></tr>
                 <tr><td>Domain Controller</td><td>{{ 'Yes' if windows_manage_stig_validation_summary.is_domain_controller else 'No' }}</td></tr>
                 <tr><td>UEFI Mode</td><td>{{ windows_manage_stig_validation_summary.uefi_mode }}</td></tr>
-                <tr><td>Secure Boot</td><td>{{ 'Not assessed in prerequisite checks' if windows_manage_stig_validation_summary.secure_boot is none else 'Enabled' if windows_manage_stig_validation_summary.secure_boot else 'Disabled' }}</td></tr>
+                <tr><td>Secure Boot</td><td>{{ 'Not assessed in prerequisite checks' if windows_manage_stig_detected_version | default('') == '2022' and windows_manage_stig_validation_summary.secure_boot is none else 'Enabled' if windows_manage_stig_validation_summary.secure_boot else 'Disabled' }}</td></tr>
             </table>
         </div>
     </div>

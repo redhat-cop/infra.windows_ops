@@ -12,7 +12,7 @@
 - name: Locate the installed role and load the canonical catalog without executing controls
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_stig
-    tasks_from: canonical/prepare.yml
+    tasks_from: 2019/prepare.yml
     vars_from: stig_2019_v3r9.yml
     public: true
   vars:
@@ -24,7 +24,7 @@
 - name: Initialize the Windows Server 2019 test paths
   ansible.builtin.set_fact:
     _stig_2019_target_path: "{{ role_path }}"
-    _stig_2019_role_path: "{{ windows_manage_stig_canonical_role_path }}"
+    _stig_2019_role_path: "{{ windows_manage_stig_2019_role_path }}"
 
 - name: Create an isolated report directory owned by this test run
   ansible.windows.win_tempfile:
@@ -38,7 +38,7 @@
       ansible.windows.win_powershell:
         path: "{{ _stig_2019_target_path }}/files/2019/snapshot.ps1"
         parameters:
-          RegistrySettingsJson: "{{ windows_manage_stig_canonical_catalog | selectattr('kind', 'equalto', 'registry') | map(attribute='settings') | flatten | to_json }}"
+          RegistrySettingsJson: "{{ windows_manage_stig_2019_catalog | selectattr('kind', 'equalto', 'registry') | map(attribute='settings') | flatten | to_json }}"
       register: _stig_2019_initial
 
     - name: Assess the full source catalog in actual Ansible check mode
@@ -77,7 +77,7 @@
       ansible.windows.win_powershell:
         path: "{{ _stig_2019_target_path }}/files/2019/snapshot.ps1"
         parameters:
-          RegistrySettingsJson: "{{ windows_manage_stig_canonical_catalog | selectattr('kind', 'equalto', 'registry') | map(attribute='settings') | flatten | to_json }}"
+          RegistrySettingsJson: "{{ windows_manage_stig_2019_catalog | selectattr('kind', 'equalto', 'registry') | map(attribute='settings') | flatten | to_json }}"
       register: _stig_2019_after_audit
 
     - name: Prove full check-mode assessment did not change security state
@@ -95,7 +95,7 @@
       ansible.windows.win_powershell:
         path: "{{ _stig_2019_target_path }}/files/2019/snapshot.ps1"
         parameters:
-          RegistrySettingsJson: "{{ windows_manage_stig_canonical_catalog | selectattr('kind', 'equalto', 'registry') | map(attribute='settings') | flatten | to_json }}"
+          RegistrySettingsJson: "{{ windows_manage_stig_2019_catalog | selectattr('kind', 'equalto', 'registry') | map(attribute='settings') | flatten | to_json }}"
       register: _stig_2019_restored
 
     - name: Assert verified security-state restoration

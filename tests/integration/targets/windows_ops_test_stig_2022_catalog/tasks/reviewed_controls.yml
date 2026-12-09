@@ -2,7 +2,7 @@
 - name: Load the reviewed source descriptors through production preparation
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_stig
-    tasks_from: canonical/prepare.yml
+    tasks_from: 2022/prepare.yml
     vars_from: stig_2022_v2r11.yml
     public: true
   vars:
@@ -20,7 +20,7 @@
       setting: "{{ (stig_catalog_control.settings | selectattr('name', 'equalto', stig_catalog_case.property) | first) if stig_catalog_case.property is defined else stig_catalog_control.settings[0] }}"
       actual: "{{ stig_catalog_case.actual }}"
       compliant: "{{ stig_catalog_case.compliant }}"
-    stig_catalog_control: "{{ windows_manage_stig_canonical_catalog | selectattr('stig_id', 'equalto', stig_catalog_case.id) | first }}"
+    stig_catalog_control: "{{ windows_manage_stig_2022_catalog | selectattr('stig_id', 'equalto', stig_catalog_case.id) | first }}"
   loop: "{{ lookup('ansible.builtin.file', role_path ~ '/files/catalog_comparisons.yml') | from_yaml }}"
   loop_control:
     loop_var: stig_catalog_case
@@ -33,9 +33,9 @@
 - name: Execute the actual transcription rule without a registry-only assessment
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_stig
-    tasks_from: canonical/rule.yml
+    tasks_from: 2022/rule.yml
   vars:
-    windows_manage_stig_canonical_control: "{{ windows_manage_stig_canonical_catalog | selectattr('stig_id', 'equalto', 'V-254384') | first }}"
+    windows_manage_stig_2022_control: "{{ windows_manage_stig_2022_catalog | selectattr('stig_id', 'equalto', 'V-254384') | first }}"
 
 - name: Require unresolved ACL review and retain every source instruction
   ansible.builtin.assert:
@@ -45,5 +45,5 @@
       - windows_manage_stig_results[0].status == 'MANUAL'
       - not windows_manage_stig_results[0].scored
       - not windows_manage_stig_results[0].changed
-      - windows_manage_stig_results[0].check_content == (windows_manage_stig_canonical_catalog | selectattr('stig_id', 'equalto', 'V-254384') | first).check
+      - windows_manage_stig_results[0].check_content == (windows_manage_stig_2022_catalog | selectattr('stig_id', 'equalto', 'V-254384') | first).check
       - "'icacls' in windows_manage_stig_results[0].check_content"

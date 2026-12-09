@@ -1,7 +1,7 @@
 ---
 - name: Snapshot the effective password-history policy
   ansible.windows.win_powershell:
-    path: "{{ _stig_2022_role_path }}/files/canonical/read_policy.ps1"
+    path: "{{ _stig_2022_role_path }}/files/2022/read_policy.ps1"
     parameters:
       Area: SECURITYPOLICY
       Section: System Access
@@ -29,7 +29,7 @@
 
     - name: Independently export actual password history
       ansible.windows.win_powershell:
-        path: "{{ _stig_2022_role_path }}/files/canonical/read_policy.ps1"
+        path: "{{ _stig_2022_role_path }}/files/2022/read_policy.ps1"
         parameters:
           Area: SECURITYPOLICY
           Section: System Access
@@ -70,7 +70,7 @@
 
     - name: Independently export restored password history
       ansible.windows.win_powershell:
-        path: "{{ _stig_2022_role_path }}/files/canonical/read_policy.ps1"
+        path: "{{ _stig_2022_role_path }}/files/2022/read_policy.ps1"
         parameters:
           Area: SECURITYPOLICY
           Section: System Access

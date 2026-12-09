@@ -4,7 +4,7 @@
     - name: Try invalid execution or numeric input
       ansible.builtin.include_role:
         name: infra.windows_ops.windows_manage_stig
-        tasks_from: canonical/prepare.yml
+        tasks_from: 2022/prepare.yml
         vars_from: stig_2022_v2r11.yml
       vars:
         windows_manage_stig_system_info: {DomainRole: 0, InstallationType: Server}

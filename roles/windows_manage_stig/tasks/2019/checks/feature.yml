@@ -1,0 +1,109 @@
+---
+- name: STIG 2019 | Initialize feature applicability
+  ansible.builtin.set_fact:
+    windows_manage_stig_2019_feature_applicable: true
+
+- name: STIG 2019 | Read the source-permitted SMB1 registry alternative
+  when: windows_manage_stig_2019_control.stig_id == 'V-205682'
+  block:
+    - name: STIG 2019 | Read SMB1 server disablement
+      ansible.windows.win_reg_stat:
+        path: HKLM:\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters
+        name: SMB1
+      register: windows_manage_stig_2019_smb_server
+      check_mode: false
+
+    - name: STIG 2019 | Read SMB1 client driver disablement
+      ansible.windows.win_reg_stat:
+        path: HKLM:\SYSTEM\CurrentControlSet\Services\mrxsmb10
+        name: Start
+      register: windows_manage_stig_2019_smb_client
+      check_mode: false
+
+    - name: STIG 2019 | Preserve independently verified SMB1 registry disablement
+      ansible.builtin.set_fact:
+        windows_manage_stig_2019_feature_applicable: false
+        windows_manage_stig_2019_result:
+          status: NOT_APPLICABLE
+          scored: false
+          current_value: SMB1 server and client driver are disabled by their source registry settings
+          expected_value: Either source-prescribed SMB1 removal or both disablement controls
+          changed: false
+          manual_remediation: false
+          remediation_notes: No feature was removed because the source permits this alternative
+      when:
+        - windows_manage_stig_2019_smb_server.exists and windows_manage_stig_2019_smb_client.exists
+        - windows_manage_stig_2019_smb_server.type == 'REG_DWORD' and windows_manage_stig_2019_smb_client.type == 'REG_DWORD'
+        - windows_manage_stig_2019_smb_server.value | int == 0 and windows_manage_stig_2019_smb_client.value | int == 4
+
+- name: STIG 2019 | Preserve the documented organizational FTP exception
+  ansible.builtin.set_fact:
+    windows_manage_stig_2019_result:
+      status: NOT_APPLICABLE
+      scored: false
+      current_value: "{{ windows_manage_stig_2019_ftp_approval }}"
+      expected_value: FTP server role required and documented with the ISSO
+      changed: false
+      manual_remediation: false
+      remediation_notes: Operator-supplied organizational requirement; FTP service was not removed
+  when:
+    - windows_manage_stig_2019_control.stig_id == 'V-205697'
+    - windows_manage_stig_2019_ftp_required | bool
+
+- name: STIG 2019 | Assess and remove only a prohibited selected feature
+  when:
+    - windows_manage_stig_2019_feature_applicable | bool
+    - windows_manage_stig_2019_control.stig_id != 'V-205697' or not (windows_manage_stig_2019_ftp_required | bool)
+  block:
+    - name: STIG 2019 | Read feature state before remediation
+      ansible.windows.win_feature_info:
+        name: "{{ windows_manage_stig_2019_control.feature }}"
+      register: windows_manage_stig_2019_feature_before
+
+    - name: STIG 2019 | Validate exact feature evidence before remediation
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig_2019_feature_before.exists
+          - windows_manage_stig_2019_feature_before.features | length == 1
+          - windows_manage_stig_2019_feature_before.features[0].name == windows_manage_stig_2019_control.feature
+          - windows_manage_stig_2019_feature_before.features[0].installed is boolean
+          - windows_manage_stig_2019_feature_before.features[0].install_state in ['Available', 'Removed', 'Installed']
+        fail_msg: Expected exactly one named Windows feature; missing or ambiguous evidence cannot establish compliance.
+
+    - name: STIG 2019 | Remove a prohibited installed feature
+      ansible.windows.win_feature:
+        name: "{{ windows_manage_stig_2019_control.feature }}"
+        state: absent
+      register: windows_manage_stig_2019_feature_apply
+      when:
+        - windows_manage_stig_2019_feature_before.features[0].installed
+        - not (windows_manage_stig_2019_audit_only | bool)
+
+    - name: STIG 2019 | Read actual feature state after remediation
+      ansible.windows.win_feature_info:
+        name: "{{ windows_manage_stig_2019_control.feature }}"
+      register: windows_manage_stig_2019_feature_after
+
+    - name: STIG 2019 | Validate exact feature evidence after remediation
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig_2019_feature_after.exists
+          - windows_manage_stig_2019_feature_after.features | length == 1
+          - windows_manage_stig_2019_feature_after.features[0].name == windows_manage_stig_2019_control.feature
+          - windows_manage_stig_2019_feature_after.features[0].installed is boolean
+          - windows_manage_stig_2019_feature_after.features[0].install_state in ['Available', 'Removed', 'Installed']
+        fail_msg: Expected exactly one named Windows feature; missing or ambiguous evidence cannot establish compliance.
+
+    - name: STIG 2019 | Record feature state and pending reboot honestly
+      ansible.builtin.set_fact:
+        windows_manage_stig_2019_result:
+          status: "{{ 'FAIL' if windows_manage_stig_2019_feature_after.features[0].installed else 'PASS' }}"
+          scored: true
+          current_value: "{{ windows_manage_stig_2019_feature_after.features[0].install_state }}"
+          expected_value: Feature available or removed, not installed
+          changed: >-
+            {{ windows_manage_stig_2019_feature_apply.changed | default(false) and
+               windows_manage_stig_2019_feature_before.features[0].installed != windows_manage_stig_2019_feature_after.features[0].installed }}
+          reboot_required: "{{ windows_manage_stig_2019_feature_apply.reboot_required | default(false) }}"
+          manual_remediation: false
+          remediation_notes: No automatic reboot; a pending reboot does not substitute for independent state evidence

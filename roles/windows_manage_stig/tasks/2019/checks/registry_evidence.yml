@@ -1,0 +1,17 @@
+---
+- name: STIG 2019 | Retain the registry property's independent evidence
+  ansible.builtin.set_fact:
+    windows_manage_stig_2019_registry_evidence: >-
+      {{ windows_manage_stig_2019_registry_evidence + [{
+         'path': windows_manage_stig_2019_setting.path,
+         'name': windows_manage_stig_2019_setting.name,
+         'exists': windows_manage_stig_2019_registry_after.exists,
+         'type': windows_manage_stig_2019_registry_after.type | default('absent'),
+         'actual': windows_manage_stig_2019_registry_after.value | default(none),
+         'expected': windows_manage_stig_2019_setting.data,
+         'compliant': windows_manage_stig_2019_registry_compliant,
+         'manual': windows_manage_stig_2019_caption_review,
+         'changed': (windows_manage_stig_2019_registry_apply.changed | default(false)) and (
+           windows_manage_stig_2019_registry_before.exists != windows_manage_stig_2019_registry_after.exists or
+           windows_manage_stig_2019_registry_before.type | default(none) != windows_manage_stig_2019_registry_after.type | default(none) or
+           windows_manage_stig_2019_registry_before.value | default(none) != windows_manage_stig_2019_registry_after.value | default(none))}] }}

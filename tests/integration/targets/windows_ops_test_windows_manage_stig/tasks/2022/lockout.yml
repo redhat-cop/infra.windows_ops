@@ -1,7 +1,7 @@
 ---
 - name: Snapshot the native lockout duration before the owned sentinel fixture
   ansible.windows.win_powershell:
-    path: "{{ _stig_2022_role_path }}/files/canonical/read_policy.ps1"
+    path: "{{ _stig_2022_role_path }}/files/2022/read_policy.ps1"
     parameters:
       Area: SECURITYPOLICY
       Section: System Access
@@ -37,7 +37,7 @@
 
     - name: Independently read the native duration after prediction
       ansible.windows.win_powershell:
-        path: "{{ _stig_2022_role_path }}/files/canonical/read_policy.ps1"
+        path: "{{ _stig_2022_role_path }}/files/2022/read_policy.ps1"
         parameters:
           Area: SECURITYPOLICY
           Section: System Access
@@ -64,7 +64,7 @@
 
     - name: Independently read the applied native sentinel
       ansible.windows.win_powershell:
-        path: "{{ _stig_2022_role_path }}/files/canonical/read_policy.ps1"
+        path: "{{ _stig_2022_role_path }}/files/2022/read_policy.ps1"
         parameters:
           Area: SECURITYPOLICY
           Section: System Access
@@ -106,7 +106,7 @@
 
     - name: Independently read the restored native duration
       ansible.windows.win_powershell:
-        path: "{{ _stig_2022_role_path }}/files/canonical/read_policy.ps1"
+        path: "{{ _stig_2022_role_path }}/files/2022/read_policy.ps1"
         parameters:
           Area: SECURITYPOLICY
           Section: System Access

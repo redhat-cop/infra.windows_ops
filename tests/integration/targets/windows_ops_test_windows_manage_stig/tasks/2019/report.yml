@@ -17,7 +17,7 @@
       - _stig_2019_report.execution_mode == 'audit'
       - _stig_2019_report.results | length == 282
       - _stig_2019_report.results == windows_manage_stig_results
-      - _stig_2019_report.coverage == windows_manage_stig_canonical_coverage
+      - _stig_2019_report.coverage == windows_manage_stig_2019_coverage
       - _stig_2019_report.benchmark_metadata.source_sha256 == windows_manage_stig_benchmark_metadata.source_sha256
       - _stig_2019_report.results | selectattr('status', 'equalto', 'MANUAL') | list | length > 0
       - _stig_2019_report.coverage.outcomes.PASS | int == _stig_2019_report.passed_controls | int

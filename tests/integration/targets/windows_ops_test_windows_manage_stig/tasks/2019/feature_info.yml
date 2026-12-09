@@ -27,13 +27,13 @@
     - name: Query an intentionally nonexistent fixture feature
       ansible.builtin.include_role:
         name: infra.windows_ops.windows_manage_stig
-        tasks_from: canonical/checks/feature.yml
+        tasks_from: 2019/checks/feature.yml
         vars_from: stig_2019_v3r9.yml
       vars:
-        windows_manage_stig_canonical_control:
+        windows_manage_stig_2019_control:
           stig_id: FEATURE-INFO-FIXTURE
           feature: Ansible-STIG-Nonexistent-Feature
-        windows_manage_stig_canonical_audit_only: true
+        windows_manage_stig_2019_audit_only: true
 
     - name: Reject an unexpectedly accepted nonexistent feature
       ansible.builtin.fail:
@@ -43,9 +43,9 @@
     - name: Verify the exact-query guard rejected missing native evidence
       ansible.builtin.assert:
         that:
-          - ansible_failed_task.name == 'STIG | CATALOG | Validate exact feature evidence before remediation'
-          - not windows_manage_stig_canonical_feature_before.exists
-          - windows_manage_stig_canonical_feature_before.features | length == 0
+          - ansible_failed_task.name == 'STIG 2019 | Validate exact feature evidence before remediation'
+          - not windows_manage_stig_2019_feature_before.exists
+          - windows_manage_stig_2019_feature_before.features | length == 0
 
 - name: Independently read the SMB1 feature used by registry applicability
   ansible.windows.win_feature_info:
@@ -55,19 +55,19 @@
 - name: Exercise the production SMB1 registry applicability alternative
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_stig
-    tasks_from: canonical/checks/registry.yml
+    tasks_from: 2019/checks/registry.yml
     vars_from: stig_2019_v3r9.yml
   vars:
-    windows_manage_stig_canonical_audit_only: true
-    windows_manage_stig_canonical_control: "{{ windows_manage_stig_canonical_catalog | selectattr('stig_id', 'equalto', 'V-205683') | first }}"
+    windows_manage_stig_2019_audit_only: true
+    windows_manage_stig_2019_control: "{{ windows_manage_stig_2019_catalog | selectattr('stig_id', 'equalto', 'V-205683') | first }}"
 
 - name: Verify actual SMB1 information controls the applicability finding
   ansible.builtin.assert:
     that:
-      - windows_manage_stig_canonical_smb1_feature.features == _stig_smb1_feature_info.features
-      - windows_manage_stig_canonical_registry_applicable == _stig_smb1_feature_info.features[0].installed
-      - windows_manage_stig_canonical_result.status in (['PASS', 'FAIL'] if _stig_smb1_feature_info.features[0].installed else ['NOT_APPLICABLE'])
-      - not windows_manage_stig_canonical_result.changed
+      - windows_manage_stig_2019_smb1_feature.features == _stig_smb1_feature_info.features
+      - windows_manage_stig_2019_registry_applicable == _stig_smb1_feature_info.features[0].installed
+      - windows_manage_stig_2019_result.status in (['PASS', 'FAIL'] if _stig_smb1_feature_info.features[0].installed else ['NOT_APPLICABLE'])
+      - not windows_manage_stig_2019_result.changed
 
 - name: Independently snapshot native feature state after all read-only fixtures
   ansible.windows.win_feature_info:

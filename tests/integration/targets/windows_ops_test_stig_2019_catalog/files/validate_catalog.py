@@ -12,7 +12,7 @@ import yaml
 repo = Path(sys.argv[1]).resolve()
 role = repo / "roles/windows_manage_stig"
 data = yaml.safe_load((role / "vars/stig_2019_v3r9.yml").read_text())
-rules = data["windows_manage_stig_canonical_catalog"]
+rules = data["windows_manage_stig_2019_catalog"]
 xml = (
     repo
     / "tests/integration/targets/windows_ops_test_windows_manage_stig"
@@ -83,8 +83,7 @@ for vid, source in upstream.items():
         "manual",
     ], vid
     if rule["kind"] != "manual":
-        handler = role / f'tasks/canonical/checks/{rule["kind"]}.yml'
-        assert handler.is_file(), vid
+        assert (role / f'tasks/2019/checks/{rule["kind"]}.yml').is_file(), vid
     if rule["kind"] == "registry":
         for setting in rule["settings"]:
             assert setting["name"].lower() in rule["check"].lower(), vid

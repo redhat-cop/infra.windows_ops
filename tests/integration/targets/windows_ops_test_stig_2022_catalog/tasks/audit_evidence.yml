@@ -2,19 +2,19 @@
 - name: Exercise the production audit evidence recorder
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_stig
-    tasks_from: canonical/checks/audit_evidence.yml
+    tasks_from: 2022/checks/audit_evidence.yml
   vars:
-    windows_manage_stig_canonical_control: {subcategory: Logon, audit_type: success}
-    windows_manage_stig_canonical_audit_before:
+    windows_manage_stig_2022_control: {subcategory: Logon, audit_type: success}
+    windows_manage_stig_2022_audit_before:
       current_audit_policy: {Logon: "{{ stig_audit_case.flags }}"}
-    windows_manage_stig_canonical_audit_after:
+    windows_manage_stig_2022_audit_after:
       current_audit_policy: {Logon: "{{ stig_audit_case.flags }}"}
-    windows_manage_stig_canonical_audit_apply: {changed: true}
-    windows_manage_stig_canonical_audit_override: "{{ stig_audit_case.override }}"
+    windows_manage_stig_2022_audit_apply: {changed: true}
+    windows_manage_stig_2022_audit_override: "{{ stig_audit_case.override }}"
 
 - name: Verify flag presence requires its source prerequisite and actual changes
   ansible.builtin.assert:
     that:
-      - windows_manage_stig_canonical_result.status == stig_audit_case.status
-      - not windows_manage_stig_canonical_result.changed
-      - stig_audit_case.override.exists or windows_manage_stig_canonical_result.audit_override_evidence.value is none
+      - windows_manage_stig_2022_result.status == stig_audit_case.status
+      - not windows_manage_stig_2022_result.changed
+      - stig_audit_case.override.exists or windows_manage_stig_2022_result.audit_override_evidence.value is none

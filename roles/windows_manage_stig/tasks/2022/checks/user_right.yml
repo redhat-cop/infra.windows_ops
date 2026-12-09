@@ -1,0 +1,60 @@
+---
+- name: STIG | CATALOG | Read merged user rights and resolve canonical principal SIDs
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/read_policy.ps1"
+    parameters:
+      Area: USER_RIGHTS
+      Section: Privilege Rights
+      Key: "{{ windows_manage_stig_2022_control.key }}"
+      Principals: "{{ windows_manage_stig_2022_control.principals + (windows_manage_stig_2022_control.domain_principals | default([]) if windows_manage_stig_2022_domain_joined | bool else []) }}"
+  register: windows_manage_stig_2022_right_before
+  check_mode: false
+  changed_when: false
+
+- name: STIG | CATALOG | Assess current user-right SID membership
+  ansible.builtin.include_tasks: 2022/checks/rights_compare.yml
+  vars:
+    windows_manage_stig_2022_right_read: "{{ windows_manage_stig_2022_right_before }}"
+
+- name: STIG | CATALOG | Reconcile the selected user right
+  ansible.windows.win_user_right:
+    name: "{{ windows_manage_stig_2022_control.key }}"
+    users: "{{ windows_manage_stig_2022_right_before.result.expected_names }}"
+    action: "{{ 'add' if windows_manage_stig_2022_control.comparator == 'required' else 'set' }}"
+  register: windows_manage_stig_2022_right_apply
+  when:
+    - not (windows_manage_stig_2022_audit_only | bool)
+    - not (windows_manage_stig_2022_right_compliant | bool)
+
+- name: STIG | CATALOG | Independently read the effective user right after remediation
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/read_policy.ps1"
+    parameters:
+      Area: USER_RIGHTS
+      Section: Privilege Rights
+      Key: "{{ windows_manage_stig_2022_control.key }}"
+  register: windows_manage_stig_2022_right_after
+  check_mode: false
+  changed_when: false
+
+- name: STIG | CATALOG | Evaluate effective user-right SID membership after remediation
+  ansible.builtin.include_tasks: 2022/checks/rights_compare.yml
+  vars:
+    windows_manage_stig_2022_right_read: "{{ windows_manage_stig_2022_right_after }}"
+
+- name: STIG | CATALOG | Record SID-based effective user-right evidence
+  ansible.builtin.set_fact:
+    windows_manage_stig_2022_result:
+      status: "{{ 'PASS' if windows_manage_stig_2022_right_compliant | bool else 'FAIL' }}"
+      scored: true
+      current_value: "{{ actual | to_json }}"
+      expected_value: "{{ expected | to_json }}"
+      changed: >-
+        {{ windows_manage_stig_2022_right_apply.changed | default(false) and
+           windows_manage_stig_2022_right_before.result.value | sort != windows_manage_stig_2022_right_after.result.value | sort }}
+      manual_remediation: false
+      policy_scope: "{{ windows_manage_stig_2022_right_after.result.policy_scope }}"
+      remediation_notes: Effective policy SID comparison; standalone local or merged domain/local scope is recorded explicitly
+  vars:
+    actual: "{{ windows_manage_stig_2022_right_after.result.value }}"
+    expected: "{{ windows_manage_stig_2022_right_before.result.expected_sids }}"

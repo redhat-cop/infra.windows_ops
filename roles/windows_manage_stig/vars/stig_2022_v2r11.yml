@@ -24,7 +24,7 @@ windows_manage_stig_version_defaults:
   laps_installation_method: native
   tls_minimum_version: '1.2'
   maximum_password_age: 180
-windows_manage_stig_canonical_catalog:
+windows_manage_stig_2022_catalog:
 - stig_id: V-254238
   rule_version: WN22-00-000010
   rule_id: SV-254238r991589_rule
@@ -15264,7 +15264,7 @@ windows_manage_stig_canonical_catalog:
   - fixref: F-83388r1141930_fix
   subcategory: Sensitive Privilege Use
   audit_type: failure
-windows_manage_stig_canonical_bindings:
+windows_manage_stig_2022_bindings:
   banner_text: V-254457
   banner_caption: null
   security_log_size: V-254359
@@ -15278,7 +15278,7 @@ windows_manage_stig_canonical_bindings:
   - V-254358
   - V-254359
   - V-254360
-windows_manage_stig_canonical_legal_notice_default: 'You are accessing a U.S. Government (USG) Information System (IS) that
+windows_manage_stig_2022_legal_notice_default: 'You are accessing a U.S. Government (USG) Information System (IS) that
   is provided for USG-authorized use only.
 
 

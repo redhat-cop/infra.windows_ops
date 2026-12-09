@@ -1,7 +1,7 @@
 ---
 - name: STIG | CATALOG | Compare exact type and source-permitted registry values
   ansible.builtin.set_fact:
-    windows_manage_stig_canonical_registry_compliant: >-
+    windows_manage_stig_2022_registry_compliant: >-
       {{ (not r.exists and s.allow_absent | default(false)) or
          (r.exists and r.type == ('REG_DWORD' if s.type == 'dword' else 'REG_SZ') and
           (s.type != 'dword' or actual | string is match('^[0-9]+$')) and (
@@ -17,7 +17,7 @@
              tokens | select('match', '^requireintegrity=') | list | length == 1) or
            (s.comparator == 'equal' and (actual | int == s.data | int if s.type == 'dword' else actual | string == s.data | string)))) }}
   vars:
-    s: "{{ windows_manage_stig_canonical_setting }}"
-    r: "{{ windows_manage_stig_canonical_registry_read }}"
-    actual: "{{ windows_manage_stig_canonical_registry_read.value | default('') }}"
+    s: "{{ windows_manage_stig_2022_setting }}"
+    r: "{{ windows_manage_stig_2022_registry_read }}"
+    actual: "{{ windows_manage_stig_2022_registry_read.value | default('') }}"
     tokens: "{{ (actual | lower | regex_replace('\\s', '')).split(',') }}"

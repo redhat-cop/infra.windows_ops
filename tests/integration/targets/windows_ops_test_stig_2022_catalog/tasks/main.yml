@@ -2,7 +2,7 @@
 - name: Load the role catalog and prepare a focused selection without Windows access
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_stig
-    tasks_from: canonical/prepare.yml
+    tasks_from: 2022/prepare.yml
     vars_from: stig_2022_v2r11.yml
     public: true
   vars:
@@ -18,17 +18,17 @@
     argv:
       - "{{ ansible_playbook_python }}"
       - "{{ role_path }}/files/validate_catalog.py"
-      - "{{ windows_manage_stig_canonical_role_path }}/../.."
+      - "{{ windows_manage_stig_2022_role_path }}/../.."
   changed_when: false
 
 - name: Verify exact rule selection and skip precedence
   ansible.builtin.assert:
     that:
-      - windows_manage_stig_canonical_selected_rules | map(attribute='stig_id') | sort == (['V-254333', 'V-254247'] | sort)
+      - windows_manage_stig_2022_selected_rules | map(attribute='stig_id') | sort == (['V-254333', 'V-254247'] | sort)
       - windows_manage_stig_benchmark_metadata.os_version == '2022'
       - windows_manage_stig_benchmark_metadata.version == 'V2R11'
-      - (windows_manage_stig_canonical_catalog | selectattr('stig_id', 'equalto', 'V-254289') | first).value | int == 180
-      - not (windows_manage_stig_canonical_catalog | selectattr('stig_id', 'equalto', 'V-254246') | first).domain_only
+      - (windows_manage_stig_2022_catalog | selectattr('stig_id', 'equalto', 'V-254289') | first).value | int == 180
+      - not (windows_manage_stig_2022_catalog | selectattr('stig_id', 'equalto', 'V-254246') | first).domain_only
 
 - name: Exercise source-bound comparisons without a Windows host
   ansible.builtin.include_tasks: comparison.yml
@@ -40,9 +40,9 @@
 - name: Preserve manual review of organization-defined captions
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_stig
-    tasks_from: canonical/checks/registry_aggregate.yml
+    tasks_from: 2022/checks/registry_aggregate.yml
   vars:
-    windows_manage_stig_canonical_registry_evidence:
+    windows_manage_stig_2022_registry_evidence:
       - compliant: false
         manual: true
         changed: false
@@ -50,7 +50,7 @@
 
 - name: Initialize isolated actual-change evidence
   ansible.builtin.set_fact:
-    windows_manage_stig_canonical_registry_evidence: []
+    windows_manage_stig_2022_registry_evidence: []
 
 - name: Exercise actual-change evidence independently of a module prediction
   ansible.builtin.include_tasks: change_evidence.yml
@@ -64,16 +64,16 @@
 - name: Verify an organization-defined caption is not a false failure or pass
   ansible.builtin.assert:
     that:
-      - windows_manage_stig_canonical_result.status == 'MANUAL'
-      - not windows_manage_stig_canonical_result.scored
-      - not windows_manage_stig_canonical_result.changed
+      - windows_manage_stig_2022_result.status == 'MANUAL'
+      - not windows_manage_stig_2022_result.scored
+      - not windows_manage_stig_2022_result.changed
 
 - name: Reject retired or fabricated selection aliases
   block:
     - name: Try a retired rule ID
       ansible.builtin.include_role:
         name: infra.windows_ops.windows_manage_stig
-        tasks_from: canonical/prepare.yml
+        tasks_from: 2022/prepare.yml
         vars_from: stig_2022_v2r11.yml
       vars:
         windows_manage_stig_only_rules: [V-205728]
@@ -90,7 +90,7 @@
 - name: Validate the complete source banner default before any remediation
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_stig
-    tasks_from: canonical/prepare.yml
+    tasks_from: 2022/prepare.yml
     vars_from: stig_2022_v2r11.yml
   vars:
     windows_manage_stig_system_info: {DomainRole: 0, InstallationType: Server}
@@ -103,7 +103,7 @@
     - name: Try an incomplete USG warning override
       ansible.builtin.include_role:
         name: infra.windows_ops.windows_manage_stig
-        tasks_from: canonical/prepare.yml
+        tasks_from: 2022/prepare.yml
         vars_from: stig_2022_v2r11.yml
       vars:
         windows_manage_stig_system_info: {DomainRole: 0, InstallationType: Server}
@@ -132,7 +132,7 @@
 - name: Verify supported string booleans preserve the required policy values
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_stig
-    tasks_from: canonical/prepare.yml
+    tasks_from: 2022/prepare.yml
     vars_from: stig_2022_v2r11.yml
   vars:
     windows_manage_stig_system_info: {DomainRole: 0, InstallationType: Server}
@@ -145,16 +145,16 @@
 - name: Assert string booleans cannot disable required password complexity
   ansible.builtin.assert:
     that:
-      - (windows_manage_stig_canonical_selected_rules | selectattr('stig_id', 'equalto', 'V-254292') | first).value | int == 1
-      - (windows_manage_stig_canonical_selected_rules | selectattr('stig_id', 'equalto', 'V-254293') | first).value | int == 0
+      - (windows_manage_stig_2022_selected_rules | selectattr('stig_id', 'equalto', 'V-254292') | first).value | int == 1
+      - (windows_manage_stig_2022_selected_rules | selectattr('stig_id', 'equalto', 'V-254293') | first).value | int == 0
 
 - name: Initialize isolated manual and not-applicable findings
   ansible.builtin.set_fact:
     windows_manage_stig_results: []
     windows_manage_stig_is_domain_controller: false
-    windows_manage_stig_canonical_is_core: true
-    windows_manage_stig_canonical_domain_joined: false
-    windows_manage_stig_canonical_selected_rules: "{{ windows_manage_stig_canonical_catalog | selectattr('stig_id', 'in', ['V-254247', 'V-254412', 'V-254483']) | list }}"
+    windows_manage_stig_2022_is_core: true
+    windows_manage_stig_2022_domain_joined: false
+    windows_manage_stig_2022_selected_rules: "{{ windows_manage_stig_2022_catalog | selectattr('stig_id', 'in', ['V-254247', 'V-254412', 'V-254483']) | list }}"
 
 - name: Exercise truthful manual, DC and Server Core applicability without Windows calls
   ansible.builtin.include_role:
@@ -181,11 +181,11 @@
 - name: Exercise malformed assessment evidence without touching a Windows host
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_stig
-    tasks_from: canonical/rule.yml
+    tasks_from: 2022/rule.yml
   vars:
-    windows_manage_stig_canonical_control: "{{ (windows_manage_stig_canonical_catalog | selectattr('stig_id', 'equalto', 'V-254333') | first) | combine({'kind': 'registry_compare'}) }}"
-    windows_manage_stig_canonical_setting: {type: dword, comparator: equal, data: 1}
-    windows_manage_stig_canonical_registry_read: {}
+    windows_manage_stig_2022_control: "{{ (windows_manage_stig_2022_catalog | selectattr('stig_id', 'equalto', 'V-254333') | first) | combine({'kind': 'registry_compare'}) }}"
+    windows_manage_stig_2022_setting: {type: dword, comparator: equal, data: 1}
+    windows_manage_stig_2022_registry_read: {}
 
 - name: Verify errors remain unresolved with unknown mutation state
   ansible.builtin.assert:
@@ -198,17 +198,17 @@
 - name: Exercise outcome-aware metrics
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_stig
-    tasks_from: canonical/metrics.yml
+    tasks_from: 2022/metrics.yml
 
 - name: Verify manual and not-applicable outcomes cannot inflate compliance
   ansible.builtin.assert:
     that:
       - windows_manage_stig_compliance_score | float == 0
-      - windows_manage_stig_canonical_coverage.applicable_rules | int == 2
-      - windows_manage_stig_canonical_coverage.outcomes.MANUAL | int == 1
-      - windows_manage_stig_canonical_coverage.outcomes.NOT_APPLICABLE | int == 2
-      - windows_manage_stig_canonical_coverage.outcomes.ERROR | int == 1
-      - windows_manage_stig_canonical_coverage.publication_status == 'active'
+      - windows_manage_stig_2022_coverage.applicable_rules | int == 2
+      - windows_manage_stig_2022_coverage.outcomes.MANUAL | int == 1
+      - windows_manage_stig_2022_coverage.outcomes.NOT_APPLICABLE | int == 2
+      - windows_manage_stig_2022_coverage.outcomes.ERROR | int == 1
+      - windows_manage_stig_2022_coverage.publication_status == 'active'
 
 - name: Preserve explicit external-filter review without configuring a weaker policy
   vars:
@@ -224,7 +224,7 @@
     - name: Validate the selected manual-review inputs
       ansible.builtin.include_role:
         name: infra.windows_ops.windows_manage_stig
-        tasks_from: canonical/prepare.yml
+        tasks_from: 2022/prepare.yml
         vars_from: stig_2022_v2r11.yml
 
     - name: Initialize isolated review findings
@@ -234,9 +234,9 @@
     - name: Exercise the production manual-review guard without Windows calls
       ansible.builtin.include_role:
         name: infra.windows_ops.windows_manage_stig
-        tasks_from: canonical/rule.yml
+        tasks_from: 2022/rule.yml
       vars:
-        windows_manage_stig_canonical_control: "{{ windows_manage_stig_canonical_selected_rules | first }}"
+        windows_manage_stig_2022_control: "{{ windows_manage_stig_2022_selected_rules | first }}"
 
     - name: Verify supplied exception evidence cannot become a pass
       ansible.builtin.assert:
@@ -251,7 +251,7 @@
     - name: Try an undocumented manual-review override
       ansible.builtin.include_role:
         name: infra.windows_ops.windows_manage_stig
-        tasks_from: canonical/prepare.yml
+        tasks_from: 2022/prepare.yml
         vars_from: stig_2022_v2r11.yml
       vars:
         windows_manage_stig_system_info: {DomainRole: 2, InstallationType: Server}
@@ -279,3 +279,11 @@
 
 - name: Exercise reviewed source alternatives and compound requirements
   ansible.builtin.include_tasks: reviewed_controls.yml
+
+- name: Verify the 2022 update preserves other OS dispatch, defaults and report modes
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - "{{ role_path }}/files/validate_os_scope.py"
+      - "{{ windows_manage_stig_2022_role_path }}/../.."
+  changed_when: false

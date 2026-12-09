@@ -1,0 +1,17 @@
+---
+- name: STIG 2019 | Compare exact type and source-permitted registry values
+  ansible.builtin.set_fact:
+    windows_manage_stig_2019_registry_compliant: >-
+      {{ (not r.exists and s.allow_absent | default(false)) or
+         (r.exists and r.type == ('REG_DWORD' if s.type == 'dword' else 'REG_SZ') and (
+           (s.comparator == 'minimum' and actual | int >= s.data | int) or
+           (s.comparator == 'maximum' and actual | string is match('^[0-9]+$') and actual | int <= s.data | int and actual | int >= s.minimum | default(0) | int) or
+           (s.comparator == 'one_of' and actual in s.allowed | default([])) or
+           (s.comparator == 'banner' and actual | regex_replace('\s+', ' ') | trim == s.canonical_text | regex_replace('\s+', ' ') | trim) or
+           (s.comparator == 'hardened_path' and ['requiremutualauthentication=1', 'requireintegrity=1']
+             | difference((actual | lower | regex_replace('\s', '')).split(',')) | length == 0) or
+           (s.comparator == 'equal' and (actual | int == s.data | int if s.type == 'dword' else actual | string == s.data | string)))) }}
+  vars:
+    s: "{{ windows_manage_stig_2019_setting }}"
+    r: "{{ windows_manage_stig_2019_registry_read }}"
+    actual: "{{ windows_manage_stig_2019_registry_read.value | default('') }}"

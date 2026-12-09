@@ -5,7 +5,7 @@
 
 - name: Run the focused Windows Server 2019 regression suite
   ansible.builtin.include_tasks: 2019/main.yml
-  when: "'2019' in ansible_facts['distribution'] or ansible_facts['distribution_version'] is match('10\\.0\\.17763')"
+  when: "'2019' in ansible_distribution or ansible_distribution_version is match('10\\.0\\.17763')"
 
 - name: Run the focused Windows Server 2022 regression suite
   ansible.builtin.include_tasks: 2022/main.yml
@@ -13,14 +13,14 @@
 
 - name: Run existing tests for the other supported OS implementations
   ansible.builtin.include_tasks: legacy.yml
-  when: "'2019' not in ansible_facts['distribution'] and '2022' not in ansible_facts['distribution'] and ansible_facts['distribution_version'] is not match('10\\.0\\.(17763|20348)')"
+  when: "'2019' not in ansible_distribution and ansible_distribution_version is not match('10\\.0\\.17763') and '2022' not in ansible_facts['distribution'] and ansible_facts['distribution_version'] is not match('10\\.0\\.20348')"
 
 - name: Exercise synthetic error and applicability reports on Windows Server 2019
   ansible.builtin.include_tasks:
     file: 2019/report_fixture.yml
     apply:
       tags: stig_report_fixture
-  when: "'2019' in ansible_facts['distribution'] or ansible_facts['distribution_version'] is match('10\\.0\\.17763')"
+  when: "'2019' in ansible_distribution or ansible_distribution_version is match('10\\.0\\.17763')"
   tags: stig_report_fixture
 
 - name: Rerun focused Windows Server 2019 fixtures without repeating the full assessment
@@ -29,7 +29,7 @@
     apply:
       tags: stig_2019_focused
   when:
-    - "'2019' in ansible_facts['distribution'] or ansible_facts['distribution_version'] is match('10\\.0\\.17763')"
+    - "'2019' in ansible_distribution or ansible_distribution_version is match('10\\.0\\.17763')"
     - "'stig_2019_focused' in ansible_run_tags"
   tags: stig_2019_focused
 

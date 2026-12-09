@@ -1,7 +1,7 @@
 ---
 - name: STIG 2022 | registry_settings | Assess selected canonical rules
-  ansible.builtin.include_tasks: canonical/rule.yml
-  loop: '{{ windows_manage_stig_canonical_selected_rules | selectattr("category", "equalto", "registry_settings") | list }}'
+  ansible.builtin.include_tasks: 2022/rule.yml
+  loop: '{{ windows_manage_stig_2022_selected_rules | selectattr("category", "equalto", "registry_settings") | list }}'
   loop_control:
-    loop_var: windows_manage_stig_canonical_control
-    label: '{{ windows_manage_stig_canonical_control.stig_id }}'
+    loop_var: windows_manage_stig_2022_control
+    label: '{{ windows_manage_stig_2022_control.stig_id }}'

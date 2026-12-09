@@ -1,5 +1,5 @@
 ---
-# DISA V3R9 independent source catalog and reviewed implementation descriptors.
+# DISA V3R9 canonical catalog. Regenerate from the pinned official source, then review behavior.
 windows_manage_stig_benchmark_metadata:
   name: Microsoft Windows Server 2019 Security Technical Implementation Guide
   version: V3R9
@@ -8,8 +8,6 @@ windows_manage_stig_benchmark_metadata:
   benchmark_date: '2026-07-01'
   source_url: https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_MS_Windows_Server_2019_V3R9_STIG.zip
   source_sha256: 8e9ccd5082eb47f0cf094cbcf525df826e5c18ecebac6d9e9d800b7bb34e8231
-  os_version: '2019'
-  account_policy_maximum_password_age: 60
 windows_manage_stig_version_features:
   has_native_laps: false
   has_dns_over_https: false
@@ -23,7 +21,7 @@ windows_manage_stig_version_features:
 windows_manage_stig_version_defaults:
   laps_installation_method: msi
   tls_minimum_version: '1.2'
-windows_manage_stig_canonical_catalog:
+windows_manage_stig_2019_catalog:
 - stig_id: V-205624
   rule_version: WN19-00-000300
   rule_id: SV-205624r958364_rule
@@ -15354,8 +15352,8 @@ windows_manage_stig_canonical_catalog:
   - fixref: F-83380r1141924_fix
   subcategory: Sensitive Privilege Use
   audit_type: failure
-windows_manage_stig_canonical_legal_notice_default: 'You are accessing a U.S. Government (USG) Information System (IS) that
-  is provided for USG-authorized use only.
+windows_manage_stig_2019_legal_notice_default: 'You are accessing a U.S. Government (USG) Information System (IS) that is
+  provided for USG-authorized use only.
 
 
   By using this IS (which includes any device attached to this IS), you consent to the following conditions:
@@ -15381,17 +15379,3 @@ windows_manage_stig_canonical_legal_notice_default: 'You are accessing a U.S. Go
   of the content of privileged communications, or work product, related to personal representation or services by attorneys,
   psychotherapists, or clergy, and their assistants. Such communications and work product are private and confidential. See
   User Agreement for details.'
-windows_manage_stig_canonical_bindings:
-  banner_text: V-205631
-  banner_caption: V-205632
-  security_log_size: V-205797
-  smb1_feature: V-205682
-  ftp_feature: V-205697
-  password_complexity: V-205652
-  smb1_registry:
-  - V-205683
-  - V-205684
-  forwarding_controls:
-  - V-205796
-  - V-205797
-  - V-205798
