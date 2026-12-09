@@ -40,11 +40,11 @@
       failed_controls: "{{ windows_manage_stig_failed_controls_count | default(0) }}"
       failed_controls_list: "{{ windows_manage_stig_failed_controls | default([]) }}"
       manual_controls_list: "{{ windows_manage_stig_manual_controls | default([]) }}"
-      execution_mode: "{{ 'audit' if ansible_check_mode or (windows_manage_stig_detected_version == '2019' and windows_manage_stig_2019_audit_only | bool) else 'remediation' }}"
+      execution_mode: "{{ 'audit' if ansible_check_mode or (windows_manage_stig_detected_version in ['2019', '2022', '2025'] and windows_manage_stig_canonical_audit_only | bool) else 'remediation' }}"
       detected_version: "{{ windows_manage_stig_detected_version }}"
       benchmark_version: "{{ windows_manage_stig_benchmark_versions[windows_manage_stig_detected_version] }}"
       benchmark_metadata: "{{ windows_manage_stig_benchmark_metadata | default({}) }}"
-      coverage: "{{ windows_manage_stig_2019_coverage if windows_manage_stig_detected_version == '2019' else {} }}"
+      coverage: "{{ windows_manage_stig_canonical_coverage if windows_manage_stig_detected_version in ['2019', '2022', '2025'] else {} }}"
       version_features: "{{ windows_manage_stig_version_features | default({}) }}"
       system_validation: "{{ windows_manage_stig_validation_summary | default({}) }}"
       results: "{{ windows_manage_stig_results | default([]) }}"
@@ -91,7 +91,7 @@
       - "Total Controls: {{ windows_manage_stig_total_controls | default(0) }}"
       - "Controls Passed: {{ windows_manage_stig_passed_controls | default(0) }}"
       - "Controls Failed: {{ windows_manage_stig_failed_controls_count | default(0) }}"
-      - "Execution Mode: {{ 'Audit Only' if ansible_check_mode or (windows_manage_stig_detected_version == '2019' and windows_manage_stig_2019_audit_only | bool) else 'Remediation Applied' }}"
+      - "Execution Mode: {{ 'Audit Only' if ansible_check_mode or (windows_manage_stig_detected_version in ['2019', '2022', '2025'] and windows_manage_stig_canonical_audit_only | bool) else 'Remediation Applied' }}"
       - ===========================================
   tags:
     - reporting

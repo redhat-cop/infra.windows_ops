@@ -110,8 +110,8 @@ The `windows_manage_cis` role supports the following Windows Server versions:
 The `windows_manage_stig` role supports the following Windows Server versions:
 
 - **Windows Server 2019** - DISA STIG V3R9 (282 source rules; sunset publication)
-- **Windows Server 2022** - DISA STIG V2R7
-- **Windows Server 2025** - DISA STIG V1R0
+- **Windows Server 2022** - DISA STIG V2R11 (277 canonical source rules)
+- **Windows Server 2025** - DISA STIG V1R4 (291 canonical source rules)
 
 ### Coverage Statistics
 
@@ -123,8 +123,8 @@ outcomes separately. See the role README for qualification scope and limitations
 | Platform | STIG Version | Inventory and qualification |
 |----------|--------------|-----------------------------|
 | Windows Server 2019 | V3R9 | 282 canonical source rules; observed outcomes and applicability reported per run; full qualification tracked separately |
-| Windows Server 2022 | V2R7 | Existing implementation; latest-source revalidation tracked separately |
-| Windows Server 2025 | V1R0-1 | Existing implementation; latest-source revalidation tracked separately |
+| Windows Server 2022 | V2R11 | 277 canonical source rules with independent provenance; shared assessment/read-back helpers; qualification tracked separately |
+| Windows Server 2025 | V1R4 | 291 canonical source rules; native Wi-Fi/Bluetooth/OpenSSH presence assessment; qualification tracked separately |
 
 ### Key Features
 
@@ -134,7 +134,7 @@ outcomes separately. See the role README for qualification scope and limitations
     *   **Failed Controls Summary:** A specific list of controls that failed automation, with "Expected" vs "Current" values.
     *   **Manual Controls List:** A clear checklist of items requiring administrative action.
     *   **Advanced Audit Compliance:** Smart validation that accepts "over-compliant" settings (e.g., "Success and Failure" when only "Failure" is required).
-*   **Advanced Security Features:** Supports modern Windows security features including DNS-over-HTTPS (DoH), SMB QUIC, TLS 1.3, and Hotpatching.
+*   **Source Mapping:** Each supported OS uses its own versioned DISA catalog. Native server product type and build select the benchmark; manual evidence and unresolved compound requirements remain visible.
 
 ## Installation and Usage
 

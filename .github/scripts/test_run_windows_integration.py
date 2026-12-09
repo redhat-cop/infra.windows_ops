@@ -12,7 +12,8 @@ SCRIPT = Path(__file__).with_name('run-windows-integration.sh').resolve()
 
 
 class RunnerTests(unittest.TestCase):
-    def run_fixture(self, *, selection='fixture', status=0, results=True):
+    def run_fixture(self, *, selection='fixture', status=0, results=True,
+                    target='fixture', version='2022'):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             collection = root / 'ansible_collections/infra/windows_ops'
@@ -31,7 +32,7 @@ class RunnerTests(unittest.TestCase):
                 f'  printf "%s\\n" {shlex.quote(selection)}\n'
                 '  exit 0\n'
                 'fi\n'
-                'touch executed\n'
+                'printf "%s\\n" "$@" > executed\n'
                 + ('mkdir -p tests/output/junit\n'
                    'echo "<testsuite/>" > tests/output/junit/result.xml\n'
                    if results else '')
@@ -41,10 +42,13 @@ class RunnerTests(unittest.TestCase):
             workspace.mkdir()
             environment = dict(os.environ, CONTROLLER_ROOT=str(root),
                                GITHUB_WORKSPACE=str(workspace),
-                               TEST_TARGET='fixture', WINDOWS_VERSION='2022')
+                               TEST_TARGET=target, WINDOWS_VERSION=version)
             result = subprocess.run(['bash', str(SCRIPT)], env=environment,
                                     capture_output=True, text=True,
                                     check=False)
+            executed = collection / 'executed'
+            self.arguments = executed.read_text().splitlines() \
+                if executed.exists() else []
             return (result.returncode, inventory.exists(),
                     (workspace / 'integration-results/result.xml').exists(),
                     (collection / 'executed').exists())
@@ -64,3 +68,28 @@ class RunnerTests(unittest.TestCase):
             with self.subTest(selection=selection):
                 self.assertEqual(self.run_fixture(selection=selection),
                                  (1, False, False, False))
+
+    def test_preserves_2025_stig_opt_in_cases_only_on_2025(self):
+        target = 'windows_ops_test_windows_manage_stig'
+        extra = {'stig_2025_assessment', 'stig_2025_runtime',
+                 'stig_2025_allowed_alternative'}
+        for version in ('2022', '2025'):
+            with self.subTest(version=version):
+                self.assertEqual(self.run_fixture(selection=target,
+                                                  target=target,
+                                                  version=version),
+                                 (0, False, True, True))
+                tags = set(self.arguments[
+                    self.arguments.index('--tags') + 1].split(','))
+                self.assertIn(f'stig_{version}_focused', tags)
+                self.assertIn(f'stig_{version}_lockout', tags)
+                if version == '2025':
+                    self.assertTrue(extra <= tags)
+                else:
+                    self.assertFalse(extra & tags)
+
+    def test_other_targets_do_not_receive_stig_tags(self):
+        self.assertEqual(self.run_fixture(version='2025'),
+                         (0, False, True, True))
+        self.assertEqual(self.arguments[self.arguments.index('--tags') + 1],
+                         'all')

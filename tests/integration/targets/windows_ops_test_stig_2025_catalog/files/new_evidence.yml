@@ -1,0 +1,141 @@
+---
+- name: No OpenSSH evidence makes configuration inapplicable
+  kind: openssh
+  capabilities:
+    capabilities:
+    - name: OpenSSH.Client~~~~0.0.1.0
+      state: NotPresent
+    - name: OpenSSH.Server~~~~0.0.1.0
+      state: NotPresent
+  ssh_service:
+    exists: false
+    services: []
+  check: manual
+  expected: NOT_APPLICABLE
+- name: Client-only installation does not hide a missing sshd service
+  kind: openssh
+  capabilities:
+    capabilities:
+    - name: OpenSSH.Client~~~~0.0.1.0
+      state: Installed
+    - name: OpenSSH.Server~~~~0.0.1.0
+      state: NotPresent
+  ssh_service:
+    exists: false
+    services: []
+  check: service
+  expected: FAIL
+- name: Running native SSH service satisfies only its service rule
+  kind: openssh
+  capabilities:
+    capabilities:
+    - name: OpenSSH.Client~~~~0.0.1.0
+      state: Installed
+    - name: OpenSSH.Server~~~~0.0.1.0
+      state: Installed
+  ssh_service:
+    exists: true
+    services:
+    - name: sshd
+      state: started
+  check: service
+  expected: PASS
+- name: Stopped SSH service remains a finding
+  kind: openssh
+  capabilities:
+    capabilities:
+    - name: OpenSSH.Client~~~~0.0.1.0
+      state: Installed
+    - name: OpenSSH.Server~~~~0.0.1.0
+      state: Installed
+  ssh_service:
+    exists: true
+    services:
+    - name: sshd
+      state: stopped
+  check: service
+  expected: FAIL
+- name: Running SSH does not establish configuration compliance
+  kind: openssh
+  capabilities:
+    capabilities:
+    - name: OpenSSH.Client~~~~0.0.1.0
+      state: Installed
+    - name: OpenSSH.Server~~~~0.0.1.0
+      state: Installed
+  ssh_service:
+    exists: true
+    services:
+    - name: sshd
+      state: started
+  check: manual
+  expected: MANUAL
+- name: Out-of-band sshd prevents false not-applicable results
+  kind: openssh
+  capabilities:
+    capabilities:
+    - name: OpenSSH.Client~~~~0.0.1.0
+      state: NotPresent
+    - name: OpenSSH.Server~~~~0.0.1.0
+      state: NotPresent
+  ssh_service:
+    exists: true
+    services:
+    - name: sshd
+      state: started
+  check: manual
+  expected: MANUAL
+- name: Bluetooth start-mode boundary auto
+  kind: service_start_mode
+  service:
+    exists: true
+    services:
+    - name: bthserv
+      start_mode: auto
+  expected: FAIL
+- name: Bluetooth start-mode boundary delayed
+  kind: service_start_mode
+  service:
+    exists: true
+    services:
+    - name: bthserv
+      start_mode: delayed
+  expected: FAIL
+- name: Bluetooth start-mode boundary manual
+  kind: service_start_mode
+  service:
+    exists: true
+    services:
+    - name: bthserv
+      start_mode: manual
+  expected: PASS
+- name: Bluetooth start-mode boundary disabled
+  kind: service_start_mode
+  service:
+    exists: true
+    services:
+    - name: bthserv
+      start_mode: disabled
+  expected: PASS
+- name: Bluetooth start-mode boundary None
+  kind: service_start_mode
+  service:
+    exists: false
+    services: []
+  expected: PASS
+- name: Wi-Fi evidence True
+  kind: wifi
+  wifi:
+    result:
+      compliant: true
+      value: []
+  expected: PASS
+- name: Wi-Fi evidence False
+  kind: wifi
+  wifi:
+    result:
+      compliant: false
+      value:
+      - name: Renamed WiFi
+        physical_media_type: Native 802.11
+  expected: FAIL

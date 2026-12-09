@@ -1,0 +1,63 @@
+- name: Empty capability response is not proof of absence
+  kind: openssh
+  capabilities:
+    capabilities: []
+  ssh_service:
+    exists: false
+    services: []
+  guard: STIG | CATALOG | Validate native OpenSSH capability and service evidence
+- name: Pending installation is not proof of absence
+  kind: openssh
+  capabilities:
+    capabilities:
+    - name: OpenSSH.Client~~~~0.0.1.0
+      state: Installed
+    - name: OpenSSH.Server~~~~0.0.1.0
+      state: InstallPending
+  ssh_service:
+    exists: false
+    services: []
+  guard: STIG | CATALOG | Validate native OpenSSH capability and service evidence
+- name: An unrelated disabled service cannot satisfy Bluetooth
+  kind: service_start_mode
+  service:
+    exists: true
+    services:
+    - name: Other
+      start_mode: disabled
+  guard: STIG | CATALOG | Validate exact service start-mode evidence
+- name: Unknown service mode cannot pass
+  kind: service_start_mode
+  service:
+    exists: true
+    services:
+    - name: bthserv
+      start_mode: unknown
+  guard: STIG | CATALOG | Validate exact service start-mode evidence
+- name: Missing adapter evidence cannot pass
+  kind: wifi
+  wifi:
+    result: {}
+  guard: STIG | CATALOG | Validate the physical adapter query evidence
+- name: Contradictory adapter evidence cannot pass
+  kind: wifi
+  wifi:
+    result:
+      compliant: true
+      value:
+      - name: WiFi
+  guard: STIG | CATALOG | Validate the physical adapter query evidence
+- name: Wi-Fi non-array evidence cannot establish adapter absence dict
+  kind: wifi
+  wifi:
+    result:
+      compliant: true
+      value: {}
+  guard: STIG | CATALOG | Validate the physical adapter query evidence
+- name: Wi-Fi non-array evidence cannot establish adapter absence str
+  kind: wifi
+  wifi:
+    result:
+      compliant: true
+      value: ''
+  guard: STIG | CATALOG | Validate the physical adapter query evidence

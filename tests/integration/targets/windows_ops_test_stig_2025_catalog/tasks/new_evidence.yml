@@ -1,0 +1,22 @@
+---
+- name: Exercise production 2025 evidence classification without Windows calls
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: "canonical/checks/{{ stig_evidence_case.kind }}_evidence.yml"
+  vars:
+    windows_manage_stig_canonical_control:
+      title: Source-bound test requirement
+      service_name: bthserv
+      forbidden_start_modes: [auto, delayed]
+      openssh_check: "{{ stig_evidence_case.check | default('service') }}"
+    windows_manage_stig_canonical_openssh_capabilities: "{{ stig_evidence_case.capabilities | default({}) }}"
+    windows_manage_stig_canonical_openssh_service: "{{ stig_evidence_case.ssh_service | default({}) }}"
+    windows_manage_stig_canonical_service_read: "{{ stig_evidence_case.service | default({}) }}"
+    windows_manage_stig_canonical_wifi_read: "{{ stig_evidence_case.wifi | default({}) }}"
+
+- name: Verify installation and partial evidence never imply extra compliance
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_canonical_result.status == stig_evidence_case.expected
+      - not windows_manage_stig_canonical_result.changed
+      - windows_manage_stig_canonical_result.scored is boolean

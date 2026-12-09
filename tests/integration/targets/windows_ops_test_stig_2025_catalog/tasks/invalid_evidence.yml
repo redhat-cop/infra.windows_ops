@@ -1,0 +1,15 @@
+---
+- name: Reject malformed native evidence before classifying compliance
+  block:
+    - name: Exercise the production query evidence guard
+      ansible.builtin.include_tasks: new_evidence.yml
+
+    - name: Reject unexpectedly accepted malformed evidence
+      ansible.builtin.fail:
+        msg: Malformed native query evidence passed its guard.
+
+  rescue:
+    - name: Verify the precise production evidence guard rejected the response
+      ansible.builtin.assert:
+        that:
+          - ansible_failed_task.name == stig_evidence_case.guard

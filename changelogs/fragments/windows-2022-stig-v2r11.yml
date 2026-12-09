@@ -1,0 +1,10 @@
+minor_changes:
+  - windows_manage_stig - Update Windows Server 2022 to DISA STIG V2R11 with 277 canonical source rules, complete check/fix provenance, version-specific policy bounds and explicit applicability (https://github.com/redhat-cop/infra.windows_ops/pull/117).
+  - windows_manage_stig - Share canonical assessment, remediation and reporting helpers between Windows Server 2019 and 2022 while retaining OS-specific public options and independent source catalogs (https://github.com/redhat-cop/infra.windows_ops/pull/117).
+  - windows_manage_stig - Add Windows Server 2022 audit-only execution, evidence-backed manual review, retention sizing, documented exceptions and controller/Windows regression fixtures (https://github.com/redhat-cop/infra.windows_ops/pull/117).
+bugfixes:
+  - windows_manage_stig - Correct Windows Server 2022 rule associations, selectors, actual-state evidence, manual/error/not-applicable outcomes and source-derived metrics (https://github.com/redhat-cop/infra.windows_ops/pull/117).
+  - windows_manage_stig - Honor V2R11 password-age and telemetry values, exclude the removed banner-caption control, and keep custom optional hardening outside the official 2022 STIG workflow (https://github.com/redhat-cop/infra.windows_ops/pull/117).
+  - windows_manage_stig - Translate administrator-unlock duration from UI zero to the Windows security-template minus-one sentinel and recognize existing indefinite lockout without repeated remediation (https://github.com/redhat-cop/infra.windows_ops/pull/117).
+  - windows_manage_stig - Accept all V2R11 check-listed Delivery Optimization alternatives and retain transcription as manual until output-directory and existing-log ACLs are verified (https://github.com/redhat-cop/infra.windows_ops/pull/117).
+  - windows_manage_stig - Preserve both source-permitted administrator UAC prompts and reject ambiguous duplicate required UNC hardening keys (https://github.com/redhat-cop/infra.windows_ops/pull/117).

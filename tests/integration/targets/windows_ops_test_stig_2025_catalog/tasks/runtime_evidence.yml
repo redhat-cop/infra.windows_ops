@@ -1,0 +1,34 @@
+---
+- name: Seed independently observed configuration evidence
+  ansible.builtin.set_fact:
+    windows_manage_stig_canonical_result:
+      status: "{{ stig_runtime_case.registry_status }}"
+      scored: "{{ stig_runtime_case.registry_status in ['PASS', 'FAIL'] }}"
+      changed: false
+      manual_remediation: "{{ stig_runtime_case.registry_status == 'MANUAL' }}"
+
+- name: Exercise the production runtime composition contract
+  block:
+    - name: Combine actual source descriptor and controlled runtime evidence
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+        tasks_from: canonical/checks/device_guard_evidence.yml
+      vars:
+        windows_manage_stig_canonical_control: "{{ windows_manage_stig_canonical_catalog | selectattr('stig_id', 'equalto', stig_runtime_case.id) | first }}"
+        windows_manage_stig_canonical_device_guard:
+          result: "{{ stig_runtime_case.runtime }}"
+
+    - name: Verify both independent requirements and unchanged state
+      ansible.builtin.assert:
+        that:
+          - not (stig_runtime_case.invalid | default(false))
+          - windows_manage_stig_canonical_result.status == stig_runtime_case.expected
+          - not windows_manage_stig_canonical_result.changed
+          - windows_manage_stig_canonical_result.runtime_evidence == stig_runtime_case.runtime
+
+  rescue:
+    - name: Require the precise malformed-runtime guard to reject bad evidence
+      ansible.builtin.assert:
+        that:
+          - stig_runtime_case.invalid | default(false)
+          - ansible_failed_task.name == 'STIG | CATALOG | Validate complete and coherent runtime security evidence'

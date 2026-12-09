@@ -27,6 +27,9 @@ selected=$(ansible-test windows-integration "$TEST_TARGET" \
 test_tags=all
 if [[ "$TEST_TARGET" == windows_ops_test_windows_manage_stig ]]; then
     test_tags="all,stig_${WINDOWS_VERSION}_focused,stig_${WINDOWS_VERSION}_lockout,stig_feature_info"
+    if [[ "$WINDOWS_VERSION" == 2025 ]]; then
+        test_tags+=",stig_2025_assessment,stig_2025_runtime,stig_2025_allowed_alternative"
+    fi
 fi
 ansible-test windows-integration "$TEST_TARGET" \
     --inventory "$PWD/tests/integration/inventory.winrm" \

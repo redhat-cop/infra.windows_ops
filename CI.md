@@ -95,8 +95,11 @@ using `ansible-test integration --controller docker:default`. Both runners verif
 the exact selected targets and reject unexpectedly broadened selections.
 
 The STIG target also enables `all,stig_<version>_focused,stig_<version>_lockout,stig_feature_info`
-where implemented. New opt-in fixtures with other tag names need corresponding
-CI updates. Failed targets and missing JUnit results fail CI. The final
+where implemented. On Windows 2025, it additionally selects
+`stig_2025_assessment`, `stig_2025_runtime`, and `stig_2025_allowed_alternative`
+for native assessment, runtime evidence, and restored UAC alternative tests.
+New opt-in fixtures with other tag names need corresponding CI updates.
+Failed targets and missing JUnit results fail CI. The final
 `Supported integration results` check requires discovery and every selected job
 to succeed. Only jobs explicitly unselected by discovery may be skipped; a
 skipped required job or cancelled/failed job fails the aggregate. A green PR

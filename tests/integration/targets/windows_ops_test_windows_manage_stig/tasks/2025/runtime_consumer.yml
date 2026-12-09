@@ -1,0 +1,24 @@
+---
+- name: Supply an explicit configuration fixture for the runtime consumer contract
+  ansible.builtin.set_fact:
+    windows_manage_stig_canonical_result:
+      status: PASS
+      scored: true
+      changed: false
+      manual_remediation: false
+
+- name: Combine real native runtime data with the explicit configuration fixture
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: canonical/checks/device_guard_evidence.yml
+  vars:
+    windows_manage_stig_canonical_control: "{{ windows_manage_stig_canonical_catalog | selectattr('runtime_check', 'defined') | selectattr('runtime_check', 'equalto', stig_runtime_read.stig_runtime_check) | first }}"
+    windows_manage_stig_canonical_device_guard:
+      result: "{{ stig_runtime_read.result }}"
+
+- name: Verify native evidence controls the consumer without claiming host compliance
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_canonical_result.status == ('PASS' if stig_runtime_read.result.compliant else 'FAIL')
+      - not windows_manage_stig_canonical_result.changed
+      - windows_manage_stig_canonical_result.runtime_evidence == stig_runtime_read.result

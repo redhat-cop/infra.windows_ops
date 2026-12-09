@@ -2,22 +2,22 @@
 - name: Read an installed or absent feature through the production handler
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_stig
-    tasks_from: 2019/checks/feature.yml
+    tasks_from: canonical/checks/feature.yml
     vars_from: stig_2019_v3r9.yml
     apply:
       check_mode: "{{ _stig_feature_case.check_mode }}"
   vars:
-    windows_manage_stig_2019_audit_only: true
-    windows_manage_stig_2019_control:
+    windows_manage_stig_canonical_audit_only: true
+    windows_manage_stig_canonical_control:
       stig_id: FEATURE-INFO-FIXTURE
       feature: "{{ (_stig_feature_snapshot_before.features | selectattr('installed', 'equalto', _stig_feature_case.installed) | first).name }}"
 
 - name: Verify actual information drives the finding without feature removal
   ansible.builtin.assert:
     that:
-      - windows_manage_stig_2019_result.status == ('FAIL' if _stig_feature_case.installed else 'PASS')
-      - not windows_manage_stig_2019_result.changed
-      - not windows_manage_stig_2019_feature_before.changed
-      - not windows_manage_stig_2019_feature_after.changed
-      - windows_manage_stig_2019_feature_before.features[0].installed == _stig_feature_case.installed
-      - windows_manage_stig_2019_feature_before.features == windows_manage_stig_2019_feature_after.features
+      - windows_manage_stig_canonical_result.status == ('FAIL' if _stig_feature_case.installed else 'PASS')
+      - not windows_manage_stig_canonical_result.changed
+      - not windows_manage_stig_canonical_feature_before.changed
+      - not windows_manage_stig_canonical_feature_after.changed
+      - windows_manage_stig_canonical_feature_before.features[0].installed == _stig_feature_case.installed
+      - windows_manage_stig_canonical_feature_before.features == windows_manage_stig_canonical_feature_after.features

@@ -12,7 +12,7 @@
 - name: Load the canonical catalog without executing controls
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_stig
-    tasks_from: 2019/prepare.yml
+    tasks_from: canonical/prepare.yml
     vars_from: stig_2019_v3r9.yml
     public: true
   vars:
@@ -24,13 +24,13 @@
 - name: Preserve fixture and role source paths
   ansible.builtin.set_fact:
     _stig_2019_target_path: "{{ role_path }}"
-    _stig_2019_role_path: "{{ windows_manage_stig_2019_role_path }}"
+    _stig_2019_role_path: "{{ windows_manage_stig_canonical_role_path }}"
 
 - name: Snapshot actual security state before focused fixtures
   ansible.windows.win_powershell:
     path: "{{ _stig_2019_target_path }}/files/2019/snapshot.ps1"
     parameters:
-      RegistrySettingsJson: "{{ windows_manage_stig_2019_catalog | selectattr('kind', 'equalto', 'registry') | map(attribute='settings') | flatten | to_json }}"
+      RegistrySettingsJson: "{{ windows_manage_stig_canonical_catalog | selectattr('kind', 'equalto', 'registry') | map(attribute='settings') | flatten | to_json }}"
   register: _stig_2019_focused_before
 
 - name: Run focused remediation and independently verify complete restoration
@@ -46,7 +46,7 @@
       ansible.windows.win_powershell:
         path: "{{ _stig_2019_target_path }}/files/2019/snapshot.ps1"
         parameters:
-          RegistrySettingsJson: "{{ windows_manage_stig_2019_catalog | selectattr('kind', 'equalto', 'registry') | map(attribute='settings') | flatten | to_json }}"
+          RegistrySettingsJson: "{{ windows_manage_stig_canonical_catalog | selectattr('kind', 'equalto', 'registry') | map(attribute='settings') | flatten | to_json }}"
       register: _stig_2019_focused_after
 
     - name: Assert focused fixtures restored the complete tracked security state

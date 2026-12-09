@@ -1,0 +1,130 @@
+---
+- name: Snapshot the registry key and property before the owned fixture
+  ansible.windows.win_reg_stat:
+    path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Personalization
+  register: _stig_2025_key_before
+
+- name: Snapshot the selected registry value
+  ansible.windows.win_reg_stat:
+    path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Personalization
+    name: NoLockScreenSlideshow
+  register: _stig_2025_value_before
+
+- name: Exercise the selected registry rule
+  block:
+    - name: Seed the isolated noncompliant registry fixture
+      ansible.windows.win_regedit:
+        path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Personalization
+        name: NoLockScreenSlideshow
+        type: dword
+        data: 0
+
+    - name: Predict selected remediation in actual check mode
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+        apply:
+          check_mode: true
+      vars:
+        windows_manage_stig_only_rules: [V-278080]
+        windows_manage_stig_skip_rules: []
+        windows_manage_stig_categories: [registry_settings]
+        windows_manage_stig_generate_report: false
+        windows_manage_stig_2025_audit_only: false
+
+    - name: Read the registry independently after check mode
+      ansible.windows.win_reg_stat:
+        path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Personalization
+        name: NoLockScreenSlideshow
+      register: _stig_2025_after_check
+
+    - name: Assert check-mode immutability and truthful failure evidence
+      ansible.builtin.assert:
+        that:
+          - _stig_2025_after_check.value == 0
+          - windows_manage_stig_results | length == 1
+          - windows_manage_stig_results[0].status == 'FAIL'
+          - not windows_manage_stig_results[0].changed
+
+    - name: Apply only the selected registry rule
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+      vars:
+        windows_manage_stig_only_rules: [V-278080]
+        windows_manage_stig_skip_rules: []
+        windows_manage_stig_categories: [registry_settings]
+        windows_manage_stig_generate_report: false
+        windows_manage_stig_2025_audit_only: false
+
+    - name: Independently verify actual registry remediation
+      ansible.windows.win_reg_stat:
+        path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Personalization
+        name: NoLockScreenSlideshow
+      register: _stig_2025_after_apply
+
+    - name: Assert exact selection and canonical post-remediation evidence
+      ansible.builtin.assert:
+        that:
+          - _stig_2025_after_apply.value == 1
+          - windows_manage_stig_results | map(attribute='stig_id') | list == ['V-278080']
+          - windows_manage_stig_results[0].status == 'PASS'
+          - windows_manage_stig_results[0].changed
+
+    - name: Repeat the selected remediation
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+      vars:
+        windows_manage_stig_only_rules: [V-278080]
+        windows_manage_stig_skip_rules: []
+        windows_manage_stig_categories: [registry_settings]
+        windows_manage_stig_generate_report: false
+        windows_manage_stig_2025_audit_only: false
+
+    - name: Assert idempotent selected remediation
+      ansible.builtin.assert:
+        that:
+          - not windows_manage_stig_results[0].changed
+          - windows_manage_stig_results[0].status == 'PASS'
+
+    - name: Verify skip wins over an explicit only selection
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+      vars:
+        windows_manage_stig_only_rules: [V-278080]
+        windows_manage_stig_skip_rules: [V-278080]
+        windows_manage_stig_categories: [registry_settings]
+        windows_manage_stig_generate_report: false
+
+    - name: Assert no skipped rule result was emitted
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig_results | length == 0
+
+  always:
+    - name: Restore the exact original property state
+      ansible.windows.win_regedit:
+        path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Personalization
+        name: NoLockScreenSlideshow
+        state: "{{ 'present' if _stig_2025_value_before.exists else 'absent' }}"
+        type: "{{ {'REG_DWORD': 'dword', 'REG_QWORD': 'qword', 'REG_SZ': 'string', 'REG_EXPAND_SZ': 'expandstring', 'REG_MULTI_SZ': 'multistring', 'REG_BINARY': 'binary', 'REG_NONE': 'none'}[_stig_2025_value_before.type] if _stig_2025_value_before.exists else omit }}"
+        data: "{{ _stig_2025_value_before.raw_value if _stig_2025_value_before.exists else omit }}"
+      failed_when: false
+
+    - name: Remove the test-created key if it was originally absent
+      ansible.windows.win_regedit:
+        path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Personalization
+        state: absent
+      when: not _stig_2025_key_before.exists
+      failed_when: false
+
+    - name: Independently read restored registry state
+      ansible.windows.win_reg_stat:
+        path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Personalization
+        name: NoLockScreenSlideshow
+      register: _stig_2025_value_restored
+
+    - name: Assert the registry fixture was restored
+      ansible.builtin.assert:
+        that:
+          - _stig_2025_value_restored.exists == _stig_2025_value_before.exists
+          - not _stig_2025_value_before.exists or _stig_2025_value_restored.raw_value == _stig_2025_value_before.raw_value
+          - not _stig_2025_value_before.exists or _stig_2025_value_restored.type == _stig_2025_value_before.type

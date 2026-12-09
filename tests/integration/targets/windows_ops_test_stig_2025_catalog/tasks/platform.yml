@@ -1,0 +1,15 @@
+---
+- name: Exercise the production platform guard without a Windows host
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: validate_platform.yml
+  vars:
+    windows_manage_stig_system_info:
+      ProductType: "{{ stig_platform_case.product_type }}"
+      BuildNumber: "{{ stig_platform_case.build }}"
+      ProductName: A stale or misleading marketing name
+
+- name: Verify the native build selects exactly the expected server catalog
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_detected_version == stig_platform_case.expected

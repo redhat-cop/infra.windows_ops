@@ -1,0 +1,19 @@
+---
+- name: STIG | CATALOG | Validate exact service start-mode evidence
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_canonical_service_read.exists is boolean
+      - windows_manage_stig_canonical_service_read.services | length == (1 if windows_manage_stig_canonical_service_read.exists else 0)
+      - not windows_manage_stig_canonical_service_read.exists or windows_manage_stig_canonical_service_read.services[0].name | lower == windows_manage_stig_canonical_control.service_name | lower
+      - not windows_manage_stig_canonical_service_read.exists or windows_manage_stig_canonical_service_read.services[0].start_mode in ['auto', 'delayed', 'manual', 'disabled']
+
+- name: STIG | CATALOG | Record the service finding without disabling devices
+  ansible.builtin.set_fact:
+    windows_manage_stig_canonical_result:
+      status: "{{ 'FAIL' if windows_manage_stig_canonical_service_read.exists and windows_manage_stig_canonical_service_read.services[0].start_mode in windows_manage_stig_canonical_control.forbidden_start_modes else 'PASS' }}"
+      scored: true
+      changed: false
+      current_value: "{{ windows_manage_stig_canonical_service_read.services[0].start_mode if windows_manage_stig_canonical_service_read.exists else 'Service not installed' }}"
+      expected_value: The source-named service must not start automatically
+      manual_remediation: true
+      remediation_notes: Review the source-prescribed organizational device approval and disable unapproved Bluetooth separately; this check only reads service configuration.

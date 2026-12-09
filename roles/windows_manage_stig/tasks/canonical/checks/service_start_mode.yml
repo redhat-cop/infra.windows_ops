@@ -1,0 +1,8 @@
+---
+- name: STIG | CATALOG | Read the source-named service start mode
+  ansible.windows.win_service_info:
+    name: "{{ windows_manage_stig_canonical_control.service_name }}"
+  register: windows_manage_stig_canonical_service_read
+
+- name: STIG | CATALOG | Record source-bound service start-mode evidence
+  ansible.builtin.include_tasks: canonical/checks/service_start_mode_evidence.yml

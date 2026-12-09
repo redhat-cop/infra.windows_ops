@@ -1,0 +1,31 @@
+---
+- name: Initialize isolated actual-catalog evidence findings
+  ansible.builtin.set_fact:
+    windows_manage_stig_results: []
+
+- name: Classify native fixtures using each actual source descriptor
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: canonical/rule.yml
+  vars:
+    # Replace only the query step; retain all source identity and policy fields.
+    windows_manage_stig_canonical_control: "{{ (windows_manage_stig_canonical_catalog | selectattr('stig_id', 'equalto', stig_catalog_evidence.id) | first) | combine({'kind': stig_catalog_evidence.kind ~ '_evidence'}) }}"
+    windows_manage_stig_canonical_openssh_capabilities:
+      capabilities:
+        - {name: 'OpenSSH.Client~~~~0.0.1.0', state: "{{ 'Installed' if stig_catalog_evidence.present | default(false) else 'NotPresent' }}"}
+        - {name: 'OpenSSH.Server~~~~0.0.1.0', state: "{{ 'Installed' if stig_catalog_evidence.present | default(false) else 'NotPresent' }}"}
+    windows_manage_stig_canonical_openssh_service:
+      exists: "{{ stig_catalog_evidence.present | default(false) }}"
+      services: "{{ [{'name': 'sshd', 'state': 'started'}] if stig_catalog_evidence.present | default(false) else [] }}"
+    windows_manage_stig_canonical_service_read:
+      exists: "{{ stig_catalog_evidence.mode | default('absent') != 'absent' }}"
+      services: "{{ [{'name': 'bthserv', 'start_mode': stig_catalog_evidence.mode}] if stig_catalog_evidence.mode | default('absent') != 'absent' else [] }}"
+
+- name: Reject automatic compliance inferred from an unrelated source subtype
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_results | length == 1
+      - windows_manage_stig_results[0].stig_id == stig_catalog_evidence.id
+      - windows_manage_stig_results[0].status == stig_catalog_evidence.expected
+      - not windows_manage_stig_results[0].changed
+      - windows_manage_stig_results[0].check_content == (windows_manage_stig_canonical_catalog | selectattr('stig_id', 'equalto', stig_catalog_evidence.id) | first).check
