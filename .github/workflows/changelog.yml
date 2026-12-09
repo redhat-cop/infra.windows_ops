@@ -11,9 +11,6 @@ on:
       - labeled
       - unlabeled
       - synchronize
-    branches:
-      - main
-      - stable-*
 
 permissions:
   contents: read
