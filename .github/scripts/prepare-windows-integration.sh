@@ -30,7 +30,8 @@ requirements = {'collections': [
 pathlib.Path('/tmp/collection-requirements.yml').write_text(
     yaml.safe_dump(requirements))
 PY
-ansible-galaxy collection install -r /tmp/collection-requirements.yml -p "$HOME"
+bash .github/scripts/retry-setup.sh \
+    ansible-galaxy collection install -r /tmp/collection-requirements.yml -p "$HOME"
 
 # Wait for the newly configured WinRM endpoint to be usable from WSL. This
 # checks transport readiness only; role failures are never retried or suppressed.

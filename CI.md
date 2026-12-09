@@ -32,6 +32,11 @@ used; no external Windows credentials or repository secrets are required.
 An Ubuntu 22.04 WSL 2 distribution provides a Linux Ansible controller on each
 Windows runner. A managed Python 3.13, installed with uv in the disposable WSL
 environment, supports ansible-core 2.22 independently of the system Python.
+On Windows 2022, provisioning updates WSL with `--web-download` and imports
+Canonical's checksum-pinned Ubuntu image before the setup action configures it.
+This avoids the action's unconditional Microsoft Store update request, which
+can return HTTP 403. Provisioning commands and collection downloads get at most
+three attempts; role execution is never retried by these helpers.
 The WSL VM is limited to 4 GB RAM and two CPUs. Its NAT gateway is the Windows
 host; the controller reads `/proc/net/route` and rewrites its generated inventory
 to that private address. Linux loopback is not used for the Windows connection.
@@ -44,8 +49,10 @@ The collection is copied into WSL's native filesystem in the required
 `ansible_collections/infra/windows_ops` layout. Dependencies come from `galaxy.yml`.
 Runner setup supplies a compliant Administrator password for CIS and the actual
 primary network adapter/DNS settings for the DNS target, preserving the working
-DNS server. The DSC v3 target installs the official 3.3.0 engine, verifies its
-pinned SHA-256, and checks that it is accessible through WinRM before testing.
+DNS server. Adapter discovery uses default routes and interface indices and runs
+only for the DNS target. The DSC v3 target installs the official 3.3.0 engine,
+verifies its pinned SHA-256, and checks that it is accessible through WinRM before
+testing.
 
 The discovery job runs `ansible-test windows-integration --list-targets` against
 an inventory placeholder, without contacting a target. New eligible targets are

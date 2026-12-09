@@ -80,29 +80,11 @@ New-NetFirewallRule -DisplayName 'Ansible CI WinRM from WSL' -Direction Inbound 
     -Action Allow -Protocol TCP -LocalPort 5985 -LocalAddress $wslAddresses `
     -RemoteAddress LocalSubnet -Profile Any | Out-Null
 
-# Select the actual primary adapter, retaining its working DNS server first
-# while the DNS integration target tests two distinct configurations.
-$dnsAdapter = Get-NetIPConfiguration | Where-Object {
-    $_.IPv4DefaultGateway -and $_.NetAdapter.Status -eq 'Up'
-} | Select-Object -First 1
-if (-not $dnsAdapter) {
-    throw 'No primary network adapter was found for DNS integration'
+$inventoryHost = 'ci ansible_host=127.0.0.1'
+if ($env:TEST_TARGET -eq 'windows_ops_test_windows_manage_dns_client') {
+    . "$PSScriptRoot/windows-runner-helpers.ps1"
+    $inventoryHost += ' ' + (Get-DnsInventoryFixture)
 }
-$dnsServers = @((Get-DnsClientServerAddress -InterfaceAlias $dnsAdapter.InterfaceAlias -AddressFamily IPv4).ServerAddresses)
-if ($dnsServers.Count -eq 0) {
-    throw 'No existing primary DNS server was found'
-}
-$adapterJson = ConvertTo-Json -InputObject $dnsAdapter.InterfaceAlias -Compress
-$dnsA = @($dnsServers[0], '8.8.8.8') | Select-Object -Unique
-$dnsB = @($dnsServers[0], '1.1.1.1') | Select-Object -Unique
-$dnsAJson = ConvertTo-Json -InputObject @($dnsA) -Compress
-$dnsBJson = ConvertTo-Json -InputObject @($dnsB) -Compress
-$inventoryHost = @(
-    'ci ansible_host=127.0.0.1'
-    "windows_manage_dns_client_test_adapter='$adapterJson'"
-    "windows_manage_dns_client_test_dns_a='$dnsAJson'"
-    "windows_manage_dns_client_test_dns_b='$dnsBJson'"
-) -join ' '
 
 # NTLM encrypts WinRM messages over HTTP. The WinRM target can manage HTTPS
 # listeners independently. This placeholder must be replaced before connecting.
