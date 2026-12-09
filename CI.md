@@ -35,8 +35,8 @@ environment, supports ansible-core 2.22 independently of the system Python.
 On Windows 2022, provisioning updates WSL with `--web-download` and imports
 Canonical's checksum-pinned Ubuntu image before the setup action configures it.
 This avoids the action's unconditional Microsoft Store update request, which
-can return HTTP 403. Provisioning commands and collection downloads get at most
-three attempts; role execution is never retried by these helpers.
+can return HTTP 403. The WSL import helper and Galaxy collection installation
+allow at most three attempts; role execution is never retried by these helpers.
 The WSL VM is limited to 4 GB RAM and two CPUs. Its NAT gateway is the Windows
 host; the controller reads `/proc/net/route` and rewrites its generated inventory
 to that private address. Linux loopback is not used for the Windows connection.

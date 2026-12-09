@@ -89,7 +89,7 @@ $ErrorActionPreference = 'Stop'
         if (($script:wslCalls[2] -join ' ') -ne '--distribution Ubuntu-22.04 --user root --exec true') {
             throw 'The imported distro must be usable before setup-wsl runs'
         }
-        if (Test-Path (Join-Path $env:RUNNER_TEMP 'ubuntu-22.04-rootfs.tar.gz')) {
+        if (Test-Path -LiteralPath (Join-Path $env:RUNNER_TEMP 'ubuntu-22.04-rootfs.tar.gz')) {
             throw 'The image archive must be removed after successful import'
         }
         $script:wslCalls = @()

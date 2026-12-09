@@ -11,6 +11,9 @@ function Invoke-WslSetup {
 }
 
 function Initialize-WslController {
+    # Rendering progress makes large Invoke-WebRequest downloads very slow in
+    # Windows PowerShell 5.1. Errors still propagate through provisioning.
+    $ProgressPreference = 'SilentlyContinue'
     # setup-wsl otherwise unconditionally uses the Store update endpoint on
     # Windows 2022. Import first so the action only configures this distro.
     Invoke-WslSetup -WslArguments @('--update', '--web-download')
