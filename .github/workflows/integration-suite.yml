@@ -23,6 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.targets.outputs.matrix }}
+      preflight_matrix: ${{ steps.targets.outputs.preflight_matrix }}
       controller_targets: ${{ steps.targets.outputs.controller_targets }}
       has_windows: ${{ steps.targets.outputs.has_windows }}
       has_controller: ${{ steps.targets.outputs.has_controller }}
@@ -116,17 +117,12 @@ jobs:
     if: needs.discover.outputs.run_preflight == 'true'
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - runner: windows-2022
-            version: '2022'
-          - runner: windows-2025
-            version: '2025'
+      matrix: ${{ fromJSON(needs.discover.outputs.preflight_matrix) }}
     uses: ./.github/workflows/windows-integration-target.yml
     with:
       runner: ${{ matrix.runner }}
       version: ${{ matrix.version }}
-      target: windows_ops_test_windows_manage_file_create
+      target: ${{ matrix.target }}
       phase: preflight
 
   windows:

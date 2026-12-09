@@ -12,8 +12,8 @@ separate PR and daily workflows that call
 | Docs lint | Shared collection documentation and link checks. |
 | changelog | Shared fragment validation; label changes re-evaluate `skip-changelog`. |
 | Linters | Collection lint checks. |
-| Integration (PR) | Integration targets affected by the PR diff, on Windows Server 2022/2025 and/or the Linux controller. |
-| Integration (daily) | Every eligible Windows and controller target, once a day at 09:00 UTC; also supports manual dispatch. |
+| Integration (PR) | Targets affected by the PR diff, each on its compatible affected OS versions, plus affected controller tests. |
+| Integration (daily) | Every target on its declared compatible OS versions, plus controller tests, at 09:00 UTC daily; also supports manual dispatch. |
 
 The shared certification, changelog, and docs lint callers are pinned to release
 `0.0.3` of `eco-ansible-content/collections-standards`. Dependabot checks GitHub
@@ -29,8 +29,48 @@ full Git history. Renames and deletions are included, without a changed-file API
 limit. Role changes select their integration targets and indirect consumers;
 test/fixture changes select that target and any tests that consume it. For
 example, a .NET role change also selects updates tests, while a STIG role change
-selects its Windows target and controller catalogue checks. A selected Windows
-target runs on both Windows versions; OS guards choose version-specific cases.
+selects its Windows target and controller catalogue checks. Windows job selection
+then intersects the affected OS versions with each target's declared compatibility.
+It does not expand every target across every runner image.
+
+### OS compatibility and PR version selection
+
+[`.github/windows-integration.yml`](.github/windows-integration.yml) declares the
+supported Windows Server versions for every discovered Windows target. A
+2022-only target must declare `['2022']`; a 2025-only target must declare
+`['2025']`. Shared targets list each version they actually support. The existing
+STIG and CIS targets dispatch to the implementation for the native OS, so their
+compatibility lists cover those distinct implementations without copying tests.
+Compatibility is a support declaration, not evidence that the tests pass.
+
+PR selection uses the manifest's `path_rules` to identify version-specific role,
+catalogue and fixture changes. Changes under `tasks/2022/`, for example, select
+2022 for affected consumers. Changes for multiple versions select their union
+per target; a 2022 change in one role does not broaden another role's 2025-only
+change. Shared STIG canonical handlers select their 2019/2022 consumers. Shared
+dispatchers, defaults, reporting and unclassified executable paths retain all
+declared compatible versions. Role and fixture dependencies are still followed.
+Deleting or renaming a file uses the same OS rules as modifying it.
+
+| Change | Windows jobs |
+| --- | --- |
+| Only 2022 STIG tasks, catalogue or fixtures | STIG on 2022 only. |
+| Only 2025 CIS tasks, catalogue or fixtures | CIS on 2025 only. |
+| Shared reporting used by 2022 and 2025 | The affected target on both supported versions. |
+| Only 2019 content | Report missing 2019 infrastructure; do not substitute 2022/2025. |
+
+No PR label or commit-message flag is required. A PR titled "2022" can still
+select other versions if its diff changes code shared with them. Daily and
+manual full runs ignore the diff and use the same compatibility lists: each
+test runs only on its supported OS versions. OS guards inside a shared target
+remain an additional check, rather than the scheduler's compatibility policy.
+
+When adding or removing a Windows target, update `targets` in the manifest.
+When adding a version-specific implementation or changing which OS versions
+consume a shared handler, update `path_rules` as well. Discovery fails on
+missing/stale targets, duplicate declarations, empty lists and unknown OS
+versions instead of assuming compatibility. The coverage artifact and job
+summary show declared support and selected versions for each affected target.
 
 CI helper/workflow changes run the runner preflights without unrelated role
 tests. Documentation-only changes select no integration jobs. Shared dependency,
@@ -40,8 +80,9 @@ than silently dropping affected tests. The uploaded coverage manifest records
 the diff, selection, reasons and unsupported targets.
 
 [integration-daily.yml](.github/workflows/integration-daily.yml)
-runs the entire eligible suite on the default branch daily and on manual
-dispatch. It has no diff filter. Daily and PR runs have separate concurrency
+runs all compatible target/OS pairs on the default branch daily and on manual
+dispatch. It has no diff filter and never schedules an incompatible pair.
+Daily and PR runs have separate concurrency
 groups, so a PR update cannot cancel the daily run. Pushes after merge do not
 trigger a second full suite; the next daily run covers the merged codebase.
 
@@ -81,10 +122,10 @@ verifies its pinned SHA-256, and checks that it is accessible through WinRM befo
 testing.
 
 The discovery job runs `ansible-test windows-integration --list-targets` against
-an inventory placeholder, without contacting a target. New eligible targets are
-included in full runs automatically, except for hosted-runner limitations.
-An empty or failed discovery fails CI. Test-level OS guards remain responsible
-for selecting version-specific cases. No commit-message flag is needed.
+an inventory placeholder, without contacting a target. Every target requires
+an explicit compatibility declaration before it can be included in a run.
+An empty or failed discovery fails CI. A compatible version without a hosted
+runner is reported as unsupported rather than run on a different OS.
 
 Before a full matrix, a file-creation preflight verifies the WSL controller and
 WinRM transport on both OS images. CI-only changes run these preflights too.
