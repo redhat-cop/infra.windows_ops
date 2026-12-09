@@ -3,7 +3,8 @@
 GitHub Actions workflows are maintained in
 [`.github/workflows`](https://github.com/redhat-cop/infra.windows_ops/tree/main/.github/workflows).
 Integration tests run in
-[`.github/workflows/integration.yml`](https://github.com/redhat-cop/infra.windows_ops/blob/main/.github/workflows/integration.yml).
+separate PR and daily workflows that call
+[`.github/workflows/integration-suite.yml`](.github/workflows/integration-suite.yml).
 
 | Workflow | Coverage |
 | --- | --- |
@@ -11,8 +12,8 @@ Integration tests run in
 | Docs lint | Shared collection documentation and link checks. |
 | changelog | Shared fragment validation; label changes re-evaluate `skip-changelog`. |
 | Linters | Collection lint checks. |
-| Integration: Windows | All eligible targets except the reboot-dependent targets below, on GitHub-hosted Windows Server 2022 and 2025. |
-| Integration: controller | All controller integration targets, including STIG catalogue checks. |
+| Integration (PR) | Integration targets affected by the PR diff, on Windows Server 2022/2025 and/or the Linux controller. |
+| Integration (daily) | Every eligible Windows and controller target, once a day at 09:00 UTC; also supports manual dispatch. |
 
 The shared certification, changelog, and docs lint callers are pinned to release
 `0.0.3` of `eco-ansible-content/collections-standards`. Dependabot checks GitHub
@@ -21,13 +22,35 @@ remains 2.18; integration uses stable ansible-core 2.22.
 
 ## GitHub-hosted Windows integration
 
+PRs to `main` and `stable-*` run
+[integration.yml](.github/workflows/integration.yml).
+Selection uses the merge-base diff between the PR's base and head commits, with
+full Git history. Renames and deletions are included, without a changed-file API
+limit. Role changes select their integration targets and indirect consumers;
+test/fixture changes select that target and any tests that consume it. For
+example, a .NET role change also selects updates tests, while a STIG role change
+selects its Windows target and controller catalogue checks. A selected Windows
+target runs on both Windows versions; OS guards choose version-specific cases.
+
+CI helper/workflow changes run the runner preflights without unrelated role
+tests. Documentation-only changes select no integration jobs. Shared dependency,
+runtime, plugin or integration configuration changes select the full suite;
+unmapped changes and dynamic role dependencies also use full selection rather
+than silently dropping affected tests. The uploaded coverage manifest records
+the diff, selection, reasons and unsupported targets.
+
+[integration-daily.yml](.github/workflows/integration-daily.yml)
+runs the entire eligible suite on the default branch daily and on manual
+dispatch. It has no diff filter. Daily and PR runs have separate concurrency
+groups, so a PR update cannot cancel the daily run. Pushes after merge do not
+trigger a second full suite; the next daily run covers the merged codebase.
+
 GitHub supplies [`windows-2022` and `windows-2025` runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
 Each target/OS combination receives a fresh runner, isolating changes to security,
 services, files, and networking from other tests. The Windows matrix runs up to
-four jobs concurrently and does not cancel other targets when one fails. PRs to
-`main` and `stable-*`, pushes to those branches, a nightly schedule, and manual
-dispatch trigger the workflow. Azure Pipelines and Core CI provisioning are not
-used; no external Windows credentials or repository secrets are required.
+four jobs concurrently and does not cancel other targets when one fails.
+Azure Pipelines and Core CI provisioning are not used; no external Windows
+credentials or repository secrets are required.
 
 An Ubuntu 22.04 WSL 2 distribution provides a Linux Ansible controller on each
 Windows runner. A managed Python 3.13, installed with uv in the disposable WSL
@@ -56,22 +79,25 @@ testing.
 
 The discovery job runs `ansible-test windows-integration --list-targets` against
 an inventory placeholder, without contacting a target. New eligible targets are
-included automatically, except for explicitly listed hosted-runner limitations.
+included in full runs automatically, except for hosted-runner limitations.
 An empty or failed discovery fails CI. Test-level OS guards remain responsible
 for selecting version-specific cases. No commit-message flag is needed.
 
-Before the full matrix, a file-creation preflight verifies the WSL controller and
-WinRM transport on both OS images. A preflight failure blocks the large matrix;
-it cannot yield a successful aggregate integration check. Controller integration
-runs separately on Ubuntu using `ansible-test integration --controller docker:default`
-without a target allowlist. It continues through target failures and reports them.
+Before a full matrix, a file-creation preflight verifies the WSL controller and
+WinRM transport on both OS images. CI-only changes run these preflights too.
+Content-only PRs run the affected targets directly, without unrelated preflight
+role executions. A required preflight failure blocks the Windows matrix and
+fails the aggregate check. Selected controller targets run separately on Ubuntu
+using `ansible-test integration --controller docker:default`. Both runners verify
+the exact selected targets and reject unexpectedly broadened selections.
 
 The STIG target also enables `all,stig_<version>_focused,stig_<version>_lockout,stig_feature_info`
 where implemented. New opt-in fixtures with other tag names need corresponding
 CI updates. Failed targets and missing JUnit results fail CI. The final
-`Supported integration results` check requires discovery, controller tests, both
-preflights, and the supported Windows matrix to succeed; skipped prerequisites
-do not count as success.
+`Supported integration results` check requires discovery and every selected job
+to succeed. Only jobs explicitly unselected by discovery may be skipped; a
+skipped required job or cancelled/failed job fails the aggregate. A green PR
+check validates its reported selection, not the entire collection.
 
 ## Explicit coverage limits
 

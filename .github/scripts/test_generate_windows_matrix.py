@@ -41,9 +41,17 @@ class MatrixTests(unittest.TestCase):
             generate_matrix()
 
     @patch('generate_windows_matrix.subprocess.check_output')
-    def test_empty_invalid_and_unsupported_only_fail(self, discover):
-        for output in ('', 'not a target\n', '\n'.join(REBOOT_TARGETS)):
+    def test_empty_or_invalid_discovery_fails(self, discover):
+        for output in ('', 'not a target\n'):
             with self.subTest(output=output):
                 discover.return_value = output
                 with self.assertRaises(RuntimeError):
                     generate_matrix()
+
+    def test_deliberately_unselected_targets_do_not_broaden_the_matrix(self):
+        self.assertEqual(generate_matrix([]), ({'include': []}, []))
+
+    def test_only_unsupported_changes_are_reported_without_execution(self):
+        matrix, unsupported = generate_matrix(sorted(REBOOT_TARGETS))
+        self.assertEqual(matrix, {'include': []})
+        self.assertEqual(len(unsupported), 4)

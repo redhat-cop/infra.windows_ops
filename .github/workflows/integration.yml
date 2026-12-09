@@ -1,164 +1,23 @@
 ---
-name: Integration
+name: Integration (PR)
 
 on:
   pull_request:
     branches:
       - main
       - stable-*
-  push:
-    branches:
-      - main
-      - stable-*
-  schedule:
-    - cron: '0 9 * * *'
-  workflow_dispatch:
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
 
 permissions:
   contents: read
 
+concurrency:
+  group: integration-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
-  discover:
-    name: Discover targets and report coverage limits
-    runs-on: ubuntu-latest
-    outputs:
-      matrix: ${{ steps.targets.outputs.matrix }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          path: ansible_collections/infra/windows_ops
-          persist-credentials: false
-
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
-        with:
-          python-version: '3.13'
-
-      - name: Install discovery tooling
-        run: python -m pip install 'ansible-core>=2.22,<2.23'
-
-      - name: Validate discovery and generate the hosted-runner matrix
-        id: targets
-        working-directory: ansible_collections/infra/windows_ops
-        run: |
-          python -B -m unittest discover -s .github/scripts -p 'test_*.py'
-          python .github/scripts/generate_windows_matrix.py
-
-      - name: Upload coverage manifest
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: integration-coverage
-          path: ansible_collections/infra/windows_ops/integration-coverage.json
-          if-no-files-found: error
-          retention-days: 7
-
-  controller:
-    name: Controller integration
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          path: ansible_collections/infra/windows_ops
-          persist-credentials: false
-
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
-        with:
-          python-version: '3.13'
-
-      - name: Install controller and declared dependencies
-        working-directory: ansible_collections/infra/windows_ops
-        run: |
-          python -m pip install 'ansible-core>=2.22,<2.23'
-          python - <<'PY'
-          import pathlib
-          import yaml
-
-          metadata = yaml.safe_load(pathlib.Path('galaxy.yml').read_text())
-          requirements = {'collections': [
-              {'name': name, 'version': version}
-              for name, version in metadata['dependencies'].items()
-          ]}
-          pathlib.Path('/tmp/collection-requirements.yml').write_text(
-              yaml.safe_dump(requirements))
-          PY
-          ansible-galaxy collection install -r /tmp/collection-requirements.yml -p "$GITHUB_WORKSPACE"
-
-      - name: Run every controller integration target
-        working-directory: ansible_collections/infra/windows_ops
-        run: ansible-test integration --controller docker:default --requirements --continue-on-error --color -v
-
-      - name: Upload controller JUnit results
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: controller-integration
-          path: ansible_collections/infra/windows_ops/tests/output/junit/*.xml
-          if-no-files-found: error
-          retention-days: 7
-
-  preflight:
-    name: Validate Windows ${{ matrix.version }} controller and transport
-    needs: discover
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: windows-2022
-            version: '2022'
-          - runner: windows-2025
-            version: '2025'
-    uses: ./.github/workflows/windows-integration-target.yml
+  integration:
+    uses: ./.github/workflows/integration-suite.yml
     with:
-      runner: ${{ matrix.runner }}
-      version: ${{ matrix.version }}
-      target: windows_ops_test_windows_manage_file_create
-      phase: preflight
-
-  windows:
-    name: Windows ${{ matrix.version }} - ${{ matrix.target }}
-    needs:
-      - discover
-      - preflight
-    strategy:
-      fail-fast: false
-      max-parallel: 4
-      matrix: ${{ fromJSON(needs.discover.outputs.matrix) }}
-    uses: ./.github/workflows/windows-integration-target.yml
-    with:
-      runner: ${{ matrix.runner }}
-      version: ${{ matrix.version }}
-      target: ${{ matrix.target }}
-
-  integration_result:
-    name: Supported integration results
-    if: always()
-    needs:
-      - discover
-      - controller
-      - preflight
-      - windows
-    runs-on: ubuntu-latest
-    steps:
-      - name: Require every supported test job to pass
-        env:
-          JOB_RESULTS: ${{ toJSON(needs) }}
-        run: |
-          python - <<'PY'
-          import json
-          import os
-
-          results = json.loads(os.environ['JOB_RESULTS'])
-          failed = [name for name, job in results.items()
-                    if job['result'] != 'success']
-          if failed:
-              raise SystemExit('Integration jobs did not pass: ' + ', '.join(failed))
-          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
-              summary.write('All supported integration jobs passed.\n\n'
-                            'Hostname and reboot tests, Windows Server 2019, and '
-                            'the opt-in destructive WSL cycle are not covered. '
-                            'See the discovery coverage manifest for details.\n')
-          PY
+      scope: changed
+      base_sha: ${{ github.event.pull_request.base.sha }}
+      head_sha: ${{ github.event.pull_request.head.sha }}
