@@ -55,10 +55,13 @@ credentials or repository secrets are required.
 An Ubuntu 22.04 WSL 2 distribution provides a Linux Ansible controller on each
 Windows runner. A managed Python 3.13, installed with uv in the disposable WSL
 environment, supports ansible-core 2.22 independently of the system Python.
-On Windows 2022, provisioning updates WSL with `--web-download` and imports
-Canonical's checksum-pinned Ubuntu image before the setup action configures it.
-This avoids the action's unconditional Microsoft Store update request, which
-can return HTTP 403. The WSL import helper and Galaxy collection installation
+On Windows 2022, provisioning installs Microsoft's WSL 3.0.5 x64 MSI from its
+fixed GitHub release URL and verifies its pinned SHA-256 before installation.
+The installer runs quietly with automatic reboot disabled; installer errors or
+a reboot requirement fail provisioning. Canonical's checksum-pinned Ubuntu image
+is imported before the setup action configures it. Neither `wsl --update` nor
+its `--web-download` variant is used, avoiding the updater discovery/download
+path that returned HTTP 403/500. The WSL import helper and Galaxy installation
 allow at most three attempts; role execution is never retried by these helpers.
 The WSL VM is limited to 4 GB RAM and two CPUs. Its NAT gateway is the Windows
 host; the controller reads `/proc/net/route` and rewrites its generated inventory
