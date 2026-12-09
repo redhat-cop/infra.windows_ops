@@ -14,14 +14,14 @@ Requirements
 **Source and implementation scope:**
 * Windows Server 2019: source-pinned CIS **v5.0.1**, with **297 Level 1 - Member Server** recommendations and **366 Level 2 - Member Server** recommendations including L1. Nine account-policy controls and all 27 Member Server advanced-audit controls have configuration handlers. Other recommendations remain explicit `MANUAL` findings with `automation_pending` or source-manual status; this is a partial implementation, not complete benchmark automation.
 * Windows Server 2022: source-pinned CIS **v5.1.0**, with **299 Level 1 - Member Server** recommendations and **371 Level 2 - Member Server** recommendations including L1. Nine account-policy, 27 advanced-audit and one registry recommendation have configuration handlers. The remaining **262 L1 / 334 L2** recommendations retain explicit manual/unimplemented findings.
-* Windows Server 2025: the legacy implementation still requires separate source migration and qualification; old version labels and declaration counts do not establish current benchmark coverage.
+* Windows Server 2025: source-pinned CIS **v2.1.1**, with **312 Level 1 - Member Server** recommendations and **390 Level 2 - Member Server** recommendations including L1. Nine account-policy, 27 advanced-audit and one registry recommendation have configuration handlers. The remaining **275 L1 / 353 L2** recommendations retain explicit manual/unimplemented findings.
 
-The 2019 and 2022 source indexes were checked against all 400 and 408 recommendation
+The 2019, 2022 and 2025 source indexes were checked against all 400, 408 and 428 recommendation
 headings and their complete tables of contents. DC-only and optional Next Generation profiles are
 excluded from Member Server selection. Full source PDFs are acquired separately;
 the role records the pinned source hash and physical PDF page references.
 
-### Windows Server 2019 and 2022 execution
+### Source-pinned Windows Server execution
 
 Use `windows_manage_cis_profile: Level 1` or `Level 2`; unknown, out-of-profile and
 partial rule IDs are rejected. Categories and skips filter the exact selected set.
@@ -29,14 +29,14 @@ Level 2 inherits L1 rather than selecting only the additional L2 recommendations
 The current `1.2.3` is manual administrator account lockout; reset-counter
 configuration is `1.2.4`.
 
-Recommendation identities differ between the two supplied sources:
+Recommendation identities differ between the supplied sources:
 
-| Recommendation | 2019 v5.0.1 | 2022 v5.1.0 |
+| Recommendation | 2019 v5.0.1 | 2022 v5.1.0 / 2025 v2.1.1 |
 | --- | --- | --- |
 | Relax minimum password length limits | Outside this source | `1.1.6` |
 | Store passwords using reversible encryption | `1.1.6` | `1.1.7` |
 
-The 2022 `1.1.6` handler requires `RelaxMinimumPasswordLengthLimits` to be DWORD 1
+The 2022/2025 `1.1.6` handler requires `RelaxMinimumPasswordLengthLimits` to be DWORD 1
 under `HKLM:\SYSTEM\CurrentControlSet\Control\SAM`. Type and value are independently
 read before and after execution. Overrides raising the local minimum password
 length above 14 require that effective setting before account-policy writes;
@@ -54,7 +54,7 @@ policy writes. There is no automatic reboot.
 
 The advanced-audit implementation follows the exact source IDs and GUID metadata.
 Recommendations saying 'include' preserve the other enabled flag; exact-state
-recommendations enforce the source flag set. In both pinned sources, `17.8.1` requires exactly
+recommendations enforce the source flag set. In all three pinned sources, `17.8.1` requires exactly
 Success. The audit-policy dependency currently requires English subcategory names
 and output; missing or unrecognized evidence fails closed. Changes affect effective
 system audit policy; local/domain GPO persistence is not verified.
@@ -66,7 +66,7 @@ Native CIM build, product type and domain role must match the selected source.
 The source-pinned entry points reject domain controllers and clients. Full Member/Core/transport qualification
 remains pending.
 
-2019/2022 JSON and HTML reports retain source/profile identity, all selected outcomes
+2019/2022/2025 JSON and HTML reports retain source/profile identity, all selected outcomes
 and partial coverage. An unresolved or unimplemented recommendation never becomes
 PASS, and selecting no recommendations never produces a 100% score.
 
@@ -75,17 +75,17 @@ Run controller regressions with:
 ```console
 ansible-test integration windows_ops_test_cis_2019_catalog --docker default --python 3.13 --requirements
 ansible-test integration windows_ops_test_cis_2022_catalog --docker default --python 3.13 --requirements
+ansible-test integration windows_ops_test_cis_2025_catalog --docker default --python 3.13 --requirements
 ```
 
-The Windows target `windows_ops_test_windows_manage_cis` dispatches 2019/2022 fixtures
+The Windows target `windows_ops_test_windows_manage_cis` dispatches 2019/2022/2025 fixtures
 from native build facts. Its selected history-policy and exact/inclusive audit tests cover audit, actual
 check mode, apply, repeat no-op, skip precedence, unrelated-policy preservation
 and independently verified restoration. Audit fixtures query all 27 source GUIDs separately via auditpol, verify native names, and prove unselected subcategories remain unchanged. These tests require an approved
-disposable Server 2019 fixture; their existence is not evidence of a passing
-native run. The 2022 `cis_2022_registry` fixture separately verifies relaxation-policy
-audit/check/apply/repeat/skip behavior and restores the exact original named value.
+disposable fixture matching the selected native OS build; their existence is not evidence of a passing
+native run. The `cis_2022_registry` and `cis_2025_registry` fixtures separately verify relaxation-policy
+audit/check/apply/repeat/skip behavior and restore the exact original named value.
 Report fixtures verify report suppression and enabled reporting in caller check mode.
-The remaining legacy OS fixture uses actual audit/check mode pending its migration.
 
 Role Variables
 --------------
@@ -93,10 +93,10 @@ Role Variables
 ### Execution Controls
 
 * **windows_manage_cis_audit_only**: Assess without security policy writes. Default: **false** (the role retains its explicit hardening mode).
-* **windows_manage_cis_allow_disruptive**: Approve 2019 lockout changes. Default: **false**.
+* **windows_manage_cis_allow_disruptive**: Approve selected lockout changes. Default: **false**.
 
 * **windows_manage_cis_generate_report**: Enable/disable compliance report generation. Default: **true**
-* **windows_manage_cis_report_format**: Legacy 2025 format selector. The 2019/2022 implementations always write matching JSON and HTML files.
+* **windows_manage_cis_report_format**: Retained for compatibility; source-pinned implementations always write matching JSON and HTML files.
 * **windows_manage_cis_report_path**: Directory path for report output. Default: **/tmp/cis_compliance_report**
 * **windows_manage_cis_report_output_dir**: Target Windows report directory; defaults to `windows_manage_cis_report_path`. Set an appropriate Windows path for the target.
 * **windows_manage_cis_report_in_check_mode**: Write reports during audit/check mode. Default: **true**.
@@ -104,7 +104,7 @@ Role Variables
 
 ### Benchmark Configuration
 
-* **windows_manage_cis_benchmark_version**: Detected source version: **v5.0.1** for 2019 and **v5.1.0** for 2022.
+* **windows_manage_cis_benchmark_version**: Detected source version: **v5.0.1** for 2019, **v5.1.0** for 2022 and **v2.1.1** for 2025.
 * **windows_manage_cis_profile**: CIS compliance profile. Valid values: **Level 1**, **Level 2**. Default: **Level 1**
 * **windows_manage_cis_skip_rules**: List of CIS rule IDs to skip. Default: **[]**
 * **windows_manage_cis_only_rules**: List of specific CIS rule IDs to run (empty = run all). Default: **[]**
@@ -136,15 +136,14 @@ Role Variables
 
 ### Legacy version-specific features
 
-The legacy 2025 execution path includes collection-specific Azure Arc, zero-trust,
-AD 32k-page, DNS-over-HTTPS and TLS feature logic. Their older labels have not
-been reconciled with the received publisher benchmarks. They are outside the
-2019/2022 catalogs and do not establish CIS L1/L2 recommendation coverage.
+Legacy Azure Arc, zero-trust, AD 32k-page, DNS-over-HTTPS and TLS feature flags
+are retained for compatibility. Source-pinned execution bypasses their older
+feature tasks. They do not establish CIS recommendation coverage.
 
 Selection and execution modes
 -----------------------------
 
-For 2019/2022, use exact source IDs in `windows_manage_cis_only_rules` and
+For 2019/2022/2025, use exact source IDs in `windows_manage_cis_only_rules` and
 `windows_manage_cis_skip_rules`, with categories in `windows_manage_cis_categories`.
 Set `windows_manage_cis_audit_only: true` for assessment, or use actual Ansible
 check mode. Skips take precedence. See the profile restrictions above.

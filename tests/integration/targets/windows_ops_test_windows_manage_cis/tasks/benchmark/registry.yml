@@ -1,8 +1,8 @@
 ---
-- name: Load the actual 2022 source descriptors without executing controls
+- name: Load the actual native source descriptors without executing controls
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_cis
-    tasks_from: 2022/prepare.yml
+    tasks_from: "{{ cis_native_year }}/prepare.yml"
     public: true
   vars:
     windows_manage_cis_profile: Level 1
@@ -106,7 +106,7 @@
               - cis_registry_rejected_accounts.result == cis_registry_accounts_before.result
 
     - name: Exercise audit, caller check mode, apply, no-op repeat and skip behavior
-      ansible.builtin.include_tasks: 2022/registry_case.yml
+      ansible.builtin.include_tasks: benchmark/registry_case.yml
       loop:
         - {name: audit, audit: true, check: false, changed: false, value: 0, skip: [], expected: ['1.1.6']}
         - {name: check, audit: false, check: true, changed: false, value: 0, skip: [], expected: ['1.1.6']}

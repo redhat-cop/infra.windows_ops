@@ -25,7 +25,7 @@
       - windows_manage_cis_results | map(attribute='rule_id') | list == cis_registry_case.expected
       - windows_manage_cis_results | selectattr('changed') | list | length == (1 if cis_registry_case.changed else 0)
       - windows_manage_cis__check_mode == cis_registry_case.check
-      - windows_manage_cis__benchmark.version == '5.1.0'
+      - windows_manage_cis__benchmark.version == cis_native_version
       - cis_registry_observed.exists
       - cis_registry_observed.type == 'REG_DWORD'
       - cis_registry_observed.value | int == cis_registry_case.value
