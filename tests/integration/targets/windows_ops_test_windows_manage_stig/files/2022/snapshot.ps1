@@ -40,6 +40,9 @@ try {
         audit_hash = Get-TextHash ((Get-Content -LiteralPath $auditFile | Sort-Object) -join "`n")
         registry_hash = Get-TextHash (ConvertTo-Json -InputObject $registry -Depth 8 -Compress)
         feature_hash = Get-TextHash (ConvertTo-Json -InputObject $features -Depth 4 -Compress)
+        # Retain exact evidence so a restoration mismatch can be diagnosed.
+        policy_lines = @($policyLines | Sort-Object)
+        registry = $registry
     }
 }
 finally {

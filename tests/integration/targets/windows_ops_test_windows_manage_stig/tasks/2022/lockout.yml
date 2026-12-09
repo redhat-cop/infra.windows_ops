@@ -17,10 +17,11 @@
 - name: Exercise UI zero to native indefinite-lockout translation
   block:
     - name: Seed a finite duration compatible with every valid reset window
-      community.windows.win_security_policy:
-        section: System Access
-        key: LockoutDuration
-        value: 99999
+      ansible.windows.win_powershell:
+        path: "{{ _stig_2022_role_path }}/files/2022/write_account_policy.ps1"
+        parameters:
+          Key: LockoutDuration
+          Value: 99999
 
     - name: Predict administrator-unlock policy in actual check mode
       ansible.builtin.include_role:
@@ -98,10 +99,11 @@
 
   always:
     - name: Restore the exact original native duration
-      community.windows.win_security_policy:
-        section: System Access
-        key: LockoutDuration
-        value: "{{ _stig_2022_duration_before.result.value }}"
+      ansible.windows.win_powershell:
+        path: "{{ _stig_2022_role_path }}/files/2022/write_account_policy.ps1"
+        parameters:
+          Key: LockoutDuration
+          Value: "{{ _stig_2022_duration_before.result.value }}"
       failed_when: false
 
     - name: Independently read the restored native duration

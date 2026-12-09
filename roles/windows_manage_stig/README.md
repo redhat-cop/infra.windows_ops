@@ -74,6 +74,11 @@ templates store that value as `-1` ([MS-GPSB](https://learn.microsoft.com/en-us/
 the role translates the requested value and recognizes existing indefinite
 lockout without repeated changes.
 
+Account-policy remediation imports a single selected `System Access` entry into
+a fresh security database. It does not reimport the complete exported policy,
+which can truncate unrelated multiline legal-notice text. Native fixtures verify
+that quoted, comma-containing multiline text and its registry type are preserved.
+
 V2R11 permits a maximum password age of 180 days. The default is 180 on 2022;
 explicit stricter overrides remain supported. The telemetry rule permits DWORD
 values 1 or 3. Delivery Optimization permits 0, 1, 2 or 99; Internet mode 3

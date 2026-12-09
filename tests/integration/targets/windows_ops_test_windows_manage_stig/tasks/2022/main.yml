@@ -37,6 +37,7 @@
     - name: Snapshot effective security state before full assessment
       ansible.windows.win_powershell:
         path: "{{ _stig_2022_target_path }}/files/2022/snapshot.ps1"
+        depth: 8
         parameters:
           RegistrySettingsJson: "{{ windows_manage_stig_2022_catalog | selectattr('kind', 'equalto', 'registry') | map(attribute='settings') | flatten | to_json }}"
       register: _stig_2022_initial
@@ -76,6 +77,7 @@
     - name: Snapshot effective security state after full assessment
       ansible.windows.win_powershell:
         path: "{{ _stig_2022_target_path }}/files/2022/snapshot.ps1"
+        depth: 8
         parameters:
           RegistrySettingsJson: "{{ windows_manage_stig_2022_catalog | selectattr('kind', 'equalto', 'registry') | map(attribute='settings') | flatten | to_json }}"
       register: _stig_2022_after_audit
@@ -97,6 +99,7 @@
     - name: Verify original security state after all focused fixtures are restored
       ansible.windows.win_powershell:
         path: "{{ _stig_2022_target_path }}/files/2022/snapshot.ps1"
+        depth: 8
         parameters:
           RegistrySettingsJson: "{{ windows_manage_stig_2022_catalog | selectattr('kind', 'equalto', 'registry') | map(attribute='settings') | flatten | to_json }}"
       register: _stig_2022_restored
