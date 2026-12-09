@@ -137,7 +137,8 @@ class CompatibilityTests(unittest.TestCase):
                     self.load(config)
 
     def test_invalid_manifest_and_rules_are_rejected(self):
-        for key, value in (('schema', 2), ('schema', True), ('targets', []),
+        for key, value in (('schema', 2), ('schema', True), ('schema', 1.0),
+                           ('schema', '1'), ('targets', []),
                            ('path_rules', {}), ('path_rules', [{}]),
                            ('path_rules', [{'paths': ['../escape'],
                                             'versions': ['2022']}]),

@@ -48,7 +48,8 @@ def load_compatibility(root, discovered):
                        Loader=UniqueLoader)
     if (not isinstance(config, dict)
             or set(config) != {'schema', 'targets', 'path_rules'}
-            or type(config['schema']) is not int or config['schema'] != 1):
+            or not isinstance(config['schema'], int)
+            or isinstance(config['schema'], bool) or config['schema'] != 1):
         raise ValueError('Invalid Windows compatibility manifest schema')
     targets = config['targets']
     if not isinstance(targets, dict):
