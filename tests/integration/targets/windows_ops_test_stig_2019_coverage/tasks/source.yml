@@ -1,0 +1,29 @@
+---
+- name: Prepare real source-bound account, firewall and Hyper-V descriptors
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2019/prepare.yml
+    vars_from: "stig_{{ stig_coverage_source.year }}_{{ stig_coverage_source.version }}.yml"
+    public: true
+  vars:
+    windows_manage_stig_system_info: {DomainRole: 2, InstallationType: Server}
+    windows_manage_stig_categories: [account_policies, system_services, user_rights]
+    windows_manage_stig_only_rules: "{{ [stig_coverage_source.required, stig_coverage_source.expires, stig_coverage_source.firewall, stig_coverage_source.symbolic, stig_coverage_source.tpm, stig_coverage_source.antivirus] }}"
+    windows_manage_stig_skip_rules: []
+
+- name: Require all six real source controls to select executable handlers
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_2019_selected_rules | length == 6
+      - (windows_manage_stig_2019_catalog | selectattr('stig_id', 'equalto', stig_coverage_source.required) | first).account_flag == 'password_required'
+      - (windows_manage_stig_2019_catalog | selectattr('stig_id', 'equalto', stig_coverage_source.expires) | first).account_flag == 'password_expires'
+      - (windows_manage_stig_2019_catalog | selectattr('stig_id', 'equalto', stig_coverage_source.firewall) | first).kind == 'firewall'
+      - (windows_manage_stig_2019_catalog | selectattr('stig_id', 'equalto', stig_coverage_source.symbolic) | first).allow_hyperv_virtual_machines
+      - (windows_manage_stig_2019_catalog | selectattr('stig_id', 'equalto', stig_coverage_source.tpm) | first).kind == 'tpm'
+      - (windows_manage_stig_2019_catalog | selectattr('stig_id', 'equalto', stig_coverage_source.tpm) | first).domain_only == (stig_coverage_source.year == '2019')
+      - (windows_manage_stig_2019_catalog | selectattr('stig_id', 'equalto', stig_coverage_source.antivirus) | first).kind == 'antivirus'
+      - "'S-1-5-83-0' in (windows_manage_stig_2019_catalog | selectattr('stig_id', 'equalto', stig_coverage_source.symbolic) | first).check or 'NT Virtual Machine' in (windows_manage_stig_2019_catalog | selectattr('stig_id', 'equalto', stig_coverage_source.symbolic) | first).check"
+
+- name: Retain each immutable catalog for later cross-version regressions
+  ansible.builtin.set_fact:
+    stig_coverage_catalogs: "{{ stig_coverage_catalogs | default({}) | combine({stig_coverage_source.year: windows_manage_stig_2019_catalog}) }}"

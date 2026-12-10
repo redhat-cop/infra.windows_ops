@@ -1,9 +1,13 @@
 ---
-- name: STIG 2019 | Validate canonical selection and catalog
+- name: STIG 2019 | Validate source-specific automation options before any security change
+  ansible.builtin.include_tasks: 2019/prepare_2019_automation.yml
+  when: windows_manage_stig_benchmark_metadata.os_version == '2019'
+
+- name: "STIG | CATALOG | Validate canonical selection and catalog{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.builtin.assert:
     that:
-      - windows_manage_stig_2019_catalog | length == 282
-      - windows_manage_stig_2019_catalog | map(attribute='stig_id') | unique | length == 282
+      - windows_manage_stig_2019_catalog | length == windows_manage_stig_benchmark_metadata.total_rules
+      - windows_manage_stig_2019_catalog | map(attribute='stig_id') | unique | length == windows_manage_stig_benchmark_metadata.total_rules
       - windows_manage_stig_only_rules is sequence and windows_manage_stig_only_rules is not string and windows_manage_stig_only_rules is not mapping
       - windows_manage_stig_skip_rules is sequence and windows_manage_stig_skip_rules is not string and windows_manage_stig_skip_rules is not mapping
       - windows_manage_stig_categories is sequence and windows_manage_stig_categories is not string and windows_manage_stig_categories is not mapping
@@ -11,10 +15,12 @@
       - windows_manage_stig_only_rules | difference(windows_manage_stig_2019_catalog | map(attribute='stig_id') | list) | length == 0
       - windows_manage_stig_skip_rules | difference(windows_manage_stig_2019_catalog | map(attribute='stig_id') | list) | length == 0
       - windows_manage_stig_2019_manual_evidence is mapping
+      - windows_manage_stig_2019_manual_review_rules is sequence and windows_manage_stig_2019_manual_review_rules is not string and windows_manage_stig_2019_manual_review_rules is not mapping
+      - windows_manage_stig_2019_manual_review_rules | difference(windows_manage_stig_2019_catalog | map(attribute='stig_id') | list) | length == 0
       - windows_manage_stig_2019_manual_evidence.keys() | list | difference(windows_manage_stig_2019_catalog | map(attribute='stig_id') | list) | length == 0
-    fail_msg: Use canonical V3R9 V-IDs. Unknown, removed and suffixed IDs are not aliases for another requirement.
+    fail_msg: Use canonical {{ windows_manage_stig_benchmark_metadata.version }} V-IDs. Unknown, removed and suffixed IDs are not aliases for another requirement.
 
-- name: STIG 2019 | Select rules before any audit or remediation
+- name: "STIG | CATALOG | Select rules before any audit or remediation{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   no_log: true # Retain full canonical instructions in the report instead of a large facts event.
   ansible.builtin.set_fact:
     windows_manage_stig_2019_selected_rules: >-
@@ -28,7 +34,48 @@
     windows_manage_stig_2019_domain_joined: "{{ windows_manage_stig_system_info.DomainRole | int in [1, 3, 4, 5] }}"
     windows_manage_stig_2019_role_path: "{{ role_path }}"
 
-- name: STIG 2019 | Validate parameter types before interpreting execution or policy settings
+- name: "STIG | ACCOUNTS | Validate explicit source-permitted application-account exclusions{{ windows_manage_stig__2019_junit_suffix | default('') }}"
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_2019_application_account_sids is sequence
+      - windows_manage_stig_2019_application_account_sids is not string
+      - windows_manage_stig_2019_application_account_sids is not mapping
+      - windows_manage_stig_2019_application_account_sids | select('string') | list | length == windows_manage_stig_2019_application_account_sids | length
+      - windows_manage_stig_2019_application_account_sids | select('match', '^S-1-5-21-[0-9]+-[0-9]+-[0-9]+-[0-9]+$') | list | length == windows_manage_stig_2019_application_account_sids | length
+      - windows_manage_stig_2019_application_account_evidence is string
+      - windows_manage_stig_2019_application_account_sids | length == 0 or windows_manage_stig_2019_application_account_evidence | trim | length > 0
+    fail_msg: Application-account password-expiration exemptions require exact account SIDs and documented ISSO evidence; names, wildcard exemptions and missing evidence are not accepted.
+
+- name: "STIG | CATALOG | Validate explicit reboot inputs before provisioning{{ windows_manage_stig__2019_junit_suffix | default('') }}"
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_2019_reboot | string | lower in ['true', 'false', 'yes', 'no', 'on', 'off', '1', '0']
+      - windows_manage_stig_2019_reboot_timeout | string is match('^[0-9]+$')
+      - windows_manage_stig_2019_reboot_timeout | int >= 60
+    fail_msg: Reboot input must be a valid boolean and timeout must be an integer of at least 60 seconds.
+
+- name: "STIG | ANTIVIRUS | Validate approved provider and installer inputs{{ windows_manage_stig__2019_junit_suffix | default('') }}"
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_2019_antivirus_provider in ['auto', 'defender', 'external']
+      - windows_manage_stig_2019_antivirus_services is sequence and windows_manage_stig_2019_antivirus_services is not string and windows_manage_stig_2019_antivirus_services is not mapping
+      - windows_manage_stig_2019_antivirus_services | select('string') | list | length == windows_manage_stig_2019_antivirus_services | length
+      - windows_manage_stig_2019_antivirus_services | select('match', '^.+$') | list | length == windows_manage_stig_2019_antivirus_services | length
+      - windows_manage_stig_2019_antivirus_services | map('trim') | reject('equalto', '') | list | length == windows_manage_stig_2019_antivirus_services | length
+      - windows_manage_stig_2019_antivirus_services | map('lower') | unique | length == windows_manage_stig_2019_antivirus_services | length
+      - windows_manage_stig_2019_antivirus_services | select('search', '[*?\[\]\\/]') | list | length == 0
+      - windows_manage_stig_2019_antivirus_evidence is string
+      - windows_manage_stig_2019_antivirus_services | length == 0 or windows_manage_stig_2019_antivirus_evidence | trim | length > 0
+      - windows_manage_stig_2019_antivirus_provider != 'external' or windows_manage_stig_2019_antivirus_services | length > 0
+      - windows_manage_stig_2019_antivirus_package_path is string
+      - windows_manage_stig_2019_antivirus_package_sha256 is string
+      - windows_manage_stig_2019_antivirus_package_arguments is string or (windows_manage_stig_2019_antivirus_package_arguments is sequence and windows_manage_stig_2019_antivirus_package_arguments is not mapping)
+      - windows_manage_stig_2019_antivirus_package_arguments is string or windows_manage_stig_2019_antivirus_package_arguments | select('string') | list | length == windows_manage_stig_2019_antivirus_package_arguments | length
+      - windows_manage_stig_2019_antivirus_package_path | length == 0 or windows_manage_stig_2019_antivirus_package_sha256 is match('^[0-9a-fA-F]{64}$')
+      - not windows_manage_stig_2019_antivirus_package_path is match('(?i)^http://')
+    fail_msg: Select an approved provider; external engine identities need approval evidence, and supplied installers require a pinned SHA-256. Missing inputs must not imply provider approval or compliant protection.
+
+- name: "STIG | CATALOG | Validate parameter types before interpreting execution or policy settings{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.builtin.assert:
     that:
       - windows_manage_stig_2019_numeric_values | map('string') | select('match', '^[0-9]+$') | list | length == windows_manage_stig_2019_numeric_values | length
@@ -53,21 +100,29 @@
       - "{{ windows_manage_stig_2019_direct_audit_forwarding }}"
       - "{{ windows_manage_stig_2019_sharepoint_host }}"
 
-- name: STIG 2019 | Validate supported account-policy override ranges
+- name: "STIG | CATALOG | Validate supported account-policy override ranges{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.builtin.assert:
     that:
       - windows_manage_stig_password_history_size | int == 24
-      - windows_manage_stig_maximum_password_age | int >= 1 and windows_manage_stig_maximum_password_age | int <= 60
+      - windows_manage_stig_maximum_password_age | int >= 1 and windows_manage_stig_maximum_password_age | int <= windows_manage_stig_benchmark_metadata.account_policy_maximum_password_age
       - windows_manage_stig_minimum_password_age | int >= 1
-      - windows_manage_stig_minimum_password_length | int >= 14
-      - windows_manage_stig_password_complexity_enabled | bool
+      - windows_manage_stig_benchmark_metadata.get('account_policy_minimum_password_length', 14) is none or windows_manage_stig_minimum_password_length | int >= windows_manage_stig_benchmark_metadata.get('account_policy_minimum_password_length', 14)
+      - windows_manage_stig_password_complexity_enabled | bool or windows_manage_stig__2019_bindings.password_complexity in windows_manage_stig_2019_manual_review_rules
       - not (windows_manage_stig_password_reversible_encryption | bool)
       - windows_manage_stig_account_lockout_threshold | int >= 1 and windows_manage_stig_account_lockout_threshold | int <= 3
       - windows_manage_stig_account_lockout_duration | int == 0 or windows_manage_stig_account_lockout_duration | int >= 15
       - windows_manage_stig_reset_account_lockout_counter | int >= 15
-    fail_msg: Account-policy overrides must remain within the published Windows Server 2019 STIG requirements.
+    fail_msg: Account-policy overrides must remain within the published Windows Server {{ windows_manage_stig_benchmark_metadata.os_version }} STIG requirements.
 
-- name: STIG 2019 | Validate environment-specific retention and exception inputs
+- name: "STIG | CATALOG | Require evidence for explicit manual review overrides{{ windows_manage_stig__2019_junit_suffix | default('') }}"
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_2019_manual_evidence.get(item) is mapping or windows_manage_stig_2019_manual_evidence.get(item) is string
+      - windows_manage_stig_2019_manual_evidence.get(item, {}) | length > 0
+    fail_msg: Explicit manual review requires a nonempty source-exception or review reference; it never establishes a pass.
+  loop: "{{ windows_manage_stig_2019_manual_review_rules }}"
+
+- name: "STIG | CATALOG | Validate environment-specific retention and exception inputs{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.builtin.assert:
     that:
       - windows_manage_stig_2019_security_log_size_kb | int >= 0
@@ -77,9 +132,9 @@
       - not (windows_manage_stig_2019_sharepoint_host | bool) or windows_manage_stig_2019_sharepoint_evidence | length > 0
     fail_msg: FTP and direct audit-server forwarding exceptions require documented evidence; retention capacity cannot be negative.
 
-- name: STIG 2019 | Reject an abbreviated or altered mandatory USG banner before remediation
+- name: "STIG | CATALOG | Reject an abbreviated or altered mandatory USG banner before remediation{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.builtin.assert:
     that:
       - windows_manage_stig_2019_legal_notice_text | regex_replace('\s+', ' ') | trim == windows_manage_stig_2019_legal_notice_default | regex_replace('\s+', ' ') | trim
     fail_msg: LegalNoticeText must contain the complete source-prescribed USG warning. Organization-defined banner captions require manual review.
-  when: windows_manage_stig_2019_selected_rules | selectattr('stig_id', 'equalto', 'V-205631') | list | length > 0
+  when: windows_manage_stig_2019_selected_rules | selectattr('stig_id', 'equalto', windows_manage_stig__2019_bindings.banner_text) | list | length > 0

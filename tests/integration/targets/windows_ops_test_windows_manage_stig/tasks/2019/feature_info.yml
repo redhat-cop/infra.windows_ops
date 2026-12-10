@@ -43,7 +43,7 @@
     - name: Verify the exact-query guard rejected missing native evidence
       ansible.builtin.assert:
         that:
-          - ansible_failed_task.name == 'STIG 2019 | Validate exact feature evidence before remediation'
+          - ansible_failed_task.name == 'STIG | CATALOG | Validate exact feature evidence before remediation'
           - not windows_manage_stig_2019_feature_before.exists
           - windows_manage_stig_2019_feature_before.features | length == 0
 

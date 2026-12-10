@@ -1,0 +1,67 @@
+---
+- name: STIG | TPM | Read native TPM presence, specification and readiness
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/tpm.ps1"
+  register: windows_manage_stig__2019_tpm_before
+  check_mode: false
+  changed_when: false
+
+- name: STIG | TPM | Compare initial native source evidence
+  ansible.builtin.include_tasks: 2019/checks/tpm_compare.yml
+  vars:
+    windows_manage_stig__2019_tpm_read: "{{ windows_manage_stig__2019_tpm_before }}"
+
+- name: STIG | TPM | Initialize only an existing source-compatible unready TPM
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/tpm.ps1"
+    parameters:
+      Action: Initialize
+  when:
+    - not (windows_manage_stig_2019_audit_only | bool)
+    - windows_manage_stig__2019_tpm_before.result.state.present
+    - windows_manage_stig__2019_tpm_before.result.state.version == '2.0'
+    - not windows_manage_stig__2019_tpm_before.result.state.ready
+  register: windows_manage_stig__2019_tpm_apply
+
+- name: STIG | TPM | Perform an explicitly requested provisioning restart
+  ansible.windows.win_reboot:
+    reboot_timeout: "{{ windows_manage_stig_2019_reboot_timeout }}"
+  when:
+    - not (windows_manage_stig_2019_audit_only | bool)
+    - not ansible_check_mode
+    - windows_manage_stig_2019_reboot | bool
+    - windows_manage_stig__2019_tpm_apply.result.restart_required | default(false)
+    - not (windows_manage_stig__2019_tpm_apply.result.shutdown_required | default(false))
+  register: windows_manage_stig__2019_tpm_reboot
+
+- name: STIG | TPM | Independently read actual state after any initialization or reboot
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/tpm.ps1"
+  register: windows_manage_stig__2019_tpm_after
+  check_mode: false
+  changed_when: false
+
+- name: STIG | TPM | Compare observed state without promoting a provisioning prediction
+  ansible.builtin.include_tasks: 2019/checks/tpm_compare.yml
+  vars:
+    windows_manage_stig__2019_tpm_read: "{{ windows_manage_stig__2019_tpm_after }}"
+
+- name: STIG | TPM | Record actual compliance and any remaining platform procedure
+  ansible.builtin.set_fact:
+    windows_manage_stig_2019_result:
+      status: "{{ 'PASS' if windows_manage_stig__2019_tpm_compliant | bool else 'FAIL' }}"
+      scored: true
+      current_value: "{{ windows_manage_stig__2019_tpm_after.result.state | to_json }}"
+      expected_value: TPM specification 2.0 present and ready for use
+      changed: >-
+        {{ windows_manage_stig__2019_tpm_apply.changed | default(false) and
+           windows_manage_stig__2019_tpm_before.result.state != windows_manage_stig__2019_tpm_after.result.state }}
+      reboot_required: "{{ windows_manage_stig__2019_tpm_apply.result.restart_required | default(false) and not windows_manage_stig__2019_tpm_after.result.state.ready }}"
+      provisioning_requirements:
+        shutdown_required: "{{ windows_manage_stig__2019_tpm_apply.result.shutdown_required | default(false) }}"
+        physical_presence_required: "{{ windows_manage_stig__2019_tpm_apply.result.physical_presence_required | default(false) }}"
+        clear_required: "{{ windows_manage_stig__2019_tpm_apply.result.clear_required | default(false) }}"
+      manual_remediation: "{{ not (windows_manage_stig__2019_tpm_compliant | bool) }}"
+      remediation_notes: >-
+        {{ 'Native version and readiness verified' if windows_manage_stig__2019_tpm_compliant | bool else
+           'Provision/enable a TPM 2.0 through the approved hardware or virtualization workflow, then reassess. Windows initialization is automated for an existing TPM; hardware creation, firmware enablement, physical presence and any required clearing require their documented platform procedure. No TPM is cleared and owner secrets are never returned.' }}

@@ -1,0 +1,60 @@
+---
+- name: STIG 2019 | CERTIFICATE FILES | Load source-bound options
+  ansible.builtin.include_tasks: 2019/checks/options_2019.yml
+
+- name: STIG 2019 | CERTIFICATE FILES | Read native state
+  become: true
+  become_method: ansible.builtin.runas
+  become_user: SYSTEM
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/certificate_files_2019.ps1"
+    parameters:
+      OptionsJson: "{{ windows_manage_stig__2019_options | to_json }}"
+    depth: 8
+  register: windows_manage_stig__2019_certificate_files_2019_before
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2019 | CERTIFICATE FILES | Reconcile only approved source-specific state
+  become: true
+  become_method: ansible.builtin.runas
+  become_user: SYSTEM
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/certificate_files_2019.ps1"
+    parameters:
+      OptionsJson: "{{ windows_manage_stig__2019_options | to_json }}"
+      Apply: true
+    depth: 8
+  register: windows_manage_stig__2019_certificate_files_2019_apply
+  when: not (windows_manage_stig_2019_audit_only | bool)
+
+- name: STIG 2019 | CERTIFICATE FILES | Independently reread native state
+  become: true
+  become_method: ansible.builtin.runas
+  become_user: SYSTEM
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/certificate_files_2019.ps1"
+    parameters:
+      OptionsJson: "{{ windows_manage_stig__2019_options | to_json }}"
+    depth: 8
+  register: windows_manage_stig__2019_certificate_files_2019_after
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2019 | CERTIFICATE FILES | Record independently verified state and pending inputs
+  ansible.builtin.set_fact:
+    windows_manage_stig_2019_result:
+      status: >-
+        {{ 'MANUAL' if not windows_manage_stig__2019_certificate_files_2019_after.result.assessment_complete else
+           'NOT_APPLICABLE' if not windows_manage_stig__2019_certificate_files_2019_after.result.applicable else
+           'PASS' if windows_manage_stig__2019_certificate_files_2019_after.result.compliant else 'FAIL' }}
+      scored: "{{ windows_manage_stig__2019_certificate_files_2019_after.result.assessment_complete and windows_manage_stig__2019_certificate_files_2019_after.result.applicable }}"
+      current_value: "{{ windows_manage_stig__2019_certificate_files_2019_after.result.observed | to_json }}"
+      expected_value: "{{ windows_manage_stig_2019_control.title }}"
+      pending_inputs: "{{ windows_manage_stig__2019_certificate_files_2019_after.result.pending | default(windows_manage_stig__2019_certificate_files_2019_after.result.unknown | default([])) }}"
+      changed: >-
+        {{ not ansible_check_mode and (windows_manage_stig__2019_certificate_files_2019_apply.changed | default(false)) and
+           windows_manage_stig__2019_certificate_files_2019_before.result.observed != windows_manage_stig__2019_certificate_files_2019_after.result.observed }}
+      manual_remediation: "{{ not windows_manage_stig__2019_certificate_files_2019_after.result.assessment_complete }}"
+      remediation_notes: >-
+        Search all filesystem drives; denied/unresolved paths cannot produce a clean result. Remove only reviewed path/hash identities. Required or noncertificate .p12 exceptions need an ISSO reason; .pfx is not exempted. Independent rescan and native qualification remain required.

@@ -1,18 +1,18 @@
 ---
-- name: STIG 2019 | Initialize compound registry evidence
+- name: "STIG | CATALOG | Initialize compound registry evidence{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.builtin.set_fact:
     windows_manage_stig_2019_registry_evidence: []
     windows_manage_stig_2019_registry_applicable: true
 
-- name: STIG 2019 | Check the source SMB1 feature-removal alternative
-  when: windows_manage_stig_2019_control.stig_id in ['V-205683', 'V-205684']
+- name: "STIG | CATALOG | Check the source SMB1 feature-removal alternative{{ windows_manage_stig__2019_junit_suffix | default('') }}"
+  when: windows_manage_stig_2019_control.stig_id in windows_manage_stig__2019_bindings.smb1_registry
   block:
-    - name: STIG 2019 | Read SMB1 installation state
+    - name: "STIG | CATALOG | Read SMB1 installation state{{ windows_manage_stig__2019_junit_suffix | default('') }}"
       ansible.windows.win_feature_info:
         name: FS-SMB1
       register: windows_manage_stig_2019_smb1_feature
 
-    - name: STIG 2019 | Validate the SMB1 feature applicability evidence
+    - name: "STIG | CATALOG | Validate the SMB1 feature applicability evidence{{ windows_manage_stig__2019_junit_suffix | default('') }}"
       ansible.builtin.assert:
         that:
           - windows_manage_stig_2019_smb1_feature.exists
@@ -21,7 +21,7 @@
           - windows_manage_stig_2019_smb1_feature.features[0].installed is boolean
         fail_msg: Missing or ambiguous SMB1 feature information cannot establish a source applicability exception.
 
-    - name: STIG 2019 | Preserve the already-removed SMB1 applicability alternative
+    - name: "STIG | CATALOG | Preserve the already-removed SMB1 applicability alternative{{ windows_manage_stig__2019_junit_suffix | default('') }}"
       ansible.builtin.set_fact:
         windows_manage_stig_2019_registry_applicable: "{{ windows_manage_stig_2019_smb1_feature.features[0].installed }}"
         windows_manage_stig_2019_result:
@@ -34,7 +34,7 @@
           remediation_notes: Independently verified FS-SMB1 feature state
       when: not windows_manage_stig_2019_smb1_feature.features[0].installed
 
-- name: STIG 2019 | Assess every registry value required by this control
+- name: "STIG | CATALOG | Assess every registry value required by this control{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.builtin.include_tasks: 2019/checks/registry_setting.yml
   loop: "{{ windows_manage_stig_2019_control.settings }}"
   loop_control:
@@ -42,15 +42,15 @@
     label: "{{ windows_manage_stig_2019_setting.name }}"
   when:
     - windows_manage_stig_2019_registry_applicable | bool
-    - windows_manage_stig_2019_control.stig_id != 'V-205797' or windows_manage_stig_2019_security_log_size_kb | int > 0
-    - windows_manage_stig_2019_control.stig_id != 'V-205797' or not (windows_manage_stig_2019_direct_audit_forwarding | bool)
-    - windows_manage_stig_2019_control.stig_id not in ['V-205796', 'V-205798'] or not (windows_manage_stig_2019_direct_audit_forwarding | bool)
+    - windows_manage_stig_2019_control.stig_id != windows_manage_stig__2019_bindings.security_log_size or windows_manage_stig_2019_security_log_size_kb | int > 0
+    - windows_manage_stig_2019_control.stig_id != windows_manage_stig__2019_bindings.security_log_size or not (windows_manage_stig_2019_direct_audit_forwarding | bool)
+    - windows_manage_stig_2019_control.stig_id not in windows_manage_stig__2019_bindings.forwarding_controls or not (windows_manage_stig_2019_direct_audit_forwarding | bool)
 
-- name: STIG 2019 | Aggregate actual compound registry evidence
+- name: "STIG | CATALOG | Aggregate actual compound registry evidence{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.builtin.include_tasks: 2019/checks/registry_aggregate.yml
   when: windows_manage_stig_2019_registry_evidence | length > 0
 
-- name: STIG 2019 | Preserve the documented direct-audit-server exception
+- name: "STIG | CATALOG | Preserve the documented direct-audit-server exception{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.builtin.set_fact:
     windows_manage_stig_2019_result:
       status: NOT_APPLICABLE
@@ -61,20 +61,20 @@
       manual_remediation: false
       remediation_notes: Operator-supplied applicability evidence; local log capacity was not changed
   when:
-    - windows_manage_stig_2019_control.stig_id in ['V-205796', 'V-205797', 'V-205798']
+    - windows_manage_stig_2019_control.stig_id in windows_manage_stig__2019_bindings.forwarding_controls
     - windows_manage_stig_2019_direct_audit_forwarding | bool
 
-- name: STIG 2019 | Retain the operator's measured retention evidence
+- name: "STIG | CATALOG | Retain the operator's measured retention evidence{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.builtin.set_fact:
     windows_manage_stig_2019_result: >-
       {{ windows_manage_stig_2019_result | combine({
          'retention_sizing_evidence': windows_manage_stig_2019_security_log_sizing_evidence}) }}
-  when: windows_manage_stig_2019_control.stig_id == 'V-205797'
+  when: windows_manage_stig_2019_control.stig_id == windows_manage_stig__2019_bindings.security_log_size
 
-- name: STIG 2019 | Verify hardware-dependent security actually runs
+- name: "STIG | CATALOG | Verify hardware-dependent security actually runs{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   when: windows_manage_stig_2019_control.runtime_check is defined
   block:
-    - name: STIG 2019 | Read Device Guard effective runtime evidence
+    - name: "STIG | CATALOG | Read Device Guard effective runtime evidence{{ windows_manage_stig__2019_junit_suffix | default('') }}"
       ansible.windows.win_powershell:
         path: "{{ role_path }}/files/2019/read_device_guard.ps1"
         parameters:
@@ -83,16 +83,10 @@
       check_mode: false
       changed_when: false
 
-    - name: STIG 2019 | Require both registry configuration and actual runtime compliance
-      ansible.builtin.set_fact:
-        windows_manage_stig_2019_result: >-
-          {{ windows_manage_stig_2019_result | combine({
-             'status': 'PASS' if windows_manage_stig_2019_device_guard.result.compliant and windows_manage_stig_2019_result.status == 'PASS' else 'FAIL',
-             'current_value': windows_manage_stig_2019_device_guard.result | to_json,
-             'runtime_evidence': windows_manage_stig_2019_device_guard.result,
-             'remediation_notes': 'Registry values alone do not prove VBS/Credential Guard is running; hardware/reboot actions require administrator review'}) }}
+    - name: "STIG | CATALOG | Combine verified configuration and runtime evidence{{ windows_manage_stig__2019_junit_suffix | default('') }}"
+      ansible.builtin.include_tasks: 2019/checks/device_guard_evidence.yml
 
-- name: STIG 2019 | Require measured one-week retention capacity
+- name: "STIG | CATALOG | Require measured one-week retention capacity{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.builtin.set_fact:
     windows_manage_stig_2019_result:
       status: MANUAL
@@ -103,6 +97,6 @@
       manual_remediation: true
       remediation_notes: The source 5120000 KB figure is an example, not a universal minimum
   when:
-    - windows_manage_stig_2019_control.stig_id == 'V-205797'
+    - windows_manage_stig_2019_control.stig_id == windows_manage_stig__2019_bindings.security_log_size
     - not (windows_manage_stig_2019_direct_audit_forwarding | bool)
     - windows_manage_stig_2019_security_log_size_kb | int == 0

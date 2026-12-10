@@ -1,0 +1,23 @@
+---
+- name: Exercise the production account-flag selector
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2019/checks/account_flags_compare.yml
+  vars:
+    windows_manage_stig_2019_control:
+      account_flag: "{{ stig_coverage_case.flag }}"
+    windows_manage_stig_2019_application_account_sids: "{{ ['S-1-5-21-1-2-3-1001'] if stig_coverage_case.exempt else [] }}"
+    windows_manage_stig__2019_accounts_read:
+      result:
+        accounts:
+          - sid: S-1-5-21-1-2-3-1001
+            name: SourceFixture
+            enabled: "{{ stig_coverage_case.enabled }}"
+            krbtgt: "{{ stig_coverage_case.krbtgt }}"
+            password_required: "{{ stig_coverage_case.required }}"
+            password_expires: "{{ stig_coverage_case.expires }}"
+
+- name: Require the exact source-applicable violation set
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig__2019_account_violations | map(attribute='sid') | list == (['S-1-5-21-1-2-3-1001'] if stig_coverage_case.violation else [])

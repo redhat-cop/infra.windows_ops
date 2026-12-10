@@ -1,0 +1,10 @@
+{
+  "official_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_MS_Windows_Server_2019_V3R9_STIG.zip",
+  "listing": "https://www.cyber.mil/stigs/sunset-products",
+  "benchmark": "V3R9",
+  "rules": 282,
+  "xml_sha256": "8e9ccd5082eb47f0cf094cbcf525df826e5c18ecebac6d9e9d800b7bb34e8231",
+  "fresh_archive_sha256": "b8b1ab26fcf08ddfe99cc1e5faece4638770c7236ae69b860336ca9e217c5812",
+  "checked_date": "2026-12-09",
+  "matches_main_fixture": true
+}

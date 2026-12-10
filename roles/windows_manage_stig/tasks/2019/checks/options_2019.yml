@@ -1,0 +1,21 @@
+---
+- name: STIG 2019 | Require the correct source before interpreting rule options
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_benchmark_metadata.os_version == '2019'
+      - windows_manage_stig_benchmark_metadata.version == 'V3R9'
+      - windows_manage_stig_2019_rule_options is mapping
+      - windows_manage_stig_2019_control.stig_id in windows_manage_stig__2019_automation_ids
+      - windows_manage_stig_2019_rule_options.keys() | difference(windows_manage_stig__2019_automation_ids) | length == 0
+
+- name: STIG 2019 | Select only this rule's typed options without logging secrets
+  ansible.builtin.set_fact:
+    windows_manage_stig__2019_options: "{{ windows_manage_stig_2019_rule_options.get(windows_manage_stig_2019_control.stig_id, {}) }}"
+  no_log: true
+
+- name: "STIG 2019 | Require an options mapping for the selected rule{{ windows_manage_stig__2019_junit_suffix | default('') }}"
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig__2019_options is mapping
+    fail_msg: Each 2019 rule-options entry must be a typed mapping; evidence notes are not configuration.
+  no_log: true

@@ -1,0 +1,56 @@
+---
+- name: STIG 2019 | FTP | Load source-bound options
+  ansible.builtin.include_tasks: 2019/checks/options_2019.yml
+
+- name: STIG 2019 | FTP | Read native feature and effective FTP site configuration
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/ftp_2019.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2019_control.stig_id }}"
+      OptionsJson: "{{ windows_manage_stig__2019_options | to_json }}"
+    depth: 6
+  register: windows_manage_stig__2019_ftp_before
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2019 | FTP | Reconcile the selected FTP requirement
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/ftp_2019.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2019_control.stig_id }}"
+      OptionsJson: "{{ windows_manage_stig__2019_options | to_json }}"
+      Apply: true
+    depth: 6
+  register: windows_manage_stig__2019_ftp_apply
+  when:
+    - not (windows_manage_stig_2019_audit_only | bool)
+    - windows_manage_stig__2019_ftp_before.result.applicable
+    - not windows_manage_stig__2019_ftp_before.result.compliant
+
+- name: STIG 2019 | FTP | Independently reopen native FTP configuration
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/ftp_2019.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2019_control.stig_id }}"
+    depth: 6
+  register: windows_manage_stig__2019_ftp_after
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2019 | FTP | Record actual applicability and directory/authentication state
+  ansible.builtin.set_fact:
+    windows_manage_stig_2019_result:
+      status: "{{ 'NOT_APPLICABLE' if not windows_manage_stig__2019_ftp_after.result.applicable else 'PASS' if windows_manage_stig__2019_ftp_after.result.compliant else 'FAIL' }}"
+      scored: "{{ windows_manage_stig__2019_ftp_after.result.applicable }}"
+      current_value: "{{ windows_manage_stig__2019_ftp_after.result.observed | to_json }}"
+      expected_value: "{{ windows_manage_stig_2019_control.title }}"
+      changed: >-
+        {{ windows_manage_stig__2019_ftp_apply.changed | default(false) and
+           windows_manage_stig__2019_ftp_before.result.observed != windows_manage_stig__2019_ftp_after.result.observed }}
+      pending_inputs: "{{ windows_manage_stig__2019_ftp_after.result.pending_inputs }}"
+      manual_remediation: false
+      remediation_notes: >-
+        FTP feature absence is the source applicability exception. Server defaults and each FTP site's anonymous
+        setting are inspected. Local shared folders on the system drive are permitted outside system areas;
+        roots, Windows and Program Files are prohibited. Redirected/remote trees need a qualified path backend;
+        this implementation does not certify them safe or silently follow them into a system area.

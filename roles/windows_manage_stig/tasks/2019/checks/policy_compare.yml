@@ -1,5 +1,5 @@
 ---
-- name: STIG 2019 | Compare actual account policy with permitted bounds
+- name: "STIG | CATALOG | Compare actual account policy with permitted bounds{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.builtin.set_fact:
     windows_manage_stig_2019_policy_compliant: >-
       {{ windows_manage_stig_2019_policy_read.result.exists and
@@ -10,4 +10,6 @@
          (c.comparator == 'minimum_or_zero' and (value | int == 0 or (c.value | int > 0 and value | int >= c.value | int)))) }}
   vars:
     c: "{{ windows_manage_stig_2019_control }}"
-    value: "{{ windows_manage_stig_2019_policy_read.result.value | default(-999) | int }}"
+    # MS-GPSB stores the source/UI administrator-unlock value 0 as -1 in INF.
+    raw_value: "{{ windows_manage_stig_2019_policy_read.result.value | default(-999) }}"
+    value: "{{ 0 if c.key | default('') == 'LockoutDuration' and raw_value | int == -1 else raw_value | int }}"

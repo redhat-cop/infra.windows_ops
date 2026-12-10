@@ -1,5 +1,5 @@
 ---
-- name: STIG 2019 | Read source-specific system or account evidence
+- name: "STIG | CATALOG | Read source-specific system or account evidence{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.windows.win_powershell:
     path: "{{ role_path }}/files/2019/read_probe.ps1"
     parameters:
@@ -9,7 +9,7 @@
   check_mode: false
   changed_when: false
 
-- name: STIG 2019 | Disable only the built-in Guest account identified by SID
+- name: "STIG | CATALOG | Disable only the built-in Guest account identified by SID{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.windows.win_user:
     name: "{{ windows_manage_stig_2019_probe_before.result.account_name }}"
     account_disabled: true
@@ -19,7 +19,7 @@
     - not windows_manage_stig_2019_probe_before.result.compliant
     - not (windows_manage_stig_2019_audit_only | bool)
 
-- name: STIG 2019 | Independently read actual system or account state
+- name: "STIG | CATALOG | Independently read actual system or account state{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.windows.win_powershell:
     path: "{{ role_path }}/files/2019/read_probe.ps1"
     parameters:
@@ -29,7 +29,7 @@
   check_mode: false
   changed_when: false
 
-- name: STIG 2019 | Record actual probe evidence without changing firmware or formatting disks
+- name: "STIG | CATALOG | Record actual probe evidence without changing firmware or formatting disks{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.builtin.set_fact:
     windows_manage_stig_2019_result:
       status: "{{ 'PASS' if windows_manage_stig_2019_probe_after.result.compliant else 'FAIL' }}"

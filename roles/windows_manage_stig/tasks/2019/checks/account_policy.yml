@@ -1,5 +1,5 @@
 ---
-- name: STIG 2019 | Read effective account policy before remediation
+- name: "STIG | CATALOG | Read effective account policy before remediation{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.windows.win_powershell:
     path: "{{ role_path }}/files/2019/read_policy.ps1"
     parameters:
@@ -10,22 +10,23 @@
   check_mode: false
   changed_when: false
 
-- name: STIG 2019 | Assess source bounds before changing an account policy
+- name: "STIG | CATALOG | Assess source bounds before changing an account policy{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.builtin.include_tasks: 2019/checks/policy_compare.yml
   vars:
     windows_manage_stig_2019_policy_read: "{{ windows_manage_stig_2019_policy_before }}"
 
-- name: STIG 2019 | Remediate the selected account policy
-  community.windows.win_security_policy:
-    section: "{{ windows_manage_stig_2019_control.section }}"
-    key: "{{ windows_manage_stig_2019_control.key }}"
-    value: "{{ windows_manage_stig_2019_control.value }}"
+- name: "STIG | CATALOG | Remediate the selected account policy{{ windows_manage_stig__2019_junit_suffix | default('') }}"
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/write_account_policy.ps1"
+    parameters:
+      Key: "{{ windows_manage_stig_2019_control.key }}"
+      Value: "{{ -1 if windows_manage_stig_2019_control.key == 'LockoutDuration' and windows_manage_stig_2019_control.value | int == 0 else windows_manage_stig_2019_control.value }}"
   register: windows_manage_stig_2019_policy_apply
   when:
     - not (windows_manage_stig_2019_audit_only | bool)
     - not (windows_manage_stig_2019_policy_compliant | bool)
 
-- name: STIG 2019 | Read effective account policy after remediation
+- name: "STIG | CATALOG | Read effective account policy after remediation{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.windows.win_powershell:
     path: "{{ role_path }}/files/2019/read_policy.ps1"
     parameters:
@@ -36,12 +37,12 @@
   check_mode: false
   changed_when: false
 
-- name: STIG 2019 | Evaluate effective account policy after remediation
+- name: "STIG | CATALOG | Evaluate effective account policy after remediation{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.builtin.include_tasks: 2019/checks/policy_compare.yml
   vars:
     windows_manage_stig_2019_policy_read: "{{ windows_manage_stig_2019_policy_after }}"
 
-- name: STIG 2019 | Record independently read account policy against source bounds
+- name: "STIG | CATALOG | Record independently read account policy against source bounds{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.builtin.set_fact:
     windows_manage_stig_2019_result:
       status: "{{ 'PASS' if windows_manage_stig_2019_policy_compliant | bool else 'FAIL' }}"
@@ -54,4 +55,4 @@
            windows_manage_stig_2019_policy_before.result.value != windows_manage_stig_2019_policy_after.result.value) }}
       manual_remediation: false
       policy_scope: "{{ windows_manage_stig_2019_policy_after.result.policy_scope }}"
-      remediation_notes: Effective security-policy readback; standalone local or merged domain/local scope is recorded explicitly
+      remediation_notes: Effective security-policy readback; scope is explicit. LockoutDuration -1 is Windows INF representation of UI zero (administrator unlock).

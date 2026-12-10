@@ -1,5 +1,5 @@
 ---
-- name: STIG 2019 | manual_controls | Assess selected canonical rules
+- name: "STIG | CATALOG | manual_controls | Assess selected canonical rules{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.builtin.include_tasks: 2019/rule.yml
   loop: '{{ windows_manage_stig_2019_selected_rules | selectattr("category", "equalto", "manual_controls") | list }}'
   loop_control:

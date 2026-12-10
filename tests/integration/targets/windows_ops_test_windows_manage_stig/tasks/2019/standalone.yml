@@ -1,0 +1,406 @@
+---
+- name: Freeze disposable fixture credentials from test defaults once
+  ansible.builtin.set_fact:
+    stig_2019_standalone_names_owned: false
+    stig_2019_standalone_share_owned: false
+    stig_2019_standalone_initial_password: "{{ stig_2019_standalone_test_password }}"
+    stig_2019_standalone_rotated_password: "{{ stig_2019_standalone_test_password }}"
+    stig_2019_standalone_departure_password: "{{ stig_2019_standalone_test_password }}"
+  no_log: true
+
+- name: Read native identity and allocate unique owned account names
+  ansible.windows.win_powershell:
+    script: |
+      $Ansible.Changed = $false
+      $computer = Get-CimInstance Win32_ComputerSystem
+      $Ansible.Result = @{
+          DomainRole = [int]$computer.DomainRole
+          InstallationType = (Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').InstallationType
+          build = (Get-CimInstance Win32_OperatingSystem).BuildNumber
+          suffix = [guid]::NewGuid().ToString('N').Substring(0, 8)
+          backup_group = (Get-LocalGroup -SID 'S-1-5-32-551').Name
+          backup_members = @(Get-LocalGroupMember -SID 'S-1-5-32-551' | ForEach-Object { $_.SID.Value })
+          receipts_existed = Test-Path -LiteralPath (Join-Path -Path $env:ProgramData -ChildPath 'InfraWindowsOpsSTIG2019\PasswordReceipts')
+      }
+  register: stig_2019_extension_context
+  changed_when: false
+
+- name: Require the standalone 2019 fixture and distinct generated credentials
+  ansible.builtin.assert:
+    that:
+      - stig_2019_extension_context.result.DomainRole | int == 2
+      - stig_2019_extension_context.result.build == '17763'
+      - stig_2019_extension_context.result.backup_members | length == 0
+      - stig_2019_standalone_initial_password != stig_2019_standalone_rotated_password
+  no_log: true
+
+- name: Allocate names that cannot collide with pre-existing test accounts
+  ansible.builtin.set_fact:
+    stig_2019_standalone_app_name: "{{ stig_2019_standalone_test_user_prefix }}{{ stig_2019_extension_context.result.suffix }}a"
+    stig_2019_standalone_ordinary_name: "{{ stig_2019_standalone_test_user_prefix }}{{ stig_2019_extension_context.result.suffix }}u"
+
+- name: Exercise and always remove owned standalone fixtures
+  block:
+    - name: Require both owned account names to be unused before creating anything
+      ansible.windows.win_powershell:
+        script: |
+          param([string[]]$Names)
+          $Ansible.Changed = $false
+          if (@(Get-LocalUser | Where-Object Name -In $Names).Count) { throw 'An owned fixture name already exists; refuse to overwrite it' }
+        parameters:
+          Names: "{{ [stig_2019_standalone_app_name, stig_2019_standalone_ordinary_name] }}"
+      changed_when: false
+
+    - name: Retain ownership only after collision-free native preflight
+      ansible.builtin.set_fact:
+        stig_2019_standalone_names_owned: true
+
+    - name: Create the disposable manually managed application identity
+      block:
+        - name: Set the generated credential without logging its value
+          ansible.windows.win_user:
+            name: "{{ stig_2019_standalone_app_name }}"
+            password: "{{ stig_2019_standalone_initial_password }}"
+            state: present
+            update_password: on_create
+          no_log: true
+          register: stig_2019_standalone_created
+      rescue:
+        - name: Retain the native fixture error while redacting both generated credentials
+          ansible.builtin.fail:
+            msg: "{{ ansible_failed_result.msg | default('Disposable account creation failed') | replace(stig_2019_standalone_initial_password, '[redacted]') | replace(stig_2019_standalone_rotated_password, '[redacted]') }}"
+
+    - name: Build explicit synthetic fixture classifications from independently observed SIDs
+      ansible.windows.win_powershell:
+        script: |
+          param([string]$ApplicationName)
+          $Ansible.Changed = $false
+          $application = Get-LocalUser -Name $ApplicationName
+          $classifications = @()
+          $ownership = @()
+          foreach ($user in Get-LocalUser) {
+              $kind = if ($user.SID -eq $application.SID) { 'application' } else { 'ordinary' }
+              $classifications += @{ sid = $user.SID.Value; kind = $kind; dependency_review_reference = 'owned integration fixture; no application dependencies' }
+              $ownership += @{ sid = $user.SID.Value; owners = @(if ($user.SID -eq $application.SID) { @('fixture-owner-a', 'fixture-owner-b') } else { @('synthetic-fixture-owner') }) }
+          }
+          $Ansible.Result = @{
+              sid = $application.SID.Value
+              password_last_set = $application.PasswordLastSet.ToUniversalTime().ToString('o')
+              accounts = $classifications; ownership = $ownership
+              receipt = Join-Path -Path $env:ProgramData -ChildPath ('InfraWindowsOpsSTIG2019\PasswordReceipts\' + $application.SID.Value + '.json')
+          }
+        parameters:
+          ApplicationName: "{{ stig_2019_standalone_app_name }}"
+        depth: 6
+      register: stig_2019_standalone_native
+      changed_when: false
+
+    - name: Exercise actual application password rotation and secret-free length evidence
+      ansible.builtin.include_tasks: 2019/extensions_run.yml
+      vars:
+        stig_2019_extension_rule: V-205661
+        windows_manage_stig_categories: [account_policies]
+        stig_2019_extension_options:
+          V-205661:
+            accounts: "{{ stig_2019_standalone_native.result.accounts }}"
+            inventory_reference: Synthetic owned integration fixture; not a production ownership attestation
+            rotations: "{{ {stig_2019_standalone_native.result.sid: {'password': stig_2019_standalone_rotated_password, 'version': 'fixture-rotation-1', 'approval_reference': 'User-authorized disposable test credential'}} }}"
+      loop:
+        - {check_mode: true, status: FAIL, changed: false}
+        - {check_mode: false, status: PASS, changed: true}
+        - {check_mode: false, status: PASS, changed: false}
+      loop_control:
+        loop_var: stig_2019_extension_phase
+
+    - name: Independently verify native password change and absence of secrets from the receipt
+      ansible.windows.win_powershell:
+        script: |
+          param([string]$Sid, [string]$Before, [string]$ReceiptPath)
+          $Ansible.Changed = $false
+          $user = Get-LocalUser -SID $Sid
+          $receipt = ConvertFrom-Json -InputObject (Get-Content -LiteralPath $ReceiptPath -Raw)
+          if ($user.PasswordLastSet.ToUniversalTime() -le [DateTime]::Parse($Before)) { throw 'The native account password did not change' }
+          if (@($receipt.PSObject.Properties | Where-Object { $_.Name -notin @('sid', 'password_last_set_utc', 'version', 'minimum_length', 'approval_reference') }).Count) { throw 'Unexpected password receipt content' }
+          if ($receipt.password_last_set_utc -cne $user.PasswordLastSet.ToUniversalTime().ToString('o')) { throw 'The receipt is not bound to the actual password version' }
+        parameters:
+          Sid: "{{ stig_2019_standalone_native.result.sid }}"
+          Before: "{{ stig_2019_standalone_native.result.password_last_set }}"
+          ReceiptPath: "{{ stig_2019_standalone_native.result.receipt }}"
+      changed_when: false
+
+    - name: Record a resolved administrator-departure event after the prior password change
+      ansible.windows.win_powershell:
+        script: |
+          $Ansible.Changed = $false
+          $Ansible.Result = @{ departure_utc = [DateTime]::UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'") }
+      register: stig_2019_standalone_departure
+      changed_when: false
+
+    - name: Exercise application password rotation triggered by a departure event
+      ansible.builtin.include_tasks: 2019/extensions_run.yml
+      vars:
+        stig_2019_extension_rule: V-205847
+        windows_manage_stig_categories: [account_policies]
+        stig_2019_extension_options:
+          V-205847:
+            accounts: "{{ stig_2019_standalone_native.result.accounts | map('combine', {'departure_utc': stig_2019_standalone_departure.result.departure_utc}) | list }}"
+            inventory_reference: Synthetic owned integration fixture; not a production ownership attestation
+            rotations: "{{ {stig_2019_standalone_native.result.sid: {'password': stig_2019_standalone_departure_password, 'version': 'fixture-rotation-2', 'approval_reference': 'User-authorized disposable departure test'}} }}"
+      loop:
+        - {check_mode: true, status: FAIL, changed: false}
+        - {check_mode: false, status: PASS, changed: true}
+        - {check_mode: false, status: PASS, changed: false}
+      loop_control:
+        loop_var: stig_2019_extension_phase
+
+    - name: Add only the owned identity to the otherwise empty Backup Operators group
+      ansible.windows.win_group_membership:
+        name: "{{ stig_2019_extension_context.result.backup_group }}"
+        members: "{{ [stig_2019_standalone_app_name] }}"
+        state: present
+
+    - name: Exercise missing ordinary-identity provisioning for the owned backup operator
+      ansible.builtin.include_tasks: 2019/extensions_run.yml
+      vars:
+        stig_2019_extension_rule: V-205846
+        windows_manage_stig_categories: [account_policies]
+        stig_2019_extension_options:
+          V-205846:
+            pairs:
+              - privileged_sid: "{{ stig_2019_standalone_native.result.sid }}"
+                ordinary_name: "{{ stig_2019_standalone_ordinary_name }}"
+                owner_reference: Same operator owns these two disposable fixture identities
+            inventory_reference: Owned fixture in a preflight-verified empty group
+            ordinary_accounts:
+              - name: "{{ stig_2019_standalone_ordinary_name }}"
+                password: "{{ stig_2019_standalone_initial_password }}"
+      loop:
+        - {check_mode: true, status: FAIL, changed: false}
+        - {check_mode: false, status: PASS, changed: true}
+        - {check_mode: false, status: PASS, changed: false}
+      loop_control:
+        loop_var: stig_2019_extension_phase
+
+    - name: Independently verify the ordinary identity is distinct and unprivileged
+      ansible.windows.win_powershell:
+        script: |
+          param([string]$Name, [string]$PrivilegedSid)
+          $Ansible.Changed = $false
+          $ordinary = Get-LocalUser -Name $Name
+          if (-not $ordinary.Enabled -or $ordinary.SID.Value -eq $PrivilegedSid) { throw 'The ordinary fixture identity is not separate and enabled' }
+          foreach ($group in @('S-1-5-32-544', 'S-1-5-32-551')) {
+              if (@(Get-LocalGroupMember -SID $group | Where-Object { $_.SID.Value -eq $ordinary.SID.Value }).Count) { throw 'The ordinary identity received privileged membership' }
+          }
+        parameters:
+          Name: "{{ stig_2019_standalone_ordinary_name }}"
+          PrivilegedSid: "{{ stig_2019_standalone_native.result.sid }}"
+      changed_when: false
+
+    - name: Refresh synthetic ownership after creating the ordinary account
+      ansible.windows.win_powershell:
+        script: |
+          param([string]$SharedSid)
+          $Ansible.Changed = $false
+          $ownership = @(Get-LocalUser | ForEach-Object {
+              @{ sid = $_.SID.Value; owners = @(if ($_.SID.Value -eq $SharedSid) { 'fixture-owner-a'; 'fixture-owner-b' } else { 'synthetic-fixture-owner' }) }
+          })
+          $Ansible.Result = @{ ownership = $ownership }
+        parameters:
+          SharedSid: "{{ stig_2019_standalone_native.result.sid }}"
+        depth: 6
+      register: stig_2019_standalone_sharing_inventory
+      changed_when: false
+
+    - name: Exercise the explicit unapproved-sharing removal path and idempotence
+      ansible.builtin.include_tasks: 2019/extensions_run.yml
+      vars:
+        stig_2019_extension_rule: V-205699
+        windows_manage_stig_categories: [account_policies]
+        stig_2019_extension_options:
+          V-205699:
+            accounts: "{{ stig_2019_standalone_sharing_inventory.result.ownership }}"
+            inventory_reference: Synthetic owned integration fixture; not a production ownership attestation
+            remove_sids: "{{ [stig_2019_standalone_native.result.sid] }}"
+      loop:
+        - {check_mode: true, status: FAIL, changed: false}
+        - {check_mode: false, status: NOT_APPLICABLE, changed: true}
+        - {check_mode: false, status: NOT_APPLICABLE, changed: false}
+      loop_control:
+        loop_var: stig_2019_extension_phase
+
+    - name: Independently verify the owned shared account was removed
+      ansible.windows.win_powershell:
+        script: |
+          param([string]$Sid)
+          $Ansible.Changed = $false
+          if (@(Get-LocalUser | Where-Object { $_.SID.Value -eq $Sid }).Count) { throw 'The reviewed shared fixture account still exists' }
+        parameters:
+          Sid: "{{ stig_2019_standalone_native.result.sid }}"
+      changed_when: false
+
+    - name: Allocate an owned share directory
+      ansible.windows.win_tempfile:
+        state: directory
+        prefix: stig19_share_
+      register: stig_2019_standalone_share_directory
+
+    - name: Read exact native share principals and require an unused hidden-share name
+      ansible.windows.win_powershell:
+        script: |
+          param([string]$Name, [string]$User)
+          $Ansible.Changed = $false
+          if (@(Get-SmbShare | Where-Object Name -EQ $Name).Count) { throw 'An owned share name already exists' }
+          $Ansible.Result = @{
+              user_sid = (Get-LocalUser -Name $User).SID.Value
+              everyone = (New-Object Security.Principal.SecurityIdentifier('S-1-1-0')).Translate([Security.Principal.NTAccount]).Value
+          }
+        parameters:
+          Name: "{{ 'stig19_' ~ stig_2019_extension_context.result.suffix ~ '$' }}"
+          User: "{{ stig_2019_standalone_ordinary_name }}"
+      register: stig_2019_standalone_share_principals
+      changed_when: false
+
+    - name: Retain ownership after the share collision guard
+      ansible.builtin.set_fact:
+        stig_2019_standalone_share_owned: true
+        stig_2019_standalone_share_name: "{{ 'stig19_' ~ stig_2019_extension_context.result.suffix ~ '$' }}"
+
+    - name: Seed excessive Everyone permissions only on the owned directory
+      ansible.windows.win_acl:
+        path: "{{ stig_2019_standalone_share_directory.path }}"
+        user: "{{ stig_2019_standalone_share_principals.result.everyone }}"
+        rights: FullControl
+        type: allow
+        state: present
+        inherit: ContainerInherit, ObjectInherit
+        propagation: None
+
+    - name: Seed the approved ordinary identity's read access before narrowing broad grants
+      ansible.windows.win_acl:
+        path: "{{ stig_2019_standalone_share_directory.path }}"
+        user: "{{ stig_2019_standalone_ordinary_name }}"
+        rights: ReadAndExecute
+        type: allow
+        state: present
+        inherit: ContainerInherit, ObjectInherit
+        propagation: None
+
+    - name: Create only the owned hidden user share with deliberately excessive permissions
+      ansible.windows.win_share:
+        name: "{{ stig_2019_standalone_share_name }}"
+        path: "{{ stig_2019_standalone_share_directory.path }}"
+        full: "{{ stig_2019_standalone_share_principals.result.everyone }}"
+        encrypt: false
+        state: present
+
+    - name: Exercise native SMB and NTFS restriction with check mode and no-op verification
+      ansible.builtin.include_tasks: 2019/extensions_run.yml
+      vars:
+        stig_2019_extension_rule: V-205721
+        windows_manage_stig_categories: [security_options]
+        stig_2019_extension_options:
+          V-205721:
+            approval_reference: User-authorized owned hidden-share fixture
+            shares:
+              - name: "{{ stig_2019_standalone_share_name }}"
+                path: "{{ stig_2019_standalone_share_directory.path }}"
+                principals:
+                  - {sid: S-1-5-18, share_right: Full, ntfs_rights: [FullControl]}
+                  - {sid: S-1-5-32-544, share_right: Full, ntfs_rights: [FullControl]}
+                  - sid: "{{ stig_2019_standalone_share_principals.result.user_sid }}"
+                    share_right: Read
+                    ntfs_rights: [ReadAndExecute]
+      loop:
+        - {check_mode: true, status: FAIL, changed: false}
+        - {check_mode: false, status: PASS, changed: true}
+        - {check_mode: false, status: PASS, changed: false}
+      loop_control:
+        loop_var: stig_2019_extension_phase
+
+    - name: Exercise required encryption on the owned SMB data flow
+      ansible.builtin.include_tasks: 2019/extensions_run.yml
+      vars:
+        stig_2019_extension_rule: V-205829
+        windows_manage_stig_categories: [security_options]
+        stig_2019_extension_options:
+          V-205829:
+            required: true
+            data_owner_reference: User-authorized owned share; no production flow attestation
+            complete_flow_inventory_reference: This synthetic scenario contains exactly one owned SMB flow
+            shares: "{{ [stig_2019_standalone_share_name] }}"
+      loop:
+        - {check_mode: true, status: FAIL, changed: false}
+        - {check_mode: false, status: PASS, changed: true}
+        - {check_mode: false, status: PASS, changed: false}
+      loop_control:
+        loop_var: stig_2019_extension_phase
+
+    - name: Independently verify the actual hidden share, encryption and excessive-right removal
+      ansible.windows.win_powershell:
+        script: |
+          param([string]$Name, [string]$Path)
+          $Ansible.Changed = $false
+          $share = Get-SmbShare -Name $Name
+          if ($share.Special -or -not $share.EncryptData) { throw 'The owned user share is misclassified or permits unencrypted access' }
+          foreach ($ace in Get-SmbShareAccess -Name $Name) {
+              $sid = (New-Object Security.Principal.NTAccount($ace.AccountName)).Translate([Security.Principal.SecurityIdentifier]).Value
+              if ($sid -eq 'S-1-1-0' -and $ace.AccessControlType -eq 'Allow') { throw 'Everyone still has share access' }
+          }
+          $acl = Get-Acl -LiteralPath $Path
+          if (@($acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier]) | Where-Object { $_.IdentityReference.Value -eq 'S-1-1-0' -and $_.AccessControlType -eq 'Allow' }).Count) { throw 'Everyone still has NTFS access' }
+        parameters:
+          Name: "{{ stig_2019_standalone_share_name }}"
+          Path: "{{ stig_2019_standalone_share_directory.path }}"
+      changed_when: false
+
+  always:
+    - name: Remove only the owned hidden share before its directory
+      ansible.windows.win_share:
+        name: "{{ stig_2019_standalone_share_name }}"
+        state: absent
+      failed_when: false # Continue cleanup; final native verification exposes any leftover share.
+      when: stig_2019_standalone_share_owned | bool
+
+    - name: Remove only the owned share directory
+      ansible.windows.win_file:
+        path: "{{ stig_2019_standalone_share_directory.path }}"
+        state: absent
+      failed_when: false # Continue account cleanup and independently verify all owned resources below.
+      when: stig_2019_standalone_share_directory.path is defined
+
+    - name: Remove the owned secret-free receipt if account creation succeeded
+      ansible.windows.win_file:
+        path: "{{ stig_2019_standalone_native.result.receipt }}"
+        state: absent
+      failed_when: false # Independent final verification exposes failed cleanup after remaining resources are attempted.
+      when: stig_2019_standalone_native.result.receipt is defined
+
+    - name: Remove only the accounts created by this fixture
+      ansible.windows.win_user:
+        name: "{{ stig_2019_standalone_cleanup_name }}"
+        state: absent
+      loop: "{{ [stig_2019_standalone_app_name, stig_2019_standalone_ordinary_name] }}"
+      loop_control:
+        loop_var: stig_2019_standalone_cleanup_name
+      failed_when: false # Attempt remaining cleanup; final native verification is authoritative.
+      when: stig_2019_standalone_names_owned | bool
+
+    - name: Independently verify removal of the owned account and receipt
+      ansible.windows.win_powershell:
+        script: |
+          param([string[]]$Names, [string]$Receipt, [string[]]$OriginalBackupMembers, [string]$Share, [string]$Directory)
+          $Ansible.Changed = $false
+          if (@(Get-LocalUser | Where-Object Name -In $Names).Count) { throw 'Owned account cleanup failed' }
+          $members = @(Get-LocalGroupMember -SID 'S-1-5-32-551' | ForEach-Object { $_.SID.Value } | Sort-Object)
+          if (($members -join ',') -cne (($OriginalBackupMembers | Sort-Object) -join ',')) { throw 'Original Backup Operators membership was not restored' }
+          if ($Receipt -and (Test-Path -LiteralPath $Receipt)) { throw 'Owned receipt cleanup failed' }
+          if ($Share -and @(Get-SmbShare | Where-Object Name -EQ $Share).Count) { throw 'Owned share cleanup failed' }
+          if ($Directory -and (Test-Path -LiteralPath $Directory)) { throw 'Owned share directory cleanup failed' }
+        parameters:
+          Names: "{{ [stig_2019_standalone_app_name, stig_2019_standalone_ordinary_name] }}"
+          OriginalBackupMembers: "{{ stig_2019_extension_context.result.backup_members }}"
+          Share: "{{ stig_2019_standalone_share_name | default('') }}"
+          Directory: "{{ stig_2019_standalone_share_directory.path | default('') }}"
+          Receipt: "{{ stig_2019_standalone_native.result.receipt | default('') }}"
+      changed_when: false
+      when: stig_2019_standalone_names_owned | bool

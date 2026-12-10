@@ -97,9 +97,9 @@ For Windows Server 2019:
 * `MANUAL`, `ERROR` and `NOT_APPLICABLE` are distinct from PASS. Manual findings
   retain the complete authoritative check/fix instructions, including servicing
   support review, application/organizational evidence and all-user policy/ACL
-  verification. DC-specific automation is outside this implementation's
-  productization scope: DC controls are not applicable on member/standalone
-  hosts and retain manual instructions on DCs.
+  verification. Domain/DC backends and procedures are included where supported;
+  their execution and winning-GPO persistence require separate domain fixtures.
+  A standalone NOT_APPLICABLE result does not qualify a domain control.
   `windows_manage_stig_2019_manual_evidence` accepts a mapping from canonical
   V-ID to operator evidence notes/references. The finding retains that evidence
   for review; supplying it never automatically changes MANUAL to PASS.
@@ -132,6 +132,31 @@ For Windows Server 2019:
   text cannot pass the source comparison. The caption default is
   `DoD Notice and Consent Banner`; source-equivalent organization-defined
   captions require manual review.
+
+The [2019 validation table](../../docs/compliance-2026-12-01/stig/windows-server-2019/validation/RESULTS.md)
+accounts for all 282 rules, with per-rule code paths, source check/fix procedures,
+main audit outcomes, pending domain tests, and explicit owner decisions. Code
+presence and a documented procedure do not establish successful remediation.
+
+`windows_manage_stig_2019_rule_options` maps canonical 2019 V-IDs to the typed,
+source-specific inputs consumed by their handler. Unknown IDs, non-mapping
+options and unrecognized fields fail validation. Omitted organization-dependent
+inputs produce unresolved findings; the role does not invent credentials,
+certificate approvals, recovery escrow, allowlists, endpoints or ownership.
+Keep passwords, tokens and private keys in Ansible Vault or an approved secret
+store. `windows_manage_stig_2019_manual_review_rules` explicitly selects rules for
+operator review. Evidence notes alone never convert a manual finding into PASS.
+See [decisions](../../docs/compliance-2026-12-01/stig/windows-server-2019/validation/decisions.md)
+and [domain validation](../../docs/compliance-2026-12-01/stig/windows-server-2019/validation/domain-validation.md)
+for required integration choices and the source procedures to follow meanwhile.
+
+The 2019 extension test tags are `stig_2019_extensions`,
+`stig_2019_standalone` and `stig_2019_coverage`. They exercise owned fixtures with
+check mode, native read-back, idempotence and verified restoration; they do not
+qualify unexecuted domain, firmware, encryption or external-provider paths.
+Account-policy writes use a single-entry template and fresh security database;
+built-in local account renames bind to the original SID. Neither operation
+reimports the complete security-policy export.
 
 JSON reports include canonical findings, benchmark provenance and observed
 outcome counts. The compliance score uses applicable selected rules, includes

@@ -21,3 +21,8 @@ windows_manage_stig_categories:
 
 # Skip connection-breaking rules in the test environment
 windows_manage_stig_skip_rules: ['V-205676', 'V-254483', 'V-278233', 'V-278243', 'V-278072', 'V-278087', 'V-254325', 'V-254340']
+
+# Credentials belong only to owned disposable 2019 fixtures and are removed in always.
+# Freeze the generated password into a no_log set_fact once at fixture setup.
+stig_2019_standalone_test_user_prefix: stig19_
+stig_2019_standalone_test_password: "Q7!a{{ lookup('ansible.builtin.password', '/dev/null', length=32, chars=['ascii_letters', 'digits']) }}aA9"

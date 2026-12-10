@@ -68,6 +68,21 @@ windows_manage_stig_categories:
   - system_services
   - manual_controls
 
+
+# Windows Server 2019 source-specific automation inputs.
+windows_manage_stig_2019_rule_options: {}
+windows_manage_stig_2019_application_account_sids: []
+windows_manage_stig_2019_application_account_evidence: ''
+windows_manage_stig_2019_reboot: false
+windows_manage_stig_2019_reboot_timeout: 900
+windows_manage_stig_2019_antivirus_provider: auto
+windows_manage_stig_2019_antivirus_services: []
+windows_manage_stig_2019_antivirus_evidence: ''
+windows_manage_stig_2019_antivirus_package_path: ''
+windows_manage_stig_2019_antivirus_package_sha256: ''
+windows_manage_stig_2019_antivirus_package_arguments: []
+windows_manage_stig_2019_manual_review_rules: []
+
 # Windows Server 2019: no security-setting mutation when this is true.
 windows_manage_stig_2019_audit_only: false
 windows_manage_stig_2019_allow_disruptive: false

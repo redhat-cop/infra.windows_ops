@@ -1,5 +1,5 @@
 ---
-- name: STIG 2019 | registry_settings | Assess selected canonical rules
+- name: "STIG | CATALOG | registry_settings | Assess selected canonical rules{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.builtin.include_tasks: 2019/rule.yml
   loop: '{{ windows_manage_stig_2019_selected_rules | selectattr("category", "equalto", "registry_settings") | list }}'
   loop_control:

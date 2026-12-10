@@ -1,0 +1,152 @@
+---
+- name: STIG 2019 | FBCA | Assess and reconcile the exact source machine certificate identities
+  ansible.builtin.include_tasks: 2019/checks/certificates_2019.yml
+
+- name: STIG 2019 | FBCA | Preserve actual machine-store evidence
+  ansible.builtin.set_fact:
+    windows_manage_stig__2019_fbca_machine_result: "{{ windows_manage_stig_2019_result }}"
+    windows_manage_stig__2019_fbca_user_verified: false
+
+- name: STIG 2019 | FBCA | Validate the pinned tool and explicit current-user context
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig__2019_options.get('fbca', {}) is mapping
+      - windows_manage_stig__2019_options.get('fbca', {}).keys() | difference(['path', 'sha256', 'publisher_thumbprint', 'current_user']) | length == 0
+      - windows_manage_stig__2019_options.get('fbca', {}).get('current_user', {}) is mapping
+      - windows_manage_stig__2019_options.get('fbca', {}).get('current_user', {}).keys() | difference(['name', 'sid', 'password']) | length == 0
+      - windows_manage_stig__2019_options.get('fbca', {}) | length == 0 or (windows_manage_stig__2019_options.fbca.get('path', '') is string and windows_manage_stig__2019_options.fbca.get('sha256', '') is match('^[0-9A-Fa-f]{64}$') and windows_manage_stig__2019_options.fbca.get('publisher_thumbprint', '') is match('^[0-9A-Fa-f]{40}$'))
+      - windows_manage_stig__2019_options.get('fbca', {}) | length == 0 or (windows_manage_stig__2019_options.fbca.current_user.get('name', '') | length > 0 and windows_manage_stig__2019_options.fbca.current_user.get('sid', '') is match('^S-1-') and windows_manage_stig__2019_options.fbca.current_user.get('password') is string)
+  no_log: true
+
+- name: STIG 2019 | FBCA | Read protected proof of actual tool execution
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/fbca_2019.ps1"
+    parameters:
+      ToolSha256: "{{ windows_manage_stig__2019_options.get('fbca', {}).get('sha256', '') }}"
+      PublisherThumbprint: "{{ windows_manage_stig__2019_options.get('fbca', {}).get('publisher_thumbprint', '') }}"
+      ExpectedUserSid: "{{ windows_manage_stig__2019_options.get('fbca', {}).get('current_user', {}).get('sid', '') }}"
+  check_mode: false
+  changed_when: false
+  register: windows_manage_stig__2019_fbca_before
+
+- name: STIG 2019 | FBCA | Capture the original state of the selected current-user Disallowed store
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/certificates_2019.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2019_control.stig_id }}"
+      StoreLocation: CurrentUser
+  become: true
+  become_method: ansible.builtin.runas
+  become_user: "{{ windows_manage_stig__2019_options.fbca.current_user.name }}"
+  vars:
+    ansible_become_password: "{{ windows_manage_stig__2019_options.fbca.current_user.password }}"
+    ansible_become_flags: logon_type=interactive logon_flags=with_profile
+  register: windows_manage_stig__2019_fbca_user_before
+  check_mode: false
+  changed_when: false
+  no_log: true
+  when: windows_manage_stig__2019_fbca_before.result.configured
+
+- name: STIG 2019 | FBCA | Run the approved tool in both required contexts
+  when:
+    - not (windows_manage_stig_2019_audit_only | bool)
+    - not ansible_check_mode
+    - windows_manage_stig__2019_fbca_before.result.configured
+    - not windows_manage_stig__2019_fbca_before.result.receipt_valid
+  block:
+    - name: STIG 2019 | FBCA | Protect the owned execution receipt directory
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2019/prepare_artifact_directory_2019.ps1"
+        parameters:
+          Purpose: FBCA
+
+    - name: STIG 2019 | FBCA | Run the verified tool as an administrator
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2019/fbca_2019.ps1"
+        parameters:
+          Mode: RunAdministrator
+          ToolPath: "{{ windows_manage_stig__2019_options.fbca.path }}"
+          ToolSha256: "{{ windows_manage_stig__2019_options.fbca.sha256 }}"
+          PublisherThumbprint: "{{ windows_manage_stig__2019_options.fbca.publisher_thumbprint }}"
+          ExpectedUserSid: "{{ windows_manage_stig__2019_options.fbca.current_user.sid }}"
+      register: windows_manage_stig__2019_fbca_admin_run
+
+    - name: STIG 2019 | FBCA | Run the verified tool in the approved limited current-user profile
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2019/fbca_2019.ps1"
+        parameters:
+          Mode: RunCurrentUser
+          ToolPath: "{{ windows_manage_stig__2019_options.fbca.path }}"
+          ToolSha256: "{{ windows_manage_stig__2019_options.fbca.sha256 }}"
+          PublisherThumbprint: "{{ windows_manage_stig__2019_options.fbca.publisher_thumbprint }}"
+          ExpectedUserSid: "{{ windows_manage_stig__2019_options.fbca.current_user.sid }}"
+      become: true
+      become_method: ansible.builtin.runas
+      become_user: "{{ windows_manage_stig__2019_options.fbca.current_user.name }}"
+      vars:
+        ansible_become_password: "{{ windows_manage_stig__2019_options.fbca.current_user.password }}"
+        ansible_become_flags: logon_type=interactive logon_flags=with_profile
+      register: windows_manage_stig__2019_fbca_user_run
+      no_log: true
+
+    - name: STIG 2019 | FBCA | Record only actual successful identity-verified invocations
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2019/fbca_2019.ps1"
+        parameters:
+          Mode: Record
+          ToolSha256: "{{ windows_manage_stig__2019_options.fbca.sha256 }}"
+          PublisherThumbprint: "{{ windows_manage_stig__2019_options.fbca.publisher_thumbprint }}"
+          ExpectedUserSid: "{{ windows_manage_stig__2019_options.fbca.current_user.sid }}"
+          RunsJson: "{{ [windows_manage_stig__2019_fbca_admin_run.result, windows_manage_stig__2019_fbca_user_run.result] | to_json }}"
+
+- name: STIG 2019 | FBCA | Independently inspect the selected current-user Disallowed store
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/certificates_2019.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2019_control.stig_id }}"
+      StoreLocation: CurrentUser
+  become: true
+  become_method: ansible.builtin.runas
+  become_user: "{{ windows_manage_stig__2019_options.fbca.current_user.name }}"
+  vars:
+    ansible_become_password: "{{ windows_manage_stig__2019_options.fbca.current_user.password }}"
+    ansible_become_flags: logon_type=interactive logon_flags=with_profile
+  register: windows_manage_stig__2019_fbca_user_after
+  check_mode: false
+  changed_when: false
+  no_log: true
+  when: windows_manage_stig__2019_fbca_before.result.configured
+
+- name: STIG 2019 | FBCA | Independently reread actual tool execution proof
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/fbca_2019.ps1"
+    parameters:
+      ToolSha256: "{{ windows_manage_stig__2019_options.get('fbca', {}).get('sha256', '') }}"
+      PublisherThumbprint: "{{ windows_manage_stig__2019_options.get('fbca', {}).get('publisher_thumbprint', '') }}"
+      ExpectedUserSid: "{{ windows_manage_stig__2019_options.get('fbca', {}).get('current_user', {}).get('sid', '') }}"
+  check_mode: false
+  changed_when: false
+  register: windows_manage_stig__2019_fbca_after
+
+- name: STIG 2019 | FBCA | Independently reread machine certificates after every cleanup operation
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/certificates_2019.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2019_control.stig_id }}"
+  check_mode: false
+  changed_when: false
+  register: windows_manage_stig__2019_fbca_machine_after
+
+- name: STIG 2019 | FBCA | Require source-pinned certificate state and the real cleanup steps
+  ansible.builtin.set_fact:
+    windows_manage_stig_2019_result: >-
+      {{ windows_manage_stig__2019_fbca_machine_result | combine({
+         'status': 'FAIL' if not windows_manage_stig__2019_fbca_machine_after.result.compliant else
+                   'MANUAL' if not windows_manage_stig__2019_fbca_after.result.configured else
+                   'PASS' if windows_manage_stig__2019_fbca_after.result.receipt_valid and windows_manage_stig__2019_fbca_user_after.result.compliant and windows_manage_stig__2019_fbca_user_after.result.current_user_sid == windows_manage_stig__2019_options.fbca.current_user.sid else 'FAIL',
+         'current_value': windows_manage_stig__2019_fbca_machine_after.result.observed | to_json,
+         'scored': not windows_manage_stig__2019_fbca_machine_after.result.compliant or windows_manage_stig__2019_fbca_after.result.configured,
+         'changed': not ansible_check_mode and (windows_manage_stig__2019_fbca_machine_result.changed or windows_manage_stig__2019_certificates_before.result.snapshot_sha256 != windows_manage_stig__2019_fbca_machine_after.result.snapshot_sha256 or
+                    (windows_manage_stig__2019_fbca_before.result.configured and windows_manage_stig__2019_fbca_user_before.result.snapshot_sha256 != windows_manage_stig__2019_fbca_user_after.result.snapshot_sha256)),
+         'manual_remediation': not windows_manage_stig__2019_fbca_after.result.configured,
+         'remediation_notes': 'Machine and current-user certificate identities are independently read. The pinned, trusted-signer FBCA tool uses documented /silent /nododroot flags, administrator and exact limited-user contexts. A protected receipt alone cannot pass without actual certificate state. DoD public artifacts, tool and user-profile qualification remain pending; missing inputs are not an automation exemption.'}) }}

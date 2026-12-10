@@ -21,6 +21,8 @@ dependencies:
   ansible.windows: '>=3.6.0'
   microsoft.iis: '>=1.0.2'
   community.windows: '>=3.0.0'
+  microsoft.ad: '>=1.12.1,<2.0.0'
+  community.general: '>=10.6.0,<12.0.0'
 # Patterns are fnmatch-matched against each entry's path relative to the
 # collection root, so nested paths must be spelled out in full. Everything
 # excluded by .gitignore is repeated here: the collection build does not read

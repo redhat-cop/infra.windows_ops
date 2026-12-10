@@ -1,0 +1,33 @@
+---
+- name: Verify invalid approval or provisioning input is rejected before native calls
+  vars:
+    windows_manage_stig__2019_junit_suffix: ' EXPECTED FAILURE'
+  block:
+    - name: Invoke production preparation with the deliberately invalid input
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+        tasks_from: 2019/prepare.yml
+        vars_from: stig_2019_v3r9.yml
+      vars:
+        windows_manage_stig_system_info: {DomainRole: 2, InstallationType: Server}
+        windows_manage_stig_categories: []
+        windows_manage_stig_only_rules: []
+        windows_manage_stig_skip_rules: []
+        windows_manage_stig_2019_application_account_sids: "{{ stig_coverage_invalid.inputs.windows_manage_stig_2019_application_account_sids | default([]) }}"
+        windows_manage_stig_2019_application_account_evidence: ""
+        windows_manage_stig_2019_reboot: "{{ stig_coverage_invalid.inputs.windows_manage_stig_2019_reboot | default(false) }}"
+        windows_manage_stig_2019_reboot_timeout: "{{ stig_coverage_invalid.inputs.windows_manage_stig_2019_reboot_timeout | default(900) }}"
+        windows_manage_stig_2019_antivirus_provider: "{{ stig_coverage_invalid.inputs.windows_manage_stig_2019_antivirus_provider | default('auto') }}"
+        windows_manage_stig_2019_antivirus_services: "{{ stig_coverage_invalid.inputs.windows_manage_stig_2019_antivirus_services | default([]) }}"
+        windows_manage_stig_2019_antivirus_evidence: "{{ stig_coverage_invalid.inputs.windows_manage_stig_2019_antivirus_evidence | default('') }}"
+        windows_manage_stig_2019_antivirus_package_path: "{{ stig_coverage_invalid.inputs.windows_manage_stig_2019_antivirus_package_path | default('') }}"
+        windows_manage_stig_2019_antivirus_package_sha256: ""
+
+    - name: Expose unexpected acceptance as a test failure
+      ansible.builtin.fail:
+        msg: Invalid approval or provisioning input unexpectedly passed preparation
+  rescue:
+    - name: Require the specific input guard and preserve unexpected failures
+      ansible.builtin.assert:
+        that:
+          - ansible_failed_task.name == 'STIG | ' ~ stig_coverage_invalid.guard ~ ' EXPECTED FAILURE'
