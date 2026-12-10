@@ -1,0 +1,9 @@
+bugfixes:
+  - windows_manage_accounts - Reset the user creation list on each role invocation so deleted users are not recreated (https://github.com/redhat-cop/infra.windows_ops/pull/128).
+  - windows_manage_cis - Correct report title fallbacks and write reports with Windows-compatible modules (https://github.com/redhat-cop/infra.windows_ops/pull/128).
+  - windows_manage_hosts_file - Validate the self-entry domain with a boolean condition (https://github.com/redhat-cop/infra.windows_ops/pull/128).
+  - windows_manage_locale - Preserve the requested regional format independently of keyboard languages (https://github.com/redhat-cop/infra.windows_ops/pull/128).
+  - windows_manage_network - Configure IPv6 only on interfaces that expose the IPv6 binding (https://github.com/redhat-cop/infra.windows_ops/pull/128).
+  - windows_manage_stig - Fix Windows 2022 feature result indexing and avoid removing features unavailable on Windows 2025 (https://github.com/redhat-cop/infra.windows_ops/pull/128).
+  - windows_manage_user_settings - Apply offline profile settings to the mounted user hive (https://github.com/redhat-cop/infra.windows_ops/pull/128).
+  - windows_manage_winrm - Enumerate authentication dictionary entries without including dictionary metadata and protect the active connection when the inventory uses the generic port variable (https://github.com/redhat-cop/infra.windows_ops/pull/128).

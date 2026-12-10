@@ -163,6 +163,89 @@ $ErrorActionPreference = 'Stop'
         $env:RUNNER_TEMP = $originalTemp
     }
 }
+& {
+    $originalExitCode = $global:LASTEXITCODE
+    $originalWorkspace = $env:GITHUB_WORKSPACE
+    $originalTemp = $env:RUNNER_TEMP
+    $temporary = Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString('N'))
+    $env:GITHUB_WORKSPACE = $temporary
+    $env:RUNNER_TEMP = $temporary
+    $inventory = Join-Path $temporary 'ansible_collections/infra/windows_ops/tests/integration/inventory.winrm'
+    New-Item -ItemType Directory -Path (Split-Path $inventory -Parent) -Force | Out-Null
+    $snapshot = Join-Path $temporary 'windows-ops-user-rights.inf'
+    $cleanupFixture = @{ Restored = $false; RemovedUser = $false; WslCalls = 0; FailExport = $false; FailRestore = $false; FailWsl = $false }
+    function secedit.exe {
+        if ('USER_RIGHTS' -notin $args -or '/areas' -notin $args -or '/quiet' -notin $args) {
+            throw 'Only user rights may be exported/restored, without policy or credentials'
+        }
+        $global:LASTEXITCODE = 0
+        if ('/export' -in $args) {
+            if ($cleanupFixture.FailExport) { $global:LASTEXITCODE = 5; return }
+            Set-Content -LiteralPath $snapshot -Value 'original runner rights'
+        }
+        elseif ('/configure' -in $args) {
+            if ($cleanupFixture.FailRestore) { $global:LASTEXITCODE = 6; return }
+            if ((Get-Content -LiteralPath $snapshot) -ne 'original runner rights') {
+                throw 'Cleanup must use the original exported rights'
+            }
+            $cleanupFixture.Restored = $true
+        }
+        else { throw 'Unexpected secedit operation' }
+    }
+    function wsl.exe {
+        if (-not $cleanupFixture.Restored) { throw 'WSL must not restart before the runner rights are restored' }
+        $cleanupFixture.WslCalls++
+        $global:LASTEXITCODE = [int]$cleanupFixture.FailWsl
+    }
+    function Get-LocalUser { [PSCustomObject]@{ Name = 'ansible_test' } }
+    function Remove-LocalUser { $cleanupFixture.RemovedUser = $true }
+    try {
+        $cleanupFixture.FailExport = $true
+        $rejected = $false
+        try { Save-IntegrationUserRightSnapshot -Path $snapshot }
+        catch { $rejected = $_.Exception.Message -eq 'Could not snapshot runner user rights' }
+        if (-not $rejected) { throw 'Snapshot failures must stop provisioning before hardening' }
+        $cleanupFixture.FailExport = $false
+        Save-IntegrationUserRightSnapshot -Path $snapshot
+        Set-Content -LiteralPath $inventory -Value 'test credentials'
+        & "$PSScriptRoot/cleanup-windows-integration.ps1"
+        if (-not $cleanupFixture.Restored -or -not $cleanupFixture.RemovedUser -or $cleanupFixture.WslCalls -ne 1) {
+            throw 'Cleanup must restore rights before WSL and remove the temporary account'
+        }
+        if ((Test-Path -LiteralPath $inventory) -or (Test-Path -LiteralPath $snapshot)) {
+            throw 'Successful cleanup must remove the inventory and original-rights snapshot'
+        }
+        $cleanupFixture.Restored = $false
+        $cleanupFixture.RemovedUser = $false
+        $cleanupFixture.WslCalls = 0
+        $cleanupFixture.FailRestore = $true
+        Save-IntegrationUserRightSnapshot -Path $snapshot
+        Set-Content -LiteralPath $inventory -Value 'test credentials'
+        $rejected = $false
+        try { & "$PSScriptRoot/cleanup-windows-integration.ps1" }
+        catch { $rejected = $_.Exception.Message -eq 'Could not restore runner user rights before WSL cleanup' }
+        if (-not $rejected -or -not $cleanupFixture.RemovedUser -or $cleanupFixture.WslCalls -ne 0) {
+            throw 'Restore failures must propagate and still remove the temporary account'
+        }
+        if (Test-Path -LiteralPath $inventory) { throw 'Restore failure left native inventory credentials' }
+        $cleanupFixture.FailRestore = $false
+        $cleanupFixture.FailWsl = $true
+        $cleanupFixture.RemovedUser = $false
+        $rejected = $false
+        try { & "$PSScriptRoot/cleanup-windows-integration.ps1" }
+        catch { $rejected = $_.Exception.Message -eq 'Could not remove the controller inventory during cleanup' }
+        if (-not $rejected -or -not $cleanupFixture.RemovedUser) {
+            throw 'WSL cleanup failures must propagate and still remove the temporary account'
+        }
+    }
+    finally {
+        Remove-Item -LiteralPath $temporary -Recurse -Force
+        $global:LASTEXITCODE = $originalExitCode
+        $env:GITHUB_WORKSPACE = $originalWorkspace
+        $env:RUNNER_TEMP = $originalTemp
+    }
+}
+
 if ($CheckHostedNetwork) {
     # The test doubles above are scoped; also exercise real Windows cmdlets on
     # each preflight runner after WSL has created its virtual interfaces.

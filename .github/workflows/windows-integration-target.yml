@@ -94,14 +94,8 @@ jobs:
         if: always()
         timeout-minutes: 2
         shell: powershell
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $inventory = Join-Path $env:GITHUB_WORKSPACE 'ansible_collections/infra/windows_ops/tests/integration/inventory.winrm'
-          Remove-Item -LiteralPath $inventory -Force -ErrorAction SilentlyContinue
-          wsl.exe --distribution Ubuntu-22.04 --user root --exec rm -f /root/ansible_collections/infra/windows_ops/tests/integration/inventory.winrm
-          if (Get-LocalUser -Name 'ansible_test' -ErrorAction SilentlyContinue) {
-              Remove-LocalUser -Name 'ansible_test'
-          }
+        run: >-
+          & ./ansible_collections/infra/windows_ops/.github/scripts/cleanup-windows-integration.ps1
 
       - name: Upload JUnit results
         if: always()

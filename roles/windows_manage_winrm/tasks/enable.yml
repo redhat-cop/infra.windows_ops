@@ -10,8 +10,11 @@
     protocol: tcp
     profiles: "{{ windows_manage_winrm_firewall_profiles | default(omit) }}"
   when:
-    - ansible_winrm_port | default(0) | int != 5985
-    - ansible_psrp_port | default(0) | int != 5985
+    - ansible_connection not in ['winrm', 'ansible.builtin.winrm'] or
+      ansible_winrm_port | default(ansible_port | default(5986)) | int != 5985
+    - ansible_connection not in ['psrp', 'ansible.builtin.psrp'] or
+      ansible_psrp_port | default(ansible_port | default(5985 if
+      ansible_psrp_protocol | default('https') == 'http' else 5986)) | int != 5985
     - windows_manage_winrm_http_block | bool
 
 - name: Block firewall WinRM HTTPS port
@@ -25,8 +28,11 @@
     protocol: tcp
     profiles: "{{ windows_manage_winrm_firewall_profiles | default(omit) }}"
   when:
-    - ansible_winrm_port | default(0) | int != 5986
-    - ansible_psrp_port | default(0) | int != 5986
+    - ansible_connection not in ['winrm', 'ansible.builtin.winrm'] or
+      ansible_winrm_port | default(ansible_port | default(5986)) | int != 5986
+    - ansible_connection not in ['psrp', 'ansible.builtin.psrp'] or
+      ansible_psrp_port | default(ansible_port | default(5985 if
+      ansible_psrp_protocol | default('https') == 'http' else 5986)) | int != 5986
     - not windows_manage_winrm_https_enable | bool
 
 - name: Enable WinRM service
@@ -81,7 +87,9 @@
     script: |
       param($Key, $Value)
       $Ansible.Changed = $false
-      if ($Value -is [System.Collections.IDictionary] -or $Value -is [PSCustomObject]) {
+      # Dictionaries already enumerate their actual entries; PSObject.Properties
+      # would turn metadata such as IsFixedSize into authentication options.
+      if ($Value -is [PSCustomObject]) {
         $hash = @{}
         $Value.PSObject.Properties | ForEach-Object {
           $hash[$_.Name] = $_.Value

@@ -7,7 +7,7 @@
           $Ansible.Changed = $false
           $Ansible.Result = @{
             system_locale = (Get-WinSystemLocale).Name
-            user_locale = (Get-Culture).Name
+            user_locale = Get-ItemPropertyValue -Path 'HKCU:\Control Panel\International' -Name LocaleName
             location = (Get-WinHomeLocation).GeoId
           }
       register: windows_manage_locale_original
@@ -25,7 +25,7 @@
         script: |
           $Ansible.Changed = $false
           $Ansible.Result = @{
-            user_locale = (Get-Culture).Name
+            user_locale = Get-ItemPropertyValue -Path 'HKCU:\Control Panel\International' -Name LocaleName
             location = (Get-WinHomeLocation).GeoId
           }
       register: windows_manage_locale_verify_gb
@@ -52,7 +52,7 @@
           $Ansible.Changed = $false
           $Ansible.Result = @{
             system_locale = (Get-WinSystemLocale).Name
-            user_locale = (Get-Culture).Name
+            user_locale = Get-ItemPropertyValue -Path 'HKCU:\Control Panel\International' -Name LocaleName
           }
       register: windows_manage_locale_verify_us
 

@@ -22,6 +22,13 @@ if ($env:TEST_TARGET -eq 'windows_ops_test_windows_manage_dsc3') {
     Remove-Item -LiteralPath $dscArchive -Force
 }
 
+# Full STIG hardening may remove the service-logon right required to start WSL.
+# Restore the runner's original rights after assertions, before native cleanup.
+. "$PSScriptRoot/windows-runner-helpers.ps1"
+if ($env:TEST_TARGET -eq 'windows_ops_test_windows_manage_stig') {
+    Save-IntegrationUserRightSnapshot -Path (Join-Path $env:RUNNER_TEMP 'windows-ops-user-rights.inf')
+}
+
 $password = [Guid]::NewGuid().ToString('N') + 'aA1!'
 Write-Output "::add-mask::$password"
 $fixturePassword = [Guid]::NewGuid().ToString('N') + 'bB2@'

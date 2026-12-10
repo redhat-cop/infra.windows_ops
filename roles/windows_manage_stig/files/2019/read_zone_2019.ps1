@@ -13,9 +13,9 @@ $removedProfiles = @()
 $computer = Get-CimInstance -ClassName Win32_ComputerSystem
 $localUsers = if ($computer.DomainRole -notin @(4, 5)) { @(Get-LocalUser) } else { @() }
 $machineSids = @($localUsers | Where-Object { $_.SID.Value -match '-500$' } | ForEach-Object { $_.SID.Value -replace '-500$', '' })
-foreach ($profile in $profiles) {
-    $sid = $profile.PSChildName
-    $path = [Environment]::ExpandEnvironmentVariables([string]$profile.GetValue('ProfileImagePath'))
+foreach ($zoneProfile in $profiles) {
+    $sid = $zoneProfile.PSChildName
+    $path = [Environment]::ExpandEnvironmentVariables([string]$zoneProfile.GetValue('ProfileImagePath'))
     if ([string]::IsNullOrWhiteSpace($path)) { throw 'A user profile has no resolvable directory' }
     $loadedKey = [Microsoft.Win32.Registry]::Users.OpenSubKey($sid)
     $loaded = $null -ne $loadedKey

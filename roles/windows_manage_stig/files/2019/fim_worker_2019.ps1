@@ -33,7 +33,7 @@ $mandatoryRoots = @($env:SystemRoot,
     ${env:ProgramFiles(x86)} |
         Where-Object {
             $_ -and
-     (Test-Path -LiteralPath $_ -PathType Container) } |
+            (Test-Path -LiteralPath $_ -PathType Container) } |
         Sort-Object -Unique)
 foreach ($required in $mandatoryRoots) {
     $required = [IO.Path]::GetFullPath($required).TrimEnd('\')

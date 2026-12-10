@@ -1,11 +1,21 @@
 ---
-- name: Configure IPv6 on all interfaces
+- name: Discover interfaces with an IPv6 binding
+  ansible.windows.win_powershell:
+    script: |
+      $Ansible.Changed = $false
+      $Ansible.Result = @(Get-NetAdapterBinding -ComponentID ms_tcpip6 -ErrorAction Stop |
+        Select-Object -ExpandProperty Name -Unique)
+  check_mode: false
+  register: windows_manage_network__ipv6_interfaces
+
+- name: Configure IPv6 on interfaces with a binding
   community.windows.win_net_adapter_feature:
-    interface: '*'
+    interface: "{{ item }}"
     component_id:
       - ms_tcpip6
     state: "{{ 'enabled' if windows_manage_network_ipv6_enable | bool else 'disabled' }}"
   register: windows_manage_network__ipv6
+  loop: "{{ windows_manage_network__ipv6_interfaces.result }}"
 
 - name: Configure LMHOSTS lookup setting
   ansible.windows.win_regedit:

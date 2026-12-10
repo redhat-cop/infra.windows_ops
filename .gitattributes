@@ -1,0 +1,2 @@
+# Preserve whitespace in verbatim official Windows Server 2019 check/fix text.
+docs/compliance-2026-12-01/stig/windows-server-2019/validation/manual-configuration.md whitespace=-blank-at-eol,-blank-at-eof

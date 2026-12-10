@@ -150,7 +150,7 @@
 # =============================================================================
 
 - name: CIS REPORT | Generate HTML audit report
-  ansible.builtin.copy:
+  ansible.windows.win_copy:
     content: |
       <!DOCTYPE html>
       <html lang="en">
@@ -249,7 +249,7 @@
                   {% if result.status == 'FAIL' %}
                   <tr class="{{ (result.severity | default('unknown')).lower() }}-severity">
                       <td><strong>{{ result.rule_id }}</strong></td>
-                      <td>{{ (result.rule_title | default(result.title, '')) }}</td>
+                      <td>{{ (result.rule_title | default(result.title | default(''))) }}</td>
                       <td><span class="{{ 'fail' if (result.severity | default('')) == 'High' else 'skip' if (result.severity | default('')) == 'Medium' else 'audit' }}">{{ result.severity | default('Unknown') }}</span></td>
                       <td><code>{{ result.expected_value }}</code></td>
                       <td><code>{{ result.current_value }}</code></td>
@@ -276,7 +276,7 @@
                   {% for result in windows_manage_cis_results %}
                   <tr>
                       <td><strong>{{ result.rule_id }}</strong></td>
-                      <td>{{ (result.rule_title | default(result.title, '')) }}</td>
+                      <td>{{ (result.rule_title | default(result.title | default(''))) }}</td>
                       <td><span class="{{ result.status.lower() }}">{{ result.status }}</span></td>
                       <td>{{ result.severity | default('Unknown') }}</td>
                       <td><code>{{ result.expected_value }}</code></td>
@@ -297,7 +297,6 @@
       </body>
       </html>
     dest: "{{ windows_manage_cis_report_output_dir }}/{{ inventory_hostname }}_cis_compliance.html"
-    mode: "0644"
   check_mode: false
   when: (not ansible_check_mode) or (windows_manage_cis_report_in_check_mode | default(true) | bool)
   tags:
@@ -310,7 +309,7 @@
 # =============================================================================
 
 - name: CIS REPORT | Generate Markdown audit report
-  ansible.builtin.copy:
+  ansible.windows.win_copy:
     content: |
       # CIS Windows Server 2022 Compliance Report
 
@@ -339,7 +338,7 @@
 
       {% for result in windows_manage_cis_results %}
       {% if result.status == 'FAIL' %}
-      ### {{ result.rule_id }}: {{ (result.rule_title | default(result.title, '')) }}
+      ### {{ result.rule_id }}: {{ (result.rule_title | default(result.title | default(''))) }}
       - **Section:** {{ result.rule_section }}
       - **Severity:** {{ 'HIGH High' if (result.severity | default('')) == 'High' else 'MEDIUM Medium' if (result.severity | default('')) == 'Medium' else 'LOW Low' if (result.severity | default('')) == 'Low' else 'UNKNOWN Unknown' }}
       - **Expected:** `{{ result.expected_value }}`
@@ -357,7 +356,7 @@
       | Rule ID | Control Description | Status | Severity | Expected | Actual | Changed |
       |---------|-------------------|--------|----------|----------|---------|---------|
       {% for result in windows_manage_cis_results %}
-      | **{{ result.rule_id }}** | {{ (result.rule_title | default(result.title, '')) }} | {{ 'PASS' if result.status == 'PASS' else 'FAIL' if result.status == 'FAIL' else 'SKIP' if result.status == 'SKIPPED' else 'AUDIT' }} {{ result.status }} | {{ result.severity | default('Unknown') }} | `{{ result.expected_value }}` | `{{ result.current_value }}` | {{ 'Yes' if result.changed else 'No' }} |
+      | **{{ result.rule_id }}** | {{ (result.rule_title | default(result.title | default(''))) }} | {{ 'PASS' if result.status == 'PASS' else 'FAIL' if result.status == 'FAIL' else 'SKIP' if result.status == 'SKIPPED' else 'AUDIT' }} {{ result.status }} | {{ result.severity | default('Unknown') }} | `{{ result.expected_value }}` | `{{ result.current_value }}` | {{ 'Yes' if result.changed else 'No' }} |
       {% endfor %}
 
       ## Report Metadata
@@ -368,7 +367,6 @@
       - **Executed By:** {{ windows_manage_cis_report_metadata.ansible_user }}
       - **System Details:** {{ windows_manage_cis_report_metadata.target_system }} Build {{ windows_manage_cis_report_metadata.target_build }}
     dest: "{{ windows_manage_cis_report_output_dir }}/{{ inventory_hostname }}_cis_compliance.md"
-    mode: "0644"
   check_mode: false
   when: (not ansible_check_mode) or (windows_manage_cis_report_in_check_mode | default(true) | bool)
   tags:
@@ -381,7 +379,7 @@
 # =============================================================================
 
 - name: CIS REPORT | Generate CI/CD environment variables
-  ansible.builtin.copy:
+  ansible.windows.win_copy:
     content: |
       # CIS Compliance Results - CI/CD Integration
       COMPLIANCE_PERCENTAGE={{ windows_manage_cis_compliance_stats.compliance_percentage }}
@@ -401,7 +399,6 @@
       EXECUTION_ID={{ windows_manage_cis_report_metadata.execution_id }}
       REPORT_TIMESTAMP={{ windows_manage_cis_report_metadata.report_generated_iso }}
     dest: "{{ windows_manage_cis_report_output_dir }}/{{ inventory_hostname }}_cis_compliance.env"
-    mode: "0644"
   check_mode: false
   when: (not ansible_check_mode) or (windows_manage_cis_report_in_check_mode | default(true) | bool)
   tags:
@@ -414,7 +411,7 @@
 # =============================================================================
 
 - name: CIS REPORT | Generate remediation guide for failed controls
-  ansible.builtin.copy:
+  ansible.windows.win_copy:
     content: |
       # CIS Compliance Remediation Guide
 
@@ -434,7 +431,7 @@
 
       {% for result in windows_manage_cis_results %}
       {% if result.status == 'FAIL' and (result.severity | default('')) == 'High' %}
-      #### HIGH {{ result.rule_id }}: {{ (result.rule_title | default(result.title, '')) }}
+      #### HIGH {{ result.rule_id }}: {{ (result.rule_title | default(result.title | default(''))) }}
       - **Section:** {{ result.rule_section }}
       - **Current Value:** `{{ result.current_value }}`
       - **Required Value:** `{{ result.expected_value }}`
@@ -445,7 +442,7 @@
 
       {% for result in windows_manage_cis_results %}
       {% if result.status == 'FAIL' and (result.severity | default('')) == 'Medium' %}
-      #### MEDIUM {{ result.rule_id }}: {{ (result.rule_title | default(result.title, '')) }}
+      #### MEDIUM {{ result.rule_id }}: {{ (result.rule_title | default(result.title | default(''))) }}
       - **Section:** {{ result.rule_section }}
       - **Current Value:** `{{ result.current_value }}`
       - **Required Value:** `{{ result.expected_value }}`
@@ -455,7 +452,7 @@
 
       {% for result in windows_manage_cis_results %}
       {% if result.status == 'FAIL' and (result.severity | default('')) == 'Low' %}
-      #### LOW {{ result.rule_id }}: {{ (result.rule_title | default(result.title, '')) }}
+      #### LOW {{ result.rule_id }}: {{ (result.rule_title | default(result.title | default(''))) }}
       - **Section:** {{ result.rule_section }}
       - **Current Value:** `{{ result.current_value }}`
       - **Required Value:** `{{ result.expected_value }}`
@@ -488,7 +485,6 @@
       **Execution ID:** {{ windows_manage_cis_report_metadata.execution_id }}
       **Collection:** {{ windows_manage_cis_report_metadata.collection_name }} {{ windows_manage_cis_report_metadata.collection_version }}
     dest: "{{ windows_manage_cis_report_output_dir }}/{{ inventory_hostname }}_cis_remediation_guide.md"
-    mode: "0644"
   check_mode: false
   when: (not ansible_check_mode) or (windows_manage_cis_report_in_check_mode | default(true) | bool)
   tags:

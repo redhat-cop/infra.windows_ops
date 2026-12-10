@@ -11,13 +11,6 @@
       }
   check_mode: false
 
-- name: Configure regional settings
-  ansible.windows.win_region:
-    location: "{{ windows_manage_locale_location }}"
-    unicode_language: "{{ windows_manage_locale_system }}"
-    format: "{{ windows_manage_locale_user }}"
-  register: windows_manage_locale__region
-
 - name: Configure UI language and keyboard layouts
   check_mode: false
   ansible.windows.win_powershell:
@@ -257,12 +250,21 @@
         }
       }
 
-      if ((Get-WinCultureFromLanguageListOptOut) -eq $true) {
+      if ((Get-WinCultureFromLanguageListOptOut) -ne $true) {
         $Ansible.Changed = $true
         if ('{{ ansible_check_mode }}' -eq 'true') { Exit 0 }
-        Set-WinCultureFromLanguageListOptOut -OptOut $false
+        # Keep the requested format independent of the keyboard language.
+        Set-WinCultureFromLanguageListOptOut -OptOut $true
       }
   register: windows_manage_locale__config
+
+# Apply the requested format after language-list changes, which can reset it.
+- name: Configure regional settings
+  ansible.windows.win_region:
+    location: "{{ windows_manage_locale_location }}"
+    unicode_language: "{{ windows_manage_locale_system }}"
+    format: "{{ windows_manage_locale_user }}"
+  register: windows_manage_locale__region
 
 - name: Check for Copy-UserInternationalSettingsToSystem cmdlet
   check_mode: false

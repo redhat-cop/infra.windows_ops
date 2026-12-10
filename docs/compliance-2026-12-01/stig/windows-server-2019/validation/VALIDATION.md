@@ -74,9 +74,12 @@ No empty analyzer output was accepted as PASS.
 
 The official DISA check/fix text contains six smart-quote lines. The generated
 `manual-configuration.md` preserves that text verbatim. The sole sanity exception
-in `tests/sanity/ignore-2.18.txt` through `ignore-2.22.txt` is `no-smart-quotes`
-for that exact document. Source parity and anchored manual-procedure checks
-continue to verify every rule; no production code is excluded.
+in `tests/sanity/ignore-2.18.txt` through `ignore-2.23.txt` is `no-smart-quotes`
+for that exact document (including the CI devel 2.23 matrix). Source parity and anchored manual-procedure checks
+continue to verify every rule; no production code is excluded. The exact same
+source document retains DISA trailing spaces and its final separator line;
+`.gitattributes` excludes only that file from Git end-of-line/end-of-file
+whitespace warnings. Other files retain the default whitespace checks.
 
 An initial sanity attempt raced the linter's temporary `.ansible/.lock` cache.
 The completed linter cache was moved out of the isolated Git-less runtime before

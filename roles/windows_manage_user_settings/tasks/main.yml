@@ -46,7 +46,10 @@
 - name: Configure user registry settings
   ansible.windows.win_regedit:
     hive: "{{ item[0].LocalPath }}\\NTUSER.DAT"
-    path: "{{ item[1].path }}"
+    # win_regedit mounts an offline hive at HKLM:\ANSIBLE.
+    path: >-
+      {{ 'HKLM:' ~ '\ANSIBLE' ~ item[1].path[5:]
+         if item[1].path[:5] | upper == 'HKCU:' else item[1].path }}
     name: "{{ item[1].name | default(omit) }}"
     type: "{{ item[1].type | default(omit) }}"
     data: "{{ item[1].data | default(omit) }}"

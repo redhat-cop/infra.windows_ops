@@ -9,7 +9,7 @@ foreach ($path in @($base, $leaf)) {
     if ($exists) {
         $item = Get-Item -LiteralPath $path -Force
         if (-not $item.PSIsContainer -or
-             ($item.Attributes -band
+            ($item.Attributes -band
             [IO.FileAttributes]::ReparsePoint)) {
             throw 'The private STIG artifact path is not a regular directory'
         }

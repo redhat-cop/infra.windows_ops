@@ -614,6 +614,7 @@
   loop: "{{ windows_manage_stig_system_services.features_disable }}"
   loop_control:
     loop_var: feature
+    extended: true
   tags:
     - system_services
     - features

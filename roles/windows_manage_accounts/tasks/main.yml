@@ -97,6 +97,10 @@
   loop_control:
     label: "{{ item.name }}"
 
+- name: Reset local users for this role invocation
+  ansible.builtin.set_fact:
+    windows_manage_accounts__create_users: []
+
 - name: Create passwordless list of local users to create
   no_log: "{{ windows_manage_accounts_no_log }}"
   ansible.builtin.set_fact:

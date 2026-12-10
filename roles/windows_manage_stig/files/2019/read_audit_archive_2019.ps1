@@ -46,7 +46,7 @@ if ($configured) {
         $taskOk = @($xml.Task.Triggers.CalendarTrigger | Where-Object { $_.ScheduleByWeek.WeeksInterval -eq '1' -and $_.Enabled -ne 'false' }).Count -gt 0 -and
         $task.Principal.UserId -in @('SYSTEM', 'S-1-5-18') -and $task.Principal.LogonType -eq 'ServiceAccount' -and $task.Settings.Enabled -and
         @($task.Actions).Count -eq 1 -and $task.Actions[0].Execute -ieq $executable -and $task.Actions[0].Arguments -ceq $arguments -and
-            (Get-ScheduledTaskInfo -TaskName $taskName -TaskPath '\').LastTaskResult -eq 0
+        (Get-ScheduledTaskInfo -TaskName $taskName -TaskPath '\').LastTaskResult -eq 0
     }
     $workerOk = (Test-Path -LiteralPath $worker -PathType Leaf) -and (Get-FileHash -LiteralPath $worker -Algorithm SHA256).Hash -ieq $WorkerSha256
     $reportOk = $false

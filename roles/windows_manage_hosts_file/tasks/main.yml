@@ -23,7 +23,7 @@
 - name: Ensure a domain name is available for the self entry
   ansible.builtin.assert:
     that:
-      - windows_manage_hosts_file_self_domain | default(ansible_facts.domain, true)
+      - windows_manage_hosts_file_self_domain | default(ansible_facts.domain | default(''), true) | length > 0
     fail_msg: >-
       No domain name available. Set 'windows_manage_hosts_file_self_domain'
       or ensure the host is domain-joined.

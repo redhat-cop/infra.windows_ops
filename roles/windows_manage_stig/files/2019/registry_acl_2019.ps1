@@ -49,7 +49,7 @@ function Get-StigRegistryLimit($Target, [string]$Sid, [int]$Scope) {
             $applies = if ($Scope -eq 0) { -not ($baseline.PropagationFlags -band [Security.AccessControl.PropagationFlags]::InheritOnly) }
             else {
                 ($baseline.InheritanceFlags -band [Security.AccessControl.InheritanceFlags]::ContainerInherit) -and
-                    ($Scope -ne 2 -or -not ($baseline.PropagationFlags -band [Security.AccessControl.PropagationFlags]::NoPropagateInherit))
+                ($Scope -ne 2 -or -not ($baseline.PropagationFlags -band [Security.AccessControl.PropagationFlags]::NoPropagateInherit))
             }
             if ($applies) { $allowed = $allowed -bor (Expand-StigRegistryRight ([int]$baseline.RegistryRights)) }
         }
