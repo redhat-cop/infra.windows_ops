@@ -1,0 +1,69 @@
+---
+- name: STIG 2022 | PRINTERS | Load source-bound options
+  ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+- name: STIG 2022 | PRINTERS | Require explicit maintenance approval before activating printing
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig__2022_options.get('start_spooler', false) is boolean
+      - not windows_manage_stig__2022_options.get('start_spooler', false) or windows_manage_stig__2022_options.get('maintenance_reference', '') | trim | length > 0
+
+- name: STIG 2022 | PRINTERS | Inventory actual shared-printer security descriptors
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/printers_2022.ps1"
+    parameters:
+      OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+    depth: 7
+  register: windows_manage_stig__2022_printers_before
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2022 | PRINTERS | Activate the existing print service for expressly approved maintenance
+  ansible.windows.win_service:
+    name: Spooler
+    start_mode: "{{ 'manual' if windows_manage_stig__2022_printers_before.result.observed.spooler_start_type == 'Disabled' else omit }}"
+    state: started
+  register: windows_manage_stig__2022_printer_service_apply
+  when:
+    - not (windows_manage_stig_2022_audit_only | bool)
+    - windows_manage_stig__2022_options.get('start_spooler', false)
+    - not windows_manage_stig__2022_printers_before.result.assessment_complete
+
+- name: STIG 2022 | PRINTERS | Reconcile only prohibited standard-user printer permissions
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/printers_2022.ps1"
+    parameters:
+      OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+      Apply: true
+    depth: 7
+  register: windows_manage_stig__2022_printers_apply
+  when:
+    - not (windows_manage_stig_2022_audit_only | bool)
+    - not windows_manage_stig__2022_printers_before.result.compliant
+
+- name: STIG 2022 | PRINTERS | Independently reread shared-printer DACLs
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/printers_2022.ps1"
+    parameters:
+      OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+    depth: 7
+  register: windows_manage_stig__2022_printers_after
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2022 | PRINTERS | Record actual printer applicability and permission state
+  ansible.builtin.set_fact:
+    windows_manage_stig_2022_result:
+      status: "{{ 'MANUAL' if not windows_manage_stig__2022_printers_after.result.assessment_complete else 'NOT_APPLICABLE' if not windows_manage_stig__2022_printers_after.result.applicable else 'PASS' if windows_manage_stig__2022_printers_after.result.compliant else 'FAIL' }}"
+      scored: "{{ windows_manage_stig__2022_printers_after.result.assessment_complete and windows_manage_stig__2022_printers_after.result.applicable }}"
+      current_value: "{{ windows_manage_stig__2022_printers_after.result.observed | to_json }}"
+      expected_value: Standard users have at most Print rights on shared printers
+      changed: >-
+        {{ not ansible_check_mode and (windows_manage_stig__2022_printers_apply.changed | default(false) or windows_manage_stig__2022_printer_service_apply.changed | default(false)) and
+           windows_manage_stig__2022_printers_before.result.observed != windows_manage_stig__2022_printers_after.result.observed }}
+      manual_remediation: "{{ not windows_manage_stig__2022_printers_after.result.assessment_complete }}"
+      remediation_notes: >-
+        Shared printers are enumerated natively. SYSTEM and Administrators are privileged;
+        Creator Owner and ALL APPLICATION PACKAGES retain the source exceptions.
+        Additional responsible printer administrators need exact privileged_sids and approval_reference.
+        No configured shared printers with stopped/absent Spooler, or an empty actual running-service query, is N/A. Offline configured queues remain MANUAL unless service activation is explicitly approved for maintenance. A missing, null or unreadable DACL is an error, never a pass.

@@ -30,11 +30,14 @@
   ansible.builtin.set_fact:
     windows_manage_stig_results: []
 
-- name: Execute the actual transcription rule without a registry-only assessment
+- name: Exercise explicit transcription manual-review override without native calls
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_stig
     tasks_from: 2022/rule.yml
   vars:
+    windows_manage_stig_2022_manual_review_rules: [V-254384]
+    windows_manage_stig_2022_manual_evidence:
+      V-254384: Controller fixture requires explicit operator ACL review
     windows_manage_stig_2022_control: "{{ windows_manage_stig_2022_catalog | selectattr('stig_id', 'equalto', 'V-254384') | first }}"
 
 - name: Require unresolved ACL review and retain every source instruction

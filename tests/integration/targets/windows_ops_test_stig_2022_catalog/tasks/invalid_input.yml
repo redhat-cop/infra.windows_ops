@@ -7,6 +7,7 @@
         tasks_from: 2022/prepare.yml
         vars_from: stig_2022_v2r11.yml
       vars:
+        windows_manage_stig__2022_junit_suffix: ' EXPECTED FAILURE'
         windows_manage_stig_system_info: {DomainRole: 0, InstallationType: Server}
         windows_manage_stig_only_rules: [V-254333]
         windows_manage_stig_skip_rules: []
@@ -21,4 +22,4 @@
     - name: Verify invalid input was rejected by the type guard
       ansible.builtin.assert:
         that:
-          - ansible_failed_task.name == 'STIG | CATALOG | Validate parameter types before interpreting execution or policy settings'
+          - ansible_failed_task.name == 'STIG | CATALOG | Validate parameter types before interpreting execution or policy settings EXPECTED FAILURE'

@@ -1,0 +1,120 @@
+---
+- name: Snapshot the exact original transcription policy key and values
+  ansible.windows.win_reg_stat:
+    path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\Transcription
+  register: _stig_2022_transcription_original
+
+- name: Exercise compound transcription policy and existing-file ACLs with exact restoration
+  block:
+    - name: Create only the owned transcript directory
+      ansible.windows.win_file:
+        path: "{{ _stig_2022_temp.path }}\\transcripts"
+        state: directory
+
+    - name: Seed an existing transcript file with a harmless fixture string
+      ansible.windows.win_copy:
+        content: Owned STIG 2022 transcript ACL fixture
+        dest: "{{ _stig_2022_temp.path }}\\transcripts\\fixture.txt"
+
+    - name: Seed a forbidden standard-user read ACE on the existing transcript
+      ansible.windows.win_acl:
+        path: "{{ _stig_2022_temp.path }}\\transcripts\\fixture.txt"
+        user: S-1-5-32-545
+        rights: Read
+        type: allow
+        state: present
+
+    - name: Apply the 2022 compound rule and require idempotence
+      ansible.builtin.include_tasks: 2022/transcription_apply.yml
+      loop: [true, false]
+      loop_control:
+        loop_var: _stig_2022_transcription_expect_change
+
+    - name: Independently inspect exact policy and actual existing-file access masks
+      ansible.windows.win_powershell:
+        script: |
+          param([string]$Directory)
+          $Ansible.Changed = $false
+          $policy = Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\Transcription'
+          $file = Join-Path -Path $Directory -ChildPath 'fixture.txt'
+          $acl = Get-Acl -LiteralPath $file
+          $entries = @($acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier]) | ForEach-Object { @{ sid=$_.IdentityReference.Value; rights=[int]$_.FileSystemRights; type=[string]$_.AccessControlType } })
+          $Ansible.Result = @{ enabled=$policy.EnableTranscripting; directory=$policy.OutputDirectory; entries=$entries }
+        parameters:
+          Directory: "{{ _stig_2022_temp.path }}\\transcripts"
+        depth: 5
+      register: _stig_2022_transcription_actual
+      changed_when: false
+
+    - name: Require the actual compound policy and source-permitted standard-writer rights
+      ansible.builtin.assert:
+        that:
+          - _stig_2022_transcription_actual.result.enabled == 1
+          - _stig_2022_transcription_actual.result.directory == _stig_2022_temp.path ~ '\\transcripts'
+          - _stig_2022_transcription_actual.result.entries | map(attribute='sid') | unique | sort == (['S-1-5-18', 'S-1-5-32-544', 'S-1-5-11', 'S-1-5-32-545'] | sort)
+          - _stig_2022_transcription_actual.result.entries | selectattr('sid', 'in', ['S-1-5-11', 'S-1-5-32-545']) | map(attribute='rights') | unique | list == [1048582]
+
+    - name: Tamper only the owned transcript ACL while keeping the enabled registry policy
+      ansible.windows.win_acl:
+        path: "{{ _stig_2022_temp.path }}\\transcripts\\fixture.txt"
+        user: S-1-5-32-545
+        rights: Read
+        type: allow
+        state: present
+
+    - name: Audit only the actual transcription rule after ACL tampering
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+      vars:
+        windows_manage_stig_only_rules: [V-254384]
+        windows_manage_stig_skip_rules: []
+        windows_manage_stig_categories: [security_options]
+        windows_manage_stig_2022_audit_only: true
+        windows_manage_stig_generate_report: false
+        windows_manage_stig_2022_rule_options:
+          V-254384:
+            directory: "{{ _stig_2022_temp.path }}\\transcripts"
+            approval_reference: Owned integration fixture
+
+    - name: Reject a registry-only PASS when an existing transcript allows reads
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig_results | map(attribute='stig_id') | list == ['V-254384']
+          - windows_manage_stig_results[0].status == 'FAIL'
+          - not windows_manage_stig_results[0].changed
+
+  always:
+    - name: Restore each exact original transcription policy value and type
+      ansible.windows.win_regedit:
+        path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\Transcription
+        name: "{{ _stig_2022_transcription_property }}"
+        state: "{{ 'present' if _stig_2022_transcription_property in _stig_2022_transcription_original.properties | default({}) else 'absent' }}"
+        type: "{{ {'REG_DWORD': 'dword', 'REG_SZ': 'string', 'REG_EXPAND_SZ': 'expandstring', 'REG_QWORD': 'qword', 'REG_MULTI_SZ': 'multistring', 'REG_BINARY': 'binary', 'REG_NONE': 'none'}[_stig_2022_transcription_original.properties[_stig_2022_transcription_property].type] if _stig_2022_transcription_property in _stig_2022_transcription_original.properties | default({}) else omit }}"
+        data: "{{ _stig_2022_transcription_original.properties[_stig_2022_transcription_property].raw_value if _stig_2022_transcription_property in _stig_2022_transcription_original.properties | default({}) else omit }}"
+      loop: [EnableTranscripting, OutputDirectory]
+      loop_control:
+        loop_var: _stig_2022_transcription_property
+
+    - name: Remove an empty transcription key only if created by this fixture
+      ansible.windows.win_powershell:
+        script: |
+          param([bool]$OriginallyPresent)
+          $Ansible.Changed = $false
+          $path='HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\Transcription'
+          if (-not $OriginallyPresent -and (Test-Path -LiteralPath $path)) {
+              $key=Get-Item -LiteralPath $path
+              if ($key.ValueCount -eq 0 -and $key.SubKeyCount -eq 0) { Remove-Item -LiteralPath $path; $Ansible.Changed=$true }
+          }
+        parameters:
+          OriginallyPresent: "{{ _stig_2022_transcription_original.exists }}"
+
+    - name: Independently read the restored transcription key
+      ansible.windows.win_reg_stat:
+        path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\Transcription
+      register: _stig_2022_transcription_restored
+
+    - name: Require exact original transcription policy restoration
+      ansible.builtin.assert:
+        that:
+          - _stig_2022_transcription_restored.exists == _stig_2022_transcription_original.exists
+          - _stig_2022_transcription_restored.properties | default({}) == _stig_2022_transcription_original.properties | default({})

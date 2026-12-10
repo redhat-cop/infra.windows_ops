@@ -1,0 +1,11 @@
+{
+  "os_version": "2022",
+  "benchmark_version": "V2R11",
+  "benchmark_date": "2026-09-30",
+  "official_rules": 277,
+  "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_MS_Windows_Server_2022_V2R11_STIG.zip",
+  "archive_sha256": "808e83970c4f27590f31435856be9810e02d8f72d3c0a67c0a195cae46dbf48e",
+  "xml_sha256": "326d8ab95c4213e5cc308c0401a5f429b93a576bc9e76653d4e926f7fe077eda",
+  "fixture": "tests/integration/targets/windows_ops_test_windows_manage_stig/files/2022/U_MS_Windows_Server_2022_STIG_V2R11_Manual-xccdf.xml.gz",
+  "source_parity": "277 exact IDs, revisions, titles, severities, CCI references and full check/fix instructions; independent registry/ADMX semantic checks"
+}

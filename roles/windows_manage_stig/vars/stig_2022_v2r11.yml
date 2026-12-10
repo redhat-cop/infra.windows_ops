@@ -38,14 +38,14 @@ windows_manage_stig_2022_catalog:
     \ functions and standard user functions, this is a finding."
   fix: Ensure each user with administrative privileges has a separate account for user duties and one for privileged duties.
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: account_policies
+  kind: identity_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57723r848528_chk
@@ -106,14 +106,14 @@ windows_manage_stig_2022_catalog:
 
     https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-overview#windows-laps-supported-platforms-and-azure-ad-laps-preview-status'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: account_policies
+  kind: passwords_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57724r1260012_chk
@@ -147,14 +147,14 @@ windows_manage_stig_2022_catalog:
     Ensure the policy is enforced by technical means, such as allow listing via AppLocker or SRPs.\n\nDocument any exceptions\
     \ to technical enforcement with the ISSO."
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: applocker_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57725r1210251_chk
@@ -182,14 +182,14 @@ windows_manage_stig_2022_catalog:
     functions, this is a finding.'
   fix: Ensure each member of the Backup Operators group has separate accounts for backup functions and standard user functions.
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: account_policies
+  kind: identity_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57726r848537_chk
@@ -217,14 +217,14 @@ windows_manage_stig_2022_catalog:
   fix: Establish a policy that requires application/service account passwords that are manually managed to be at least 14
     characters in length. Ensure the policy is enforced.
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: account_policies
+  kind: passwords_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57727r951096_chk
@@ -284,14 +284,14 @@ windows_manage_stig_2022_catalog:
 
     It is recommended that system-managed service accounts be used whenever possible.'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: account_policies
+  kind: passwords_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57728r848543_chk
@@ -322,14 +322,14 @@ windows_manage_stig_2022_catalog:
     Document required shared accounts with the ISSO. Documentation must include the reason for the account, who has access
     to the account, and how the risk of using the shared account is mitigated to include monitoring account activity.'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: account_policies
+  kind: identity_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57729r848546_chk
@@ -403,14 +403,14 @@ windows_manage_stig_2022_catalog:
 
     https://docs.microsoft.com/en-us/windows/security/threat-protection/windows-defender-application-control/applocker/applocker-policies-deployment-guide'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: applocker_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57730r890534_chk
@@ -451,14 +451,14 @@ windows_manage_stig_2022_catalog:
 
     Run "tpm.msc" for configuration options in Windows.'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: system_services
+  kind: tpm
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57731r1210254_chk
@@ -491,14 +491,14 @@ windows_manage_stig_2022_catalog:
     \ system\u2019s OS build is a past date. \nIf the end-of-support date for the system\u2019s OS build is in the past, perform\
     \ an update to an OS build whose end-of-support date is a future date."
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: system_services
+  kind: support_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57732r1260015_chk
@@ -507,8 +507,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57683r1260016_fix
-  manual_reason: Confirm vendor-supported servicing status and patch evidence. A minimum build alone cannot prove current
-    servicing support.
 - stig_id: V-254248
   rule_version: WN22-00-000110
   rule_id: SV-254248r991589_rule
@@ -559,14 +557,14 @@ windows_manage_stig_2022_catalog:
 
     Enter "Uninstall-WindowsFeature -Name Windows-Defender".'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: system_services
+  kind: antivirus
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57733r848558_chk
@@ -587,14 +585,14 @@ windows_manage_stig_2022_catalog:
     \ security officer (ISSO).\n\nIf a HIDS and HIPS are not installed on the system, this is a finding."
   fix: Install a HIDS and HIPS on each server.
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: system_services
+  kind: endpoint_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57734r1186385_chk
@@ -603,8 +601,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57685r1186386_fix
-  manual_reason: Verify both host-based intrusion detection AND prevention capabilities, including the documented network-intrusion-detection
-    exception.
 - stig_id: V-254250
   rule_version: WN22-00-000130
   rule_id: SV-254250r1137691_rule
@@ -630,13 +626,13 @@ windows_manage_stig_2022_catalog:
   fix: Format volumes to use NTFS, ReFS, or CSVFS.
   benchmark_version: V2R11
   category: system_services
-  kind: probe
+  kind: volumes_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57735r1081068_chk
@@ -767,14 +763,14 @@ windows_manage_stig_2022_catalog:
 
     CREATOR OWNER - Full Control - Subfolders and files only'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: filesystem_acl_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57736r1260018_chk
@@ -922,14 +918,14 @@ windows_manage_stig_2022_catalog:
 
     ALL RESTRICTED APPLICATION PACKAGES - Read & execute - This folder, subfolders, and files'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: filesystem_acl_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57737r848570_chk
@@ -1073,14 +1069,14 @@ windows_manage_stig_2022_catalog:
 
     ALL RESTRICTED APPLICATION PACKAGES - Read & execute - This folder, subfolders, and files'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: filesystem_acl_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57738r848573_chk
@@ -1128,14 +1124,14 @@ windows_manage_stig_2022_catalog:
     \ subkeys\nServer Operators - Read - This Key and subkeys (Domain controllers only)\n\nMicrosoft has also given Read permission\
     \ to the SOFTWARE and SYSTEM registry keys in Windows Server 2022 to the following SID:\nS-1-15-3-1024-1065365936-1281604716-3511738428-1654721687-432734479-3232135806-4053264122-3456934681"
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: registry_acl_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57739r1210473_chk
@@ -1159,14 +1155,14 @@ windows_manage_stig_2022_catalog:
     \ PACKAGES\" and \"CREATOR OWNER\" are not standard user accounts."
   fix: Configure the permissions on shared printers to restrict standard users to only have Print permissions.
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: printers_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57740r848579_chk
@@ -1199,14 +1195,14 @@ windows_manage_stig_2022_catalog:
   fix: Regularly review accounts to determine if they are still active. Remove or disable accounts that have not been used
     in the last 35 days.
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: account_policies
+  kind: lifecycle_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57741r1260021_chk
@@ -1257,14 +1253,14 @@ windows_manage_stig_2022_catalog:
     The password required flag can be set by entering the following on a command line: "Net user [username] /passwordreq:yes",
     substituting [username] with the name of the user account.'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: account_policies
+  kind: account_flags
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57742r848585_chk
@@ -1273,6 +1269,7 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57693r848586_fix
+  account_flag: password_required
 - stig_id: V-254258
   rule_version: WN22-00-000210
   rule_id: SV-254258r1051089_rule
@@ -1317,14 +1314,14 @@ windows_manage_stig_2022_catalog:
     and Users in Computer Management for member servers and standalone or nondomain-joined systems. Document any exceptions
     with the  information system security officer (ISSO).'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: account_policies
+  kind: account_flags
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57743r848588_chk
@@ -1333,6 +1330,7 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57694r997807_fix
+  account_flag: password_expires
 - stig_id: V-254259
   rule_version: WN22-00-000220
   rule_id: SV-254259r958794_rule
@@ -1352,14 +1350,14 @@ windows_manage_stig_2022_catalog:
   fix: Monitor the system for unauthorized changes to system files (e.g., *.exe, *.bat, *.com, *.cmd, and *.dll) against a
     baseline on a weekly basis. This can be done with the use of various monitoring tools.
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: system_services
+  kind: fim_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57744r890537_chk
@@ -1409,14 +1407,14 @@ windows_manage_stig_2022_catalog:
 
     Remove any unnecessary nonsystem-created shares.'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: shares_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57745r848594_chk
@@ -1446,14 +1444,14 @@ windows_manage_stig_2022_catalog:
 
     Note: This does not apply to server-based applications that have a requirement for .p12 or .pfx certificate files.'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: certificate_files_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57746r1210260_chk
@@ -1488,14 +1486,14 @@ windows_manage_stig_2022_catalog:
 
     The encryption method implemented must use FIPS-compliant algorithms.'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: bitlocker_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57747r1210263_chk
@@ -1523,14 +1521,14 @@ windows_manage_stig_2022_catalog:
   fix: Configure protection methods such as TLS, encrypted VPNs, or IPsec when the data owner has a strict requirement for
     ensuring data integrity and confidentiality is maintained at every step of the data transfer and handling process.
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: transport_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57748r848603_chk
@@ -1559,14 +1557,14 @@ windows_manage_stig_2022_catalog:
     Name, Featuretype" will list all roles and features with an "Installed" state.'
   fix: Document the roles and features required for the system to operate. Uninstall any that are not required.
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: system_services
+  kind: features_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57749r1186388_chk
@@ -1592,14 +1590,14 @@ windows_manage_stig_2022_catalog:
     The configuration requirements will be determined by the applicable firewall STIG.'
   fix: Install and enable a host-based firewall on the system.
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: system_services
+  kind: firewall
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57750r848609_chk
@@ -1655,14 +1653,14 @@ windows_manage_stig_2022_catalog:
 
     Delete any temporary user accounts that are no longer necessary.'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: account_policies
+  kind: lifecycle_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57752r848615_chk
@@ -1723,14 +1721,14 @@ windows_manage_stig_2022_catalog:
     Local accounts can be configured to expire with the command "Net user [username] /expires:[mm/dd/yyyy]", where [username]
     is the name of the temporary user account.'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: account_policies
+  kind: lifecycle_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57753r848618_chk
@@ -2371,14 +2369,14 @@ windows_manage_stig_2022_catalog:
 
     Select "Disabled" under "Actions".'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: system_services
+  kind: ftp_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57764r848651_chk
@@ -2413,14 +2411,14 @@ windows_manage_stig_2022_catalog:
   fix: Configure the FTP sites to allow access only to specific FTP shared resources. Do not allow access to other areas of
     the system.
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: system_services
+  kind: ftp_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57765r848654_chk
@@ -2482,14 +2480,14 @@ windows_manage_stig_2022_catalog:
     Time synchronization will occur through a hierarchy of time servers down to the local level. Clients and lower-level servers
     will synchronize with an authorized time server in the hierarchy.'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: system_services
+  kind: time_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57766r1256687_chk
@@ -2521,14 +2519,14 @@ windows_manage_stig_2022_catalog:
   fix: Remove any unresolved SIDs found in User Rights assignments and determined to not be for currently valid accounts or
     groups by removing the accounts or groups from the appropriate group policy.
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: user_rights
+  kind: orphan_rights_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57767r848660_chk
@@ -2558,13 +2556,13 @@ windows_manage_stig_2022_catalog:
   fix: Configure UEFI firmware to run in "UEFI" mode, not "Legacy BIOS" mode.
   benchmark_version: V2R11
   category: system_services
-  kind: probe
+  kind: firmware_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57768r848663_chk
@@ -2600,13 +2598,13 @@ windows_manage_stig_2022_catalog:
   fix: Enable Secure Boot in the system firmware.
   benchmark_version: V2R11
   category: system_services
-  kind: probe
+  kind: firmware_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57769r848666_chk
@@ -3106,14 +3104,14 @@ windows_manage_stig_2022_catalog:
     If it has not, this is a finding.'
   fix: Establish and implement a process for backing up log data to another system or media other than the system being audited.
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: audit_policies
+  kind: audit_archive_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57779r848696_chk
@@ -3135,14 +3133,14 @@ windows_manage_stig_2022_catalog:
   fix: Configure the system to, at a minimum, offload audit records of interconnected systems in real time and offload standalone
     or nondomain-joined systems weekly.
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: audit_policies
+  kind: audit_archive_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57780r848699_chk
@@ -3192,14 +3190,14 @@ windows_manage_stig_2022_catalog:
 
     If the location of the logs has been changed, when adding Eventlog to the permissions, it must be entered as "NT Service\Eventlog".'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: event_file_acl_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57781r848702_chk
@@ -3249,14 +3247,14 @@ windows_manage_stig_2022_catalog:
 
     If the location of the logs has been changed, when adding Eventlog to the permissions, it must be entered as "NT Service\Eventlog".'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: event_file_acl_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57782r848705_chk
@@ -3306,14 +3304,14 @@ windows_manage_stig_2022_catalog:
 
     If the location of the logs has been changed, when adding Eventlog to the permissions, it must be entered as "NT Service\Eventlog".'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: event_file_acl_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57783r848708_chk
@@ -3359,14 +3357,14 @@ windows_manage_stig_2022_catalog:
 
     The default location is the "%SystemRoot%\System32" folder.'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: event_file_acl_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57784r951103_chk
@@ -7189,14 +7187,14 @@ windows_manage_stig_2022_catalog:
     \ to user groups:\nicacls \"C:\\ProgramData\\PS_Transcript\" /grant:r \"Users\":(OI)(CI)(WD,AD) /t /c\nicacls \"C:\\ProgramData\\\
     PS_Transcript\" /grant:r \"Authenticated Users\":(OI)(CI)(WD,AD) /t /c"
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: transcription_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57869r1260026_chk
@@ -7205,9 +7203,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57820r1260027_fix
-  manual_reason: Review transcription enablement, the configured OutputDirectory, and directory plus existing-log ACLs together.
-    The enable bit alone cannot establish compliance; administrator/SYSTEM full control and standard-user write-only access
-    require complete source-prescribed review.
 - stig_id: V-254385
   rule_version: WN22-DC-000010
   rule_id: SV-254385r958726_rule
@@ -7236,14 +7231,14 @@ windows_manage_stig_2022_catalog:
 
     Remove any standard user accounts.'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: administrators_2022
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57870r848969_chk
@@ -7252,8 +7247,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57821r848970_fix
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
 - stig_id: V-254386
   rule_version: WN22-DC-000020
   rule_id: SV-254386r1051101_rule
@@ -7270,14 +7263,14 @@ windows_manage_stig_2022_catalog:
   fix: Configure the policy value in the Default Domain Policy for Computer Configuration >> Policies >> Windows Settings
     >> Security Settings >> Account Policies >> Kerberos Policy >> Enforce user logon restrictions to "Enabled".
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: account_policies
+  kind: kerberos_gpo_2022
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57871r848972_chk
@@ -7286,8 +7279,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57822r848973_fix
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
 - stig_id: V-254387
   rule_version: WN22-DC-000030
   rule_id: SV-254387r1051102_rule
@@ -7305,14 +7296,14 @@ windows_manage_stig_2022_catalog:
     >> Security Settings >> Account Policies >> Kerberos Policy >> Maximum lifetime for service ticket to a maximum of "600"
     minutes, but not "0", which equates to "Ticket doesn't expire".
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: account_policies
+  kind: kerberos_gpo_2022
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57872r848975_chk
@@ -7321,8 +7312,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57823r848976_fix
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
 - stig_id: V-254388
   rule_version: WN22-DC-000040
   rule_id: SV-254388r1051103_rule
@@ -7358,14 +7347,14 @@ windows_manage_stig_2022_catalog:
     >> Security Settings >> Account Policies >> Kerberos Policy >> Maximum lifetime for user ticket to a maximum of "10" hours
     but not "0", which equates to "Ticket doesn't expire".
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: account_policies
+  kind: kerberos_gpo_2022
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57873r848978_chk
@@ -7374,8 +7363,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57824r848979_fix
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
 - stig_id: V-254389
   rule_version: WN22-DC-000050
   rule_id: SV-254389r1051104_rule
@@ -7393,14 +7380,14 @@ windows_manage_stig_2022_catalog:
     >> Security Settings >> Account Policies >> Kerberos Policy >> Maximum lifetime for user ticket renewal to a maximum of
     "7" days or less.
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: account_policies
+  kind: kerberos_gpo_2022
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57874r848981_chk
@@ -7409,8 +7396,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57825r848982_fix
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
 - stig_id: V-254390
   rule_version: WN22-DC-000060
   rule_id: SV-254390r1051105_rule
@@ -7428,14 +7413,14 @@ windows_manage_stig_2022_catalog:
     Settings >> Account Policies >> Kerberos Policy >> Maximum tolerance for computer clock synchronization to a maximum of
     "5" minutes or less.
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: account_policies
+  kind: kerberos_gpo_2022
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57875r848984_chk
@@ -7444,8 +7429,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57826r848985_fix
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
 - stig_id: V-254391
   rule_version: WN22-DC-000070
   rule_id: SV-254391r958726_rule
@@ -7509,14 +7492,14 @@ windows_manage_stig_2022_catalog:
 
     (F) - full access'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: filesystem_acl_2022
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57876r848987_chk
@@ -7525,8 +7508,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57827r848988_fix
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
 - stig_id: V-254392
   rule_version: WN22-DC-000080
   rule_id: SV-254392r958726_rule
@@ -7569,14 +7550,14 @@ windows_manage_stig_2022_catalog:
 
     SYSTEM - Full control - This folder, subfolders, and files'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: filesystem_acl_2022
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57877r848990_chk
@@ -7585,8 +7566,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57828r848991_fix
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
 - stig_id: V-254393
   rule_version: WN22-DC-000090
   rule_id: SV-254393r1081073_rule
@@ -7633,14 +7612,14 @@ windows_manage_stig_2022_catalog:
 
     Document any other access permissions that allow the objects to be updated with the ISSO.'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: directory_acl_2022
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57878r1081071_chk
@@ -7649,8 +7628,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57829r1081072_fix
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
 - stig_id: V-254394
   rule_version: WN22-DC-000100
   rule_id: SV-254394r958726_rule
@@ -7795,14 +7772,14 @@ windows_manage_stig_2022_catalog:
 
     ENTERPRISE DOMAIN CONTROLLERS - Read, Special permissions'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: directory_acl_2022
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57879r848996_chk
@@ -7811,8 +7788,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57830r848997_fix
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
 - stig_id: V-254395
   rule_version: WN22-DC-000110
   rule_id: SV-254395r958726_rule
@@ -7952,14 +7927,14 @@ windows_manage_stig_2022_catalog:
 
     ENTERPRISE DOMAIN CONTROLLERS - Read, Special permissions'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: directory_acl_2022
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57880r848999_chk
@@ -7968,8 +7943,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57831r849000_fix
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
 - stig_id: V-254396
   rule_version: WN22-DC-000120
   rule_id: SV-254396r1137695_rule
@@ -8006,14 +7979,14 @@ windows_manage_stig_2022_catalog:
     If user shares are located on the same logical partition as the directory server data files, this is a finding.'
   fix: Move shares used to store files owned by users to a different logical partition than the directory server data files.
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: dc_storage_2022
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57881r849002_chk
@@ -8022,8 +7995,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57832r849003_fix
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
 - stig_id: V-254397
   rule_version: WN22-DC-000130
   rule_id: SV-254397r958478_rule
@@ -8042,14 +8013,14 @@ windows_manage_stig_2022_catalog:
     \ applications.\n\nIf any applications are installed that are not required for the domain controller, this is a finding."
   fix: Remove additional roles or applications such as web, database, and email from the domain controller.
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: dc_dedicated_2022
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57882r849005_chk
@@ -8058,8 +8029,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57833r849006_fix
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
 - stig_id: V-254398
   rule_version: WN22-DC-000140
   rule_id: SV-254398r987791_rule
@@ -8090,14 +8059,14 @@ windows_manage_stig_2022_catalog:
     at a classified confidentiality level that transfer replication data through a network cleared to a lower level than the
     data.
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: type1_2022
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57883r849008_chk
@@ -8106,8 +8075,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57834r849009_fix
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
 - stig_id: V-254399
   rule_version: WN22-DC-000150
   rule_id: SV-254399r991589_rule
@@ -8140,14 +8107,14 @@ windows_manage_stig_2022_catalog:
 
     The dsHeuristics option is used. This is addressed in check V-8555 in the AD Forest STIG.'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: ldap_2022
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57884r849011_chk
@@ -8156,8 +8123,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57835r849012_fix
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
 - stig_id: V-254400
   rule_version: WN22-DC-000160
   rule_id: SV-254400r970703_rule
@@ -8212,14 +8177,14 @@ windows_manage_stig_2022_catalog:
 
     Enter "q" at the "ldap policy:" and "ntdsutil:" prompts to exit.'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: ldap_2022
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57885r849014_chk
@@ -8228,8 +8193,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57836r849015_fix
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
 - stig_id: V-254401
   rule_version: WN22-DC-000170
   rule_id: SV-254401r958732_rule
@@ -8368,14 +8331,14 @@ windows_manage_stig_2022_catalog:
 
     Applies to - Descendant Organization Unit Objects'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: audit_policies
+  kind: directory_audit_2022
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57886r849017_chk
@@ -8384,8 +8347,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57837r849018_fix
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
 - stig_id: V-254402
   rule_version: WN22-DC-000180
   rule_id: SV-254402r958732_rule
@@ -8567,14 +8528,14 @@ windows_manage_stig_2022_catalog:
 
     (Access - Special = Permissions: Write all properties, Modify permissions, Modify owner.)'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: audit_policies
+  kind: directory_audit_2022
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57887r849020_chk
@@ -8583,8 +8544,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57838r849021_fix
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
 - stig_id: V-254403
   rule_version: WN22-DC-000190
   rule_id: SV-254403r1210271_rule
@@ -8718,14 +8677,14 @@ windows_manage_stig_2022_catalog:
     Note: If only one success instance is listed (matching the values above), enter a second (identical) audit entry for the
     Infrastructure object.'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: audit_policies
+  kind: directory_audit_2022
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57888r1210269_chk
@@ -8734,8 +8693,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57839r1210270_fix
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
 - stig_id: V-254404
   rule_version: WN22-DC-000200
   rule_id: SV-254404r958732_rule
@@ -8894,14 +8851,14 @@ windows_manage_stig_2022_catalog:
 
     Applies to - Descendant Organizational Unit objects'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: audit_policies
+  kind: directory_audit_2022
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57889r849026_chk
@@ -8910,8 +8867,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57840r849027_fix
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
 - stig_id: V-254405
   rule_version: WN22-DC-000210
   rule_id: SV-254405r1210274_rule
@@ -9057,14 +9012,14 @@ windows_manage_stig_2022_catalog:
     Note: If only one success instance is listed (matching the values above), enter a second (identical) audit entry for the
     object.'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: audit_policies
+  kind: directory_audit_2022
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57890r1210272_chk
@@ -9073,8 +9028,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57841r1210273_fix
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
 - stig_id: V-254406
   rule_version: WN22-DC-000220
   rule_id: SV-254406r958732_rule
@@ -9105,14 +9058,14 @@ windows_manage_stig_2022_catalog:
     \nTwo instances with the following summary information will be listed:\n\nType - Success\nPrincipal - Everyone\nAccess\
     \ - (blank)\nInherited from - (CN of domain)"
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: audit_policies
+  kind: directory_audit_2022
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57891r849032_chk
@@ -9121,8 +9074,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57842r849033_fix
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
 - stig_id: V-254407
   rule_version: WN22-DC-000230
   rule_id: SV-254407r958368_rule
@@ -9315,14 +9266,14 @@ windows_manage_stig_2022_catalog:
     If no certificate for the domain controller exists in the right pane, this is a finding.'
   fix: Obtain a server certificate for the domain controller.
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: dc_certificate_2022
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57897r849050_chk
@@ -9331,8 +9282,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57848r849051_fix
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
 - stig_id: V-254413
   rule_version: WN22-DC-000290
   rule_id: SV-254413r1256693_rule
@@ -9356,14 +9305,14 @@ windows_manage_stig_2022_catalog:
     \ utility package can be downloaded from the PKI and PKE Tools page on Cyber Exchange: https://www.cyber.mil/pki-pke/tools-configuration-files."
   fix: Obtain a server certificate for the domain controller issued by the DoW PKI or an approved ECA.
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: dc_certificate_2022
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57898r1256691_chk
@@ -9372,8 +9321,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57849r1256692_fix
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
 - stig_id: V-254414
   rule_version: WN22-DC-000300
   rule_id: SV-254414r1256694_rule
@@ -9424,14 +9371,14 @@ windows_manage_stig_2022_catalog:
   fix: Map user accounts to PKI certificates using the appropriate User Principal Name (UPN) for the network. See PKE documentation
     for details.
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: user_pki_2022
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57899r849056_chk
@@ -9440,8 +9387,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57850r849057_fix
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
 - stig_id: V-254415
   rule_version: WN22-DC-000310
   rule_id: SV-254415r1210275_rule
@@ -9509,14 +9454,14 @@ windows_manage_stig_2022_catalog:
 
     Check "Smart card is required for interactive logon" in the "Account Options" area.'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: user_pki_2022
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57900r849059_chk
@@ -9525,8 +9470,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57851r849060_fix
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
 - stig_id: V-254416
   rule_version: WN22-DC-000320
   rule_id: SV-254416r958908_rule
@@ -10283,14 +10226,14 @@ windows_manage_stig_2022_catalog:
 
     The system will automatically change this to a system-generated complex password.'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: krbtgt_2022
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57912r849095_chk
@@ -10299,8 +10242,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57863r849096_fix
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
 - stig_id: V-254428
   rule_version: WN22-MS-000010
   rule_id: SV-254428r958726_rule
@@ -10341,14 +10282,14 @@ windows_manage_stig_2022_catalog:
     \ of the system.\n\nFor domain-joined member servers, replace the Domain Admins group with a domain member server administrator\
     \ group. \n\nRemove any standard user accounts."
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: administrators_2022
   applies_to: member
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57913r849098_chk
@@ -11429,14 +11370,14 @@ windows_manage_stig_2022_catalog:
     \ on Cyber Exchange at https://cyber.mil/pki-pke/tools-configuration-files. Certificate bundles published by the PKI can\
     \ be found at https://crl.gds.disa.mil/."
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: certificates_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57927r1256696_chk
@@ -11476,14 +11417,14 @@ windows_manage_stig_2022_catalog:
     \nThe FBCA Cross-Certificate Remover Tool and User Guide are available on Cyber Exchange at https://cyber.mil/pki-pke/tools-configuration-files.\
     \ Certificate bundles published by the PKI can be found at https://crl.gds.disa.mil/."
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: certificates_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57928r1256699_chk
@@ -11533,14 +11474,14 @@ windows_manage_stig_2022_catalog:
     The FBCA Cross-Certificate Remover Tool and User Guide are available on Cyber Exchange at https://cyber.mil/pki-pke/tools-configuration-files.
     Certificate bundles published by the PKI can be found at https://crl.gds.disa.mil/.'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: certificates_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57929r1256702_chk
@@ -11663,14 +11604,14 @@ windows_manage_stig_2022_catalog:
   fix: 'Configure the policy value for Computer Configuration >> Windows Settings >> Security Settings >> Local Policies >>
     Security Options >> Accounts: Rename administrator account to a name other than "Administrator".'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: rename_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57932r849155_chk
@@ -11709,14 +11650,14 @@ windows_manage_stig_2022_catalog:
   fix: 'Configure the policy value for Computer Configuration >> Windows Settings >> Security Settings >> Local Policies >>
     Security Options >> Accounts: Rename guest account to a name other than "Guest".'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: security_options
+  kind: rename_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57933r849158_chk
@@ -13474,14 +13415,14 @@ windows_manage_stig_2022_catalog:
     Administrative Templates >> Windows Components >> Attachment Manager >> Do not preserve zone information in file attachments
     to "Not Configured" or "Disabled".'
   benchmark_version: V2R11
-  category: manual_controls
-  kind: manual
+  category: registry_settings
+  kind: zone_2022
   applies_to: all
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-57975r1260033_chk
@@ -13490,8 +13431,6 @@ windows_manage_stig_2022_catalog:
       name: M
   fix_reference:
   - fixref: F-57926r1260034_fix
-  manual_reason: Review every applicable user policy/profile; the WinRM process HKCU is not evidence for all users. No unrelated
-    HKLM value is written.
 - stig_id: V-254491
   rule_version: WN22-UR-000010
   rule_id: SV-254491r958726_rule
@@ -14117,6 +14056,7 @@ windows_manage_stig_2022_catalog:
   principals:
   - S-1-5-32-544
   comparator: allowed
+  allow_hyperv_virtual_machines: true
 - stig_id: V-254500
   rule_version: WN22-UR-000100
   rule_id: SV-254500r958726_rule
@@ -15067,14 +15007,14 @@ windows_manage_stig_2022_catalog:
   principals:
   - S-1-5-32-544
   comparator: allowed
-- kind: manual
-  category: manual_controls
+- kind: registry
+  category: registry_settings
   domain_only: false
   exclude_core: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
-  operational_impact: Review source-prescribed organizational and policy requirements
+  requires_disruption_approval: true
+  operational_impact: Review the source fix and applicability before changing system policy
   stig_id: V-271427
   rule_version: WN22-DC-000406
   rule_id: SV-271427r1137691_rule
@@ -15107,8 +15047,13 @@ windows_manage_stig_2022_catalog:
   fix_reference:
   - fixref: F-75383r1059559_fix
   applies_to: dc
-  manual_reason: DC-specific automation is outside productization scope; retain exact source instructions on DCs and explicit
-    not-applicable outcomes on other hosts.
+  settings:
+  - allow_absent: false
+    comparator: equal
+    data: 1
+    name: UseStrongNameMatches
+    path: HKLM:\Software\Microsoft\Windows\CurrentVersion\Policies\System\KDC\Parameters
+    type: dword
 - stig_id: V-278944
   rule_version: WN22-AU-000583
   rule_id: SV-278944r1135361_rule
@@ -15305,3 +15250,17 @@ windows_manage_stig_2022_legal_notice_default: 'You are accessing a U.S. Governm
   of the content of privileged communications, or work product, related to personal representation or services by attorneys,
   psychotherapists, or clergy, and their assistants. Such communications and work product are private and confidential. See
   User Agreement for details.'
+windows_manage_stig__2022_bindings:
+  banner_text: V-254457
+  banner_caption: null
+  security_log_size: V-254359
+  smb1_feature: V-254275
+  ftp_feature: V-254270
+  password_complexity: V-254292
+  smb1_registry:
+  - V-254276
+  - V-254277
+  forwarding_controls:
+  - V-254358
+  - V-254359
+  - V-254360

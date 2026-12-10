@@ -87,6 +87,17 @@
         that:
           - _stig_2022_initial.result == _stig_2022_after_audit.result
 
+    - name: Exercise source volume-scope and required policy-parameter regressions
+      ansible.builtin.include_tasks: 2022/regression_scopes.yml
+
+    - name: Exercise V-254465 actual policy remediation and exact restoration
+      ansible.builtin.include_tasks: 2022/anonymous_lookup.yml
+
+    - name: Exercise owned account flags and inactive firewall profile with exact restoration
+      ansible.builtin.include_tasks: 2022/coverage.yml
+      vars:
+        stig_coverage_native_source: {year: '2022', version: v2r11}
+
     - name: Exercise registry selection, check mode, readback, idempotence and restoration
       ansible.builtin.include_tasks: 2022/registry.yml
 
@@ -95,6 +106,18 @@
 
     - name: Exercise native indefinite-lockout policy translation
       ansible.builtin.include_tasks: 2022/lockout.yml
+
+    - name: Verify owned VHD filesystem conversion and complete cleanup
+      ansible.builtin.include_tasks: 2022/volume_fixture.yml
+
+    - name: Verify transcription location and existing-file ACL enforcement with exact restoration
+      ansible.builtin.include_tasks: 2022/transcription.yml
+
+    - name: Verify Guest renaming and loaded/unloaded profile policies with restoration
+      ansible.builtin.include_tasks: 2022/extensions.yml
+
+    - name: Verify application password rotation, ownership, shares and encrypted transport on owned resources
+      ansible.builtin.include_tasks: 2022/standalone.yml
 
     - name: Verify original security state after all focused fixtures are restored
       ansible.windows.win_powershell:

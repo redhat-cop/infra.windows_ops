@@ -1,0 +1,112 @@
+{
+  "implementation_branch": "fix/windows-2022-stig-coverage",
+  "reviewed_pr_head": "42e8972296872589dbbfb9f64c196d51b9087dea",
+  "source_rules": 277,
+  "source_identity_instruction_parity": "PASS",
+  "native_new_implementation": "PARTIAL_QUALIFICATION",
+  "domain_native": "PENDING_FIXTURE",
+  "note": "All277 rules have code/procedural treatment; domain/physical/external and remaining native qualification are separate from source coverage. No unavailable context or untreated host finding is claimed PASS.",
+  "controller": {
+    "2.18.20": {
+      "status": "PASS",
+      "ok": 636,
+      "changed": 0,
+      "failed": 0,
+      "raw_junit_failures": 0,
+      "raw_junit_errors": 0,
+      "raw_junit_tests": 828
+    },
+    "2.22.1": {
+      "status": "PASS",
+      "ok": 636,
+      "changed": 0,
+      "failed": 0,
+      "raw_junit_failures": 0,
+      "raw_junit_errors": 0,
+      "raw_junit_tests": 828
+    }
+  },
+  "sanity": {
+    "core_2_18": "23 non-PowerShell checks PASS",
+    "core_2_22": "23 non-PowerShell checks PASS",
+    "powershell": "56 nonempty parsed files; pinned PSScriptAnalyzer 1.21 official harness: zero diagnostics"
+  },
+  "production_ansible_lint": {
+    "status": "PASS",
+    "files": 117
+  },
+  "native_current_readers": {
+    "status": "PASS",
+    "core": "2.18.20",
+    "fixture": "standalone Windows Server 2022 build 20348",
+    "ok": 126,
+    "failed": 0,
+    "unreachable": 0,
+    "source_scope_binding_cases": 24,
+    "actual_rotation_function_decision_cases": 15,
+    "native_security_changes": 0,
+    "observed_rule_statuses": {
+      "V-254239": "FAIL",
+      "V-254242": "MANUAL",
+      "V-254243": "MANUAL",
+      "V-254255": "NOT_APPLICABLE"
+    },
+    "scope": "Final printer/password readers and pure production-function regressions; controller evidence copy is the sole changed task."
+  },
+  "ci_selection": {
+    "native_stig": [
+      "2019",
+      "2022",
+      "2025"
+    ],
+    "catalog_2022": true,
+    "reason": "Shared dependency/sanity metadata selects the full integration matrix; other OS implementations are unchanged.",
+    "execution": "PENDING_CURRENT_HEAD_CI"
+  },
+  "publication_authorization": "User requested push with domain qualification pending because no domain fixture is available.",
+  "native_full_audit_expanded_v5": {
+    "rules": 277,
+    "ok": 3348,
+    "failed": 0,
+    "unreachable": 0,
+    "source_unique_ids_verified": 277,
+    "security_snapshot_unchanged": true,
+    "all_findings_changed_false": true,
+    "owned_report_cleanup_verified": true,
+    "status_counts": {
+      "MANUAL": 21,
+      "FAIL": 16,
+      "NOT_APPLICABLE": 55,
+      "PASS": 184,
+      "ERROR": 1
+    },
+    "qualification_limit": "Snapshot expanded-v5 precedes final helper refinements. Its V-254255 printer provider error is fixed and native current-reader-v8 independently verifies NOT_APPLICABLE. These are composite receipts, not a claimed exact-final-payload full run."
+  },
+  "native_focused_v9": {
+    "ok": 1799,
+    "failed": 1,
+    "unreachable": 0,
+    "status": "PARTIAL_FAILED",
+    "first_failure": "Owned application-password negative service-dependency fixture assertion",
+    "completed_before_failure": [
+      "24 source-scope/binding cases",
+      "15 actual krbtgt decision cases without domain writes",
+      "V-254465 real negative/check/apply/readback/idempotence",
+      "owned V-254250 FAT32 VHD conversion/check-mode/idempotence",
+      "V-254384 transcription directory and existing-log ACLs plus tamper detection",
+      "account flags and inactive firewall profile",
+      "registry, audit-policy and indefinite-lockout fixtures",
+      "Guest rename and loaded/unloaded user-profile zone policies"
+    ],
+    "security_snapshot_restoration_verified": true,
+    "owned_accounts_receipts_reports_cleanup_verified": true,
+    "note": "This failed run is retained as partial evidence. A bounded standalone retest is recorded separately; it does not retroactively turn this whole run into PASS."
+  },
+  "external_and_physical_native": "PENDING_MATCHING_APPROVED_INPUTS_AND_CONTEXTS",
+  "native_standalone_retest": {
+    "status": "RUNNING",
+    "scope": "Owned password rotation, account separation/removal, SMB/NTFS permissions and encrypted shares",
+    "fixture_correction": "Reconstruct a plain native array before PowerShell 5 reserialization; otherwise ConvertFrom-Json array ETS value/Count members wrap the input as an object. Earlier failed fixture runs retained; all owned resources removed.",
+    "negative_service_sid_guard": "PASS on final corrected fixture; actual password state unchanged"
+  }
+}

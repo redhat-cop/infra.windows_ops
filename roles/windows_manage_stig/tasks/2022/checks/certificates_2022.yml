@@ -1,0 +1,62 @@
+---
+- name: STIG 2022 | CERTIFICATES | Load approved source-specific manifest
+  ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+- name: STIG 2022 | CERTIFICATES | Read actual certificate identities and validate public artifacts
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/certificates_2022.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+      OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+      Classification: "{{ windows_manage_stig_classification }}"
+    depth: 8
+  register: windows_manage_stig__2022_certificates_before
+  check_mode: false
+  changed_when: false
+  no_log: true
+
+- name: STIG 2022 | CERTIFICATES | Reconcile only approved pinned in-memory public artifacts
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/certificates_2022.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+      OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+      Classification: "{{ windows_manage_stig_classification }}"
+      Apply: true
+  register: windows_manage_stig__2022_certificates_apply
+  when: not (windows_manage_stig_2022_audit_only | bool)
+  no_log: true
+
+- name: STIG 2022 | CERTIFICATES | Independently reread approved machine-store identities
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/certificates_2022.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+      OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+      Classification: "{{ windows_manage_stig_classification }}"
+    depth: 8
+  register: windows_manage_stig__2022_certificates_after
+  check_mode: false
+  changed_when: false
+  no_log: true
+
+- name: STIG 2022 | CERTIFICATES | Record actual configuration and manual PKI approval portions
+  ansible.builtin.set_fact:
+    windows_manage_stig_2022_result:
+      status: "{{ 'MANUAL' if not windows_manage_stig__2022_after.assessment_complete else 'PASS' if windows_manage_stig__2022_after.compliant else 'FAIL' }}"
+      scored: "{{ windows_manage_stig__2022_after.assessment_complete }}"
+      current_value: "{{ windows_manage_stig__2022_after.observed | to_json }}"
+      expected_value: "{{ windows_manage_stig__2022_after.requirements | to_json }}"
+      changed: >-
+        {{ not ansible_check_mode and (windows_manage_stig__2022_certificates_apply.changed | default(false)) and
+           windows_manage_stig__2022_certificates_before.result.observed != windows_manage_stig__2022_after.observed }}
+      pending_inputs: "{{ windows_manage_stig__2022_after.pending }}"
+      manual_requirements: "{{ windows_manage_stig__2022_after.manual_requirements }}"
+      manual_remediation: "{{ not windows_manage_stig__2022_after.compliant }}"
+      remediation_notes: "{{ windows_manage_stig__2022_after.notes }}"
+  vars:
+    windows_manage_stig__2022_after: "{{ windows_manage_stig__2022_certificates_after.result }}"
+
+- name: STIG 2022 | CERTIFICATES | Complete the source-required FBCA tool workflow
+  ansible.builtin.include_tasks: 2022/checks/fbca_2022.yml
+  when: windows_manage_stig_2022_control.stig_id in ['V-254443', 'V-254444']

@@ -29,25 +29,20 @@ assert (
 document = ET.fromstring(source_bytes)
 ns = {"x": document.tag.split("}")[0].strip("{")}
 upstream = {
-    g.attrib["id"]: g.find("x:Rule", ns)
-    for g in document.findall("x:Group", ns)
+    g.attrib["id"]: g.find("x:Rule", ns) for g in document.findall("x:Group", ns)
 }
 actual = {rule["stig_id"]: rule for rule in rules}
 assert len(rules) == len(actual) == len(upstream) == 277
 assert set(actual) == set(upstream)
 assert "V-205728" not in actual
 assert actual["V-254356"]["settings"][0]["allowed"] == [1, 3]
-assert actual["V-271427"]["kind"] == "manual"
+assert actual["V-271427"]["kind"] == "registry"
 assert actual["V-271427"]["applies_to"] == "dc"
 for vid, source in upstream.items():
     rule = actual[vid]
     assert rule["rule_id"] == source.attrib["id"], vid
-    assert rule["rule_version"] == source.findtext(
-        "x:version", namespaces=ns
-    ), vid
-    assert (
-        rule["title"] == source.findtext("x:title", namespaces=ns).strip()
-    ), vid
+    assert rule["rule_version"] == source.findtext("x:version", namespaces=ns), vid
+    assert rule["title"] == source.findtext("x:title", namespaces=ns).strip(), vid
     assert (
         rule["severity"]
         == {"high": "CAT I", "medium": "CAT II", "low": "CAT III"}[
@@ -58,9 +53,7 @@ for vid, source in upstream.items():
         rule["check"]
         == source.findtext("x:check/x:check-content", namespaces=ns).strip()
     ), vid
-    assert (
-        rule["fix"] == source.findtext("x:fixtext", namespaces=ns).strip()
-    ), vid
+    assert rule["fix"] == source.findtext("x:fixtext", namespaces=ns).strip(), vid
     assert rule["cci"] == [
         i.text
         for i in source.findall("x:ident", ns)
@@ -69,9 +62,7 @@ for vid, source in upstream.items():
     assert rule["check_reference"] == [
         dict(
             c.attrib,
-            content_refs=[
-                dict(r.attrib) for r in c.findall("x:check-content-ref", ns)
-            ],
+            content_refs=[dict(r.attrib) for r in c.findall("x:check-content-ref", ns)],
         )
         for c in source.findall("x:check", ns)
     ], vid
@@ -79,18 +70,58 @@ for vid, source in upstream.items():
         dict(f.attrib) for f in source.findall("x:fixtext", ns)
     ], vid
     assert rule["kind"] in [
-        "registry",
+        "account_flags",
         "account_policy",
+        "administrators_2022",
+        "antivirus",
+        "applocker_2022",
+        "audit_archive_2022",
         "audit_policy",
-        "user_right",
+        "bitlocker_2022",
+        "certificate_files_2022",
+        "certificates_2022",
+        "dc_certificate_2022",
+        "dc_dedicated_2022",
+        "dc_storage_2022",
+        "directory_acl_2022",
+        "directory_audit_2022",
+        "endpoint_2022",
+        "event_file_acl_2022",
         "feature",
+        "features_2022",
+        "filesystem_acl_2022",
+        "fim_2022",
+        "firewall",
+        "firmware_2022",
+        "ftp_2022",
+        "identity_2022",
+        "kerberos_gpo_2022",
+        "krbtgt_2022",
+        "ldap_2022",
+        "lifecycle_2022",
+        "orphan_rights_2022",
+        "passwords_2022",
+        "printers_2022",
         "probe",
-        "manual",
+        "registry",
+        "registry_acl_2022",
+        "rename_2022",
+        "shares_2022",
+        "support_2022",
+        "time_2022",
+        "tpm",
+        "transcription_2022",
+        "transport_2022",
+        "type1_2022",
+        "user_pki_2022",
+        "user_right",
+        "volumes_2022",
+        "zone_2022",
     ], vid
     if rule["kind"] != "manual":
         handler = role / f'tasks/2022/checks/{rule["kind"]}.yml'
         assert handler.is_file(), vid
-    if rule["kind"] == "registry":
+    if rule["kind"] == "registry" and vid != "V-271427":
         for setting in rule["settings"]:
             assert setting["name"].lower() in rule["check"].lower(), vid
             assert (
@@ -111,13 +142,9 @@ assert actual["V-254457"]["settings"][0]["canonical_text"].startswith(
     "You are accessing a U.S. Government"
 )
 assert all(r["rule_version"] != "WN22-SO-000140" for r in rules)
-assert (
-    len(actual["V-254340"]["settings"])
-    == len(actual["V-254343"]["settings"])
-    == 2
-)
-assert actual["V-254391"]["kind"] == "manual"
-assert actual["V-254490"]["kind"] == "manual"
+assert len(actual["V-254340"]["settings"]) == len(actual["V-254343"]["settings"]) == 2
+assert actual["V-254391"]["kind"] == "filesystem_acl_2022"
+assert actual["V-254490"]["kind"] == "zone_2022"
 assert (
     actual["V-254359"]["settings"][0]["data"]
     == "{{ windows_manage_stig_2022_security_log_size_kb | int }}"
@@ -131,14 +158,13 @@ assert actual["V-254437"]["principals"] == []
 
 # Derive alternatives from the independent check. Its prohibited-3 note
 # is not an accepted choice.
-delivery_check = upstream["V-254357"].findtext(
-    "x:check/x:check-content", namespaces=ns
-)
+delivery_check = upstream["V-254357"].findtext("x:check/x:check-content", namespaces=ns)
 source_modes = [
     int(value, 16)
     for value in re.findall(
         r"^(?:Value:\s*)?\s*0x([0-9a-f]+)\s*\(",
-        delivery_check, re.I | re.M,
+        delivery_check,
+        re.I | re.M,
     )
 ]
 assert source_modes == [0, 1, 2, 99]
@@ -151,19 +177,21 @@ transcription = actual["V-254384"]
 assert "icacls" in transcription["check"].lower()
 assert "write-only" in transcription["check"].lower()
 assert "*.*" in transcription["check"]
-assert transcription["kind"] == "manual"
-assert transcription["category"] == "manual_controls"
+assert transcription["kind"] == "transcription_2022"
+assert transcription["category"] == "security_options"
 assert "settings" not in transcription
 # Check execution semantics against independent source tables, not copied text.
-validate_registry = runpy.run_path(str(
-    xml.parents[1] / "validate_registry_semantics.py"
-))["validate_registry_semantics"]
+validate_registry = runpy.run_path(
+    str(xml.parents[1] / "validate_registry_semantics.py")
+)["validate_registry_semantics"]
 for rule in rules:
-    if rule["kind"] == "registry":
+    if rule["kind"] == "registry" and rule["stig_id"] != "V-271427":
         validate_registry(
-            rule, upstream[rule["stig_id"]].findtext(
+            rule,
+            upstream[rule["stig_id"]].findtext(
                 "x:check/x:check-content", namespaces=ns
-            ), data["windows_manage_stig_benchmark_metadata"]["os_version"],
+            ),
+            data["windows_manage_stig_benchmark_metadata"]["os_version"],
         )
 print(
     json.dumps(
@@ -172,4 +200,23 @@ print(
             "identity_and_instruction_parity": True,
         }
     )
+)
+
+# The KDC source gives a named administrative policy rather than a registry table.
+# Independently resolve its Enabled representation from Microsoft's ADMX fixture.
+facts = json.loads((xml.parent / "kdc-policy-facts.json").read_text())
+assert facts["git_blob_sha"] == "b42a7dc899773dc2fca7ecab3df3ecb30fd887aa"
+policy = ET.fromstring(facts["policy_xml"])
+assert policy.attrib["name"] == "StrongNameMatches"
+setting = actual["V-271427"]["settings"][0]
+assert setting["name"] == policy.attrib["valueName"]
+assert setting["path"].replace("HKLM:\\", "").lower() == policy.attrib["key"].lower()
+assert setting["data"] == int(
+    next(e for e in policy.iter() if e.tag.endswith("decimal")).attrib["value"]
+)
+assert setting["type"] == "dword" and not setting["allow_absent"]
+
+assert actual["V-254499"]["allow_hyperv_virtual_machines"]
+assert "S-1-5-83-0" in upstream["V-254499"].findtext(
+    "x:check/x:check-content", namespaces=ns
 )

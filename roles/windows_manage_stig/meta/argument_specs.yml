@@ -1,0 +1,73 @@
+---
+argument_specs:
+  main:
+    short_description: Assess and apply source-specific Windows STIG controls.
+    description:
+    - The 2022 extension uses the independent DISA V2R11 catalog and guarded, source-bound configuration. Existing
+      role inputs retain their existing entry validation.
+    options:
+      windows_manage_stig_2022_rule_options:
+        type: dict
+        default: {}
+        description:
+        - Source-specific configuration indexed by exact Windows Server 2022 V2R11 rule ID. See the 2022 automation-inputs
+          documentation. Missing organizational inputs remain unresolved and never authorize arbitrary scripts.
+        no_log: true
+      windows_manage_stig_2022_application_account_sids:
+        type: list
+        default: []
+        description:
+        - Exact application-account SIDs excluded only from the source-permitted password-expiration requirement
+          after owner and ISSO review.
+        elements: str
+      windows_manage_stig_2022_application_account_evidence:
+        type: str
+        default: ''
+        description:
+        - Reference to the application-account classification and source-required approval.
+      windows_manage_stig_2022_reboot:
+        type: bool
+        default: false
+        description:
+        - Allow the 2022 role to reboot when a selected supported control requires activation.
+      windows_manage_stig_2022_reboot_timeout:
+        type: int
+        default: 900
+        description:
+        - Maximum number of seconds to wait for an explicitly enabled 2022 reboot.
+      windows_manage_stig_2022_antivirus_provider:
+        type: str
+        default: auto
+        description:
+        - Approved antivirus provider to assess and reconcile for Windows Server 2022.
+        choices:
+        - auto
+        - defender
+        - external
+      windows_manage_stig_2022_antivirus_services:
+        type: list
+        default: []
+        description:
+        - Exact approved external antivirus service names; service identities require approval evidence.
+        elements: str
+      windows_manage_stig_2022_antivirus_evidence:
+        type: str
+        default: ''
+        description:
+        - Reference identifying the approved external antivirus product and its service identities.
+      windows_manage_stig_2022_antivirus_package_path:
+        type: str
+        default: ''
+        description:
+        - Approved target-accessible installer path; provide its pinned SHA256 before deployment.
+      windows_manage_stig_2022_antivirus_package_sha256:
+        type: str
+        default: ''
+        description:
+        - SHA256 of the approved antivirus installer.
+      windows_manage_stig_2022_antivirus_package_arguments:
+        type: raw
+        default: []
+        description:
+        - Approved installer arguments as a string or list of strings. Treat enrollment secrets as Vault inputs.
+        no_log: true

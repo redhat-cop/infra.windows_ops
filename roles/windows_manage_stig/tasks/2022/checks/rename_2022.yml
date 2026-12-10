@@ -1,0 +1,74 @@
+---
+- name: STIG 2022 | RENAME | Load source-bound options
+  ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+- name: STIG 2022 | RENAME | Validate approved account name
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig__2022_options.keys() | difference(['name']) | length == 0
+      - windows_manage_stig__2022_options.get('name', '') is string
+      - windows_manage_stig__2022_options.get('name', '') | length == 0 or windows_manage_stig__2022_options.name is match('^[A-Za-z_][A-Za-z0-9_.-]{0,19}$')
+      - windows_manage_stig__2022_options.get('name', '') | lower not in ['administrator', 'guest']
+    fail_msg: Supply an approved non-default account name (1–20 letters, digits, underscore, dot or hyphen); no identity is invented.
+
+- name: STIG 2022 | RENAME | Read the actual SID-bound account before changing policy
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/read_rename_2022.ps1"
+    parameters:
+      Rid: "{{ 500 if windows_manage_stig_2022_control.stig_id == 'V-254447' else 501 }}"
+  register: windows_manage_stig__2022_rename_before
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2022 | RENAME | Rename only the SID-bound local built-in identity
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/rename_builtin_2022.ps1"
+    parameters:
+      Sid: "{{ windows_manage_stig__2022_rename_before.result.sid }}"
+      Name: "{{ windows_manage_stig__2022_options.name }}"
+  register: windows_manage_stig__2022_rename_apply
+  when:
+    - not (windows_manage_stig_2022_audit_only | bool)
+    - not windows_manage_stig__2022_rename_before.result.domain_controller
+    - not windows_manage_stig__2022_rename_before.result.compliant
+    - not windows_manage_stig__2022_rename_before.result.current_connection_account
+    - windows_manage_stig__2022_options.get('name', '') | length > 0
+
+- name: STIG 2022 | RENAME | Rename only the approved SID-bound domain built-in identity
+  microsoft.ad.user:
+    identity: "{{ windows_manage_stig__2022_rename_before.result.sid }}"
+    sam_account_name: "{{ windows_manage_stig__2022_options.name }}"
+    state: present
+  register: windows_manage_stig__2022_rename_domain_apply
+  when:
+    - not (windows_manage_stig_2022_audit_only | bool)
+    - windows_manage_stig__2022_rename_before.result.domain_controller
+    - not windows_manage_stig__2022_rename_before.result.compliant
+    - not windows_manage_stig__2022_rename_before.result.current_connection_account
+    - windows_manage_stig__2022_options.get('name', '') | length > 0
+
+- name: STIG 2022 | RENAME | Independently resolve the unchanged built-in SID again
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/read_rename_2022.ps1"
+    parameters:
+      Rid: "{{ 500 if windows_manage_stig_2022_control.stig_id == 'V-254447' else 501 }}"
+  register: windows_manage_stig__2022_rename_after
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2022 | RENAME | Record actual identity and remaining recovery requirements
+  ansible.builtin.set_fact:
+    windows_manage_stig_2022_result:
+      status: "{{ 'PASS' if windows_manage_stig__2022_rename_after.result.compliant else 'FAIL' }}"
+      scored: true
+      current_value: "{{ windows_manage_stig__2022_rename_after.result | to_json }}"
+      expected_value: Built-in SID-500 or SID-501 account has a non-default name
+      changed: >-
+        {{ (windows_manage_stig__2022_rename_apply.changed | default(false) or windows_manage_stig__2022_rename_domain_apply.changed | default(false)) and
+           windows_manage_stig__2022_rename_after.result.name != windows_manage_stig__2022_rename_before.result.name and
+           windows_manage_stig__2022_rename_after.result.sid == windows_manage_stig__2022_rename_before.result.sid }}
+      manual_remediation: "{{ not windows_manage_stig__2022_rename_after.result.compliant }}"
+      remediation_notes: >-
+        The SID-bound native local or directory identity is renamed without reimporting unrelated security policy. The well-known RID is independently resolved. Domain transitions remain pending a fixture.
+        Supply name to remediate. When this is the current connection account, reconnect through a separate
+        approved administrator before renaming; the role preserves management access and reports the actual failure.

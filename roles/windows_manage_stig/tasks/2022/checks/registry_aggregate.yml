@@ -1,5 +1,5 @@
 ---
-- name: STIG | CATALOG | Aggregate actual compound registry evidence
+- name: "STIG | CATALOG | Aggregate actual compound registry evidence{{ windows_manage_stig__2022_junit_suffix | default('') }}"
   ansible.builtin.set_fact:
     windows_manage_stig_2022_result:
       status: "{{ 'MANUAL' if needs_review else 'PASS' if all_compliant else 'FAIL' }}"

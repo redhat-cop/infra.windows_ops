@@ -1,0 +1,53 @@
+---
+- name: STIG 2022 | EVENT FILE ACL | Load source-bound options
+  ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+- name: STIG 2022 | EVENT FILE ACL | Reject alternate files and privilege exemptions
+  ansible.builtin.assert:
+    that: windows_manage_stig__2022_options | length == 0
+    fail_msg: The event channel configuration and source rule determine the file and allowed principals.
+
+- name: STIG 2022 | EVENT FILE ACL | Inspect actual file permissions
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/event_file_acl_2022.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+    depth: 6
+  register: windows_manage_stig__2022_event_acl_before
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2022 | EVENT FILE ACL | Remove only source-prohibited allow permissions
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/event_file_acl_2022.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+      Apply: true
+    depth: 6
+  register: windows_manage_stig__2022_event_acl_apply
+  when:
+    - not (windows_manage_stig_2022_audit_only | bool)
+    - not windows_manage_stig__2022_event_acl_before.result.compliant
+
+- name: STIG 2022 | EVENT FILE ACL | Independently reopen the actual DACL
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/event_file_acl_2022.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+    depth: 6
+  register: windows_manage_stig__2022_event_acl_after
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2022 | EVENT FILE ACL | Record source-specific permission evidence
+  ansible.builtin.set_fact:
+    windows_manage_stig_2022_result:
+      status: "{{ 'PASS' if windows_manage_stig__2022_event_acl_after.result.compliant else 'FAIL' }}"
+      scored: true
+      current_value: "{{ windows_manage_stig__2022_event_acl_after.result.observed | to_json }}"
+      expected_value: "{{ windows_manage_stig__2022_event_acl_after.result.expected }}"
+      changed: >-
+        {{ windows_manage_stig__2022_event_acl_apply.changed | default(false) and
+           windows_manage_stig__2022_event_acl_before.result.observed != windows_manage_stig__2022_event_acl_after.result.observed }}
+      manual_remediation: false
+      remediation_notes: Actual channel file location and SID-bound rights are read independently; owner, SACL, other files and existing deny ACEs are preserved.

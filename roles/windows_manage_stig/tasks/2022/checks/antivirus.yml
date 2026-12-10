@@ -1,0 +1,158 @@
+---
+- name: STIG | ANTIVIRUS | Reset conditional installer evidence for this invocation
+  ansible.builtin.set_fact:
+    windows_manage_stig__2022_antivirus_package_apply:
+      changed: false
+      reboot_required: false
+
+- name: STIG | ANTIVIRUS | Read actual Defender and approved external engine state
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/read_antivirus.ps1"
+    parameters:
+      ApprovedEngineServices: "{{ windows_manage_stig_2022_antivirus_services }}"
+    depth: 4
+  register: windows_manage_stig__2022_antivirus_before
+  check_mode: false
+  changed_when: false
+
+- name: STIG | ANTIVIRUS | Compare initial source evidence
+  ansible.builtin.include_tasks: 2022/checks/antivirus_compare.yml
+  vars:
+    windows_manage_stig__2022_antivirus_read: "{{ windows_manage_stig__2022_antivirus_before }}"
+
+- name: STIG | ANTIVIRUS | Install the explicitly selected Microsoft protection feature
+  ansible.windows.win_feature:
+    name: Windows-Defender
+    state: present
+    include_management_tools: true
+  when:
+    - not (windows_manage_stig_2022_audit_only | bool)
+    - windows_manage_stig_2022_antivirus_provider == 'defender'
+    - not (windows_manage_stig__2022_antivirus_compliant | bool)
+  register: windows_manage_stig__2022_defender_feature_apply
+
+- name: STIG | ANTIVIRUS | Start the selected Microsoft antivirus engine
+  ansible.windows.win_service:
+    name: WinDefend
+    state: started
+  when:
+    - not (windows_manage_stig_2022_audit_only | bool)
+    - windows_manage_stig_2022_antivirus_provider == 'defender'
+    - not windows_manage_stig__2022_antivirus_before.result.defender_running
+    - not (windows_manage_stig__2022_defender_feature_apply.reboot_required | default(false))
+    - not ansible_check_mode or windows_manage_stig__2022_antivirus_before.result.defender_installed
+  register: windows_manage_stig__2022_defender_service_apply
+
+- name: STIG | ANTIVIRUS | Install an approved external provider only from a pinned artifact
+  when:
+    - not (windows_manage_stig_2022_audit_only | bool)
+    - windows_manage_stig_2022_antivirus_provider == 'external'
+    - not (windows_manage_stig__2022_antivirus_compliant | bool)
+    - windows_manage_stig_2022_antivirus_package_path | length > 0
+  block:
+    - name: STIG | ANTIVIRUS | Run the approved installer without exposing arguments
+      ansible.windows.win_package:
+        path: "{{ windows_manage_stig_2022_antivirus_package_path }}"
+        checksum: "{{ windows_manage_stig_2022_antivirus_package_sha256 }}"
+        checksum_algorithm: sha256
+        arguments: "{{ windows_manage_stig_2022_antivirus_package_arguments }}"
+        creates_service: "{{ windows_manage_stig_2022_antivirus_services[0] }}"
+        state: present
+      no_log: true
+      register: windows_manage_stig__2022_antivirus_package_apply
+  rescue:
+    - name: STIG | ANTIVIRUS | Report a secret-free approved-installer failure
+      ansible.builtin.fail:
+        msg: "Approved antivirus installer failed; return code {{ windows_manage_stig__2022_antivirus_package_apply.rc | default('unavailable') }}. No installer arguments are copied into compliance findings."
+
+- name: STIG | ANTIVIRUS | Read installed engines after any approved installer
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/read_antivirus.ps1"
+    parameters:
+      ApprovedEngineServices: "{{ windows_manage_stig_2022_antivirus_services }}"
+    depth: 4
+  register: windows_manage_stig__2022_antivirus_installed
+  check_mode: false
+  changed_when: false
+
+- name: STIG | ANTIVIRUS | Start installed approved external engines
+  ansible.windows.win_service:
+    name: "{{ windows_manage_stig__2022_engine.name }}"
+    state: started
+  loop: "{{ windows_manage_stig__2022_antivirus_installed.result.approved_engines }}"
+  loop_control:
+    loop_var: windows_manage_stig__2022_engine
+    label: "{{ windows_manage_stig__2022_engine.name }}"
+  when:
+    - not (windows_manage_stig_2022_audit_only | bool)
+    - windows_manage_stig_2022_antivirus_provider == 'external'
+    - windows_manage_stig__2022_engine.installed
+    - not windows_manage_stig__2022_engine.running
+  register: windows_manage_stig__2022_antivirus_services_apply
+
+- name: STIG | ANTIVIRUS | Verify the external engine before changing competing protection
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/read_antivirus.ps1"
+    parameters:
+      ApprovedEngineServices: "{{ windows_manage_stig_2022_antivirus_services }}"
+    depth: 4
+  register: windows_manage_stig__2022_antivirus_external_ready
+  check_mode: false
+  changed_when: false
+
+- name: STIG | ANTIVIRUS | Remove Defender only after the explicitly selected external engine is running
+  ansible.windows.win_feature:
+    name: Windows-Defender
+    state: absent
+  when:
+    - not (windows_manage_stig_2022_audit_only | bool)
+    - windows_manage_stig_2022_antivirus_provider == 'external'
+    - windows_manage_stig__2022_antivirus_external_ready.result.approved_engines | selectattr('running') | list | length > 0
+    - windows_manage_stig__2022_antivirus_external_ready.result.defender_installed
+  register: windows_manage_stig__2022_defender_remove
+
+- name: STIG | ANTIVIRUS | Perform an explicitly enabled feature or installer restart
+  ansible.windows.win_reboot:
+    reboot_timeout: "{{ windows_manage_stig_2022_reboot_timeout }}"
+  when:
+    - not (windows_manage_stig_2022_audit_only | bool)
+    - not ansible_check_mode
+    - windows_manage_stig_2022_reboot | bool
+    - windows_manage_stig__2022_defender_feature_apply.reboot_required | default(false) or windows_manage_stig__2022_antivirus_package_apply.reboot_required | default(false) or windows_manage_stig__2022_defender_remove.reboot_required | default(false)
+  register: windows_manage_stig__2022_antivirus_reboot
+
+- name: STIG | ANTIVIRUS | Independently read actual protection after any requested remediation
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/read_antivirus.ps1"
+    parameters:
+      ApprovedEngineServices: "{{ windows_manage_stig_2022_antivirus_services }}"
+    depth: 4
+  register: windows_manage_stig__2022_antivirus_after
+  check_mode: false
+  changed_when: false
+
+- name: STIG | ANTIVIRUS | Compare observed source evidence after remediation
+  ansible.builtin.include_tasks: 2022/checks/antivirus_compare.yml
+  vars:
+    windows_manage_stig__2022_antivirus_read: "{{ windows_manage_stig__2022_antivirus_after }}"
+
+- name: STIG | ANTIVIRUS | Record verified protection and unresolved configuration inputs
+  ansible.builtin.set_fact:
+    windows_manage_stig_2022_result:
+      status: "{{ windows_manage_stig__2022_antivirus_status }}"
+      scored: "{{ windows_manage_stig__2022_antivirus_status in ['PASS', 'FAIL'] }}"
+      current_value: "{{ windows_manage_stig__2022_antivirus_after.result | to_json }}"
+      expected_value: An approved antivirus engine installed and in use
+      changed: >-
+        {{ (windows_manage_stig__2022_defender_feature_apply.changed | default(false) or
+            windows_manage_stig__2022_defender_service_apply.changed | default(false) or
+            windows_manage_stig__2022_defender_remove.changed | default(false) or
+            windows_manage_stig__2022_antivirus_package_apply.changed | default(false) or
+            windows_manage_stig__2022_antivirus_services_apply.changed | default(false)) and
+           windows_manage_stig__2022_antivirus_before.result != windows_manage_stig__2022_antivirus_after.result }}
+      reboot_required: "{{ windows_manage_stig__2022_defender_feature_apply.reboot_required | default(false) or windows_manage_stig__2022_antivirus_package_apply.reboot_required | default(false) or windows_manage_stig__2022_defender_remove.reboot_required | default(false) }}"
+      manual_remediation: "{{ not (windows_manage_stig__2022_antivirus_compliant | bool) }}"
+      remediation_notes: >-
+        {{ 'Native engine evidence independently verified; display-name matches and evidence notes alone never establish PASS' if windows_manage_stig__2022_antivirus_compliant | bool else
+           'Get-MpComputerStatus failed for a running Defender engine. Restore access to native protection status and reassess; a query failure cannot establish compliance.' if windows_manage_stig__2022_antivirus_status == 'ERROR' else
+           'Provide the approved provider and exact engine service identities. Defender installation/start and SHA-256-pinned external installation/start are automated when selected; auto mode preserves existing protection and never guesses approval or installs a competing product. Missing configuration remains pending input, not an inherently manual control.' }}

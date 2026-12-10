@@ -250,3 +250,16 @@ windows_manage_stig_hotpatching_enabled: true
 
 # Next-Gen Credential Guard (2025 only)
 windows_manage_stig_credential_guard_enabled: true
+
+# Windows Server 2022 V2R11 source-bound automation inputs.
+windows_manage_stig_2022_rule_options: {}
+windows_manage_stig_2022_application_account_sids: []
+windows_manage_stig_2022_application_account_evidence: ''
+windows_manage_stig_2022_reboot: false
+windows_manage_stig_2022_reboot_timeout: 900
+windows_manage_stig_2022_antivirus_provider: auto
+windows_manage_stig_2022_antivirus_services: []
+windows_manage_stig_2022_antivirus_evidence: ''
+windows_manage_stig_2022_antivirus_package_path: ''
+windows_manage_stig_2022_antivirus_package_sha256: ''
+windows_manage_stig_2022_antivirus_package_arguments: []

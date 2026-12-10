@@ -1,0 +1,7 @@
+{
+  "source": "https://github.com/microsoft/ActiveDirectoryTierModel/blob/main/config/admx/kdc.admx",
+  "git_blob_sha": "b42a7dc899773dc2fca7ecab3df3ecb30fd887aa",
+  "source_file_sha256": "f4183e574bb912e202fb1a5e4330bb0b4278184a3720a08544397e0535f1f43f",
+  "policy_xml": "<ns0:policy xmlns:ns0=\"http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions\" name=\"StrongNameMatches\" class=\"Machine\" displayName=\"$(string.StrongNameMatches)\" explainText=\"$(string.StrongNameMatches_explain)\" presentation=\"$(presentation.StrongNameMatches)\" key=\"Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\KDC\\Parameters\" valueName=\"UseStrongNameMatches\">\n        <ns0:parentCategory ref=\"KDC\" />\n        <ns0:supportedOn ref=\"windows:SUPPORTED_Windows_10_0_20H1\" />\n        <ns0:enabledValue>\n            <ns0:decimal value=\"1\" />\n        </ns0:enabledValue>\n        <ns0:disabledValue>\n            <ns0:decimal value=\"0\" />\n        </ns0:disabledValue>\n        <ns0:elements>\n            <ns0:multiText id=\"StrongNameMatchesList\" key=\"Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\KDC\\Parameters\" valueName=\"StrongNameMatchesList\" required=\"true\" />\n        </ns0:elements>\n    </ns0:policy>\n  ",
+  "provenance": "Extracted from the independent Microsoft KDC ADMX policy; not generated from collection descriptors."
+}

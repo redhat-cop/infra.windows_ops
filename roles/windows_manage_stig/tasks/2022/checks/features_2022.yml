@@ -1,0 +1,68 @@
+---
+- name: STIG 2022 | FEATURES | Load source-bound options
+  ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+- name: STIG 2022 | FEATURES | Read installed features and the approved requirements document
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/read_features_2022.ps1"
+    parameters:
+      OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+    depth: 5
+  register: windows_manage_stig__2022_features_before
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2022 | FEATURES | Document requirements and remove only unapproved installed features
+  when:
+    - not (windows_manage_stig_2022_audit_only | bool)
+    - windows_manage_stig__2022_features_before.result.configured
+    - not ansible_check_mode
+  block:
+    - name: STIG 2022 | FEATURES | Create the fixed source-versioned documentation directory
+      ansible.windows.win_file:
+        path: "{{ windows_manage_stig__2022_features_before.result.document_path | ansible.builtin.win_dirname }}"
+        state: directory
+
+    - name: STIG 2022 | FEATURES | Write the approved feature requirements
+      ansible.windows.win_copy:
+        dest: "{{ windows_manage_stig__2022_features_before.result.document_path }}"
+        content: >-
+          {{ {'benchmark': '2022 V2R11', 'rule': 'V-254264',
+              'approval_reference': windows_manage_stig__2022_options.approval_reference,
+              'required_features': windows_manage_stig__2022_features_before.result.required_features} | to_nice_json }}
+      register: windows_manage_stig__2022_features_document
+
+    - name: STIG 2022 | FEATURES | Remove explicitly unapproved features without rebooting
+      ansible.windows.win_feature:
+        name: "{{ windows_manage_stig__2022_features_before.result.unapproved_features }}"
+        state: absent
+        include_management_tools: false
+      register: windows_manage_stig__2022_features_apply
+      when: windows_manage_stig__2022_features_before.result.unapproved_features | length > 0
+
+- name: STIG 2022 | FEATURES | Independently reread installed features and their requirements
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/read_features_2022.ps1"
+    parameters:
+      OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+    depth: 5
+  register: windows_manage_stig__2022_features_after
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2022 | FEATURES | Record requirements evidence without inventing the system's function
+  ansible.builtin.set_fact:
+    windows_manage_stig_2022_result:
+      status: "{{ 'MANUAL' if not windows_manage_stig__2022_features_after.result.configured else 'PASS' if windows_manage_stig__2022_features_after.result.compliant else 'FAIL' }}"
+      scored: "{{ windows_manage_stig__2022_features_after.result.configured }}"
+      current_value: "{{ windows_manage_stig__2022_features_after.result.observed | to_json }}"
+      expected_value: Document the owner-approved required features and remove unneeded installed features
+      changed: >-
+        {{ (windows_manage_stig__2022_features_document.changed | default(false) or windows_manage_stig__2022_features_apply.changed | default(false)) and
+           windows_manage_stig__2022_features_before.result.observed != windows_manage_stig__2022_features_after.result.observed }}
+      manual_remediation: "{{ not windows_manage_stig__2022_features_after.result.configured }}"
+      reboot_required: "{{ windows_manage_stig__2022_features_apply.reboot_required | default(false) }}"
+      remediation_notes: >-
+        The system owner defines required_features (including required dependencies/management tools) and approval_reference.
+        The role inventories, documents and reconciles that approved list; it cannot decide the server's business purpose.
+        No automatic reboot is performed. This control removes unrequired features and does not install missing optional workloads.

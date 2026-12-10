@@ -3,7 +3,8 @@ param(
     [ValidateSet('SECURITYPOLICY', 'USER_RIGHTS')][string]$Area,
     [string]$Section,
     [string]$Key,
-    [string[]]$Principals = @()
+    [string[]]$Principals = @(),
+    [bool]$AllowHyperVVirtualMachines = $false
 )
 $ErrorActionPreference = 'Stop'
 $Ansible.Changed = $false
@@ -54,8 +55,26 @@ try {
             }
             else { $sids += $principal }
         }
+        $hyperv = $false
+        if ($AllowHyperVVirtualMachines) {
+            if ($Key -ne 'SeCreateSymbolicLinkPrivilege') { throw 'The Hyper-V source exception applies only to Create symbolic links' }
+            $feature = @(Get-WindowsFeature -Name Hyper-V -ErrorAction Stop)
+            if ($feature.Count -ne 1 -or
+                $feature[0].Installed -isnot [bool]) {
+                throw 'Hyper-V role applicability is not unambiguous native evidence'
+            }
+            $hyperv = $feature[0].Installed
+            if ($hyperv) { $sids += 'S-1-5-83-0' }
+        }
         $names = @($sids | ForEach-Object { ([Security.Principal.SecurityIdentifier]$_).Translate([Security.Principal.NTAccount]).Value })
-        $Ansible.Result = @{ exists = $true; value = $actual; expected_sids = $sids; expected_names = $names; policy_scope = $policyScope }
+        $Ansible.Result = @{
+            exists = $true
+            value = $actual
+            expected_sids = $sids
+            expected_names = $names
+            policy_scope = $policyScope
+            hyperv_installed = $hyperv
+        }
     }
     else {
         $Ansible.Result = @{ exists = $null -ne $value; value = $value; policy_scope = $policyScope }

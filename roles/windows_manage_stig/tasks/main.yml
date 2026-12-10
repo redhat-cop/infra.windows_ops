@@ -280,7 +280,7 @@
 
 - name: STIG | Add footer to manual controls message list
   ansible.builtin.set_fact:
-    windows_manage_stig_manual_msg_lines: "{{ windows_manage_stig_manual_msg_lines + ['For detailed procedures, see MANUAL_CONTROLS.md documentation', '=========================================================='] }}"
+    windows_manage_stig_manual_msg_lines: "{{ windows_manage_stig_manual_msg_lines + [('For Windows Server 2022 procedures, see docs/compliance-2026-12-01/stig/windows-server-2022/validation/manual-configuration.md' if windows_manage_stig_detected_version == '2022' else 'For detailed procedures, see MANUAL_CONTROLS.md documentation'), '=========================================================='] }}"
   when: windows_manage_stig_manual_controls | length > 0
 
 - name: STIG | Display manual controls requiring user action

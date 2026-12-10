@@ -1,0 +1,94 @@
+---
+- name: STIG 2022 | HIDS HIPS | Load source-bound options
+  ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+- name: STIG 2022 | HIDS HIPS | Validate a pinned approved installer before any deployment
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig__2022_options.get('package', {}) is mapping
+      - windows_manage_stig__2022_options.get('package', {}).keys() | difference(['path', 'sha256', 'arguments', 'product_id']) | length == 0
+      - windows_manage_stig__2022_options.get('package', {}).get('path', '') is string
+      - windows_manage_stig__2022_options.get('package', {}).get('product_id', '') is string
+      - windows_manage_stig__2022_options.get('package', {}).get('path', '') | length == 0 or windows_manage_stig__2022_options.package.get('sha256', '') is match('^[0-9A-Fa-f]{64}$')
+      - not windows_manage_stig__2022_options.get('package', {}).get('path', '') is match('(?i)^http://')
+      - windows_manage_stig__2022_options.get('package', {}).get('arguments', []) is sequence
+      - windows_manage_stig__2022_options.get('package', {}).get('arguments', []) is not string
+      - windows_manage_stig__2022_options.get('package', {}).get('arguments', []) is not mapping
+      - windows_manage_stig__2022_options.get('package', {}).get('arguments', []) | select('string') | list | length == windows_manage_stig__2022_options.get('package', {}).get('arguments', []) | length
+    fail_msg: An approved endpoint installer needs its SHA256, literal argument list and optional native product_id; plaintext HTTP is not accepted.
+
+- name: STIG 2022 | HIDS HIPS | Verify actual approved service and driver binaries
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/read_endpoint_2022.ps1"
+    parameters:
+      OptionsJson: "{{ windows_manage_stig__2022_options | dict2items | rejectattr('key', 'equalto', 'package') | items2dict | to_json }}"
+    depth: 6
+  register: windows_manage_stig__2022_endpoint_before
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2022 | HIDS HIPS | Install only the approved hash-pinned deployment artifact
+  ansible.windows.win_package:
+    path: "{{ windows_manage_stig__2022_options.package.path }}"
+    checksum: "{{ windows_manage_stig__2022_options.package.sha256 }}"
+    checksum_algorithm: sha256
+    arguments: "{{ windows_manage_stig__2022_options.package.get('arguments', []) }}"
+    product_id: "{{ windows_manage_stig__2022_options.package.get('product_id', omit) }}"
+    state: present
+  register: windows_manage_stig__2022_endpoint_package
+  no_log: true # Installer arguments may contain vendor enrollment/license secrets.
+  when:
+    - not (windows_manage_stig_2022_audit_only | bool)
+    - windows_manage_stig__2022_endpoint_before.result.configured
+    - not windows_manage_stig__2022_endpoint_before.result.compliant
+    - windows_manage_stig__2022_options.get('package', {}).get('path', '') | length > 0
+
+- name: STIG 2022 | HIDS HIPS | Discover startable verified services after deployment
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/read_endpoint_2022.ps1"
+    parameters:
+      OptionsJson: "{{ windows_manage_stig__2022_options | dict2items | rejectattr('key', 'equalto', 'package') | items2dict | to_json }}"
+    depth: 6
+  register: windows_manage_stig__2022_endpoint_installed
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2022 | HIDS HIPS | Start verified installed engines without changing driver boot modes
+  ansible.windows.win_service:
+    name: "{{ windows_manage_stig__2022_endpoint_service.name }}"
+    start_mode: "{{ omit if windows_manage_stig__2022_endpoint_service.driver else 'auto' }}"
+    state: started
+  loop: "{{ windows_manage_stig__2022_endpoint_installed.result.start_services }}"
+  loop_control:
+    loop_var: windows_manage_stig__2022_endpoint_service
+    label: "{{ windows_manage_stig__2022_endpoint_service.name }}"
+  register: windows_manage_stig__2022_endpoint_services
+  when: not (windows_manage_stig_2022_audit_only | bool)
+
+- name: STIG 2022 | HIDS HIPS | Independently reread actual installed and running engine identities
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/read_endpoint_2022.ps1"
+    parameters:
+      OptionsJson: "{{ windows_manage_stig__2022_options | dict2items | rejectattr('key', 'equalto', 'package') | items2dict | to_json }}"
+    depth: 6
+  register: windows_manage_stig__2022_endpoint_after
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2022 | HIDS HIPS | Record native engine proof separately from product approval
+  ansible.builtin.set_fact:
+    windows_manage_stig_2022_result:
+      status: "{{ 'MANUAL' if not windows_manage_stig__2022_endpoint_after.result.configured else 'PASS' if windows_manage_stig__2022_endpoint_after.result.compliant else 'FAIL' }}"
+      scored: "{{ windows_manage_stig__2022_endpoint_after.result.configured }}"
+      current_value: "{{ windows_manage_stig__2022_endpoint_after.result.observed | to_json }}"
+      expected_value: Installed and running approved HIDS and HIPS engines; documented installed NID replaces HIDS only
+      changed: >-
+        {{ not ansible_check_mode and (windows_manage_stig__2022_endpoint_package.changed | default(false) or windows_manage_stig__2022_endpoint_services.changed | default(false)) and
+           windows_manage_stig__2022_endpoint_before.result.observed != windows_manage_stig__2022_endpoint_after.result.observed }}
+      reboot_required: "{{ windows_manage_stig__2022_endpoint_package.reboot_required | default(false) }}"
+      manual_remediation: "{{ not windows_manage_stig__2022_endpoint_after.result.configured }}"
+      remediation_notes: >-
+        The security authority identifies actual product capabilities and pins each service/driver binary.
+        A vendor-looking service name or approval note alone cannot pass. Drivers retain vendor boot modes.
+        The NID source exception needs ISSO documentation and installed NID proof; HIPS remains required.
+        Vendor-specific policy/health and deployment-transition qualification remain pending; no provider is invented.

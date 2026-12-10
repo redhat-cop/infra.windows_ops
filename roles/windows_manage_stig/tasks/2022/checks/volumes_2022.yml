@@ -1,0 +1,51 @@
+---
+- name: STIG 2022 | VOLUMES | Load source-bound options
+  ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+- name: STIG 2022 | VOLUMES | Read native state
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/volumes_2022.ps1"
+    parameters:
+      OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+    depth: 8
+  register: windows_manage_stig__2022_volumes_2022_before
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2022 | VOLUMES | Reconcile only approved source-specific state
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/volumes_2022.ps1"
+    parameters:
+      OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+      Apply: true
+    depth: 8
+  register: windows_manage_stig__2022_volumes_2022_apply
+  when: not (windows_manage_stig_2022_audit_only | bool)
+
+- name: STIG 2022 | VOLUMES | Independently reread native state
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/volumes_2022.ps1"
+    parameters:
+      OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+    depth: 8
+  register: windows_manage_stig__2022_volumes_2022_after
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2022 | VOLUMES | Record independently verified state and pending inputs
+  ansible.builtin.set_fact:
+    windows_manage_stig_2022_result:
+      status: >-
+        {{ 'MANUAL' if not windows_manage_stig__2022_volumes_2022_after.result.assessment_complete else
+           'NOT_APPLICABLE' if not windows_manage_stig__2022_volumes_2022_after.result.applicable else
+           'PASS' if windows_manage_stig__2022_volumes_2022_after.result.compliant else 'FAIL' }}
+      scored: "{{ windows_manage_stig__2022_volumes_2022_after.result.assessment_complete and windows_manage_stig__2022_volumes_2022_after.result.applicable }}"
+      current_value: "{{ windows_manage_stig__2022_volumes_2022_after.result.observed | to_json }}"
+      expected_value: "{{ windows_manage_stig_2022_control.title }}"
+      pending_inputs: "{{ windows_manage_stig__2022_volumes_2022_after.result.pending | default(windows_manage_stig__2022_volumes_2022_after.result.unknown | default([])) }}"
+      changed: >-
+        {{ not ansible_check_mode and (windows_manage_stig__2022_volumes_2022_apply.changed | default(false)) and
+           windows_manage_stig__2022_volumes_2022_before.result.observed != windows_manage_stig__2022_volumes_2022_after.result.observed }}
+      manual_remediation: "{{ not windows_manage_stig__2022_volumes_2022_after.result.assessment_complete }}"
+      remediation_notes: >-
+        Assess every local volume, including removable and unknown drive types, including unlettered volumes and source-permitted recovery/EFI exclusions. Only explicitly backed-up nonboot FAT/FAT32 data volumes may be converted to NTFS. An explicit exact-identity, size and original-filesystem approval can reformat nonboot disposable data volumes to NTFS/ReFS only when discard_existing_data=true and backup/maintenance references are supplied. Retained data must use the owner-approved migration/restore procedure; no implicit formatting or forced dismount is performed. Native conversion qualification remains pending.

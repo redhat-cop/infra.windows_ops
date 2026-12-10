@@ -6,6 +6,7 @@
       Area: USER_RIGHTS
       Section: Privilege Rights
       Key: "{{ windows_manage_stig_2022_control.key }}"
+      AllowHyperVVirtualMachines: "{{ windows_manage_stig_2022_control.allow_hyperv_virtual_machines | default(false) }}"
       Principals: "{{ windows_manage_stig_2022_control.principals + (windows_manage_stig_2022_control.domain_principals | default([]) if windows_manage_stig_2022_domain_joined | bool else []) }}"
   register: windows_manage_stig_2022_right_before
   check_mode: false

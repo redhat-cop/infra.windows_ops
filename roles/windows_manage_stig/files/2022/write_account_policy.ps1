@@ -2,7 +2,7 @@
 param(
     [Parameter(Mandatory)]
     [ValidateSet('PasswordHistorySize', 'MaximumPasswordAge', 'MinimumPasswordAge', 'MinimumPasswordLength',
-        'PasswordComplexity', 'ClearTextPassword', 'LockoutBadCount', 'ResetLockoutCount', 'LockoutDuration')]
+        'PasswordComplexity', 'ClearTextPassword', 'LockoutBadCount', 'ResetLockoutCount', 'LockoutDuration', 'LSAAnonymousNameLookup')]
     [string]$Key,
     [Parameter(Mandatory)][int]$Value
 )
