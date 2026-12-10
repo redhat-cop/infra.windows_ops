@@ -26,7 +26,7 @@
     state: present
     include_management_tools: true
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - windows_manage_stig_2019_antivirus_provider == 'defender'
     - not (windows_manage_stig__2019_antivirus_compliant | bool)
   register: windows_manage_stig__2019_defender_feature_apply
@@ -36,7 +36,7 @@
     name: WinDefend
     state: started
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - windows_manage_stig_2019_antivirus_provider == 'defender'
     - not windows_manage_stig__2019_antivirus_before.result.defender_running
     - not (windows_manage_stig__2019_defender_feature_apply.reboot_required | default(false))
@@ -45,7 +45,7 @@
 
 - name: STIG | ANTIVIRUS | Install an approved external provider only from a pinned artifact
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - windows_manage_stig_2019_antivirus_provider == 'external'
     - not (windows_manage_stig__2019_antivirus_compliant | bool)
     - windows_manage_stig_2019_antivirus_package_path | length > 0
@@ -84,7 +84,7 @@
     loop_var: windows_manage_stig__2019_engine
     label: "{{ windows_manage_stig__2019_engine.name }}"
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - windows_manage_stig_2019_antivirus_provider == 'external'
     - windows_manage_stig__2019_engine.installed
     - not windows_manage_stig__2019_engine.running
@@ -105,7 +105,7 @@
     name: Windows-Defender
     state: absent
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - windows_manage_stig_2019_antivirus_provider == 'external'
     - windows_manage_stig__2019_antivirus_external_ready.result.approved_engines | selectattr('running') | list | length > 0
     - windows_manage_stig__2019_antivirus_external_ready.result.defender_installed
@@ -115,7 +115,7 @@
   ansible.windows.win_reboot:
     reboot_timeout: "{{ windows_manage_stig_2019_reboot_timeout }}"
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - not ansible_check_mode
     - windows_manage_stig_2019_reboot | bool
     - windows_manage_stig__2019_defender_feature_apply.reboot_required | default(false) or windows_manage_stig__2019_antivirus_package_apply.reboot_required | default(false) or windows_manage_stig__2019_defender_remove.reboot_required | default(false)

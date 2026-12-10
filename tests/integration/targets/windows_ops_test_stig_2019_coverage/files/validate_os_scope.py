@@ -44,7 +44,17 @@ for year in ["2019", "2022", "2025"]:
                 if all(
                     env.compile_expression(c)(**context) for c in conditions
                 ):
-                    routes.append(env.from_string(include).render(context))
+                    path = env.from_string(include).render(context)
+                    routes.append(path)
+                    if path == "2019/initialize.yml":
+                        initialization = yaml.safe_load(
+                            (role / "tasks" / path).read_text()
+                        )
+                        for prerequisite in initialization:
+                            condition = prerequisite.get("when", "true")
+                            if env.compile_expression(condition)(**context):
+                                key = "ansible.builtin.include_tasks"
+                                routes.append(prerequisite[key])
             for path in routes:
                 assert path in [
                     "validate_system.yml",
@@ -61,7 +71,11 @@ for year in ["2019", "2022", "2025"]:
                     "system_services",
                     "manual_controls",
                 ]
-                expected = ["validate_system.yml", "2019/prepare.yml"]
+                expected = [
+                    "validate_system.yml",
+                    "2019/initialize.yml",
+                    "2019/prepare.yml",
+                ]
                 expected.extend(
                     f"2019/{files[c]}.yml" for c in order if c in chosen
                 )

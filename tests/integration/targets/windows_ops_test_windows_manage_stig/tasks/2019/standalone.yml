@@ -80,11 +80,12 @@
           $ownership = @()
           foreach ($user in Get-LocalUser) {
               $kind = if ($user.SID -eq $application.SID) { 'application' } else { 'ordinary' }
-              $classifications += @{ sid = $user.SID.Value; kind = $kind; dependency_review_reference = 'owned integration fixture; no application dependencies' }
+              $classifications += @{ sid = $user.SID.Value; kind = $kind; services = @(); dependency_review_reference = 'owned integration fixture; no application dependencies' }
               $ownership += @{ sid = $user.SID.Value; owners = @(if ($user.SID -eq $application.SID) { @('fixture-owner-a', 'fixture-owner-b') } else { @('synthetic-fixture-owner') }) }
           }
           $Ansible.Result = @{
               sid = $application.SID.Value
+              bad_attempts = [int]([ADSI]('WinNT://' + $env:COMPUTERNAME + '/' + $ApplicationName + ',user')).psbase.InvokeGet('BadPasswordAttempts')
               password_last_set = $application.PasswordLastSet.ToUniversalTime().ToString('o')
               accounts = $classifications; ownership = $ownership
               receipt = Join-Path -Path $env:ProgramData -ChildPath ('InfraWindowsOpsSTIG2019\PasswordReceipts\' + $application.SID.Value + '.json')
@@ -102,6 +103,7 @@
         windows_manage_stig_categories: [account_policies]
         stig_2019_extension_options:
           V-205661:
+            password_policy_reference: Synthetic owned fixture policy requires at least 14 characters
             accounts: "{{ stig_2019_standalone_native.result.accounts }}"
             inventory_reference: Synthetic owned integration fixture; not a production ownership attestation
             rotations: "{{ {stig_2019_standalone_native.result.sid: {'password': stig_2019_standalone_rotated_password, 'version': 'fixture-rotation-1', 'approval_reference': 'User-authorized disposable test credential'}} }}"
@@ -247,16 +249,18 @@
     - name: Read exact native share principals and require an unused hidden-share name
       ansible.windows.win_powershell:
         script: |
-          param([string]$Name, [string]$User)
+          param([string]$Name, [string]$User, [string]$Path)
           $Ansible.Changed = $false
           if (@(Get-SmbShare | Where-Object Name -EQ $Name).Count) { throw 'An owned share name already exists' }
           $Ansible.Result = @{
+              owner = (Get-Acl -LiteralPath $Path).Owner
               user_sid = (Get-LocalUser -Name $User).SID.Value
               everyone = (New-Object Security.Principal.SecurityIdentifier('S-1-1-0')).Translate([Security.Principal.NTAccount]).Value
           }
         parameters:
           Name: "{{ 'stig19_' ~ stig_2019_extension_context.result.suffix ~ '$' }}"
           User: "{{ stig_2019_standalone_ordinary_name }}"
+          Path: "{{ stig_2019_standalone_share_directory.path }}"
       register: stig_2019_standalone_share_principals
       changed_when: false
 
@@ -281,6 +285,16 @@
         user: "{{ stig_2019_standalone_ordinary_name }}"
         rights: ReadAndExecute
         type: allow
+        state: present
+        inherit: ContainerInherit, ObjectInherit
+        propagation: None
+
+    - name: Seed a deny entry that NTFS remediation must preserve
+      ansible.windows.win_acl:
+        path: "{{ stig_2019_standalone_share_directory.path }}"
+        user: "{{ stig_2019_standalone_ordinary_name }}"
+        rights: WriteData
+        type: deny
         state: present
         inherit: ContainerInherit, ObjectInherit
         propagation: None
@@ -338,7 +352,7 @@
     - name: Independently verify the actual hidden share, encryption and excessive-right removal
       ansible.windows.win_powershell:
         script: |
-          param([string]$Name, [string]$Path)
+          param([string]$Name, [string]$Path, [string]$Owner, [string]$UserSid)
           $Ansible.Changed = $false
           $share = Get-SmbShare -Name $Name
           if ($share.Special -or -not $share.EncryptData) { throw 'The owned user share is misclassified or permits unencrypted access' }
@@ -347,10 +361,15 @@
               if ($sid -eq 'S-1-1-0' -and $ace.AccessControlType -eq 'Allow') { throw 'Everyone still has share access' }
           }
           $acl = Get-Acl -LiteralPath $Path
+          if ($acl.Owner -ne $Owner) { throw 'Share remediation changed the owner' }
+          $denies = @($acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier]) | Where-Object { $_.IdentityReference.Value -eq $UserSid -and $_.AccessControlType -eq 'Deny' -and ($_.FileSystemRights -band [Security.AccessControl.FileSystemRights]::WriteData) })
+          if ($denies.Count -ne 1) { throw 'Share remediation lost the owned deny entry' }
           if (@($acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier]) | Where-Object { $_.IdentityReference.Value -eq 'S-1-1-0' -and $_.AccessControlType -eq 'Allow' }).Count) { throw 'Everyone still has NTFS access' }
         parameters:
           Name: "{{ stig_2019_standalone_share_name }}"
           Path: "{{ stig_2019_standalone_share_directory.path }}"
+          Owner: "{{ stig_2019_standalone_share_principals.result.owner }}"
+          UserSid: "{{ stig_2019_standalone_share_principals.result.user_sid }}"
       changed_when: false
 
   always:

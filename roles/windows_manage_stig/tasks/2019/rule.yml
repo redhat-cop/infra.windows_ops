@@ -45,8 +45,6 @@
   block:
     - name: "STIG | CATALOG | Execute the declared control implementation{{ windows_manage_stig__2019_junit_suffix | default('') }}"
       ansible.builtin.include_tasks: "2019/checks/{{ windows_manage_stig_2019_control.kind }}.yml"
-      vars:
-        windows_manage_stig_2019_audit_only: "{{ windows_manage_stig__2019_control_audit_only }}"
   rescue:
     - name: "STIG | CATALOG | Retain assessment and remediation errors as errors{{ windows_manage_stig__2019_junit_suffix | default('') }}"
       ansible.builtin.set_fact:
@@ -90,9 +88,11 @@
          'rule_version': windows_manage_stig_2019_control.rule_version,
          'rule_id': windows_manage_stig_2019_control.rule_id,
          'automation_path_available': windows_manage_stig_2019_control.kind != 'manual',
+         'automated_remediation_available': windows_manage_stig_2019_control.kind not in ['manual', 'type1_2019'],
          'manual_procedure': 'docs/compliance-2026-12-01/stig/windows-server-2019/validation/manual-configuration.md#' ~ windows_manage_stig_2019_control.stig_id | lower,
          'title': windows_manage_stig_2019_control.title,
-         'severity': windows_manage_stig_2019_control.severity,
+         'source_severity': windows_manage_stig_2019_control.severity,
+         'severity': windows_manage_stig_2019_result.severity_override | default(windows_manage_stig_2019_control.severity, true),
          'cci': windows_manage_stig_2019_control.cci,
          'check_content': windows_manage_stig_2019_control.check,
          'check_reference': windows_manage_stig_2019_control.check_reference,

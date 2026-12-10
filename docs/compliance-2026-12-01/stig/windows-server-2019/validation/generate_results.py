@@ -233,12 +233,85 @@ manual = {
         ),
     ),
 }
+# Implementation and external ownership are tracked independently. A path
+# can reconcile approved configuration and remain unqualified on a live DC.
+implemented = {
+    "V-205645": (
+        'Inspect actual DC server identity/private-key/validity and import'
+        ' only the pinned issued PFX; PKI issuance and protected key'
+        ' delivery remain owner inputs.'
+    ),
+    "V-205646": (
+        'Validate the selected DC identity and actual chain against'
+        ' reviewed DoD/ECA roots; Component-CIO-only authority remains a'
+        ' CAT II finding.'
+    ),
+    "V-205695": (
+        'Inventory actual roles and uninstall records; remove only'
+        ' explicitly approved unnecessary noncore roles/products and'
+        ' independently reread inventory.'
+    ),
+    "V-205723": (
+        'Inspect actual AD/data-share volume identities including hidden'
+        ' user shares; approved ordinary-share relocation preserves and'
+        ' verifies content/security before deleting the original.'
+        ' Clustered/reparse/overlapping storage remains a separate'
+        ' workflow.'
+    ),
+    "V-205877": (
+        'Protected PDC directory state coordinates two explicit reset'
+        ' phases across controllers, verifies writable-DC replication and'
+        ' ticket timing, and preserves interrupted reset intent; native'
+        ' multi-DC qualification remains pending.'
+    ),
+    "V-205647": (
+        'Review a certificate profile for every SID; enforce standard NIPR'
+        ' format or the reviewed alternate-token format and retain the'
+        ' Component-CIO CAT II finding. Legacy UPN mappings alone remain'
+        ' unresolved.'
+    ),
+    "V-205657": (
+        'Enforce 60-day native SID-500 age plus approved AD-backed Windows'
+        ' LAPS policy and successful operational processing on domain'
+        ' members; standalone local rotation and DC applicability remain'
+        ' explicit.'
+    ),
+    "V-205843": (
+        'Standalone weekly HTTPS backup and approved domain HTTPS WEF with'
+        ' exact-source subscription/runtime checks and real off-host probe'
+        ' delivery are implemented; collector PKI/retention and live'
+        ' qualification remain required.'
+    ),
+}
+external_equipment = {"V-205818"}
+partial.pop("V-205657")
+partial.pop("V-205843")
+partial["V-205723"] = implemented["V-205723"]
+partial["V-205661"] = (
+    'Local and domain SID-bound password rotation and approved local'
+    ' Windows-service dependency updates exist; complete owner'
+    ' inventory/policy, non-Windows dependencies and other hosts remain'
+    ' integration responsibilities.'
+)
+partial["V-205847"] = (
+    'Local/domain annual and departure-event password rotation plus'
+    ' approved host Windows-service dependencies exist; departure'
+    ' authority, remote-host/non-Windows dependencies and live domain'
+    ' qualification remain required.'
+)
+
 automation_ids = set(
     yaml.safe_load((role / "vars/automation_2019.yml").read_text())[
         "windows_manage_stig__2019_automation_ids"
     ]
 )
 audit = {}
+previous_path = out / "results.json"
+if not args.audit and previous_path.exists():
+    previous = json.loads(previous_path.read_text())
+    assert previous["summary"]["main_baseline"]["commit"] == args.baseline
+    audit = {row["stig_id"]: {"status": row["main_server_outcome"]}
+             for row in previous["rules"]}
 if args.audit:
     audit_data = json.loads(args.audit.read_text())
     assert audit_data["version"] == "V3R9"
@@ -315,7 +388,7 @@ for r in rules:
         or environment_review
         or r["requires_disruption_approval"]
     )
-    limitation = (
+    limitation = implemented.get(vid) or (
         manual[vid][1]
         if vid in manual
         else partial.get(
@@ -350,12 +423,17 @@ for r in rules:
         "automation_path_present": path_present,
         "automation_path": path,
         "automation_complete": False,
+        "automated_remediation_available": (
+            path_present and vid not in external_equipment
+        ),
         "automation_scope": (
-            "PARTIAL_BACKEND"
+            "EXTERNAL_EQUIPMENT"
+            if vid in external_equipment
+            else "PARTIAL_BACKEND"
             if vid in partial
             else (
                 "DOMAIN_PROCEDURE"
-                if vid in manual
+                if vid in manual and not path_present
                 else (
                     "CONFIGURABLE_BACKEND"
                     if vid in automation_ids
@@ -386,12 +464,14 @@ for r in rules:
         "deployment_approval_required": r["requires_disruption_approval"],
         "decision_required": decision,
         "decision": limitation,
-        "validation_status": "CONTROLLER_VALIDATED_NATIVE_PENDING",
+        "validation_status": (
+            "CONTROLLER_VALIDATED_CONTEXT_QUALIFICATION_PENDING"
+        ),
         "evidence": ["VALIDATION.md#controller-validation"],
         "main_server_outcome": (
             audit.get(vid, {}).get("status", "PENDING_READ_ONLY_AUDIT")
         ),
-        "current_server_outcome": "BLOCKED_UNREACHABLE",
+        "current_server_outcome": "SEE_NATIVE_AUDIT_AGGREGATE",
         "source_check": r["check"],
         "source_fix": r["fix"],
     }
@@ -411,8 +491,8 @@ for r in rules:
     if domain:
         procedures += [
             (
-                "Domain evidence: **PENDING FIXTURE**. The available"
-                " standalone host cannot validate this domain/DC or"
+                "Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused"
+                " native fixtures do not establish every domain/DC or"
                 " winning-domain-GPO behavior. For machine policies, configure"
                 " the approved winning domain GPO and verify effective values"
                 " after policy refresh; a local registry/template write alone"
@@ -434,8 +514,9 @@ for r in rules:
                 " interval; perform the second reset; independently verify"
                 " replication and authentication. RODC krbtgt accounts need"
                 " their own approved procedure. Record both reset events. No"
-                " domain reset is executed by this collection until the"
-                " integration and fixtures are approved."
+                " reset occurs without explicit allow_disruptive, phase and"
+                " approval inputs; unavailable live fixtures remain"
+                " unqualified."
             ),
             "",
         ]
@@ -470,6 +551,10 @@ summary = {
     "rules_with_automation_path": sum(
         r["automation_path_present"] for r in rows
     ),
+    "rules_with_remediation_backend": sum(
+        r["automated_remediation_available"] for r in rows
+    ),
+    "rules_requiring_external_equipment": len(external_equipment),
     "explicit_domain_requirements": sum(
         r["explicit_domain_requirement"] for r in rows
     ),
@@ -487,7 +572,9 @@ summary = {
         r["decision_required"] for r in rows
     ),
     "main_audit_outcomes": dict(Counter(r["status"] for r in audit.values())),
-    "current_native_validation": "BLOCKED_UNREACHABLE",
+    "current_native_validation": (
+        "FOCUSED_FIXTURES_PASS_BROADER_QUALIFICATION_PENDING"
+    ),
     "fully_qualified_rules": 0,
     "note": (
         "100% rule accounting is not 100% automated remediation, qualification"
@@ -523,7 +610,8 @@ lines = [
     ),
     "",
     (
-        f"Latest-main baseline: `{args.baseline}`. Official V3R9 XML SHA-256:"
+        f"Historical main audit baseline: `{args.baseline}`. "
+        "Official V3R9 XML SHA-256:"
         f" `{metadata['source_sha256']}`. Verified 2026-12-09 against a fresh"
         " DISA download and the shipped independent XML fixture."
     ),
@@ -541,6 +629,8 @@ for key in [
     "official_rules",
     "rules_with_documented_treatment",
     "rules_with_automation_path",
+    "rules_with_remediation_backend",
+    "rules_requiring_external_equipment",
     "rules_with_partial_backend",
     "rules_with_manual_domain_procedure_only",
     "domain_or_gpo_contexts_awaiting_fixture",
@@ -558,9 +648,10 @@ lines += [
             f"{count} {status}"
             for status, count in sorted(summary["main_audit_outcomes"].items())
         )
-        + ". Native validation of the changed payload is blocked by an"
-        " unreachable 2019 VM. See [findings](FINDINGS.md) and [executed"
-        " validation](VALIDATION.md)."
+        + ". These are historical baseline outcomes. Current native audit"
+        " aggregates and focused fixture results are recorded separately in"
+        " [executed validation](VALIDATION.md) and"
+        " [execution records](execution.json)."
     ),
     "",
     (
@@ -610,11 +701,11 @@ for filename, title, selected in [
         f"# {title}",
         "",
         (
-            "These rows are open. Domain procedures are documented because the"
-            " approved fixture remains standalone. An available handler does"
-            " not prove that its domain, provider or migration variants have"
-            " been tested. Do not promote/join the standalone fixture as part"
-            " of this work."
+            "These rows retain open context qualification. Isolated disposable"
+            " 2019 clones support focused native testing; an available handler"
+            " or one owned-account test does not prove every domain, GPO,"
+            " provider or migration variant. Preserve existing shared hosts;"
+            " use only explicitly owned test resources."
         ),
         "",
         (

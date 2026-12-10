@@ -132,6 +132,16 @@ foreach ($share in $shares) {
                 'Restrict reviewed NTFS allow permissions, retaining owner, SACL and deny entries')) {
             # Copy inherited entries before narrowing only this share root.
             $acl.SetAccessRuleProtection($true, $true)
+            # .NET retains inherited ACE flags in memory until persistence; its
+            # removal API ignores those entries. Materialize the protected copy
+            # before narrowing, without an intermediate permissive disk write.
+            $descriptor = New-Object Security.AccessControl.RawSecurityDescriptor($acl.GetSecurityDescriptorBinaryForm(), 0)
+            foreach ($entry in $descriptor.DiscretionaryAcl) {
+                $entry.AceFlags = [Security.AccessControl.AceFlags]([int]$entry.AceFlags -band 0xEF)
+            }
+            $binary = New-Object byte[] $descriptor.BinaryLength
+            $descriptor.GetBinaryForm($binary, 0)
+            $acl.SetSecurityDescriptorBinaryForm($binary, [Security.AccessControl.AccessControlSections]::Access)
             foreach ($ace in @($acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier]))) {
                 if ($ace.AccessControlType -ne 'Allow') { continue }
                 $sid = $ace.IdentityReference.Value

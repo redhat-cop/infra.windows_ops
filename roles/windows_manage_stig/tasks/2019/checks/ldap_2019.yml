@@ -26,7 +26,7 @@
     depth: 5
   register: windows_manage_stig__2019_ldap_apply
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - not windows_manage_stig__2019_ldap_before.result.compliant
 
 - name: STIG 2019 | LDAP | Independently rebind and reread actual directory state

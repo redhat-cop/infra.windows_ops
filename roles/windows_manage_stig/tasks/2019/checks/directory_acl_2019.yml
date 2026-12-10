@@ -23,7 +23,7 @@
     depth: 8
   register: windows_manage_stig__2019_directory_acl_apply
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - not windows_manage_stig__2019_directory_acl_before.result.compliant
 
 - name: STIG 2019 | DIRECTORY ACL | Independently reopen every target DACL

@@ -13,7 +13,7 @@ Source rule: `SV-205624r958364_rule` / `WN19-00-000300`; severity: CAT II.
 
 Implementation: `lifecycle_2019`. Supply reviewed typed configuration/evidence for this source-specific backend; do not use placeholders as compliance evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -60,7 +60,7 @@ Source rule: `SV-205625r958368_rule` / `WN19-AU-000100`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -95,7 +95,7 @@ Source rule: `SV-205626r958368_rule` / `WN19-AU-000110`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -130,7 +130,7 @@ Source rule: `SV-205627r958368_rule` / `WN19-AU-000120`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -165,7 +165,7 @@ Source rule: `SV-205628r958368_rule` / `WN19-DC-000230`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -202,7 +202,7 @@ Source rule: `SV-205629r958388_rule` / `WN19-AC-000020`; severity: CAT II.
 
 Implementation: `account_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -237,7 +237,7 @@ Source rule: `SV-205630r958388_rule` / `WN19-AC-000030`; severity: CAT II.
 
 Implementation: `account_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -272,7 +272,7 @@ Source rule: `SV-205631r958390_rule` / `WN19-SO-000130`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -331,7 +331,7 @@ Source rule: `SV-205632r958390_rule` / `WN19-SO-000140`; severity: CAT III.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -370,7 +370,7 @@ Source rule: `SV-205633r958400_rule` / `WN19-SO-000120`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -401,7 +401,7 @@ Source rule: `SV-205634r958406_rule` / `WN19-AU-000190`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -436,7 +436,7 @@ Source rule: `SV-205635r958406_rule` / `WN19-AU-000200`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -471,7 +471,7 @@ Source rule: `SV-205636r958408_rule` / `WN19-CC-000370`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -502,7 +502,7 @@ Source rule: `SV-205637r958408_rule` / `WN19-CC-000380`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -533,7 +533,7 @@ Source rule: `SV-205638r958422_rule` / `WN19-CC-000090`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -564,7 +564,7 @@ Source rule: `SV-205639r958422_rule` / `WN19-CC-000460`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -706,7 +706,7 @@ Source rule: `SV-205643r958434_rule` / `WN19-UR-000170`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -759,7 +759,7 @@ Source rule: `SV-205644r958442_rule` / `WN19-SO-000050`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -788,9 +788,9 @@ Evidence to retain: observed configuration before/after, the independent read-ba
 
 Source rule: `SV-205645r958448_rule` / `WN19-DC-000280`; severity: CAT II.
 
-Implementation: `manual`. PKI owner selects the approved DC certificate template/enrollment path and supplies the certificate with protected key access. Enrollment can be automated after that integration is selected; it is not inherently manual.
+Implementation: `dc_certificate_2019`. Inspect actual DC server identity/private-key/validity and import only the pinned issued PFX; PKI issuance and protected key delivery remain owner inputs.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -831,9 +831,9 @@ Evidence to retain: observed configuration before/after, the independent read-ba
 
 Source rule: `SV-205646r1153437_rule` / `WN19-DC-000290`; severity: CAT I.
 
-Implementation: `manual`. PKI owner identifies the DOD PKI/approved ECA chain and certificate in actual use. Component-CIO authorization alone remains a CAT II finding under this source. Issuer display names alone cannot prove trust.
+Implementation: `dc_certificate_2019`. Validate the selected DC identity and actual chain against reviewed DoD/ECA roots; Component-CIO-only authority remains a CAT II finding.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -885,9 +885,9 @@ Evidence to retain: observed configuration before/after, the independent read-ba
 
 Source rule: `SV-205647r958448_rule` / `WN19-DC-000300`; severity: CAT I.
 
-Implementation: `user_pki_2019`. Supply reviewed typed configuration/evidence for this source-specific backend; do not use placeholders as compliance evidence.
+Implementation: `user_pki_2019`. Review a certificate profile for every SID; enforce standard NIPR format or the reviewed alternate-token format and retain the Component-CIO CAT II finding. Legacy UPN mappings alone remain unresolved.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -1184,7 +1184,7 @@ Source rule: `SV-205651r958450_rule` / `WN19-SO-000350`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -1215,7 +1215,7 @@ Source rule: `SV-205652r1051061_rule` / `WN19-AC-000080`; severity: CAT II.
 
 Implementation: `account_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -1252,7 +1252,7 @@ Source rule: `SV-205653r1051062_rule` / `WN19-AC-000090`; severity: CAT I.
 
 Implementation: `account_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -1287,7 +1287,7 @@ Source rule: `SV-205654r1051063_rule` / `WN19-SO-000300`; severity: CAT I.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -1318,7 +1318,7 @@ Source rule: `SV-205655r987796_rule` / `WN19-SO-000180`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -1349,7 +1349,7 @@ Source rule: `SV-205656r1051064_rule` / `WN19-AC-000060`; severity: CAT II.
 
 Implementation: `account_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -1382,9 +1382,9 @@ Evidence to retain: observed configuration before/after, the independent read-ba
 
 Source rule: `SV-205657r1153431_rule` / `WN19-00-000020`; severity: CAT II.
 
-Implementation: `passwords_2019`. Local administrator rotation exists; domain LAPS/secret-management ownership and dependent services require a chosen integration.
+Implementation: `passwords_2019`. Enforce 60-day native SID-500 age plus approved AD-backed Windows LAPS policy and successful operational processing on domain members; standalone local rotation and DC applicability remain explicit.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -1429,7 +1429,7 @@ Source rule: `SV-205658r1051066_rule` / `WN19-00-000210`; severity: CAT II.
 
 Implementation: `account_flags`. Approve a deployment window and verify management access before enabling this guarded control; native and domain qualification remain separate requirements.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -1472,7 +1472,7 @@ Source rule: `SV-205659r1051067_rule` / `WN19-AC-000050`; severity: CAT II.
 
 Implementation: `account_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -1509,7 +1509,7 @@ Source rule: `SV-205660r1000129_rule` / `WN19-AC-000040`; severity: CAT II.
 
 Implementation: `account_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -1542,9 +1542,9 @@ Evidence to retain: observed configuration before/after, the independent read-ba
 
 Source rule: `SV-205661r1051068_rule` / `WN19-00-000050`; severity: CAT II.
 
-Implementation: `passwords_2019`. Local application-password rotation exists; domain accounts and dependent-service credential updates need an approved orchestration plan.
+Implementation: `passwords_2019`. Local and domain SID-bound password rotation and approved local Windows-service dependency updates exist; complete owner inventory/policy, non-Windows dependencies and other hosts remain integration responsibilities.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -1571,7 +1571,7 @@ Source rule: `SV-205662r1051069_rule` / `WN19-AC-000070`; severity: CAT II.
 
 Implementation: `account_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -1675,7 +1675,7 @@ Source rule: `SV-205665r1137691_rule` / `WN19-DC-000340`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -1734,7 +1734,7 @@ Source rule: `SV-205666r1137691_rule` / `WN19-DC-000360`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -1778,7 +1778,7 @@ Source rule: `SV-205667r1137691_rule` / `WN19-DC-000370`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -1823,7 +1823,7 @@ Source rule: `SV-205668r1137691_rule` / `WN19-DC-000380`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -1868,7 +1868,7 @@ Source rule: `SV-205669r1137691_rule` / `WN19-DC-000390`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -1907,7 +1907,7 @@ Source rule: `SV-205670r1137691_rule` / `WN19-DC-000400`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -1952,7 +1952,7 @@ Source rule: `SV-205671r1137691_rule` / `WN19-MS-000070`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -2008,7 +2008,7 @@ Source rule: `SV-205672r1137691_rule` / `WN19-MS-000080`; severity: CAT II.
 
 Implementation: `user_right`. Approve a deployment window and verify management access before enabling this guarded control; native and domain qualification remain separate requirements.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -2075,7 +2075,7 @@ Source rule: `SV-205673r1137691_rule` / `WN19-MS-000090`; severity: CAT II.
 
 Implementation: `user_right`. Approve a deployment window and verify management access before enabling this guarded control; native and domain qualification remain separate requirements.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -2135,7 +2135,7 @@ Source rule: `SV-205674r1137691_rule` / `WN19-MS-000100`; severity: CAT II.
 
 Implementation: `user_right`. Approve a deployment window and verify management access before enabling this guarded control; native and domain qualification remain separate requirements.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -2188,7 +2188,7 @@ Source rule: `SV-205675r1137691_rule` / `WN19-MS-000110`; severity: CAT II.
 
 Implementation: `user_right`. Approve a deployment window and verify management access before enabling this guarded control; native and domain qualification remain separate requirements.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -2248,7 +2248,7 @@ Source rule: `SV-205676r1137691_rule` / `WN19-UR-000030`; severity: CAT II.
 
 Implementation: `user_right`. Approve a deployment window and verify management access before enabling this guarded control; native and domain qualification remain separate requirements.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -2540,7 +2540,7 @@ Source rule: `SV-205683r958478_rule` / `WN19-00-000390`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -2577,7 +2577,7 @@ Source rule: `SV-205684r958478_rule` / `WN19-00-000400`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -2655,7 +2655,7 @@ Source rule: `SV-205686r958478_rule` / `WN19-CC-000010`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -2688,7 +2688,7 @@ Source rule: `SV-205687r958478_rule` / `WN19-CC-000020`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -2721,7 +2721,7 @@ Source rule: `SV-205688r958478_rule` / `WN19-CC-000150`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -2752,7 +2752,7 @@ Source rule: `SV-205689r958478_rule` / `WN19-CC-000160`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -2783,7 +2783,7 @@ Source rule: `SV-205690r958478_rule` / `WN19-CC-000170`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -2814,7 +2814,7 @@ Source rule: `SV-205691r958478_rule` / `WN19-CC-000200`; severity: CAT III.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -2845,7 +2845,7 @@ Source rule: `SV-205692r958478_rule` / `WN19-CC-000300`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -2880,7 +2880,7 @@ Source rule: `SV-205693r958478_rule` / `WN19-CC-000400`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -2919,7 +2919,7 @@ Source rule: `SV-205694r958478_rule` / `WN19-CC-000410`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -2948,9 +2948,9 @@ Evidence to retain: observed configuration before/after, the independent read-ba
 
 Source rule: `SV-205695r958478_rule` / `WN19-DC-000130`; severity: CAT II.
 
-Implementation: `manual`. Directory owner reviews installed roles and software, identifies necessary dependencies and approves migration/removal of unrelated workloads. Do not infer application necessity or remove a role from an unreviewed list.
+Implementation: `dc_dedicated_2019`. Inventory actual roles and uninstall records; remove only explicitly approved unnecessary noncore roles/products and independently reread inventory.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -2997,7 +2997,7 @@ Source rule: `SV-205696r958478_rule` / `WN19-MS-000030`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -3116,7 +3116,7 @@ Source rule: `SV-205699r958482_rule` / `WN19-00-000070`; severity: CAT II.
 
 Implementation: `identity_2019`. Supply reviewed typed configuration/evidence for this source-specific backend; do not use placeholders as compliance evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -3145,7 +3145,7 @@ Source rule: `SV-205700r958482_rule` / `WN19-00-000200`; severity: CAT II.
 
 Implementation: `account_flags`. Approve a deployment window and verify management access before enabling this guarded control; native and domain qualification remain separate requirements.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -3188,7 +3188,7 @@ Source rule: `SV-205701r1051070_rule` / `WN19-DC-000310`; severity: CAT II.
 
 Implementation: `user_pki_2019`. Supply reviewed typed configuration/evidence for this source-specific backend; do not use placeholders as compliance evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -3243,7 +3243,7 @@ Source rule: `SV-205702r1051071_rule` / `WN19-DC-000020`; severity: CAT II.
 
 Implementation: `kerberos_gpo_2019`. Existing-template Kerberos GPO automation exists; empty-template bootstrap, RODC routing, replication and native domain qualification remain pending.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -3280,7 +3280,7 @@ Source rule: `SV-205703r1051072_rule` / `WN19-DC-000030`; severity: CAT II.
 
 Implementation: `kerberos_gpo_2019`. Existing-template Kerberos GPO automation exists; empty-template bootstrap, RODC routing, replication and native domain qualification remain pending.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -3317,7 +3317,7 @@ Source rule: `SV-205704r1051073_rule` / `WN19-DC-000040`; severity: CAT II.
 
 Implementation: `kerberos_gpo_2019`. Existing-template Kerberos GPO automation exists; empty-template bootstrap, RODC routing, replication and native domain qualification remain pending.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -3354,7 +3354,7 @@ Source rule: `SV-205705r1051074_rule` / `WN19-DC-000050`; severity: CAT II.
 
 Implementation: `kerberos_gpo_2019`. Existing-template Kerberos GPO automation exists; empty-template bootstrap, RODC routing, replication and native domain qualification remain pending.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -3391,7 +3391,7 @@ Source rule: `SV-205706r1051075_rule` / `WN19-DC-000060`; severity: CAT II.
 
 Implementation: `kerberos_gpo_2019`. Existing-template Kerberos GPO automation exists; empty-template bootstrap, RODC routing, replication and native domain qualification remain pending.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -3428,7 +3428,7 @@ Source rule: `SV-205707r1051076_rule` / `WN19-00-000190`; severity: CAT II.
 
 Implementation: `lifecycle_2019`. Supply reviewed typed configuration/evidence for this source-specific backend; do not use placeholders as compliance evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -3486,7 +3486,7 @@ Source rule: `SV-205708r971535_rule` / `WN19-SO-000290`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -3556,7 +3556,7 @@ Source rule: `SV-205710r958508_rule` / `WN19-00-000310`; severity: CAT II.
 
 Implementation: `lifecycle_2019`. Supply reviewed typed configuration/evidence for this source-specific backend; do not use placeholders as compliance evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -3603,7 +3603,7 @@ Source rule: `SV-205711r958510_rule` / `WN19-CC-000470`; severity: CAT I.
 
 Implementation: `registry`. Approve a deployment window and verify management access before enabling this guarded control; native and domain qualification remain separate requirements.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -3634,7 +3634,7 @@ Source rule: `SV-205712r958510_rule` / `WN19-CC-000490`; severity: CAT II.
 
 Implementation: `registry`. Approve a deployment window and verify management access before enabling this guarded control; native and domain qualification remain separate requirements.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -3665,7 +3665,7 @@ Source rule: `SV-205713r958510_rule` / `WN19-CC-000500`; severity: CAT I.
 
 Implementation: `registry`. Approve a deployment window and verify management access before enabling this guarded control; native and domain qualification remain separate requirements.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -3696,7 +3696,7 @@ Source rule: `SV-205714r958518_rule` / `WN19-CC-000240`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -3727,7 +3727,7 @@ Source rule: `SV-205715r958518_rule` / `WN19-MS-000020`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -3764,7 +3764,7 @@ Source rule: `SV-205716r958518_rule` / `WN19-SO-000390`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -3797,7 +3797,7 @@ Source rule: `SV-205717r958518_rule` / `WN19-SO-000400`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -3833,7 +3833,7 @@ Source rule: `SV-205718r958518_rule` / `WN19-SO-000420`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -3866,7 +3866,7 @@ Source rule: `SV-205719r958518_rule` / `WN19-SO-000430`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -3899,7 +3899,7 @@ Source rule: `SV-205720r958518_rule` / `WN19-SO-000450`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -3971,7 +3971,7 @@ Source rule: `SV-205722r1137695_rule` / `WN19-CC-000350`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -4000,9 +4000,9 @@ Evidence to retain: observed configuration before/after, the independent read-ba
 
 Source rule: `SV-205723r1137695_rule` / `WN19-DC-000120`; severity: CAT II.
 
-Implementation: `manual`. Storage/directory owners choose the destination partition and approve backup, migration, share/NTFS ACL preservation and recovery. Include organization-created hidden shares; only genuine system shares are exempt.
+Implementation: `dc_storage_2019`. Inspect actual AD/data-share volume identities including hidden user shares; approved ordinary-share relocation preserves and verifies content/security before deleting the original. Clustered/reparse/overlapping storage remains a separate workflow.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -4041,7 +4041,7 @@ Source rule: `SV-205724r1137695_rule` / `WN19-SO-000230`; severity: CAT I.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -4072,7 +4072,7 @@ Source rule: `SV-205725r1137695_rule` / `WN19-SO-000250`; severity: CAT I.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -4103,7 +4103,7 @@ Source rule: `SV-205726r970703_rule` / `WN19-DC-000160`; severity: CAT III.
 
 Implementation: `ldap_2019`. Supply reviewed typed configuration/evidence for this source-specific backend; do not use placeholders as compliance evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -4199,7 +4199,7 @@ Source rule: `SV-205730r991552_rule` / `WN19-AU-000160`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -4271,7 +4271,7 @@ Source rule: `SV-205732r958672_rule` / `WN19-DC-000410`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -4316,7 +4316,7 @@ Source rule: `SV-205733r958672_rule` / `WN19-MS-000120`; severity: CAT II.
 
 Implementation: `user_right`. Approve a deployment window and verify management access before enabling this guarded control; native and domain qualification remain separate requirements.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -4642,7 +4642,7 @@ Source rule: `SV-205737r1153434_rule` / `WN19-00-000170`; severity: CAT II.
 
 Implementation: `registry_acl_2019`. Supply reviewed typed configuration/evidence for this source-specific backend; do not use placeholders as compliance evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -4749,7 +4749,7 @@ Source rule: `SV-205738r958726_rule` / `WN19-DC-000010`; severity: CAT I.
 
 Implementation: `administrators_2019`. Supply reviewed typed configuration/evidence for this source-specific backend; do not use placeholders as compliance evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -4782,7 +4782,7 @@ Source rule: `SV-205739r958726_rule` / `WN19-DC-000070`; severity: CAT I.
 
 Implementation: `filesystem_acl_2019`. Supply reviewed typed configuration/evidence for this source-specific backend; do not use placeholders as compliance evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -4838,7 +4838,7 @@ Source rule: `SV-205740r958726_rule` / `WN19-DC-000080`; severity: CAT I.
 
 Implementation: `filesystem_acl_2019`. Supply reviewed typed configuration/evidence for this source-specific backend; do not use placeholders as compliance evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -4906,7 +4906,7 @@ Source rule: `SV-205741r1081998_rule` / `WN19-DC-000090`; severity: CAT I.
 
 Implementation: `directory_acl_2019`. Supply reviewed typed configuration/evidence for this source-specific backend; do not use placeholders as compliance evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -4979,7 +4979,7 @@ Source rule: `SV-205742r958726_rule` / `WN19-DC-000100`; severity: CAT I.
 
 Implementation: `directory_acl_2019`. Supply reviewed typed configuration/evidence for this source-specific backend; do not use placeholders as compliance evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -5084,7 +5084,7 @@ Source rule: `SV-205743r958726_rule` / `WN19-DC-000110`; severity: CAT I.
 
 Implementation: `directory_acl_2019`. Supply reviewed typed configuration/evidence for this source-specific backend; do not use placeholders as compliance evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -5185,7 +5185,7 @@ Source rule: `SV-205744r958726_rule` / `WN19-DC-000350`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -5230,7 +5230,7 @@ Source rule: `SV-205745r958726_rule` / `WN19-DC-000420`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -5275,7 +5275,7 @@ Source rule: `SV-205746r958726_rule` / `WN19-MS-000010`; severity: CAT I.
 
 Implementation: `administrators_2019`. Supply reviewed typed configuration/evidence for this source-specific backend; do not use placeholders as compliance evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -5318,7 +5318,7 @@ Source rule: `SV-205747r1106518_rule` / `WN19-MS-000060`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -5363,7 +5363,7 @@ Source rule: `SV-205748r958726_rule` / `WN19-MS-000130`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -5402,7 +5402,7 @@ Source rule: `SV-205749r958726_rule` / `WN19-UR-000010`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -5439,7 +5439,7 @@ Source rule: `SV-205750r958726_rule` / `WN19-UR-000020`; severity: CAT I.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -5486,7 +5486,7 @@ Source rule: `SV-205751r958726_rule` / `WN19-UR-000040`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -5537,7 +5537,7 @@ Source rule: `SV-205752r958726_rule` / `WN19-UR-000050`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -5580,7 +5580,7 @@ Source rule: `SV-205753r958726_rule` / `WN19-UR-000060`; severity: CAT I.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -5627,7 +5627,7 @@ Source rule: `SV-205754r958726_rule` / `WN19-UR-000070`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -5687,7 +5687,7 @@ Source rule: `SV-205755r958726_rule` / `WN19-UR-000080`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -5724,7 +5724,7 @@ Source rule: `SV-205756r958726_rule` / `WN19-UR-000090`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -5771,7 +5771,7 @@ Source rule: `SV-205757r958726_rule` / `WN19-UR-000100`; severity: CAT I.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -5824,7 +5824,7 @@ Source rule: `SV-205758r958726_rule` / `WN19-UR-000110`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -5867,7 +5867,7 @@ Source rule: `SV-205759r958726_rule` / `WN19-UR-000120`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -5921,7 +5921,7 @@ Source rule: `SV-205760r958726_rule` / `WN19-UR-000130`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -5981,7 +5981,7 @@ Source rule: `SV-205761r958726_rule` / `WN19-UR-000140`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -6032,7 +6032,7 @@ Source rule: `SV-205762r958726_rule` / `WN19-UR-000150`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -6075,7 +6075,7 @@ Source rule: `SV-205763r958726_rule` / `WN19-UR-000160`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -6120,7 +6120,7 @@ Source rule: `SV-205764r958726_rule` / `WN19-UR-000180`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -6163,7 +6163,7 @@ Source rule: `SV-205765r958726_rule` / `WN19-UR-000190`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -6206,7 +6206,7 @@ Source rule: `SV-205766r958726_rule` / `WN19-UR-000200`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -6249,7 +6249,7 @@ Source rule: `SV-205767r958726_rule` / `WN19-UR-000210`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -6300,7 +6300,7 @@ Source rule: `SV-205768r958726_rule` / `WN19-UR-000220`; severity: CAT II.
 
 Implementation: `user_right`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -6351,7 +6351,7 @@ Source rule: `SV-205769r958732_rule` / `WN19-AU-000090`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -6386,7 +6386,7 @@ Source rule: `SV-205770r958732_rule` / `WN19-AU-000140`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -6421,7 +6421,7 @@ Source rule: `SV-205771r958732_rule` / `WN19-AU-000260`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -6456,7 +6456,7 @@ Source rule: `SV-205772r958732_rule` / `WN19-AU-000270`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -6491,7 +6491,7 @@ Source rule: `SV-205773r958732_rule` / `WN19-AU-000280`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -6526,7 +6526,7 @@ Source rule: `SV-205774r958732_rule` / `WN19-AU-000290`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -6561,7 +6561,7 @@ Source rule: `SV-205775r958732_rule` / `WN19-AU-000300`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -6596,7 +6596,7 @@ Source rule: `SV-205776r958732_rule` / `WN19-AU-000310`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -6631,7 +6631,7 @@ Source rule: `SV-205777r958732_rule` / `WN19-AU-000320`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -6666,7 +6666,7 @@ Source rule: `SV-205778r958732_rule` / `WN19-AU-000330`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -6701,7 +6701,7 @@ Source rule: `SV-205779r958732_rule` / `WN19-AU-000340`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -6736,7 +6736,7 @@ Source rule: `SV-205780r958732_rule` / `WN19-AU-000350`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -6771,7 +6771,7 @@ Source rule: `SV-205781r958732_rule` / `WN19-AU-000360`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -6806,7 +6806,7 @@ Source rule: `SV-205782r958732_rule` / `WN19-AU-000370`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -6841,7 +6841,7 @@ Source rule: `SV-205783r958732_rule` / `WN19-AU-000380`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -6876,7 +6876,7 @@ Source rule: `SV-205784r958732_rule` / `WN19-AU-000390`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -6911,7 +6911,7 @@ Source rule: `SV-205785r958732_rule` / `WN19-DC-000170`; severity: CAT II.
 
 Implementation: `directory_audit_2019`. Supply reviewed typed configuration/evidence for this source-specific backend; do not use placeholders as compliance evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -7010,7 +7010,7 @@ Source rule: `SV-205786r958732_rule` / `WN19-DC-000180`; severity: CAT II.
 
 Implementation: `directory_audit_2019`. Supply reviewed typed configuration/evidence for this source-specific backend; do not use placeholders as compliance evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -7131,7 +7131,7 @@ Source rule: `SV-205787r958732_rule` / `WN19-DC-000190`; severity: CAT II.
 
 Implementation: `directory_audit_2019`. Supply reviewed typed configuration/evidence for this source-specific backend; do not use placeholders as compliance evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -7222,7 +7222,7 @@ Source rule: `SV-205788r958732_rule` / `WN19-DC-000200`; severity: CAT II.
 
 Implementation: `directory_audit_2019`. Supply reviewed typed configuration/evidence for this source-specific backend; do not use placeholders as compliance evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -7330,7 +7330,7 @@ Source rule: `SV-205789r958732_rule` / `WN19-DC-000210`; severity: CAT II.
 
 Implementation: `directory_audit_2019`. Supply reviewed typed configuration/evidence for this source-specific backend; do not use placeholders as compliance evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -7427,7 +7427,7 @@ Source rule: `SV-205790r958732_rule` / `WN19-DC-000220`; severity: CAT II.
 
 Implementation: `directory_audit_2019`. Supply reviewed typed configuration/evidence for this source-specific backend; do not use placeholders as compliance evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -7518,7 +7518,7 @@ Source rule: `SV-205791r958732_rule` / `WN19-DC-000240`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -7555,7 +7555,7 @@ Source rule: `SV-205792r958732_rule` / `WN19-DC-000250`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -7592,7 +7592,7 @@ Source rule: `SV-205793r958732_rule` / `WN19-DC-000260`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -7629,7 +7629,7 @@ Source rule: `SV-205795r958736_rule` / `WN19-AC-000010`; severity: CAT II.
 
 Implementation: `account_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -7668,7 +7668,7 @@ Source rule: `SV-205796r958752_rule` / `WN19-CC-000270`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -7701,7 +7701,7 @@ Source rule: `SV-205797r1210306_rule` / `WN19-CC-000280`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -7738,7 +7738,7 @@ Source rule: `SV-205798r958752_rule` / `WN19-CC-000290`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -7794,7 +7794,7 @@ Source rule: `SV-205800r1051077_rule` / `WN19-00-000440`; severity: CAT III.
 
 Implementation: `time_2019`. Supply reviewed typed configuration/evidence for this source-specific backend; do not use placeholders as compliance evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -7844,7 +7844,7 @@ Source rule: `SV-205801r1051078_rule` / `WN19-CC-000420`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -7875,7 +7875,7 @@ Source rule: `SV-205802r1051079_rule` / `WN19-CC-000430`; severity: CAT I.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -7931,7 +7931,7 @@ Source rule: `SV-205804r958804_rule` / `WN19-CC-000210`; severity: CAT I.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -7962,7 +7962,7 @@ Source rule: `SV-205805r958804_rule` / `WN19-CC-000220`; severity: CAT I.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -7993,7 +7993,7 @@ Source rule: `SV-205806r958804_rule` / `WN19-CC-000230`; severity: CAT I.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8077,7 +8077,7 @@ Source rule: `SV-205808r1051080_rule` / `WN19-CC-000340`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8108,7 +8108,7 @@ Source rule: `SV-205809r1051081_rule` / `WN19-CC-000360`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8139,7 +8139,7 @@ Source rule: `SV-205810r1051082_rule` / `WN19-CC-000520`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8170,7 +8170,7 @@ Source rule: `SV-205811r1051083_rule` / `WN19-SO-000380`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8203,7 +8203,7 @@ Source rule: `SV-205812r1051084_rule` / `WN19-SO-000410`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8236,7 +8236,7 @@ Source rule: `SV-205813r1051085_rule` / `WN19-SO-000440`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8269,7 +8269,7 @@ Source rule: `SV-205814r971545_rule` / `WN19-MS-000040`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8302,7 +8302,7 @@ Source rule: `SV-205815r971545_rule` / `WN19-SO-000090`; severity: CAT II.
 
 Implementation: `registry`. Approve a deployment window and verify management access before enabling this guarded control; native and domain qualification remain separate requirements.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8333,7 +8333,7 @@ Source rule: `SV-205816r958848_rule` / `WN19-CC-000480`; severity: CAT II.
 
 Implementation: `registry`. Approve a deployment window and verify management access before enabling this guarded control; native and domain qualification remain separate requirements.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8364,7 +8364,7 @@ Source rule: `SV-205817r958848_rule` / `WN19-CC-000510`; severity: CAT II.
 
 Implementation: `registry`. Approve a deployment window and verify management access before enabling this guarded control; native and domain qualification remain separate requirements.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8393,9 +8393,9 @@ Evidence to retain: observed configuration before/after, the independent read-ba
 
 Source rule: `SV-205818r987791_rule` / `WN19-DC-000140`; severity: CAT II.
 
-Implementation: `manual`. Security/network owners establish DC and transit-network classification and select/verify the NSA-approved Type 1 equipment where required. Windows TLS, SMB encryption or BitLocker cannot substitute for Type 1 approval.
+Implementation: `type1_2019`. Security/network owners establish DC and transit-network classification and select/verify the NSA-approved Type 1 equipment where required. Windows TLS, SMB encryption or BitLocker cannot substitute for Type 1 approval.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8426,7 +8426,7 @@ Source rule: `SV-205819r958902_rule` / `WN19-CC-000060`; severity: CAT III.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8459,7 +8459,7 @@ Source rule: `SV-205820r958908_rule` / `WN19-DC-000320`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8492,7 +8492,7 @@ Source rule: `SV-205821r958908_rule` / `WN19-SO-000060`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8523,7 +8523,7 @@ Source rule: `SV-205822r958908_rule` / `WN19-SO-000070`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8554,7 +8554,7 @@ Source rule: `SV-205823r958908_rule` / `WN19-SO-000080`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8585,7 +8585,7 @@ Source rule: `SV-205824r958908_rule` / `WN19-SO-000110`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8618,7 +8618,7 @@ Source rule: `SV-205825r958908_rule` / `WN19-SO-000160`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8649,7 +8649,7 @@ Source rule: `SV-205826r958908_rule` / `WN19-SO-000170`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8680,7 +8680,7 @@ Source rule: `SV-205827r958908_rule` / `WN19-SO-000190`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8711,7 +8711,7 @@ Source rule: `SV-205828r958908_rule` / `WN19-SO-000200`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8765,7 +8765,7 @@ Source rule: `SV-205830r958928_rule` / `WN19-CC-000310`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8804,7 +8804,7 @@ Source rule: `SV-205832r991578_rule` / `WN19-AU-000070`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8839,7 +8839,7 @@ Source rule: `SV-205833r991578_rule` / `WN19-AU-000080`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8874,7 +8874,7 @@ Source rule: `SV-205834r991578_rule` / `WN19-AU-000170`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8909,7 +8909,7 @@ Source rule: `SV-205835r991578_rule` / `WN19-AU-000210`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8944,7 +8944,7 @@ Source rule: `SV-205836r991578_rule` / `WN19-AU-000220`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -8979,7 +8979,7 @@ Source rule: `SV-205837r991578_rule` / `WN19-AU-000230`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -9014,7 +9014,7 @@ Source rule: `SV-205838r991581_rule` / `WN19-AU-000180`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -9049,7 +9049,7 @@ Source rule: `SV-205839r991583_rule` / `WN19-AU-000130`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -9084,7 +9084,7 @@ Source rule: `SV-205840r991583_rule` / `WN19-AU-000240`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -9121,7 +9121,7 @@ Source rule: `SV-205841r991583_rule` / `WN19-AU-000250`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -9158,7 +9158,7 @@ Source rule: `SV-205842r1137699_rule` / `WN19-SO-000360`; severity: CAT II.
 
 Implementation: `registry`. Approve a deployment window and verify management access before enabling this guarded control; native and domain qualification remain separate requirements.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -9193,7 +9193,7 @@ Evidence to retain: observed configuration before/after, the independent read-ba
 
 Source rule: `SV-205843r959008_rule` / `WN19-AU-000020`; severity: CAT II.
 
-Implementation: `audit_archive_2019`. Standalone weekly HTTPS offload exists; interconnected real-time forwarding requires a selected collector/backend.
+Implementation: `audit_archive_2019`. Standalone weekly HTTPS backup and approved domain HTTPS WEF with exact-source subscription/runtime checks and real off-host probe delivery are implemented; collector PKI/retention and live qualification remain required.
 
 ### Official check
 
@@ -9218,7 +9218,7 @@ Source rule: `SV-205844r991589_rule` / `WN19-00-000010`; severity: CAT I.
 
 Implementation: `identity_2019`. Account creation/mapping is implemented; owner attestation and correction of existing privileged ordinary identities still require review.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -9270,7 +9270,7 @@ Source rule: `SV-205846r991589_rule` / `WN19-00-000040`; severity: CAT II.
 
 Implementation: `identity_2019`. Backup/ordinary identity separation is implemented for approved mappings; existing privileged ordinary memberships and domain variants require review.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -9295,9 +9295,9 @@ Evidence to retain: observed configuration before/after, the independent read-ba
 
 Source rule: `SV-205847r991589_rule` / `WN19-00-000060`; severity: CAT II.
 
-Implementation: `passwords_2019`. Local annual/departure-event rotation exists; domain accounts, departure-event authority and service dependencies need an approved plan.
+Implementation: `passwords_2019`. Local/domain annual and departure-event password rotation plus approved host Windows-service dependencies exist; departure authority, remote-host/non-Windows dependencies and live domain qualification remain required.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -9344,7 +9344,7 @@ Source rule: `SV-205848r991589_rule` / `WN19-00-000090`; severity: CAT II.
 
 Implementation: `tpm`. Approve a deployment window and verify management access before enabling this guarded control; native and domain qualification remain separate requirements.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -9577,7 +9577,7 @@ Source rule: `SV-205855r991589_rule` / `WN19-00-000450`; severity: CAT II.
 
 Implementation: `orphan_rights_2019`. Supply reviewed typed configuration/evidence for this source-specific backend; do not use placeholders as compliance evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -9687,7 +9687,7 @@ Source rule: `SV-205858r991589_rule` / `WN19-CC-000030`; severity: CAT III.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -9720,7 +9720,7 @@ Source rule: `SV-205859r991589_rule` / `WN19-CC-000040`; severity: CAT III.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -9753,7 +9753,7 @@ Source rule: `SV-205860r991589_rule` / `WN19-CC-000050`; severity: CAT III.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -9786,7 +9786,7 @@ Source rule: `SV-205861r991589_rule` / `WN19-CC-000070`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -9817,7 +9817,7 @@ Source rule: `SV-205862r991589_rule` / `WN19-CC-000080`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -9861,7 +9861,7 @@ Source rule: `SV-205863r991589_rule` / `WN19-CC-000100`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -9892,7 +9892,7 @@ Source rule: `SV-205864r991589_rule` / `WN19-CC-000110`; severity: CAT II.
 
 Implementation: `registry`. Approve a deployment window and verify management access before enabling this guarded control; native and domain qualification remain separate requirements.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -9960,7 +9960,7 @@ Source rule: `SV-205865r991589_rule` / `WN19-CC-000130`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -10003,7 +10003,7 @@ Source rule: `SV-205866r1135352_rule` / `WN19-CC-000140`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -10036,7 +10036,7 @@ Source rule: `SV-205867r991589_rule` / `WN19-CC-000180`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -10067,7 +10067,7 @@ Source rule: `SV-205868r991589_rule` / `WN19-CC-000190`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -10098,7 +10098,7 @@ Source rule: `SV-205869r991589_rule` / `WN19-CC-000250`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -10129,7 +10129,7 @@ Source rule: `SV-205870r991589_rule` / `WN19-CC-000260`; severity: CAT III.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -10174,7 +10174,7 @@ Source rule: `SV-205871r991589_rule` / `WN19-CC-000320`; severity: CAT III.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -10213,7 +10213,7 @@ Source rule: `SV-205872r991589_rule` / `WN19-CC-000330`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -10252,7 +10252,7 @@ Source rule: `SV-205873r991589_rule` / `WN19-CC-000390`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -10283,7 +10283,7 @@ Source rule: `SV-205874r991589_rule` / `WN19-CC-000440`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -10322,7 +10322,7 @@ Source rule: `SV-205875r991589_rule` / `WN19-DC-000150`; severity: CAT I.
 
 Implementation: `ldap_2019`. Supply reviewed typed configuration/evidence for this source-specific backend; do not use placeholders as compliance evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -10382,7 +10382,7 @@ Source rule: `SV-205876r991589_rule` / `WN19-DC-000330`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -10413,11 +10413,11 @@ Evidence to retain: observed configuration before/after, the independent read-ba
 
 Source rule: `SV-205877r991589_rule` / `WN19-DC-000430`; severity: CAT II.
 
-Implementation: `manual`. Directory owner approves a tested writable-DC workflow with replication-health checks, first reset, confirmed replication/ticket timing, second reset and validation. Never infer completion from one PasswordLastSet update or two immediate resets.
+Implementation: `krbtgt_2019`. Protected PDC directory state coordinates two explicit reset phases across controllers, verifies writable-DC replication and ticket timing, and preserves interrupted reset intent; native multi-DC qualification remains pending.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
-Manual sequence: confirm writable-DC ownership and healthy replication; record the existing PasswordLastSet and incident/change context; use a reviewed Microsoft-supported reset procedure; verify first-reset replication on all applicable DCs; observe the approved ticket/replication interval; perform the second reset; independently verify replication and authentication. RODC krbtgt accounts need their own approved procedure. Record both reset events. No domain reset is executed by this collection until the integration and fixtures are approved.
+Manual sequence: confirm writable-DC ownership and healthy replication; record the existing PasswordLastSet and incident/change context; use a reviewed Microsoft-supported reset procedure; verify first-reset replication on all applicable DCs; observe the approved ticket/replication interval; perform the second reset; independently verify replication and authentication. RODC krbtgt accounts need their own approved procedure. Record both reset events. No reset occurs without explicit allow_disruptive, phase and approval inputs; unavailable live fixtures remain unqualified.
 
 ### Official check
 
@@ -10466,7 +10466,7 @@ Source rule: `SV-205906r991589_rule` / `WN19-MS-000050`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -10499,7 +10499,7 @@ Source rule: `SV-205907r991589_rule` / `WN19-MS-000140`; severity: CAT I.
 
 Implementation: `registry`. Approve a deployment window and verify management access before enabling this guarded control; native and domain qualification remain separate requirements.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -10569,7 +10569,7 @@ Source rule: `SV-205908r991589_rule` / `WN19-SO-000020`; severity: CAT I.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -10666,7 +10666,7 @@ Source rule: `SV-205911r991589_rule` / `WN19-SO-000100`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -10701,7 +10701,7 @@ Source rule: `SV-205912r991589_rule` / `WN19-SO-000150`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -10734,7 +10734,7 @@ Source rule: `SV-205913r991589_rule` / `WN19-SO-000210`; severity: CAT I.
 
 Implementation: `account_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -10763,7 +10763,7 @@ Source rule: `SV-205914r991589_rule` / `WN19-SO-000220`; severity: CAT I.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -10794,7 +10794,7 @@ Source rule: `SV-205915r991589_rule` / `WN19-SO-000240`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -10825,7 +10825,7 @@ Source rule: `SV-205916r991589_rule` / `WN19-SO-000260`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -10856,7 +10856,7 @@ Source rule: `SV-205917r991589_rule` / `WN19-SO-000270`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -10887,7 +10887,7 @@ Source rule: `SV-205918r991589_rule` / `WN19-SO-000280`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -10918,7 +10918,7 @@ Source rule: `SV-205919r991589_rule` / `WN19-SO-000310`; severity: CAT I.
 
 Implementation: `registry`. Approve a deployment window and verify management access before enabling this guarded control; native and domain qualification remain separate requirements.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -10949,7 +10949,7 @@ Source rule: `SV-205920r991589_rule` / `WN19-SO-000320`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -10980,7 +10980,7 @@ Source rule: `SV-205921r991589_rule` / `WN19-SO-000330`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -11011,7 +11011,7 @@ Source rule: `SV-205922r991589_rule` / `WN19-SO-000340`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -11042,7 +11042,7 @@ Source rule: `SV-205923r991589_rule` / `WN19-SO-000370`; severity: CAT III.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -11110,7 +11110,7 @@ Source rule: `SV-205925r991591_rule` / `WN19-CC-000450`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -11141,7 +11141,7 @@ Source rule: `SV-214936r991589_rule` / `WN19-00-000280`; severity: CAT II.
 
 Implementation: `firewall`. Approve a deployment window and verify management access before enabling this guarded control; native and domain qualification remain separate requirements.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -11168,7 +11168,7 @@ Source rule: `SV-257503r958420_rule` / `WN19-CC-000530`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -11201,7 +11201,7 @@ Source rule: `SV-271428r1137691_rule` / `WN19-DC-000391`; severity: CAT II.
 
 Implementation: `registry`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -11240,7 +11240,7 @@ Source rule: `SV-271429r1137691_rule` / `WN19-DC-000401`; severity: CAT II.
 
 Implementation: `registry`. The literal 2019 registry-enablement check is implemented; effective KDC policy, approved mapping definitions and target ADMX/domain behavior need PKI review and domain qualification. This does not certify end-to-end certificate authentication.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -11275,7 +11275,7 @@ Source rule: `SV-278934r1135330_rule` / `WN19-AU-000581`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -11302,7 +11302,7 @@ Source rule: `SV-278935r1135333_rule` / `WN19-AU-000582`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -11329,7 +11329,7 @@ Source rule: `SV-278936r1135336_rule` / `WN19-AU-000583`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -11356,7 +11356,7 @@ Source rule: `SV-278937r1135339_rule` / `WN19-AU-000584`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -11383,7 +11383,7 @@ Source rule: `SV-278938r1135342_rule` / `WN19-AU-000585`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -11410,7 +11410,7 @@ Source rule: `SV-278939r1135345_rule` / `WN19-AU-000586`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -11437,7 +11437,7 @@ Source rule: `SV-278940r1141922_rule` / `WN19-AU-000587`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 
@@ -11464,7 +11464,7 @@ Source rule: `SV-278941r1141925_rule` / `WN19-AU-000588`; severity: CAT II.
 
 Implementation: `audit_policy`. Native handler exists; source variants and mutation behavior require matching execution evidence.
 
-Domain evidence: **PENDING FIXTURE**. The available standalone host cannot validate this domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
+Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do not establish every domain/DC or winning-domain-GPO behavior. For machine policies, configure the approved winning domain GPO and verify effective values after policy refresh; a local registry/template write alone does not qualify GPO persistence. Obtain the correct disposable 2019 member/DC context; retain read-back, check-mode, idempotence, replication/ownership evidence and recovery results before closure.
 
 ### Official check
 

@@ -28,11 +28,16 @@
 
 - name: STIG 2019 | FIM | Deploy and run the approved source monitoring process
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - not ansible_check_mode
     - not windows_manage_stig__2019_fim_before.result.compliant
     - windows_manage_stig__2019_options.get('baseline_src', '') | length > 0 or windows_manage_stig__2019_fim_before.result.configured
   block:
+    - name: STIG 2019 | FIM | Require an idle owned task before replacing monitoring artifacts
+      ansible.builtin.assert:
+        that: not windows_manage_stig__2019_fim_before.result.running
+        fail_msg: The owned FIM task is running; wait for its completion before updating its artifacts.
+
     - name: STIG 2019 | FIM | Protect the collection-owned monitoring directory
       ansible.windows.win_powershell:
         path: "{{ role_path }}/files/2019/prepare_artifact_directory_2019.ps1"

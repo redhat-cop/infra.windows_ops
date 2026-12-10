@@ -118,3 +118,83 @@
       - -RolePath
       - "{{ windows_manage_stig_2019_role_path }}"
   changed_when: false
+
+- name: Verify approval, pending firmware, FIM and cleanup with production tasks and isolated native I/O
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - "{{ role_path }}/files/validate_review.py"
+      - "{{ windows_manage_stig_2019_role_path }}/../.."
+  changed_when: false
+
+- name: Verify production PKI and BitLocker scripts with isolated native I/O
+  ansible.builtin.command:
+    argv:
+      - pwsh
+      - -NoProfile
+      - -NonInteractive
+      - -File
+      - "{{ role_path }}/files/review_native.ps1"
+      - -RolePath
+      - "{{ windows_manage_stig_2019_role_path }}"
+  changed_when: false
+
+- name: Verify source-specific 2019 domain rotation and real-time forwarding contracts
+  ansible.builtin.command:
+    argv:
+      - pwsh
+      - -NoProfile
+      - -NonInteractive
+      - -File
+      - "{{ role_path }}/files/domain_lifecycle.ps1"
+      - -RolePath
+      - "{{ windows_manage_stig_2019_role_path }}"
+  changed_when: false
+
+- name: Verify native DC certificate, dedicated-host, storage and classified-transit assessments
+  ansible.builtin.command:
+    argv:
+      - pwsh
+      - -NoProfile
+      - -NonInteractive
+      - -File
+      - "{{ role_path }}/files/domain_inventory.ps1"
+      - -RolePath
+      - "{{ windows_manage_stig_2019_role_path }}"
+  changed_when: false
+
+- name: Verify native local and domain password lifecycle, service dependencies and Windows LAPS
+  ansible.builtin.command:
+    argv:
+      - pwsh
+      - -NoProfile
+      - -NonInteractive
+      - -File
+      - "{{ role_path }}/files/password_lifecycle.ps1"
+      - -RolePath
+      - "{{ windows_manage_stig_2019_role_path }}"
+  changed_when: false
+
+- name: Verify disabled print providers never start during native applicability checks
+  ansible.builtin.command:
+    argv:
+      - pwsh
+      - -NoProfile
+      - -NonInteractive
+      - -File
+      - "{{ role_path }}/files/printer_availability.ps1"
+      - -RolePath
+      - "{{ windows_manage_stig_2019_role_path }}"
+  changed_when: false
+
+- name: Verify local password check mode never authenticates the proposed credential
+  ansible.builtin.command:
+    argv:
+      - pwsh
+      - -NoProfile
+      - -NonInteractive
+      - -File
+      - "{{ role_path }}/files/local_password_rotation.ps1"
+      - -RolePath
+      - "{{ windows_manage_stig_2019_role_path }}"
+  changed_when: false

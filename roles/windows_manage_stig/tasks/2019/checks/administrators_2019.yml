@@ -19,7 +19,7 @@
     state: present
   register: windows_manage_stig__2019_administrators_local_add
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - not windows_manage_stig__2019_administrators_before.result.domain_controller
     - windows_manage_stig__2019_administrators_before.result.add | length > 0
 
@@ -30,7 +30,7 @@
     state: absent
   register: windows_manage_stig__2019_administrators_local_remove
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - not windows_manage_stig__2019_administrators_before.result.domain_controller
     - windows_manage_stig__2019_administrators_before.result.remove | length > 0
 
@@ -44,7 +44,7 @@
       remove: "{{ windows_manage_stig__2019_administrators_before.result.remove | map(attribute='sid') | list }}"
   register: windows_manage_stig__2019_administrators_domain_apply
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - windows_manage_stig__2019_administrators_before.result.domain_controller
     - windows_manage_stig__2019_administrators_before.result.assessment_complete
 

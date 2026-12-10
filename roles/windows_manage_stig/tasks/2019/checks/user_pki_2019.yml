@@ -25,7 +25,7 @@
     label: "{{ windows_manage_stig__2019_upn.sid }}"
   register: windows_manage_stig__2019_user_pki_upn_apply
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - windows_manage_stig_2019_control.stig_id == 'V-205647'
 
 - name: STIG 2019 | USER PKI | Set only the source-required smart-card logon flag
@@ -37,7 +37,7 @@
     depth: 6
   register: windows_manage_stig__2019_user_pki_smartcard_apply
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - windows_manage_stig_2019_control.stig_id == 'V-205701'
     - not windows_manage_stig__2019_user_pki_before.result.compliant
 
@@ -58,6 +58,7 @@
       status: >-
         {{ 'MANUAL' if not windows_manage_stig__2019_user_pki_after.result.assessment_complete else
            'PASS' if windows_manage_stig__2019_user_pki_after.result.compliant else 'FAIL' }}
+      severity_override: "{{ windows_manage_stig__2019_user_pki_after.result.finding_severity | default(windows_manage_stig_2019_control.severity, true) }}"
       scored: "{{ windows_manage_stig__2019_user_pki_after.result.assessment_complete }}"
       current_value: "{{ windows_manage_stig__2019_user_pki_after.result.observed | to_json }}"
       expected_value: "{{ windows_manage_stig_2019_control.title }}"
@@ -69,5 +70,9 @@
       manual_remediation: "{{ not windows_manage_stig__2019_user_pki_after.result.assessment_complete }}"
       remediation_notes: >-
         The PKI authority supplies exact SID-to-UPN identity mappings and approval_reference; EDI-PI, alternate-token identifiers
-        and domain suffixes are never derived from usernames. Disabled users and krbtgt are excluded only for V-205647.
+        and domain suffixes are never derived from usernames. V-205647 requires a reviewed certificate_profiles entry
+        for every enabled non-krbtgt SID, with kind, authority and review_reference; legacy mappings alone remain MANUAL.
+        Standard NIPR identities require ten-digit EDI-PI@mil; alternate-token formats require organization PKI review.
+        Component-CIO-only CA authorization remains a CAT II finding and never becomes PASS through a matching UPN.
+        Disabled users and krbtgt are excluded only for V-205647.
         V-205701 covers all enabled users. Reconnect with an approved certificate-capable management identity before changing its own logon flag.

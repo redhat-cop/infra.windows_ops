@@ -28,7 +28,7 @@
       Name: "{{ windows_manage_stig__2019_options.name }}"
   register: windows_manage_stig__2019_rename_apply
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - not windows_manage_stig__2019_rename_before.result.domain_controller
     - not windows_manage_stig__2019_rename_before.result.compliant
     - not windows_manage_stig__2019_rename_before.result.current_connection_account
@@ -41,7 +41,7 @@
     state: present
   register: windows_manage_stig__2019_rename_domain_apply
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - windows_manage_stig__2019_rename_before.result.domain_controller
     - not windows_manage_stig__2019_rename_before.result.compliant
     - not windows_manage_stig__2019_rename_before.result.current_connection_account

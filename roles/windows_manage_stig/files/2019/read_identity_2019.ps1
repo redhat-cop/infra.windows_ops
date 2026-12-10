@@ -171,7 +171,7 @@ else {
     if ($null -ne $options.ordinary_accounts) {
         if ($options.ordinary_accounts -isnot [array]) { throw 'ordinary_accounts must be a list' }
         foreach ($account in $options.ordinary_accounts) {
-            if ($account -isnot [PSCustomObject] -or $account.name -notin @($pairs.Values | ForEach-Object ordinary_name) -or
+            if ($account -isnot [PSCustomObject] -or $account.name -notin @($pairs.Values | ForEach-Object { $_.ordinary_name }) -or
                 @($account.PSObject.Properties |
                         Where-Object {
                             $_.Name -notin @('name',

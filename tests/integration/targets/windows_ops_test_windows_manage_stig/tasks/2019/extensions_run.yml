@@ -46,3 +46,19 @@
       - windows_manage_stig_results[0].benchmark_version == 'V3R9'
       - windows_manage_stig_results[0].status == stig_2019_extension_phase.status
       - windows_manage_stig_results[0].changed == stig_2019_extension_phase.changed
+    fail_msg: "Rule {{ stig_2019_extension_rule }} expected {{ stig_2019_extension_phase.status }}/changed={{ stig_2019_extension_phase.changed }}; got {{ windows_manage_stig_results[0].status }}/changed={{ windows_manage_stig_results[0].changed }}: {{ windows_manage_stig_results[0].remediation_notes }}"
+
+- name: Independently verify password check and rotation never increment bad-logon counters
+  ansible.windows.win_powershell:
+    script: |
+      param([string]$Sid, [int]$Original)
+      $ErrorActionPreference = 'Stop'
+      $Ansible.Changed = $false
+      $user = Get-LocalUser -SID $Sid
+      $account = [ADSI]('WinNT://' + $env:COMPUTERNAME + '/' + $user.Name + ',user')
+      if ([int]$account.psbase.InvokeGet('BadPasswordAttempts') -ne $Original) { throw 'Password processing changed the native bad-logon counter' }
+    parameters:
+      Sid: "{{ stig_2019_standalone_native.result.sid }}"
+      Original: "{{ stig_2019_standalone_native.result.bad_attempts }}"
+  changed_when: false
+  when: stig_2019_extension_rule in ['V-205661', 'V-205847']

@@ -29,7 +29,7 @@
     type: "{{ windows_manage_stig_2019_setting.type }}"
   when:
     - not (windows_manage_stig_2019_registry_compliant | bool)
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - not (windows_manage_stig_2019_caption_review | bool)
   register: windows_manage_stig_2019_registry_apply
 

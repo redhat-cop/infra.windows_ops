@@ -20,6 +20,21 @@ if ($null -ne $options.privileged_sids) {
         $privileged += $sid
     }
 }
+$spooler = Get-Service -Name Spooler
+if ($spooler.Status -ne 'Running') {
+    # A hardened server can legitimately disable the spooler. Do not start it
+    # merely to query a provider that cannot run while the service is stopped.
+    $queueRoot = 'HKLM:\SYSTEM\CurrentControlSet\Control\Print\Printers'
+    $queues = if (Test-Path -LiteralPath $queueRoot) { @(Get-ChildItem -LiteralPath $queueRoot) } else { @() }
+    $noSharing = $spooler.StartType -eq 'Disabled' -and $queues.Count -eq 0
+    $Ansible.Result = @{
+        assessment_complete = $noSharing
+        applicable = -not $noSharing
+        compliant = $noSharing
+        observed = @(@{ spooler = [string]$spooler.Status; start_type = [string]$spooler.StartType; configured_queues = $queues.Count })
+    }
+    return
+}
 $printers = @(Get-CimInstance -ClassName Win32_Printer -Filter 'Shared=True')
 $observed = @()
 foreach ($printer in $printers | Sort-Object Name) {
@@ -57,6 +72,7 @@ foreach ($printer in $printers | Sort-Object Name) {
     }
 }
 $Ansible.Result = @{
+    assessment_complete = $true
     applicable = $printers.Count -gt 0
     compliant = @($observed | Where-Object { -not $_.compliant }).Count -eq 0
     observed = $observed

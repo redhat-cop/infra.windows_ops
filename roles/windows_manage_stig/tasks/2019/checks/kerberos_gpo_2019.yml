@@ -23,7 +23,7 @@
     state: present
     include_management_tools: true
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - not ansible_check_mode
     - not windows_manage_stig__2019_kerberos_gpo_before.result.compliant
     - not windows_manage_stig__2019_kerberos_gpo_before.result.group_policy_module_available
@@ -37,7 +37,7 @@
     depth: 6
   register: windows_manage_stig__2019_kerberos_gpo_apply
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - not windows_manage_stig__2019_kerberos_gpo_before.result.compliant
 
 - name: STIG 2019 | KERBEROS GPO | Independently reread GPO and effective policy

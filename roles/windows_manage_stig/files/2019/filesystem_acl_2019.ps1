@@ -132,7 +132,7 @@ $paths = switch ($RuleId) {
             ${env:ProgramFiles(x86)} |
                 Where-Object {
                     $_ -and
-         (Test-Path -LiteralPath $_ -PathType Container) } |
+                    (Test-Path -LiteralPath $_ -PathType Container) } |
                 Sort-Object -Unique)
     }
     'V-205736' { @($env:SystemRoot) }

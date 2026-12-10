@@ -14,7 +14,7 @@ if ($options -isnot [PSCustomObject] -or
 }
 $configured = $null -ne $options.required
 if ($configured -and
-     ($options.required -isnot [bool] -or
+    ($options.required -isnot [bool] -or
     $options.data_owner_reference -isnot [string] -or
     [string]::IsNullOrWhiteSpace($options.data_owner_reference))) {
     throw 'The data owner must explicitly decide whether strict protection is required'

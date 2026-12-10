@@ -30,7 +30,7 @@
   loop_control:
     loop_var: windows_manage_stig__2019_certificate
     label: "{{ windows_manage_stig__2019_certificate.thumbprint }}"
-  when: not (windows_manage_stig_2019_audit_only | bool)
+  when: not (windows_manage_stig__2019_control_audit_only | bool)
   register: windows_manage_stig__2019_certificates_apply
 
 - name: STIG 2019 | CERTIFICATES | Independently reread the actual machine stores

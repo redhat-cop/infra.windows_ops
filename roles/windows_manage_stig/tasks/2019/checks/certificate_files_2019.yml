@@ -26,7 +26,7 @@
       Apply: true
     depth: 8
   register: windows_manage_stig__2019_certificate_files_2019_apply
-  when: not (windows_manage_stig_2019_audit_only | bool)
+  when: not (windows_manage_stig__2019_control_audit_only | bool)
 
 - name: STIG 2019 | CERTIFICATE FILES | Independently reread native state
   become: true

@@ -291,11 +291,15 @@
         username: "{{ stig_2019_extension_owned_identity.result.sid }}"
         state: absent
       when: stig_2019_extension_owned_identity.result.sid is defined
+      register: stig_2019_extension_profile_cleanup
+      failed_when: false # Continue account removal; independently verify both resources below.
 
     - name: Remove only the uniquely owned fixture account
       ansible.windows.win_user:
         name: "{{ stig_2019_extension_context.result.fixture_name }}"
         state: absent
+      register: stig_2019_extension_account_cleanup
+      failed_when: false # A removal error must not prevent independent absence checks.
 
     - name: Independently verify owned account and profile removal
       ansible.windows.win_powershell:
@@ -317,6 +321,10 @@
         that:
           - stig_2019_extension_owned_removed.result.account_absent
           - stig_2019_extension_owned_removed.result.profile_absent
+        fail_msg: >-
+          Owned identity/profile cleanup was incomplete.
+          Profile: {{ stig_2019_extension_profile_cleanup.msg | default('see absence checks') }};
+          account: {{ stig_2019_extension_account_cleanup.msg | default('see absence checks') }}.
 
     - name: Independently reread all original user-zone policies after cleanup
       ansible.windows.win_powershell:

@@ -75,7 +75,7 @@ $gpoValid = $null -ne $gpoValue -and $gpoValue -ge $requirement.minimum -and $gp
 $effectiveValid = $null -ne $effectiveValue -and $effectiveValue -ge $requirement.minimum -and $effectiveValue -le $requirement.maximum
 $moduleAvailable = $null -ne (Get-Module -ListAvailable -Name GroupPolicy | Select-Object -First 1)
 if ($Apply -and
-     (-not $gpoValid -or
+    (-not $gpoValid -or
     -not $effectiveValid) -and
     -not $Ansible.CheckMode -and
     $PSCmdlet.ShouldProcess($policyDn,

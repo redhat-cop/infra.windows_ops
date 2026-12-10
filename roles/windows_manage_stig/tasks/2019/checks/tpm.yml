@@ -17,7 +17,7 @@
     parameters:
       Action: Initialize
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - windows_manage_stig__2019_tpm_before.result.state.present
     - windows_manage_stig__2019_tpm_before.result.state.version == '2.0'
     - not windows_manage_stig__2019_tpm_before.result.state.ready
@@ -27,7 +27,7 @@
   ansible.windows.win_reboot:
     reboot_timeout: "{{ windows_manage_stig_2019_reboot_timeout }}"
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - not ansible_check_mode
     - windows_manage_stig_2019_reboot | bool
     - windows_manage_stig__2019_tpm_apply.result.restart_required | default(false)

@@ -24,7 +24,7 @@
     reboot: false
   register: windows_manage_stig__2019_support_apply
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - windows_manage_stig__2019_options.get('install_updates', false)
 
 - name: STIG 2019 | SUPPORT | Independently reread native state

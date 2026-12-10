@@ -26,7 +26,7 @@
     depth: 9
   register: windows_manage_stig__2019_directory_audit_apply
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - not windows_manage_stig__2019_directory_audit_before.result.compliant
 
 - name: STIG 2019 | DIRECTORY AUDIT | Independently reread every source object's audit rules

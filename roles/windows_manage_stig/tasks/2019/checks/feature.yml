@@ -78,7 +78,7 @@
       register: windows_manage_stig_2019_feature_apply
       when:
         - windows_manage_stig_2019_feature_before.exists and windows_manage_stig_2019_feature_before.features[0].installed
-        - not (windows_manage_stig_2019_audit_only | bool)
+        - not (windows_manage_stig__2019_control_audit_only | bool)
 
     - name: "STIG | CATALOG | Read actual feature state after remediation{{ windows_manage_stig__2019_junit_suffix | default('') }}"
       ansible.windows.win_feature_info:

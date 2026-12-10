@@ -46,7 +46,7 @@ if ($configured) {
         $taskOk = @($xml.Task.Triggers.CalendarTrigger | Where-Object { $_.ScheduleByWeek.WeeksInterval -eq '1' -and $_.Enabled -ne 'false' }).Count -gt 0 -and
         $task.Principal.UserId -in @('SYSTEM', 'S-1-5-18') -and $task.Principal.LogonType -eq 'ServiceAccount' -and $task.Settings.Enabled -and
         @($task.Actions).Count -eq 1 -and $task.Actions[0].Execute -ieq $executable -and $task.Actions[0].Arguments -ceq $arguments -and
-            (Get-ScheduledTaskInfo -TaskName $taskName -TaskPath '\').LastTaskResult -eq 0
+        (Get-ScheduledTaskInfo -TaskName $taskName -TaskPath '\').LastTaskResult -eq 0
     }
     $workerOk = (Test-Path -LiteralPath $worker -PathType Leaf) -and (Get-FileHash -LiteralPath $worker -Algorithm SHA256).Hash -ieq $WorkerSha256
     $reportOk = $false
@@ -57,11 +57,11 @@ if ($configured) {
         $age = ([DateTime]::UtcNow - $date).TotalHours
         $reportOk = $report.status -eq 'COMPLETE' -and $report.configuration_sha256 -ieq $ConfigurationSha256 -and $report.worker_sha256 -ieq $WorkerSha256 -and
         $age -ge 0 -and $age -le 170 -and @($report.errors).Count -eq 0 -and
-        @($report.deliveries | ForEach-Object channel | Sort-Object -Unique).Count -eq @($configuration.channels).Count -and
-        @($configuration.channels | Where-Object { $_ -notin @($report.deliveries | ForEach-Object channel) }).Count -eq 0
+        @($report.deliveries | ForEach-Object { $_.channel } | Sort-Object -Unique).Count -eq @($configuration.channels).Count -and
+        @($configuration.channels | Where-Object { $_ -notin @($report.deliveries | ForEach-Object { $_.channel }) }).Count -eq 0
         if ($reportOk) {
             $baseUri = New-Object Uri($configuration.base_uri)
-            $local = @(Get-NetIPAddress | ForEach-Object IPAddress)
+            $local = @(Get-NetIPAddress | ForEach-Object { $_.IPAddress })
             if ($baseUri.Scheme -ne 'https' -or $baseUri.IsLoopback -or $baseUri.Host -ieq $env:COMPUTERNAME -or
                 @([Net.Dns]::GetHostAddresses($baseUri.DnsSafeHost) |
                         Where-Object {

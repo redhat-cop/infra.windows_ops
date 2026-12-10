@@ -26,7 +26,7 @@
     loop_var: windows_manage_stig__2019_zone_fix
   register: windows_manage_stig__2019_zone_apply
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - not ansible_check_mode
 
 - name: STIG 2019 | ZONE | Independently reopen all profile hives after remediation

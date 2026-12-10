@@ -1,0 +1,64 @@
+---
+- name: STIG 2019 | DC_DEDICATED_2019 | Load source-bound options
+  ansible.builtin.include_tasks: 2019/checks/options_2019.yml
+
+- name: STIG 2019 | DC_DEDICATED_2019 | Read actual native state
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/dc_dedicated_2019.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2019_control.stig_id }}"
+      OptionsJson: "{{ windows_manage_stig__2019_options | to_json }}"
+    depth: 10
+  register: windows_manage_stig__2019_dc_dedicated_2019_before
+  changed_when: false
+  check_mode: false
+  no_log: true
+
+- name: STIG 2019 | DEDICATED DC | Remove expressly approved unnecessary roles
+  ansible.windows.win_feature:
+    name: "{{ windows_manage_stig__2019_dc_dedicated_2019_before.result.remove_roles }}"
+    state: absent
+  register: windows_manage_stig__2019_dc_roles_apply
+  when:
+    - not (windows_manage_stig__2019_control_audit_only | bool)
+    - windows_manage_stig__2019_dc_dedicated_2019_before.result.remove_roles | length > 0
+
+- name: STIG 2019 | DEDICATED DC | Uninstall expressly approved unnecessary products
+  ansible.windows.win_package:
+    product_id: "{{ windows_manage_stig__2019_dc_product }}"
+    state: absent
+  loop: "{{ windows_manage_stig__2019_dc_dedicated_2019_before.result.remove_products }}"
+  loop_control:
+    loop_var: windows_manage_stig__2019_dc_product
+  register: windows_manage_stig__2019_dc_products_apply
+  when: not (windows_manage_stig__2019_control_audit_only | bool)
+
+- name: STIG 2019 | DC_DEDICATED_2019 | Independently reread actual state
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/dc_dedicated_2019.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2019_control.stig_id }}"
+      OptionsJson: "{{ windows_manage_stig__2019_options | to_json }}"
+    depth: 10
+  register: windows_manage_stig__2019_dc_dedicated_2019_after
+  changed_when: false
+  check_mode: false
+  no_log: true
+
+- name: STIG 2019 | DC_DEDICATED_2019 | Record native evidence and precise manual remainder
+  ansible.builtin.set_fact:
+    windows_manage_stig_2019_result:
+      status: "{{ 'MANUAL' if not windows_manage_stig__2019_after.assessment_complete else 'NOT_APPLICABLE' if not windows_manage_stig__2019_after.applicable else 'PASS' if windows_manage_stig__2019_after.compliant else 'FAIL' }}"
+      scored: "{{ windows_manage_stig__2019_after.assessment_complete and windows_manage_stig__2019_after.applicable }}"
+      current_value: "{{ windows_manage_stig__2019_after.observed | to_json }}"
+      expected_value: "{{ windows_manage_stig_2019_control.title }}"
+      reboot_required: "{{ windows_manage_stig__2019_dc_roles_apply.reboot_required | default(false) or windows_manage_stig__2019_dc_products_apply.reboot_required | default(false) }}"
+      pending_inputs: "{{ windows_manage_stig__2019_after.pending | default([]) }}"
+      manual_requirements: "{{ windows_manage_stig__2019_after.manual_requirements | default([]) }}"
+      manual_remediation: "{{ not windows_manage_stig__2019_after.assessment_complete or not windows_manage_stig__2019_after.compliant }}"
+      changed: >-
+        {{ not ansible_check_mode and (windows_manage_stig__2019_dc_roles_apply.changed | default(false) or windows_manage_stig__2019_dc_products_apply.changed | default(false)) and
+            windows_manage_stig__2019_dc_dedicated_2019_before.result.observed != windows_manage_stig__2019_after.observed }}
+      remediation_notes: "{{ windows_manage_stig__2019_after.notes | default('Actual native read-back; unresolved inputs or human/physical requirements remain explicit. Domain/context qualification requires matching fixtures.') }}"
+  vars:
+    windows_manage_stig__2019_after: "{{ windows_manage_stig__2019_dc_dedicated_2019_after.result }}"

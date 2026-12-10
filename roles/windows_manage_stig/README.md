@@ -87,7 +87,9 @@ For Windows Server 2019:
   flag; source-permitted ranges, absent values and principal-set alternatives
   are assessed explicitly.
   A finding's `changed` value requires both a module change indication and an
-  independently observed before/after state difference.
+  independently observed before/after state difference. Firmware findings
+  also report independently verified pending settings as changes while
+  retaining FAIL until the effective post-boot state is compliant.
 * Account-policy and user-right findings record `policy_scope`. Standalone
   servers use the local security-policy export; domain-joined servers require
   merged domain/local evidence. A missing export section remains an error.
@@ -104,9 +106,9 @@ For Windows Server 2019:
   V-ID to operator evidence notes/references. The finding retains that evidence
   for review; supplying it never automatically changes MANUAL to PASS.
 * `windows_manage_stig_2019_allow_disruptive` defaults to `false`. Rules that
-  may interrupt AAP/WinRM, authentication or hardware-backed protection remain
-  manual in apply mode until explicitly approved. Audit and check-mode reads
-  remain available. Before opting in, review the reported impact and arrange an
+  may interrupt AAP/WinRM, authentication or hardware-backed protection are
+  assessed with remediation withheld until explicitly approved. Audit and
+  check-mode reads remain available. Before opting in, review the reported impact and arrange an
   independent recovery path; the role does not reboot automatically.
 * Set `windows_manage_stig_2019_security_log_size_kb` to the capacity measured to
   hold at least one week of the system's audit records, and supply the supporting
@@ -143,6 +145,16 @@ source-specific inputs consumed by their handler. Unknown IDs, non-mapping
 options and unrecognized fields fail validation. Omitted organization-dependent
 inputs produce unresolved findings; the role does not invent credentials,
 certificate approvals, recovery escrow, allowlists, endpoints or ownership.
+
+For V-205647, approved SID-to-UPN mappings require a reviewed certificate profile
+for each enabled user before the assessment is complete. Standard NIPR identities
+use the source's ten-digit EDI-PI with `@mil`; alternate certificate identities
+use the reviewed certificate-specific UPN. Component-CIO-only CA authorization
+remains a CAT II finding. A matching UPN or approval note alone is insufficient.
+See [2019 domain integrations](../../docs/compliance-2026-12-01/stig/windows-server-2019/validation/DOMAIN_AUTOMATION.md)
+for the typed DC certificate, dedicated-host, share relocation, password/LAPS,
+forwarding and phased krbtgt interfaces and their prerequisites.
+
 Keep passwords, tokens and private keys in Ansible Vault or an approved secret
 store. `windows_manage_stig_2019_manual_review_rules` explicitly selects rules for
 operator review. Evidence notes alone never convert a manual finding into PASS.
@@ -151,7 +163,7 @@ and [domain validation](../../docs/compliance-2026-12-01/stig/windows-server-201
 for required integration choices and the source procedures to follow meanwhile.
 
 The 2019 extension test tags are `stig_2019_extensions`,
-`stig_2019_standalone` and `stig_2019_coverage`. They exercise owned fixtures with
+`stig_2019_standalone`, `stig_2019_coverage` and `stig_2019_domain`. They exercise owned fixtures with
 check mode, native read-back, idempotence and verified restoration; they do not
 qualify unexecuted domain, firmware, encryption or external-provider paths.
 Account-policy writes use a single-entry template and fresh security database;

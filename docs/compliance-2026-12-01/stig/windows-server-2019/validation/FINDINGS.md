@@ -11,13 +11,13 @@ CIS worktree and the Windows 2022/2025 implementations are preserved.
 | Registry semantics | All 105 current registry descriptors checked against the independent source: paths, names, types, bounds, allowed alternatives and compound runtime checks. | Controller tests pass. This is not native remediation evidence. |
 | Previous-version leftovers | Unreferenced `stig_2019_v3r7.yml` remained packaged on main. | Removed from the isolated 2019 branch. |
 | Main manual procedures | Main references `MANUAL_CONTROLS.md`, which does not exist. | Exact source procedures for every rule and explicit limitations now included. |
-| DC execution | Main blanket-blocked all 44 DC-specific rules, including rules with supported handlers. | Applicability and handler routing now permit DC execution; fixture qualification remains pending. |
+| DC execution | Main blanket-blocked all 44 DC-specific rules, including rules with supported handlers. | Applicability and handler routing now permit DC execution. Focused DC reader and certificate fixtures pass; broader context qualification remains pending. |
 | Standalone audit of exact main | 172 PASS, 10 FAIL, 47 MANUAL, 53 NOT_APPLICABLE, zero ERROR; all 282 IDs emitted. | Independent before/after security snapshots matched; no security setting changed. |
-| Current payload | Native fixture became unreachable before any owned test mutation. | Changed-payload audit, apply/read-back/idempotence and cleanup checks remain blocked. Do not carry main's PASS results forward as qualification of changed code. |
+| Current payload | The earlier connectivity blocker was cleared on 2026-12-15; native tests now use uniquely owned disposable 2019 clones. | See [current executed validation](VALIDATION.md#gap-closure-and-native-lab-validation--2026-12-15) for actual per-fixture results. Historical main outcomes are not inherited as qualification of changed code. |
 
 ## The ten main FAILs
 
-| Rule | Observed finding | Implementation/action | Current native result |
+| Rule | Observed finding | Implementation/action | Native status recorded 2026-12-10 |
 | --- | --- | --- | --- |
 | V-205630 | Reset lockout count is 10 minutes; source requires at least 15. Prior whole-policy import did not remediate it. | Bounded, single-entry security-policy writer; dependency/transition test required. | Blocked by connectivity |
 | V-205631 | Legal-notice body is truncated. | Preserve the complete source banner. Replace whole-policy numeric imports and built-in renames that can truncate unrelated multiline notice data. Owned quoted/multiline preservation regressions added. | Blocked by connectivity |
@@ -38,25 +38,32 @@ closes a DC/domain-member test.
 
 ## Coverage disposition
 
-All 282 rules have source procedures and a result row. The branch contains
-276 execution paths and six domain procedures without an execution backend.
-Twenty-six paths have explicitly limited backends, with manual source procedures
-and unresolved integration decisions. These counts overlap; they are not
-additional rules or evidence of complete automation.
+All 282 rules have source procedures, a result row and an assessment execution
+path. The branch now contains supported remediation paths for 281 rules; the
+remaining Type 1 encryption rule requires externally managed approved equipment.
+Twenty-five backends retain explicit scope limits. These counts overlap and do
+not establish complete native qualification or compliance.
 
-The six procedure-only domain controls are V-205645, V-205646, V-205695,
-V-205723, V-205818 and V-205877. They cover approved DC certificate/issuer
-configuration, dedicated DC topology, data partition separation, external Type 1
-cryptography, and coordinated two-stage krbtgt rotation with replication.
-They are **not declared inherently impossible to automate**. Their safe end-to-end
-implementation needs the deployment/integration decision identified in
-[decisions.md](decisions.md). Follow the exact linked source procedure meanwhile.
+The previous six procedure-only domain controls now have source-bound native
+assessment paths. DC certificates can import an approved pinned issued PFX;
+dedicated DC cleanup removes only selected unnecessary roles/products; ordinary
+data-share relocation preserves and verifies data/security before deleting the
+approved original; krbtgt rotation uses two explicit phases with a protected
+directory receipt, replication checks and the effective ticket interval.
+Type 1 classification can establish source applicability, but an equipment note
+or software transport never manufactures cryptographic compliance.
+
+Reviewed user certificate profiles, native domain-account/service rotations,
+Windows LAPS and actual off-host real-time WEF delivery extend earlier partial
+paths. Required owner/provider inputs remain in [decisions.md](decisions.md).
+See [typed interfaces and limits](DOMAIN_AUTOMATION.md) and the current executed
+validation record before enabling any disruptive operation.
 
 There are 51 explicit DC/domain-only requirements. The broader table also tracks
 winning-domain-GPO persistence for local policy handlers and mixed domain
 variants (241 contexts in total). That number does not mean 241 DC-only rules.
-All domain contexts remain pending matching fixtures. Existing test VMs remain
-standalone.
+Domain qualification is recorded separately from controller tests. The original
+shared test server remains standalone; disposable clones isolate domain testing.
 
 The [decisions table](decisions.md) identifies 95 overlapping rule-level input,
 integration or guarded-deployment reviews. Human authorization, owner knowledge,

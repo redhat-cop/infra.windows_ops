@@ -21,7 +21,7 @@
     include_management_tools: true
   register: windows_manage_stig__2019_bitlocker_feature
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - windows_manage_stig__2019_options.get('install_feature', false)
     - not windows_manage_stig__2019_bitlocker_2019_before.result.feature_available
 
@@ -35,7 +35,7 @@
     depth: 8
   register: windows_manage_stig__2019_bitlocker_apply
   no_log: true
-  when: not (windows_manage_stig_2019_audit_only | bool)
+  when: not (windows_manage_stig__2019_control_audit_only | bool)
 
 - name: STIG 2019 | DATA AT REST | Independently reread native state
   ansible.windows.win_powershell:

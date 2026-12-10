@@ -37,7 +37,7 @@
   no_log: true
   register: windows_manage_stig__2019_identity_create
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - windows_manage_stig_2019_control.stig_id != 'V-205699'
 
 - name: STIG 2019 | ACCOUNT OWNERSHIP | Remove only explicitly reviewed unapproved shared identities
@@ -50,7 +50,7 @@
     label: "{{ windows_manage_stig__2019_identity_action.sid }}"
   register: windows_manage_stig__2019_identity_remove
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - windows_manage_stig_2019_control.stig_id == 'V-205699'
 
 - name: STIG 2019 | ACCOUNT OWNERSHIP | Independently reread native state

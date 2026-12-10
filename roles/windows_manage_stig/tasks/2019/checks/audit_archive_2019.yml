@@ -5,7 +5,7 @@
 - name: STIG 2019 | AUDIT ARCHIVE | Validate the approved off-host weekly archive configuration
   ansible.builtin.assert:
     that:
-      - windows_manage_stig__2019_options.keys() | difference(['base_uri', 'client_thumbprint', 'channels', 'approval_reference', 'scope_reference']) | length == 0
+      - windows_manage_stig__2019_options.keys() | difference(['base_uri', 'client_thumbprint', 'channels', 'approval_reference', 'scope_reference', 'realtime']) | length == 0
       - windows_manage_stig__2019_options.get('base_uri', '') is string
       - windows_manage_stig__2019_options.get('base_uri', '') | length == 0 or windows_manage_stig__2019_options.base_uri is match('^https://[^/?#@]+/[^?#]*$')
       - windows_manage_stig__2019_options.get('channels', ['Security', 'System', 'Application']) is sequence
@@ -37,7 +37,7 @@
 
 - name: STIG 2019 | AUDIT ARCHIVE | Deploy and execute the approved weekly archive process
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - not ansible_check_mode
     - not windows_manage_stig__2019_archive_before.result.compliant
     - windows_manage_stig__2019_options.get('base_uri', '') | length > 0 or windows_manage_stig__2019_archive_before.result.configured
@@ -137,3 +137,9 @@
         Redirects, local destinations, old reports and task configuration alone cannot establish delivery.
         This backend implements standalone weekly backups. Real-time forwarding remains a separate backend gap for interconnected/domain contexts.
         Retention, destination protection, PKI issuance and restore review require their owners; positive off-host delivery qualification remains pending.
+
+- name: STIG 2019 | AUDIT ARCHIVE | Configure and verify actual real-time off-host delivery
+  ansible.builtin.include_tasks: 2019/checks/forwarding_2019.yml
+  when:
+    - windows_manage_stig_2019_control.stig_id == 'V-205843'
+    - windows_manage_stig__2019_options.get('realtime', {}) | length > 0

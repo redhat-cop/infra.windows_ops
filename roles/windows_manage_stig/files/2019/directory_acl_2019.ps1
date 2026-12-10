@@ -55,7 +55,7 @@ if ($null -ne $options.delegations) {
         }
         $expectedKind = @{ 'V-205741' = 'isso_delegation'; 'V-205742' = 'exchange'; 'V-205743' = 'distributed_administration' }[$RuleId]
         if ($item.kind -ne $expectedKind -or
-             ($RuleId -eq 'V-205742' -and
+            ($RuleId -eq 'V-205742' -and
             -not $exchangePresent)) {
             throw 'The delegation type is not an applicable source-permitted exception'
         }
@@ -107,7 +107,7 @@ foreach ($target in $targets | Sort-Object DistinguishedName) {
             $exception = @($delegations | Where-Object {
                     $_.dn -ieq $dn -and $_.sid -eq $sid -and $_.object_type -eq $ace.ObjectType.ToString() -and
                     $_.inheritance -eq $ace.InheritanceType -and $_.inherited_object_type -eq $ace.InheritedObjectType.ToString() -and
-                ($mask -band (-bnot $_.mask)) -eq 0
+                    ($mask -band (-bnot $_.mask)) -eq 0
                 }).Count -gt 0
             $bad = $ace.AccessControlType -eq 'Allow' -and $sid -notin $privileged -and -not $exception -and ($mask -band (-bnot $allowed)) -ne 0
             $rules += @{

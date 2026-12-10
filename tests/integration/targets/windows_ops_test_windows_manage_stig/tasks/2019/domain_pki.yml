@@ -1,0 +1,114 @@
+---
+- name: Require the explicitly owned disposable domain before native certificate fixtures
+  ansible.builtin.assert:
+    that:
+      - stig_2019_domain_fixture | default(false) | bool
+      - stig_2019_domain_fixture_dns_name | default('') | length > 0
+
+- name: Read the actual DC identity and freeze the existing machine certificate inventory
+  ansible.windows.win_powershell:
+    script: |
+      $ErrorActionPreference = 'Stop'
+      $Ansible.Changed = $false
+      $computer = Get-CimInstance Win32_ComputerSystem
+      if ($computer.DomainRole -notin @(4, 5) -or (Get-CimInstance Win32_OperatingSystem).BuildNumber -ne '17763') { throw 'A disposable native 2019 DC is required' }
+      $domain = Get-ADDomain -Server $env:COMPUTERNAME
+      $Ansible.Result = @{
+          DomainRole = [int]$computer.DomainRole
+          InstallationType = (Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').InstallationType
+          dns_name = $domain.DNSRoot
+          fqdn = [Net.Dns]::GetHostEntry($env:COMPUTERNAME).HostName
+          owner = 'infra-stig2019-pki-' + [guid]::NewGuid().ToString('N')
+          original = @(Get-ChildItem -LiteralPath Cert:\LocalMachine\My | ForEach-Object Thumbprint | Sort-Object)
+      }
+  register: stig_2019_pki_context
+  changed_when: false
+
+- name: Reject a different domain before creating any certificate or key
+  ansible.builtin.assert:
+    that:
+      - stig_2019_pki_context.result.dns_name | lower == stig_2019_domain_fixture_dns_name | lower
+
+- name: Freeze an independent temporary PFX protection secret
+  ansible.builtin.set_fact:
+    stig_2019_pki_password: "Pp9!{{ lookup('ansible.builtin.password', '/dev/null', length=32, chars=['ascii_letters', 'digits']) }}"
+  no_log: true
+
+- name: Create an owned encrypted-artifact directory
+  ansible.windows.win_tempfile:
+    state: directory
+    suffix: stig2019-owned-pki
+  register: stig_2019_pki_directory
+
+- name: Exercise actual certificate import and restore the exact original store
+  block:
+    - name: Create a synthetic exportable user-store certificate without installing a machine identity
+      ansible.windows.win_powershell:
+        script: |
+          param([string]$Fqdn, [string]$Owner, [string]$Directory, [string]$Password)
+          $ErrorActionPreference = 'Stop'
+          $certificate = New-SelfSignedCertificate -DnsName @('unrelated.example.test', $Fqdn) -Subject ('CN=' + $Fqdn) -FriendlyName $Owner -Type SSLServerAuthentication -CertStoreLocation Cert:\CurrentUser\My -KeyExportPolicy Exportable -NotAfter (Get-Date).AddDays(1)
+          try {
+              $path = Join-Path $Directory 'owned.pfx'
+              $protected = ConvertTo-SecureString -String $Password -AsPlainText -Force
+              Export-PfxCertificate -Cert $certificate -FilePath $path -Password $protected | Out-Null
+              $Ansible.Result = @{ thumbprint = $certificate.Thumbprint; path = $path; sha256 = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash }
+              $Ansible.Changed = $true
+          }
+          finally { Remove-Item -LiteralPath ('Cert:\CurrentUser\My\' + $certificate.Thumbprint) -DeleteKey -Force }
+        parameters:
+          Fqdn: "{{ stig_2019_pki_context.result.fqdn }}"
+          Owner: "{{ stig_2019_pki_context.result.owner }}"
+          Directory: "{{ stig_2019_pki_directory.path }}"
+          Password: "{{ stig_2019_pki_password }}"
+      register: stig_2019_pki_artifact
+      no_log: true
+
+    - name: Exercise source-bound check, import and idempotence using the protected PFX
+      ansible.builtin.include_tasks: 2019/domain_certificate_run.yml
+      loop:
+        - {check_mode: true, present: false, changed: false}
+        - {check_mode: false, present: true, changed: true}
+        - {check_mode: false, present: true, changed: false}
+      loop_control:
+        loop_var: stig_2019_pki_case
+  always:
+    - name: Remove only the uniquely marked fixture identity and its owned private key
+      ansible.windows.win_powershell:
+        script: |
+          param([string]$Owner, [string]$Thumbprint, [string[]]$Original)
+          $ErrorActionPreference = 'Stop'
+          $Ansible.Changed = $false
+          foreach ($store in @('Cert:\CurrentUser\My', 'Cert:\LocalMachine\My')) {
+              foreach ($certificate in @(Get-ChildItem -LiteralPath $store | Where-Object { $_.FriendlyName -ceq $Owner -or ($Thumbprint -and $_.Thumbprint -ceq $Thumbprint) })) {
+                  if ($certificate.Thumbprint -in $Original) { throw 'Do not remove a pre-existing certificate' }
+                  Remove-Item -LiteralPath (Join-Path $store $certificate.Thumbprint) -DeleteKey -Force
+                  $Ansible.Changed = $true
+              }
+          }
+        parameters:
+          Owner: "{{ stig_2019_pki_context.result.owner }}"
+          Thumbprint: "{{ stig_2019_pki_artifact.result.thumbprint | default('') }}"
+          Original: "{{ stig_2019_pki_context.result.original }}"
+      failed_when: false
+
+    - name: Remove the owned PFX directory while continuing independent cleanup verification
+      ansible.windows.win_file:
+        path: "{{ stig_2019_pki_directory.path }}"
+        state: absent
+      failed_when: false
+
+    - name: Independently verify exact machine-store restoration and absence of owned artifacts
+      ansible.windows.win_powershell:
+        script: |
+          param([string]$Owner, [string]$Directory, [string[]]$Original)
+          $ErrorActionPreference = 'Stop'
+          $Ansible.Changed = $false
+          $actual = @(Get-ChildItem -LiteralPath Cert:\LocalMachine\My | ForEach-Object Thumbprint | Sort-Object)
+          if (($actual -join ',') -cne (($Original | Sort-Object) -join ',')) { throw 'The machine certificate store was not restored exactly' }
+          if (@(Get-ChildItem -LiteralPath Cert:\CurrentUser\My | Where-Object FriendlyName -CEQ $Owner).Count -or (Test-Path -LiteralPath $Directory)) { throw 'Owned PKI artifacts remain' }
+        parameters:
+          Owner: "{{ stig_2019_pki_context.result.owner }}"
+          Directory: "{{ stig_2019_pki_directory.path }}"
+          Original: "{{ stig_2019_pki_context.result.original }}"
+      changed_when: false

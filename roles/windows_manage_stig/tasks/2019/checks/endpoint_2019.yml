@@ -38,7 +38,7 @@
   register: windows_manage_stig__2019_endpoint_package
   no_log: true # Installer arguments may contain vendor enrollment/license secrets.
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - windows_manage_stig__2019_endpoint_before.result.configured
     - not windows_manage_stig__2019_endpoint_before.result.compliant
     - windows_manage_stig__2019_options.get('package', {}).get('path', '') | length > 0
@@ -63,7 +63,7 @@
     loop_var: windows_manage_stig__2019_endpoint_service
     label: "{{ windows_manage_stig__2019_endpoint_service.name }}"
   register: windows_manage_stig__2019_endpoint_services
-  when: not (windows_manage_stig_2019_audit_only | bool)
+  when: not (windows_manage_stig__2019_control_audit_only | bool)
 
 - name: STIG 2019 | HIDS HIPS | Independently reread actual installed and running engine identities
   ansible.windows.win_powershell:

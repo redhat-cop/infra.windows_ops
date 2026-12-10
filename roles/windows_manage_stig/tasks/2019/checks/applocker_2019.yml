@@ -22,7 +22,7 @@
       Apply: true
     depth: 8
   register: windows_manage_stig__2019_applocker_2019_apply
-  when: not (windows_manage_stig_2019_audit_only | bool)
+  when: not (windows_manage_stig__2019_control_audit_only | bool)
 
 - name: STIG 2019 | APPLICATION CONTROL | Start the policy enforcement service only for an approved deployment
   ansible.windows.win_service:
@@ -30,7 +30,7 @@
     start_mode: auto
     state: started
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - windows_manage_stig__2019_options.get('policy_path', '') | length > 0
 
 - name: STIG 2019 | APPLICATION CONTROL | Independently reread native state

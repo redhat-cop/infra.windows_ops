@@ -49,7 +49,7 @@
 
 - name: STIG 2019 | FBCA | Run the approved tool in both required contexts
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - not ansible_check_mode
     - windows_manage_stig__2019_fbca_before.result.configured
     - not windows_manage_stig__2019_fbca_before.result.receipt_valid

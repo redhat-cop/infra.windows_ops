@@ -21,7 +21,7 @@
     depth: 7
   register: windows_manage_stig__2019_printers_apply
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - not windows_manage_stig__2019_printers_before.result.compliant
 
 - name: STIG 2019 | PRINTERS | Independently reread shared-printer DACLs
@@ -37,16 +37,16 @@
 - name: STIG 2019 | PRINTERS | Record actual printer applicability and permission state
   ansible.builtin.set_fact:
     windows_manage_stig_2019_result:
-      status: "{{ 'NOT_APPLICABLE' if not windows_manage_stig__2019_printers_after.result.applicable else 'PASS' if windows_manage_stig__2019_printers_after.result.compliant else 'FAIL' }}"
-      scored: "{{ windows_manage_stig__2019_printers_after.result.applicable }}"
+      status: "{{ 'MANUAL' if not windows_manage_stig__2019_printers_after.result.assessment_complete else 'NOT_APPLICABLE' if not windows_manage_stig__2019_printers_after.result.applicable else 'PASS' if windows_manage_stig__2019_printers_after.result.compliant else 'FAIL' }}"
+      scored: "{{ windows_manage_stig__2019_printers_after.result.assessment_complete and windows_manage_stig__2019_printers_after.result.applicable }}"
       current_value: "{{ windows_manage_stig__2019_printers_after.result.observed | to_json }}"
       expected_value: Standard users have at most Print rights on shared printers
       changed: >-
         {{ not ansible_check_mode and windows_manage_stig__2019_printers_apply.changed | default(false) and
            windows_manage_stig__2019_printers_before.result.observed != windows_manage_stig__2019_printers_after.result.observed }}
-      manual_remediation: false
+      manual_remediation: "{{ not windows_manage_stig__2019_printers_after.result.assessment_complete }}"
       remediation_notes: >-
         Shared printers are enumerated natively. SYSTEM and Administrators are privileged;
         Creator Owner and ALL APPLICATION PACKAGES retain the source exceptions.
         Additional responsible printer administrators need exact privileged_sids and approval_reference.
-        No shared printers is N/A. A missing, null or unreadable DACL is an error, never a pass.
+        A disabled spooler with no configured machine queues is N/A. A stopped spooler with unresolved queues remains MANUAL; audit never starts it. No shared printers is N/A. A missing, null or unreadable DACL is an error, never a pass.

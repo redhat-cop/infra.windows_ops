@@ -28,7 +28,7 @@ $documentMatches = $false
 if (Test-Path -LiteralPath $documentPath -PathType Leaf) {
     $document = ConvertFrom-Json -InputObject (Get-Content -LiteralPath $documentPath -Raw)
     $documentMatches = $configured -and $document.approval_reference -ceq $options.approval_reference -and
-        (@($document.required_features | Sort-Object) -join '|') -ceq ($approved -join '|')
+    (@($document.required_features | Sort-Object) -join '|') -ceq ($approved -join '|')
 }
 $unapproved = if ($configured) { @($installed | Where-Object { $_ -notin $approved }) } else { @() }
 $Ansible.Result = @{

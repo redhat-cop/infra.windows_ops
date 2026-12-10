@@ -17,7 +17,7 @@
     name: MpsSvc
     state: started
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - not windows_manage_stig__2019_firewall_before.result.service_running
   register: windows_manage_stig__2019_firewall_service_apply
 
@@ -26,7 +26,7 @@
     state: enabled
     profiles: [Domain, Private, Public]
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - not (windows_manage_stig__2019_firewall_compliant | bool)
   register: windows_manage_stig__2019_firewall_profile_apply
 
@@ -42,7 +42,7 @@
     loop_var: windows_manage_stig__2019_firewall_policy
     label: "{{ windows_manage_stig__2019_firewall_policy.name }}"
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - not (windows_manage_stig__2019_firewall_compliant | bool)
     - windows_manage_stig__2019_firewall_policy.policy_exists
     - windows_manage_stig__2019_firewall_policy.policy_enabled is not sameas true

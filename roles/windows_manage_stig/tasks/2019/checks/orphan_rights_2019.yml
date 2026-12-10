@@ -22,7 +22,7 @@
     loop_var: windows_manage_stig__2019_orphan_right
     label: "{{ windows_manage_stig__2019_orphan_right.right }}"
   register: windows_manage_stig__2019_orphan_rights_apply
-  when: not (windows_manage_stig_2019_audit_only | bool)
+  when: not (windows_manage_stig__2019_control_audit_only | bool)
 
 - name: STIG 2019 | ORPHAN RIGHTS | Independently export all effective rights again
   ansible.windows.win_powershell:

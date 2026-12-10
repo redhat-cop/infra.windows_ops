@@ -19,8 +19,8 @@ if ($Mode -in @('RunAdministrator', 'RunCurrentUser')) {
     }
     if (($Mode -eq 'RunAdministrator' -and
             -not $elevated) -or
-         ($Mode -eq 'RunCurrentUser' -and
-         ($elevated -or
+        ($Mode -eq 'RunCurrentUser' -and
+        ($elevated -or
         $identity.User.Value -ne $ExpectedUserSid))) {
         throw 'FBCA execution did not receive the requested administrator or limited current-user context'
     }
@@ -68,7 +68,7 @@ foreach ($path in @((Split-Path -Parent $root), $root, $receiptPath)) {
         if ($ace.AccessControlType -eq 'Allow' -and
             $ace.IdentityReference.Value -notin @('S-1-5-18',
                 'S-1-5-32-544') -and
-             ([int]$ace.FileSystemRights -band
+            ([int]$ace.FileSystemRights -band
             0x500D0156) -ne 0) {
             $trusted = $false
         }

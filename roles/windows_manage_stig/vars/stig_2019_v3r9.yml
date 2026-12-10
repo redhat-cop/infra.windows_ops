@@ -1121,13 +1121,13 @@ windows_manage_stig_2019_catalog:
   fix: Obtain a server certificate for the domain controller.
   benchmark_version: V3R9
   category: manual_controls
-  kind: manual
+  kind: "dc_certificate_2019"
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-5910r354853_chk
@@ -1161,13 +1161,13 @@ windows_manage_stig_2019_catalog:
   fix: Obtain a server certificate for the domain controller issued by the DOD PKI or an approved ECA.
   benchmark_version: V3R9
   category: manual_controls
-  kind: manual
+  kind: "dc_certificate_2019"
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-5911r1153435_chk
@@ -4038,13 +4038,13 @@ windows_manage_stig_2019_catalog:
   fix: Remove additional roles or applications such as web, database, and email from the domain controller.
   benchmark_version: V3R9
   category: manual_controls
-  kind: manual
+  kind: "dc_dedicated_2019"
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-5960r355003_chk
@@ -5409,13 +5409,13 @@ windows_manage_stig_2019_catalog:
   fix: Move shares used to store files owned by users to a different logical partition than the directory server data files.
   benchmark_version: V3R9
   category: manual_controls
-  kind: manual
+  kind: "dc_storage_2019"
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-5988r355087_chk
@@ -11311,7 +11311,7 @@ windows_manage_stig_2019_catalog:
     data.
   benchmark_version: V3R9
   category: manual_controls
-  kind: manual
+  kind: "type1_2019"
   applies_to: dc
   exclude_core: false
   domain_only: false
@@ -13975,13 +13975,13 @@ windows_manage_stig_2019_catalog:
     The system will automatically change this to a system-generated complex password.'
   benchmark_version: V3R9
   category: manual_controls
-  kind: manual
+  kind: "krbtgt_2019"
   applies_to: dc
   exclude_core: false
   domain_only: false
   unclassified_only: false
   sharepoint_exception: false
-  requires_disruption_approval: false
+  requires_disruption_approval: true
   operational_impact: Review the source fix and applicability before changing system policy
   check_reference:
   - system: C-6142r355993_chk

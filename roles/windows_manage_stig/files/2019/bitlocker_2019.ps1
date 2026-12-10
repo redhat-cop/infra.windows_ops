@@ -72,7 +72,7 @@ foreach ($volume in $volumes) {
         }
         $server = $record.escrow_path.Split('\')[2]
         $share = $record.escrow_path.Split('\')[3]
-        $localAddresses = @(Get-NetIPAddress | ForEach-Object IPAddress)
+        $localAddresses = @(Get-NetIPAddress | ForEach-Object { $_.IPAddress })
         if ($server -in @('.',
                 'localhost',
                 $env:COMPUTERNAME) -or
@@ -104,23 +104,32 @@ foreach ($volume in $volumes) {
             $state.EncryptionMethod -ne 'XtsAes256') {
             throw 'Changing an existing encryption algorithm needs a separate approved decrypt/re-encrypt workflow'
         }
-        if (-not $Ansible.CheckMode -and
+        $recovery = @($state.KeyProtector | Where-Object { $_.KeyProtectorType -eq 'RecoveryPassword' -and $_.RecoveryPassword -ceq $password })
+        $needsEnable = $state.VolumeStatus -eq 'FullyDecrypted'
+        $needsResume = $state.VolumeStatus -eq 'FullyEncrypted' -and $state.ProtectionStatus -eq 'Off'
+        $needsChange = $recovery.Count -eq 0 -or $needsEnable -or $needsResume
+        if ($Ansible.CheckMode) { $Ansible.Changed = $Ansible.Changed -or $needsChange }
+        elseif ($needsChange -and
             $PSCmdlet.ShouldProcess($volume.UniqueId,
                 'Enable approved software encryption after independent off-host recovery verification')) {
-            $recovery = @($state.KeyProtector | Where-Object { $_.KeyProtectorType -eq 'RecoveryPassword' -and $_.RecoveryPassword -ceq $password })
-            if ($recovery.Count -eq 0) { Add-BitLockerKeyProtector -MountPoint $mount -RecoveryPasswordProtector -RecoveryPassword $password | Out-Null }
-            if ($state.VolumeStatus -eq 'FullyDecrypted') {
+            if ($recovery.Count -eq 0) {
+                Add-BitLockerKeyProtector -MountPoint $mount -RecoveryPasswordProtector -RecoveryPassword $password | Out-Null
+                $Ansible.Changed = $true
+            }
+            if ($needsEnable) {
                 if ($mount -ieq $env:SystemDrive) {
                     $tpm = Get-Tpm
                     if (-not $tpm.TpmPresent -or -not $tpm.TpmReady) { throw 'OS-volume encryption requires a ready TPM and approved boot/recovery handling' }
                     Enable-BitLocker -MountPoint $mount -EncryptionMethod XtsAes256 -TpmProtector | Out-Null
                 }
                 else { Enable-BitLocker -MountPoint $mount -EncryptionMethod XtsAes256 -RecoveryPasswordProtector -RecoveryPassword $password | Out-Null }
+                $Ansible.Changed = $true
             }
-            elseif ($state.VolumeStatus -eq 'FullyEncrypted' -and $state.ProtectionStatus -eq 'Off') { Resume-BitLocker -MountPoint $mount | Out-Null }
-            $Ansible.Changed = $true
+            elseif ($needsResume) {
+                Resume-BitLocker -MountPoint $mount | Out-Null
+                $Ansible.Changed = $true
+            }
         }
-        elseif ($Ansible.CheckMode) { $Ansible.Changed = $true }
     }
     $observed += @{
         volume_id = $volume.UniqueId

@@ -26,7 +26,7 @@
     depth: 6
   register: windows_manage_stig__2019_event_acl_apply
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - not windows_manage_stig__2019_event_acl_before.result.compliant
 
 - name: STIG 2019 | EVENT FILE ACL | Independently reopen the actual DACL

@@ -23,7 +23,7 @@
     depth: 8
   register: windows_manage_stig__2019_filesystem_acl_apply
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - not windows_manage_stig__2019_filesystem_acl_before.result.compliant
 
 - name: STIG 2019 | FILESYSTEM ACL | Disable the source's anonymous Everyone companion option
@@ -35,7 +35,7 @@
     state: present
   register: windows_manage_stig__2019_filesystem_acl_anonymous_apply
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - windows_manage_stig__2019_filesystem_acl_before.result.anonymous_fix_needed
 
 - name: STIG 2019 | FILESYSTEM ACL | Independently reopen actual paths and read the anonymous option

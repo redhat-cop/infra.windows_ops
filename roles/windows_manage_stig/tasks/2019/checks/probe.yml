@@ -17,7 +17,7 @@
   when:
     - windows_manage_stig_2019_control.probe == 'guest'
     - not windows_manage_stig_2019_probe_before.result.compliant
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
 
 - name: "STIG | CATALOG | Independently read actual system or account state{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.windows.win_powershell:

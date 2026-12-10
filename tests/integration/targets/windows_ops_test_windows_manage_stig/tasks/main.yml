@@ -19,24 +19,6 @@
   when: "'2019' in ansible_distribution or ansible_distribution_version is match('10\\.0\\.17763')"
   tags: stig_report_fixture
 
-- name: Rerun focused Windows Server 2019 fixtures without repeating the full assessment
-  ansible.builtin.include_tasks:
-    file: 2019/focused.yml
-    apply:
-      tags: stig_2019_focused
-  when:
-    - "'2019' in ansible_distribution or ansible_distribution_version is match('10\\.0\\.17763')"
-    - "'stig_2019_focused' in ansible_run_tags"
-  tags: stig_2019_focused
-
-- name: Exercise native feature information without changing installed features
-  ansible.builtin.include_tasks:
-    file: 2019/feature_info.yml
-    apply:
-      tags: stig_feature_info
-  when: "'stig_feature_info' in ansible_run_tags"
-  tags: stig_feature_info
-
 - name: Exercise Windows Server 2019 extensions with owned fixtures
   ansible.builtin.include_tasks:
     file: 2019/extensions.yml
@@ -66,3 +48,71 @@
     - "ansible_facts['distribution_version'] is match('^10\\.0\\.17763(?:\\.|$)')"
     - "'stig_2019_coverage' in ansible_run_tags"
   tags: stig_2019_coverage
+
+- name: Rerun focused Windows Server 2019 fixtures without repeating the full assessment
+  ansible.builtin.include_tasks:
+    file: 2019/focused.yml
+    apply:
+      tags: stig_2019_focused
+  when:
+    - "'2019' in ansible_distribution or ansible_distribution_version is match('10\\.0\\.17763')"
+    - "'stig_2019_focused' in ansible_run_tags"
+  tags: stig_2019_focused
+
+- name: Exercise native feature information without changing installed features
+  ansible.builtin.include_tasks:
+    file: 2019/feature_info.yml
+    apply:
+      tags: stig_feature_info
+  when: "'stig_feature_info' in ansible_run_tags"
+  tags: stig_feature_info
+
+- name: Exercise owned native Windows Server 2019 domain-account transitions
+  ansible.builtin.include_tasks:
+    file: 2019/domain.yml
+    apply:
+      tags: stig_2019_domain
+  when:
+    - "ansible_facts['distribution_version'] is match('^10\\.0\\.17763(?:\\.|$)')"
+    - "'stig_2019_domain' in ansible_run_tags"
+  tags: stig_2019_domain
+
+- name: Exercise actual Windows Server 2019 domain providers without remediation
+  ansible.builtin.include_tasks:
+    file: 2019/domain_assessments.yml
+    apply:
+      tags: stig_2019_domain_assessments
+  when:
+    - "ansible_facts['distribution_version'] is match('^10\\.0\\.17763(?:\\.|$)')"
+    - "'stig_2019_domain_assessments' in ansible_run_tags"
+  tags: stig_2019_domain_assessments
+
+- name: Exercise Windows Server 2019 native certificate import with owned synthetic artifacts
+  ansible.builtin.include_tasks:
+    file: 2019/domain_pki.yml
+    apply:
+      tags: stig_2019_domain_pki
+  when:
+    - "ansible_facts['distribution_version'] is match('^10\\.0\\.17763(?:\\.|$)')"
+    - "'stig_2019_domain_pki' in ansible_run_tags"
+  tags: stig_2019_domain_pki
+
+- name: Exercise Windows Server 2019 native LAPS backup and recovery on an owned member
+  ansible.builtin.include_tasks:
+    file: 2019/domain_laps.yml
+    apply:
+      tags: stig_2019_domain_laps
+  when:
+    - "ansible_facts['distribution_version'] is match('^10\\.0\\.17763(?:\\.|$)')"
+    - "'stig_2019_domain_laps' in ansible_run_tags"
+  tags: stig_2019_domain_laps
+
+- name: Exercise Windows Server 2019 native HTTPS forwarding with owned resources
+  ansible.builtin.include_tasks:
+    file: 2019/domain_forwarding.yml
+    apply:
+      tags: stig_2019_domain_forwarding
+  when:
+    - "ansible_facts['distribution_version'] is match('^10\\.0\\.17763(?:\\.|$)')"
+    - "'stig_2019_domain_forwarding' in ansible_run_tags"
+  tags: stig_2019_domain_forwarding

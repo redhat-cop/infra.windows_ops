@@ -15,7 +15,7 @@ if ($uri.Scheme -ne 'https' -or
     $uri.IsLoopback) {
     throw 'Audit archives require an off-host HTTPS destination without embedded credentials'
 }
-$local = @(Get-NetIPAddress | ForEach-Object IPAddress)
+$local = @(Get-NetIPAddress | ForEach-Object { $_.IPAddress })
 if ($uri.Host -ieq $env:COMPUTERNAME -or
     @([Net.Dns]::GetHostAddresses($uri.DnsSafeHost) |
             Where-Object {

@@ -38,7 +38,7 @@
     label: "{{ windows_manage_stig__2019_time_setting.name }}"
   register: windows_manage_stig__2019_time_apply
   when:
-    - not (windows_manage_stig_2019_audit_only | bool)
+    - not (windows_manage_stig__2019_control_audit_only | bool)
     - not ansible_check_mode
     - not windows_manage_stig__2019_time_before.result.compliant
     - windows_manage_stig__2019_time_before.result.pending_inputs | length == 0

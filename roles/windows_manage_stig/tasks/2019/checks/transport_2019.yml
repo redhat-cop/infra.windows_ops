@@ -19,7 +19,7 @@
       OptionsJson: "{{ windows_manage_stig__2019_options | to_json }}"
       Apply: true
   register: windows_manage_stig__2019_transport_apply
-  when: not (windows_manage_stig_2019_audit_only | bool)
+  when: not (windows_manage_stig__2019_control_audit_only | bool)
 
 - name: STIG 2019 | TRANSPORT | Independently reread native state
   ansible.windows.win_powershell:
