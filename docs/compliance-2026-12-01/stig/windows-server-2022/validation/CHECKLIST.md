@@ -15,6 +15,6 @@ This is the 2022-only implementation checkpoint. It supersedes the implementatio
 | [ ] | Complete native remediation qualification | 1,799 successful tasks before an application-password fixture assertion failed. Both requested bug regressions, transcription, account flags, firewall, profiles and existing policy fixtures passed; original security state and owned-resource cleanup were verified. The corrected standalone retest passed V-254242 check/apply/read-back/no-op, then failed the V-254243 departure-triggered credential write; owned cleanup passed. This separate standalone follow-up remains open. |
 | [ ] | Domain/member/DC qualification | 65 domain-related rows remain separately marked pending; existing VMs stay standalone. See [domain matrix](domain-validation.md). |
 | [ ] | External service / physical qualification | Owner-approved archive/collector, PKI, encryption recovery, firmware and Type 1 contexts are required; no fabricated passes. |
-| [ ] | Current PR #117 CI acceptance | User requested publication with domain fixtures unavailable; review the current-head checks and remaining qualification separately. |
+| [ ] | Current PR #117 CI acceptance | At fb2bd44 static/certification/controller checks pass, but 16 native matrix jobs and the result summary fail. The 2022 STIG job timed out at 50 minutes. A 2022-only timeout adjustment is pending fresh CI; unrelated role failures and separate native qualification remain open. |
 
 [Full 277-rule table](RESULTS.md) · [Machine-readable execution receipt](execution.json).

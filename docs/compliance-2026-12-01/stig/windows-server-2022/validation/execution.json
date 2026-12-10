@@ -126,5 +126,26 @@
       "yamllint -s ."
     ],
     "prior_ci_failure": "3bc2748: two validators exceeded repository flake8 79-column limit; formatting corrected without changing validation predicates."
+  },
+  "ci_observed_fb2bd44": {
+    "head": "fb2bd44403ba172468792146c319f71ec378d71d",
+    "integration_run": "https://github.com/redhat-cop/infra.windows_ops/actions/runs/48581470139",
+    "integration_success_jobs": 70,
+    "integration_failed_jobs": 17,
+    "static_certification_docs_build_controller": "PASS",
+    "failed_native_targets_both_hosted_versions": [
+      "windows_manage_accounts",
+      "windows_manage_cis",
+      "windows_manage_hosts_file",
+      "windows_manage_locale",
+      "windows_manage_network",
+      "windows_manage_stig",
+      "windows_manage_user_settings",
+      "windows_manage_winrm"
+    ],
+    "stig_2022": "50-minute step timeout during profile fixtures; no assertion failure before termination. Missing JUnit upload is a secondary effect.",
+    "stig_2025": "Existing untouched implementation removes nonexistent PowerShell-V2 feature.",
+    "scope": "The seven other failing roles and 2025 implementation are unchanged in this PR; no missing domain fixture was the cause.",
+    "followup": "Only 2022 STIG receives a 100-minute execution step and 120-minute overall job budget. All other target/version pairs retain 50/60. Fresh CI remains pending; timeout adjustment does not qualify the unexecuted tail or fix unrelated role failures."
   }
 }
