@@ -35,15 +35,24 @@
         fail_msg: "LMHOSTS was not disabled"
 
     - name: Verify route A exists
-      ansible.windows.win_shell: |
-        Get-NetRoute -DestinationPrefix '{{ windows_manage_network_test_route_a.destination }}' -ErrorAction SilentlyContinue | Measure-Object | Select-Object -ExpandProperty Count
+      ansible.windows.win_powershell:
+        error_action: stop
+        parameters:
+          DestinationPrefix: "{{ windows_manage_network_test_route_a.destination }}"
+        script: |
+          param([string]$DestinationPrefix)
+          $Ansible.Changed = $false
+          $Ansible.Result = @(Get-NetRoute -ErrorAction Stop | Where-Object {
+            $_.DestinationPrefix -eq $DestinationPrefix
+          }).Count
+      check_mode: false
       register: windows_manage_network_verify_route_a
       changed_when: false
 
     - name: Assert route A was created
       ansible.builtin.assert:
         that:
-          - windows_manage_network_verify_route_a.stdout | trim | int > 0
+          - windows_manage_network_verify_route_a.result > 0
         fail_msg: "Route A was not created"
 
     - name: Run role again to verify idempotency (state A)
@@ -70,15 +79,24 @@
         fail_msg: "LMHOSTS changed after a repeat run; role is not idempotent"
 
     - name: Verify route A still present after idempotency run
-      ansible.windows.win_shell: |
-        Get-NetRoute -DestinationPrefix '{{ windows_manage_network_test_route_a.destination }}' -ErrorAction SilentlyContinue | Measure-Object | Select-Object -ExpandProperty Count
+      ansible.windows.win_powershell:
+        error_action: stop
+        parameters:
+          DestinationPrefix: "{{ windows_manage_network_test_route_a.destination }}"
+        script: |
+          param([string]$DestinationPrefix)
+          $Ansible.Changed = $false
+          $Ansible.Result = @(Get-NetRoute -ErrorAction Stop | Where-Object {
+            $_.DestinationPrefix -eq $DestinationPrefix
+          }).Count
+      check_mode: false
       register: windows_manage_network_verify_route_a_idempotent
       changed_when: false
 
     - name: Assert route A unchanged after idempotency run
       ansible.builtin.assert:
         that:
-          - windows_manage_network_verify_route_a_idempotent.stdout | trim | int > 0
+          - windows_manage_network_verify_route_a_idempotent.result > 0
         fail_msg: "Route A missing after a repeat run; role is not idempotent"
 
     # State B flips LMHOSTS on, adds route B, and removes route A to exercise
@@ -109,27 +127,45 @@
         fail_msg: "LMHOSTS was not enabled"
 
     - name: Verify route B exists
-      ansible.windows.win_shell: |
-        Get-NetRoute -DestinationPrefix '{{ windows_manage_network_test_route_b.destination }}' -ErrorAction SilentlyContinue | Measure-Object | Select-Object -ExpandProperty Count
+      ansible.windows.win_powershell:
+        error_action: stop
+        parameters:
+          DestinationPrefix: "{{ windows_manage_network_test_route_b.destination }}"
+        script: |
+          param([string]$DestinationPrefix)
+          $Ansible.Changed = $false
+          $Ansible.Result = @(Get-NetRoute -ErrorAction Stop | Where-Object {
+            $_.DestinationPrefix -eq $DestinationPrefix
+          }).Count
+      check_mode: false
       register: windows_manage_network_verify_route_b
       changed_when: false
 
     - name: Assert route B was created
       ansible.builtin.assert:
         that:
-          - windows_manage_network_verify_route_b.stdout | trim | int > 0
+          - windows_manage_network_verify_route_b.result > 0
         fail_msg: "Route B was not created"
 
     - name: Verify route A removed after state B
-      ansible.windows.win_shell: |
-        Get-NetRoute -DestinationPrefix '{{ windows_manage_network_test_route_a.destination }}' -ErrorAction SilentlyContinue | Measure-Object | Select-Object -ExpandProperty Count
+      ansible.windows.win_powershell:
+        error_action: stop
+        parameters:
+          DestinationPrefix: "{{ windows_manage_network_test_route_a.destination }}"
+        script: |
+          param([string]$DestinationPrefix)
+          $Ansible.Changed = $false
+          $Ansible.Result = @(Get-NetRoute -ErrorAction Stop | Where-Object {
+            $_.DestinationPrefix -eq $DestinationPrefix
+          }).Count
+      check_mode: false
       register: windows_manage_network_verify_route_a_absent
       changed_when: false
 
     - name: Assert route A was removed
       ansible.builtin.assert:
         that:
-          - windows_manage_network_verify_route_a_absent.stdout | trim | int == 0
+          - windows_manage_network_verify_route_a_absent.result == 0
         fail_msg: "Route A was not removed by state: absent"
 
   always:

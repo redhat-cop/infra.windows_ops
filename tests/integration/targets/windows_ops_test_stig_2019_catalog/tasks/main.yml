@@ -9,7 +9,7 @@
     windows_manage_stig_system_info:
       DomainRole: 3
       InstallationType: Server
-    windows_manage_stig_categories: [account_policies, registry_settings, manual_controls]
+    windows_manage_stig_categories: [account_policies, registry_settings, manual_controls, system_services]
     windows_manage_stig_only_rules: [V-205660, V-205686, V-205849]
     windows_manage_stig_skip_rules: [V-205660]
 
@@ -65,6 +65,8 @@
       - not windows_manage_stig_2019_result.changed
 
 - name: Reject retired or fabricated selection aliases
+  vars:
+    windows_manage_stig__2019_junit_suffix: ' EXPECTED FAILURE'
   block:
     - name: Try a retired rule ID
       ansible.builtin.include_role:
@@ -81,7 +83,7 @@
     - name: Confirm the expected selection-validation failure
       ansible.builtin.assert:
         that:
-          - ansible_failed_task.name == 'STIG 2019 | Validate canonical selection and catalog'
+          - ansible_failed_task.name == 'STIG | CATALOG | Validate canonical selection and catalog EXPECTED FAILURE'
 
 - name: Validate the complete source banner default before any remediation
   ansible.builtin.include_role:
@@ -95,6 +97,8 @@
     windows_manage_stig_categories: [registry_settings]
 
 - name: Reject an abbreviated mandatory warning before it can be written
+  vars:
+    windows_manage_stig__2019_junit_suffix: ' EXPECTED FAILURE'
   block:
     - name: Try an incomplete USG warning override
       ansible.builtin.include_role:
@@ -115,7 +119,7 @@
     - name: Verify the source-text guard rejected the override
       ansible.builtin.assert:
         that:
-          - ansible_failed_task.name == 'STIG 2019 | Reject an abbreviated or altered mandatory USG banner before remediation'
+          - ansible_failed_task.name == 'STIG | CATALOG | Reject an abbreviated or altered mandatory USG banner before remediation EXPECTED FAILURE'
 
 - name: Verify invalid booleans and nonnumeric durations fail before remediation
   ansible.builtin.include_tasks: invalid_input.yml
@@ -157,10 +161,11 @@
     name: infra.windows_ops.windows_manage_stig
     tasks_from: "2019/{{ stig_outcome_category }}.yml"
   vars:
+    windows_manage_stig_2019_manual_review_rules: [V-205849]
     windows_manage_stig_2019_manual_evidence:
       V-205849:
         reference: Administrator servicing evidence awaiting review
-  loop: [manual_controls, registry_settings]
+  loop: [manual_controls, system_services, registry_settings]
   loop_control:
     loop_var: stig_outcome_category
 
@@ -179,6 +184,7 @@
     name: infra.windows_ops.windows_manage_stig
     tasks_from: 2019/rule.yml
   vars:
+    windows_manage_stig__2019_junit_suffix: ' EXPECTED FAILURE'
     windows_manage_stig_2019_control: "{{ (windows_manage_stig_2019_catalog | selectattr('stig_id', 'equalto', 'V-205686') | first) | combine({'kind': 'registry_compare'}) }}"
     windows_manage_stig_2019_setting: {type: dword, comparator: equal, data: 1}
     windows_manage_stig_2019_registry_read: {}
@@ -204,3 +210,10 @@
       - windows_manage_stig_2019_coverage.outcomes.MANUAL | int == 1
       - windows_manage_stig_2019_coverage.outcomes.NOT_APPLICABLE | int == 2
       - windows_manage_stig_2019_coverage.outcomes.ERROR | int == 1
+
+- name: Exercise audit prerequisite and unchanged prediction evidence
+  ansible.builtin.include_tasks: audit_evidence.yml
+  loop: "{{ lookup('ansible.builtin.file', role_path ~ '/files/audit_evidence.yml') | from_yaml }}"
+  loop_control:
+    loop_var: stig_audit_case
+    label: "{{ stig_audit_case.name }}"

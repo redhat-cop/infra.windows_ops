@@ -1,26 +1,26 @@
 ---
-- name: STIG 2019 | Initialize feature applicability
+- name: "STIG | CATALOG | Initialize feature applicability{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.builtin.set_fact:
     windows_manage_stig_2019_feature_applicable: true
 
-- name: STIG 2019 | Read the source-permitted SMB1 registry alternative
-  when: windows_manage_stig_2019_control.stig_id == 'V-205682'
+- name: "STIG | CATALOG | Read the source-permitted SMB1 registry alternative{{ windows_manage_stig__2019_junit_suffix | default('') }}"
+  when: windows_manage_stig_2019_control.stig_id == windows_manage_stig__2019_bindings.smb1_feature
   block:
-    - name: STIG 2019 | Read SMB1 server disablement
+    - name: "STIG | CATALOG | Read SMB1 server disablement{{ windows_manage_stig__2019_junit_suffix | default('') }}"
       ansible.windows.win_reg_stat:
         path: HKLM:\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters
         name: SMB1
       register: windows_manage_stig_2019_smb_server
       check_mode: false
 
-    - name: STIG 2019 | Read SMB1 client driver disablement
+    - name: "STIG | CATALOG | Read SMB1 client driver disablement{{ windows_manage_stig__2019_junit_suffix | default('') }}"
       ansible.windows.win_reg_stat:
         path: HKLM:\SYSTEM\CurrentControlSet\Services\mrxsmb10
         name: Start
       register: windows_manage_stig_2019_smb_client
       check_mode: false
 
-    - name: STIG 2019 | Preserve independently verified SMB1 registry disablement
+    - name: "STIG | CATALOG | Preserve independently verified SMB1 registry disablement{{ windows_manage_stig__2019_junit_suffix | default('') }}"
       ansible.builtin.set_fact:
         windows_manage_stig_2019_feature_applicable: false
         windows_manage_stig_2019_result:
@@ -36,7 +36,7 @@
         - windows_manage_stig_2019_smb_server.type == 'REG_DWORD' and windows_manage_stig_2019_smb_client.type == 'REG_DWORD'
         - windows_manage_stig_2019_smb_server.value | int == 0 and windows_manage_stig_2019_smb_client.value | int == 4
 
-- name: STIG 2019 | Preserve the documented organizational FTP exception
+- name: "STIG | CATALOG | Preserve the documented organizational FTP exception{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.builtin.set_fact:
     windows_manage_stig_2019_result:
       status: NOT_APPLICABLE
@@ -47,63 +47,67 @@
       manual_remediation: false
       remediation_notes: Operator-supplied organizational requirement; FTP service was not removed
   when:
-    - windows_manage_stig_2019_control.stig_id == 'V-205697'
+    - windows_manage_stig_2019_control.stig_id == windows_manage_stig__2019_bindings.ftp_feature
     - windows_manage_stig_2019_ftp_required | bool
 
-- name: STIG 2019 | Assess and remove only a prohibited selected feature
+- name: "STIG | CATALOG | Assess and remove only a prohibited selected feature{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   when:
     - windows_manage_stig_2019_feature_applicable | bool
-    - windows_manage_stig_2019_control.stig_id != 'V-205697' or not (windows_manage_stig_2019_ftp_required | bool)
+    - windows_manage_stig_2019_control.stig_id != windows_manage_stig__2019_bindings.ftp_feature or not (windows_manage_stig_2019_ftp_required | bool)
   block:
-    - name: STIG 2019 | Read feature state before remediation
+    - name: "STIG | CATALOG | Read feature state before remediation{{ windows_manage_stig__2019_junit_suffix | default('') }}"
       ansible.windows.win_feature_info:
         name: "{{ windows_manage_stig_2019_control.feature }}"
       register: windows_manage_stig_2019_feature_before
 
-    - name: STIG 2019 | Validate exact feature evidence before remediation
+    - name: "STIG | CATALOG | Validate exact feature evidence before remediation{{ windows_manage_stig__2019_junit_suffix | default('') }}"
       ansible.builtin.assert:
         that:
-          - windows_manage_stig_2019_feature_before.exists
-          - windows_manage_stig_2019_feature_before.features | length == 1
-          - windows_manage_stig_2019_feature_before.features[0].name == windows_manage_stig_2019_control.feature
-          - windows_manage_stig_2019_feature_before.features[0].installed is boolean
-          - windows_manage_stig_2019_feature_before.features[0].install_state in ['Available', 'Removed', 'Installed']
-        fail_msg: Expected exactly one named Windows feature; missing or ambiguous evidence cannot establish compliance.
+          - windows_manage_stig_2019_feature_before.exists is boolean
+          - windows_manage_stig_2019_feature_before.exists or windows_manage_stig_2019_control.allow_missing_feature | default(false) | bool
+          - windows_manage_stig_2019_feature_before.features | length == (1 if windows_manage_stig_2019_feature_before.exists else 0)
+          - not windows_manage_stig_2019_feature_before.exists or windows_manage_stig_2019_feature_before.features[0].name == windows_manage_stig_2019_control.feature
+          - not windows_manage_stig_2019_feature_before.exists or windows_manage_stig_2019_feature_before.features[0].installed is boolean
+          - not windows_manage_stig_2019_feature_before.exists or windows_manage_stig_2019_feature_before.features[0].install_state in ['Available', 'Removed', 'Installed']
+        fail_msg: Require unambiguous named-feature evidence; absence is accepted only when explicitly permitted by the pinned source descriptor.
 
-    - name: STIG 2019 | Remove a prohibited installed feature
+    - name: "STIG | CATALOG | Remove a prohibited installed feature{{ windows_manage_stig__2019_junit_suffix | default('') }}"
       ansible.windows.win_feature:
         name: "{{ windows_manage_stig_2019_control.feature }}"
         state: absent
       register: windows_manage_stig_2019_feature_apply
       when:
-        - windows_manage_stig_2019_feature_before.features[0].installed
+        - windows_manage_stig_2019_feature_before.exists and windows_manage_stig_2019_feature_before.features[0].installed
         - not (windows_manage_stig_2019_audit_only | bool)
 
-    - name: STIG 2019 | Read actual feature state after remediation
+    - name: "STIG | CATALOG | Read actual feature state after remediation{{ windows_manage_stig__2019_junit_suffix | default('') }}"
       ansible.windows.win_feature_info:
         name: "{{ windows_manage_stig_2019_control.feature }}"
       register: windows_manage_stig_2019_feature_after
 
-    - name: STIG 2019 | Validate exact feature evidence after remediation
+    - name: "STIG | CATALOG | Validate exact feature evidence after remediation{{ windows_manage_stig__2019_junit_suffix | default('') }}"
       ansible.builtin.assert:
         that:
-          - windows_manage_stig_2019_feature_after.exists
-          - windows_manage_stig_2019_feature_after.features | length == 1
-          - windows_manage_stig_2019_feature_after.features[0].name == windows_manage_stig_2019_control.feature
-          - windows_manage_stig_2019_feature_after.features[0].installed is boolean
-          - windows_manage_stig_2019_feature_after.features[0].install_state in ['Available', 'Removed', 'Installed']
-        fail_msg: Expected exactly one named Windows feature; missing or ambiguous evidence cannot establish compliance.
+          - windows_manage_stig_2019_feature_after.exists is boolean
+          - windows_manage_stig_2019_feature_after.exists or windows_manage_stig_2019_control.allow_missing_feature | default(false) | bool
+          - windows_manage_stig_2019_feature_after.features | length == (1 if windows_manage_stig_2019_feature_after.exists else 0)
+          - not windows_manage_stig_2019_feature_after.exists or windows_manage_stig_2019_feature_after.features[0].name == windows_manage_stig_2019_control.feature
+          - not windows_manage_stig_2019_feature_after.exists or windows_manage_stig_2019_feature_after.features[0].installed is boolean
+          - not windows_manage_stig_2019_feature_after.exists or windows_manage_stig_2019_feature_after.features[0].install_state in ['Available', 'Removed', 'Installed']
+        fail_msg: Require unambiguous named-feature evidence; absence is accepted only when explicitly permitted by the pinned source descriptor.
 
-    - name: STIG 2019 | Record feature state and pending reboot honestly
+    - name: "STIG | CATALOG | Record feature state and pending reboot honestly{{ windows_manage_stig__2019_junit_suffix | default('') }}"
       ansible.builtin.set_fact:
         windows_manage_stig_2019_result:
-          status: "{{ 'FAIL' if windows_manage_stig_2019_feature_after.features[0].installed else 'PASS' }}"
+          status: "{{ 'FAIL' if windows_manage_stig_2019_feature_after.exists and windows_manage_stig_2019_feature_after.features[0].installed else 'PASS' }}"
           scored: true
-          current_value: "{{ windows_manage_stig_2019_feature_after.features[0].install_state }}"
+          current_value: "{{ windows_manage_stig_2019_feature_after.features[0].install_state if windows_manage_stig_2019_feature_after.exists else 'Feature not registered on this native OS' }}"
           expected_value: Feature available or removed, not installed
           changed: >-
             {{ windows_manage_stig_2019_feature_apply.changed | default(false) and
-               windows_manage_stig_2019_feature_before.features[0].installed != windows_manage_stig_2019_feature_after.features[0].installed }}
+               (windows_manage_stig_2019_feature_before.exists != windows_manage_stig_2019_feature_after.exists or
+                (windows_manage_stig_2019_feature_before.exists and windows_manage_stig_2019_feature_after.exists and
+                 windows_manage_stig_2019_feature_before.features[0].installed != windows_manage_stig_2019_feature_after.features[0].installed)) }}
           reboot_required: "{{ windows_manage_stig_2019_feature_apply.reboot_required | default(false) }}"
           manual_remediation: false
-          remediation_notes: No automatic reboot; a pending reboot does not substitute for independent state evidence
+          remediation_notes: "{{ windows_manage_stig_2019_control.missing_feature_reason if not windows_manage_stig_2019_feature_after.exists else 'No automatic reboot; a pending reboot does not substitute for independent state evidence' }}"

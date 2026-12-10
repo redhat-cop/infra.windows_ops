@@ -1,0 +1,9 @@
+{
+  "source": "https://github.com/microsoft/ActiveDirectoryTierModel/blob/main/config/admx/kdc.admx",
+  "git_blob_sha": "b42a7dc899773dc2fca7ecab3df3ecb30fd887aa",
+  "file_sha256": "f4183e574bb912e202fb1a5e4330bb0b4278184a3720a08544397e0535f1f43f",
+  "policy_key": "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\KDC\\Parameters",
+  "value_name": "UseStrongNameMatches",
+  "enabled_dword": 1,
+  "mapping_definitions_require_domain_pki_review": true
+}

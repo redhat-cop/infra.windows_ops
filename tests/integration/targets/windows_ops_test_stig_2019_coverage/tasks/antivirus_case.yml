@@ -1,0 +1,26 @@
+---
+- name: Exercise the production antivirus comparison without trusting display-name candidates
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2019/checks/antivirus_compare.yml
+  vars:
+    windows_manage_stig_2019_antivirus_provider: "{{ stig_coverage_antivirus.provider }}"
+    windows_manage_stig_2019_antivirus_services: [ApprovedEngine]
+    windows_manage_stig__2019_antivirus_read:
+      result:
+        defender_installed: "{{ stig_coverage_antivirus.installed }}"
+        defender_running: "{{ stig_coverage_antivirus.running }}"
+        defender_enabled: "{{ stig_coverage_antivirus.enabled }}"
+        defender_query_error: "{{ stig_coverage_antivirus.error }}"
+        approved_engines:
+          - name: ApprovedEngine
+            installed: "{{ stig_coverage_antivirus.external }}"
+            running: "{{ stig_coverage_antivirus.external }}"
+        source_vendor_candidates: [UnapprovedSymantecService]
+
+- name: Require native engine state and correct pending/error classification
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig__2019_antivirus_compliant is boolean
+      - windows_manage_stig__2019_antivirus_compliant == (stig_coverage_antivirus.status == 'PASS')
+      - windows_manage_stig__2019_antivirus_status == stig_coverage_antivirus.status

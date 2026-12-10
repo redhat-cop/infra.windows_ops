@@ -1,0 +1,120 @@
+---
+- name: Prepare the source-bound 2019 certificate selection without contacting Windows
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2019/prepare.yml
+    vars_from: stig_2019_v3r9.yml
+    public: true
+  vars:
+    windows_manage_stig_system_info: {DomainRole: 2, InstallationType: Server}
+    windows_manage_stig_categories: [security_options]
+    windows_manage_stig_only_rules: [V-205648]
+    windows_manage_stig_skip_rules: []
+
+- name: Require the real 2019 descriptor and exact extension scope
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_2019_selected_rules | length == 1
+      - windows_manage_stig_2019_selected_rules[0].stig_id == 'V-205648'
+      - windows_manage_stig_2019_selected_rules[0].kind == 'certificates_2019'
+      - windows_manage_stig__2019_automation_ids | length == 72
+      - windows_manage_stig__2019_automation_ids | unique | length == 72
+      - windows_manage_stig__2019_automation_ids | difference(windows_manage_stig_2019_catalog | map(attribute='stig_id') | list) | length == 0
+
+- name: Verify exact source certificate pins including the complete Root CA 6 identity
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - "{{ role_path }}/files/validate_certificates.py"
+      - "{{ windows_manage_stig_2019_role_path }}/../.."
+  changed_when: false
+
+- name: Reject foreign, unsupported and untyped rule options before native operations
+  ansible.builtin.include_tasks: invalid_options.yml
+  loop:
+    - {V-277993: {}}
+    - {V-205630: {}}
+    - {V-205648: invalid}
+  loop_control:
+    loop_var: stig_2019_invalid_options
+
+- name: Verify the production Kerberos backup transform preserves unrelated settings
+  ansible.builtin.command:
+    argv:
+      - pwsh
+      - -NoProfile
+      - -File
+      - "{{ role_path }}/files/kerberos_inf.ps1"
+      - -RolePath
+      - "{{ windows_manage_stig_2019_role_path }}"
+  changed_when: false
+
+- name: Verify audit coverage cannot pass with the wrong rights, principal, flag, property or inheritance scope
+  ansible.builtin.command:
+    argv:
+      - pwsh
+      - -NoProfile
+      - -File
+      - "{{ role_path }}/files/directory_audit.ps1"
+      - -RolePath
+      - "{{ windows_manage_stig_2019_role_path }}"
+  changed_when: false
+
+- name: Verify 2019 ACL exceptions remain bounded to the exact principal and inheritance scope
+  ansible.builtin.command:
+    argv:
+      - pwsh
+      - -NoProfile
+      - -File
+      - "{{ role_path }}/files/acl_bounds.ps1"
+      - -RolePath
+      - "{{ windows_manage_stig_2019_role_path }}"
+  changed_when: false
+
+- name: Initialize an isolated sensitive-error reporting regression
+  ansible.builtin.set_fact:
+    windows_manage_stig_results: []
+    windows_manage_stig_is_domain_controller: false
+
+- name: Exercise the production rescue path after a protected input failure
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2019/rule.yml
+    vars_from: stig_2019_v3r9.yml
+  vars:
+    windows_manage_stig__2019_junit_suffix: ' EXPECTED FAILURE'
+    windows_manage_stig_2019_control: "{{ (windows_manage_stig_2019_catalog | selectattr('stig_id', 'equalto', 'V-205648') | first) | combine({'kind': 'options_2019'}) }}"
+    windows_manage_stig_2019_audit_only: true
+    windows_manage_stig_2019_rule_options:
+      V-205648: STIG_TEST_MARKER_NOT_A_REAL_CREDENTIAL
+
+- name: Require a truthful unresolved result without copying protected failure output
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_results | length == 1
+      - windows_manage_stig_results[0].status == 'ERROR'
+      - not windows_manage_stig_results[0].changed
+      - windows_manage_stig_results[0].remediation_notes == 'Sensitive operation failed; protected arguments and output are not included in this report'
+      - "'STIG_TEST_MARKER' not in windows_manage_stig_results | to_json"
+
+- name: Verify every local volume and only source-permitted system exclusions are assessed
+  ansible.builtin.command:
+    argv:
+      - pwsh
+      - -NoProfile
+      - -File
+      - "{{ role_path }}/files/volumes.ps1"
+      - -RolePath
+      - "{{ windows_manage_stig_2019_role_path }}"
+  changed_when: false
+
+- name: Verify privileged certificate cleanup never follows remote links or ignores inaccessible scope
+  ansible.builtin.command:
+    argv:
+      - pwsh
+      - -NoProfile
+      - -File
+      - "{{ role_path }}/files/certificate_files.ps1"
+      - -RolePath
+      - "{{ windows_manage_stig_2019_role_path }}"
+  changed_when: false

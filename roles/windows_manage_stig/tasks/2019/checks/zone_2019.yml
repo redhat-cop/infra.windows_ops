@@ -1,0 +1,51 @@
+---
+- name: STIG 2019 | ZONE | Load source-bound options
+  ansible.builtin.include_tasks: 2019/checks/options_2019.yml
+
+- name: STIG 2019 | ZONE | Reject profile exclusions and arbitrary hive inputs
+  ansible.builtin.assert:
+    that: windows_manage_stig__2019_options | length == 0
+    fail_msg: This source control covers every discovered user profile and the default user template; profile exclusions are not accepted.
+
+- name: STIG 2019 | ZONE | Read loaded hives and private copies of unloaded user hives
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/read_zone_2019.ps1"
+    depth: 5
+  register: windows_manage_stig__2019_zone_before
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2019 | ZONE | Restore the source-permitted default only for noncompliant profiles
+  ansible.windows.win_regedit:
+    path: "{{ windows_manage_stig__2019_zone_fix.path }}"
+    hive: "{{ windows_manage_stig__2019_zone_fix.hive | default(omit, true) }}"
+    name: SaveZoneInformation
+    state: absent
+  loop: "{{ windows_manage_stig__2019_zone_before.result.fixes }}"
+  loop_control:
+    loop_var: windows_manage_stig__2019_zone_fix
+  register: windows_manage_stig__2019_zone_apply
+  when:
+    - not (windows_manage_stig_2019_audit_only | bool)
+    - not ansible_check_mode
+
+- name: STIG 2019 | ZONE | Independently reopen all profile hives after remediation
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/read_zone_2019.ps1"
+    depth: 5
+  register: windows_manage_stig__2019_zone_after
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2019 | ZONE | Record complete profile evidence
+  ansible.builtin.set_fact:
+    windows_manage_stig_2019_result:
+      status: "{{ 'PASS' if windows_manage_stig__2019_zone_after.result.compliant else 'FAIL' }}"
+      scored: true
+      current_value: "{{ windows_manage_stig__2019_zone_after.result.observed | to_json }}"
+      expected_value: SaveZoneInformation is absent or REG_DWORD 2 in every user profile and the default user template
+      changed: >-
+        {{ windows_manage_stig__2019_zone_apply.changed | default(false) and
+           windows_manage_stig__2019_zone_before.result.observed != windows_manage_stig__2019_zone_after.result.observed }}
+      manual_remediation: false
+      remediation_notes: Read-only handles and private disposable hive copies cover loaded, unloaded and future default profiles. Unreadable hives produce ERROR, never a profile exemption or PASS.

@@ -1,0 +1,75 @@
+---
+- name: STIG 2019 | TIME | Load source-bound options
+  ansible.builtin.include_tasks: 2019/checks/options_2019.yml
+
+- name: STIG 2019 | TIME | Validate the approved DoD time hierarchy
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig__2019_options.keys() | difference(['approved_peers', 'approval_reference']) | length == 0
+      - windows_manage_stig__2019_options.get('approved_peers', []) is sequence
+      - windows_manage_stig__2019_options.get('approved_peers', []) is not string
+      - windows_manage_stig__2019_options.get('approved_peers', []) is not mapping
+      - windows_manage_stig__2019_options.get('approved_peers', []) | select('string') | list | length == windows_manage_stig__2019_options.get('approved_peers', []) | length
+      - windows_manage_stig__2019_options.get('approval_reference', '') is string
+      - windows_manage_stig__2019_options.get('approved_peers', []) | length == 0 or windows_manage_stig__2019_options.get('approval_reference', '') | trim | length > 0
+    fail_msg: Supply approved_peers and its DoD hierarchy approval_reference; a public peer is never assumed to be authorized.
+
+- name: STIG 2019 | TIME | Read effective service configuration and PDC identity
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/read_time_2019.ps1"
+    parameters:
+      ApprovedPeers: "{{ windows_manage_stig__2019_options.get('approved_peers', []) }}"
+  register: windows_manage_stig__2019_time_before
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2019 | TIME | Apply only source-required NTP client policy values
+  ansible.windows.win_regedit:
+    path: HKLM:\SOFTWARE\Policies\Microsoft\W32Time\TimeProviders\NtpClient
+    name: "{{ windows_manage_stig__2019_time_setting.name }}"
+    data: "{{ windows_manage_stig__2019_time_setting.data }}"
+    type: string
+    state: present
+  loop: >-
+    {{ [{'name': 'Type', 'data': 'NT5DS'}] if windows_manage_stig__2019_time_before.result.requires_domain_hierarchy else
+       [{'name': 'Type', 'data': 'NTP'}, {'name': 'NtpServer', 'data': windows_manage_stig__2019_options.get('approved_peers', []) | join(' ')}] }}
+  loop_control:
+    loop_var: windows_manage_stig__2019_time_setting
+    label: "{{ windows_manage_stig__2019_time_setting.name }}"
+  register: windows_manage_stig__2019_time_apply
+  when:
+    - not (windows_manage_stig_2019_audit_only | bool)
+    - not ansible_check_mode
+    - not windows_manage_stig__2019_time_before.result.compliant
+    - windows_manage_stig__2019_time_before.result.pending_inputs | length == 0
+
+- name: STIG 2019 | TIME | Reload changed service configuration without forcing a clock jump
+  ansible.windows.win_command:
+    argv: [w32tm.exe, /config, /update]
+  changed_when: true
+  when:
+    - not ansible_check_mode
+    - windows_manage_stig__2019_time_apply.changed | default(false)
+
+- name: STIG 2019 | TIME | Independently query effective configuration again
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/read_time_2019.ps1"
+    parameters:
+      ApprovedPeers: "{{ windows_manage_stig__2019_options.get('approved_peers', []) }}"
+  register: windows_manage_stig__2019_time_after
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2019 | TIME | Record actual hierarchy and approved-peer state
+  ansible.builtin.set_fact:
+    windows_manage_stig_2019_result:
+      status: "{{ 'PASS' if windows_manage_stig__2019_time_after.result.compliant else 'FAIL' }}"
+      scored: true
+      current_value: "{{ windows_manage_stig__2019_time_after.result.observed | to_json }}"
+      expected_value: NT5DS for domain members except the PDC; otherwise NTP with an approved DoD hierarchy
+      changed: >-
+        {{ windows_manage_stig__2019_time_apply.changed | default(false) and
+           windows_manage_stig__2019_time_before.result.observed != windows_manage_stig__2019_time_after.result.observed }}
+      pending_inputs: "{{ windows_manage_stig__2019_time_after.result.pending_inputs }}"
+      manual_remediation: "{{ not windows_manage_stig__2019_time_after.result.compliant }}"
+      remediation_notes: Effective w32tm configuration is queried independently. Peer authorization requires the time authority's approval reference; service registry values alone do not establish effective configuration.

@@ -1,0 +1,53 @@
+---
+- name: STIG 2019 | REGISTRY ACL | Load source-bound options
+  ansible.builtin.include_tasks: 2019/checks/options_2019.yml
+
+- name: STIG 2019 | REGISTRY ACL | Read actual source hive and approved sample descriptors
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/registry_acl_2019.ps1"
+    parameters:
+      OptionsJson: "{{ windows_manage_stig__2019_options | to_json }}"
+    depth: 7
+  register: windows_manage_stig__2019_registry_acl_before
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2019 | REGISTRY ACL | Restrict only excessive source permissions
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/registry_acl_2019.ps1"
+    parameters:
+      OptionsJson: "{{ windows_manage_stig__2019_options | to_json }}"
+      Apply: true
+    depth: 7
+  register: windows_manage_stig__2019_registry_acl_apply
+  when:
+    - not (windows_manage_stig_2019_audit_only | bool)
+    - not windows_manage_stig__2019_registry_acl_before.result.compliant
+
+- name: STIG 2019 | REGISTRY ACL | Independently reopen each registry descriptor
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/registry_acl_2019.ps1"
+    parameters:
+      OptionsJson: "{{ windows_manage_stig__2019_options | to_json }}"
+    depth: 7
+  register: windows_manage_stig__2019_registry_acl_after
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2019 | REGISTRY ACL | Record actual default-permission bounds and approved sampling exceptions
+  ansible.builtin.set_fact:
+    windows_manage_stig_2019_result:
+      status: "{{ 'PASS' if windows_manage_stig__2019_registry_acl_after.result.compliant else 'FAIL' }}"
+      scored: true
+      current_value: "{{ windows_manage_stig__2019_registry_acl_after.result.observed | to_json }}"
+      expected_value: Source-default SECURITY, SOFTWARE and SYSTEM permissions; source-permitted defaults for additional approved samples
+      changed: >-
+        {{ not ansible_check_mode and windows_manage_stig__2019_registry_acl_apply.changed | default(false) and
+           windows_manage_stig__2019_registry_acl_before.result.observed != windows_manage_stig__2019_registry_acl_after.result.observed }}
+      manual_remediation: false
+      remediation_notes: >-
+        SECURITY Administrators special rights are READ_CONTROL and WRITE_DAC, independently read from native 2019.
+        Nonprivileged top-level SOFTWARE/SYSTEM grants are bounded by ReadKey, including the source capability-SID exception.
+        Additional samples need exact key/default_sddl/baseline_reference records from the approved vendor/image authority;
+        legitimate unchanged vendor subkey defaults are not blindly reduced to top-level ReadKey.
+        Registry values, owner, SACL and deny entries are preserved. Native transitions and default-sample variants remain unqualified.

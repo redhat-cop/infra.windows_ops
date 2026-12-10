@@ -9,15 +9,16 @@
     - name: Apply CIS Level 1 hardening in check mode
       ansible.builtin.include_role:
         name: infra.windows_ops.windows_manage_cis
+        apply:
+          check_mode: true
       vars:
         windows_manage_cis_level: level_1
-        windows_manage_cis_check_mode: true
         windows_manage_cis_report_path: "{{ test_cis_output_dir }}"
 
     - name: Find CIS compliance report files
       ansible.windows.win_find:
         paths: "{{ test_cis_output_dir }}"
-        patterns: "*_cis_compliance_*.json"
+        patterns: "*_cis_compliance.json"
       register: _cis_report_files
 
     - name: Assert CIS compliance report was created

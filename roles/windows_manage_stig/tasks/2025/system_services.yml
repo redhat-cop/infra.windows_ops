@@ -113,6 +113,7 @@
     - item.stig_id not in windows_manage_stig_skip_rules
     - windows_manage_stig_only_rules | length == 0 or item.stig_id in windows_manage_stig_only_rules
     - item.feature_name != 'Bluetooth' # Bluetooth is handled separately as a service
+    - item.feature_name in (windows_manage_stig_features_audit.stdout | from_json | map(attribute='Name') | list)
 
 - name: STIG System Services | SCORED | Disable Bluetooth service
   ansible.windows.win_service:

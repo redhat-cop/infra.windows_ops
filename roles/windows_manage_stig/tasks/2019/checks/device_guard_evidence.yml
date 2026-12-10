@@ -1,0 +1,26 @@
+---
+- name: "STIG | CATALOG | Validate complete and coherent runtime security evidence{{ windows_manage_stig__2019_junit_suffix | default('') }}"
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_2019_control.runtime_check in ['vbs', 'credential_guard']
+      - windows_manage_stig_2019_device_guard.result.compliant is boolean
+      - windows_manage_stig_2019_device_guard.result.vbs_status in [0, 1, 2]
+      - windows_manage_stig_2019_device_guard.result.required_properties is sequence
+      - windows_manage_stig_2019_device_guard.result.required_properties is not string
+      - windows_manage_stig_2019_device_guard.result.required_properties is not mapping
+      - windows_manage_stig_2019_device_guard.result.services_running is sequence
+      - windows_manage_stig_2019_device_guard.result.services_running is not string
+      - windows_manage_stig_2019_device_guard.result.services_running is not mapping
+      - windows_manage_stig_2019_device_guard.result.compliant == ((windows_manage_stig_2019_device_guard.result.vbs_status == 2 and 2 in windows_manage_stig_2019_device_guard.result.required_properties) if windows_manage_stig_2019_control.runtime_check == 'vbs' else (1 in windows_manage_stig_2019_device_guard.result.services_running))
+      - windows_manage_stig_2019_result.status in ['PASS', 'FAIL', 'MANUAL', 'ERROR', 'NOT_APPLICABLE']
+
+- name: "STIG | CATALOG | Require both verified configuration and actual runtime{{ windows_manage_stig__2019_junit_suffix | default('') }}"
+  ansible.builtin.set_fact:
+    windows_manage_stig_2019_result: >-
+      {{ windows_manage_stig_2019_result | combine({
+         'status': windows_manage_stig_2019_result.status if windows_manage_stig_2019_result.status in ['MANUAL', 'ERROR', 'NOT_APPLICABLE'] else
+                   ('PASS' if windows_manage_stig_2019_device_guard.result.compliant and windows_manage_stig_2019_result.status == 'PASS' else 'FAIL'),
+         'current_value': windows_manage_stig_2019_device_guard.result | to_json,
+         'runtime_evidence': windows_manage_stig_2019_device_guard.result,
+         'manual_remediation': windows_manage_stig_2019_result.manual_remediation or not windows_manage_stig_2019_device_guard.result.compliant,
+         'remediation_notes': 'Registry values alone do not prove VBS/Credential Guard is running; hardware/reboot actions require administrator review'}) }}

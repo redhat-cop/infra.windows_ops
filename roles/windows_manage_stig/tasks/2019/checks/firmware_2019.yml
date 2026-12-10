@@ -1,0 +1,72 @@
+---
+- name: STIG 2019 | FIRMWARE | Load source-bound options
+  ansible.builtin.include_tasks: 2019/checks/options_2019.yml
+
+- name: STIG 2019 | FIRMWARE | Validate explicit platform and maintenance options
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig__2019_options.keys() | difference(['redfish', 'maintenance_reference', 'backup_reference', 'reboot']) | length == 0
+      - windows_manage_stig__2019_options.get('redfish', {}) is mapping
+      - windows_manage_stig__2019_options.get('reboot', false) is boolean
+      - windows_manage_stig__2019_options.get('redfish', {}) | length == 0 or (windows_manage_stig__2019_options.get('maintenance_reference', '') | length > 0 and windows_manage_stig__2019_options.get('backup_reference', '') | length > 0)
+  no_log: true
+
+- name: STIG 2019 | FIRMWARE | Reset per-control platform change tracking
+  ansible.builtin.set_fact:
+    windows_manage_stig__2019_redfish_apply: {changed: false}
+
+- name: STIG 2019 | FIRMWARE | Read actual guest firmware and platform identity
+  ansible.windows.win_powershell:
+    script: |
+      $ErrorActionPreference = 'Stop'
+      $Ansible.Changed = $false
+      $mode = [string](Get-ComputerInfo -Property BiosFirmwareType).BiosFirmwareType
+      if ([string]::IsNullOrWhiteSpace($mode)) { throw 'No native firmware identity returned' }
+      $secure = $false
+      if ($mode -eq 'Uefi') { $secure = Confirm-SecureBootUEFI }
+      $boot = @(Get-Partition | Where-Object IsBoot)
+      if ($boot.Count -ne 1) { throw 'The OS boot partition is ambiguous' }
+      $disk = $boot[0] | Get-Disk
+      $Ansible.Result = @{
+          uuid = (Get-CimInstance Win32_ComputerSystemProduct).UUID
+          mode = $mode; secure_boot = [bool]$secure
+          gpt_boot_disk = $disk.PartitionStyle -eq 'GPT'
+          efi_system_partition = @(Get-Partition -DiskNumber $disk.Number | Where-Object { $_.GptType -eq '{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}' }).Count -gt 0
+      }
+  register: windows_manage_stig__2019_firmware_before
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2019 | FIRMWARE | Configure only the identity-matched approved Redfish system
+  ansible.builtin.include_tasks: 2019/checks/firmware_redfish_2019.yml
+  when:
+    - not (windows_manage_stig_2019_audit_only | bool)
+    - not ansible_check_mode
+    - windows_manage_stig__2019_options.get('redfish', {}) | length > 0
+    - (windows_manage_stig_2019_control.stig_id == 'V-205856' and windows_manage_stig__2019_firmware_before.result.mode != 'Uefi') or (windows_manage_stig_2019_control.stig_id == 'V-205857' and not windows_manage_stig__2019_firmware_before.result.secure_boot)
+
+- name: STIG 2019 | FIRMWARE | Independently reread effective OS firmware state
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/read_probe.ps1"
+    parameters:
+      Probe: "{{ 'uefi' if windows_manage_stig_2019_control.stig_id == 'V-205856' else 'secure_boot' }}"
+  register: windows_manage_stig__2019_firmware_after
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2019 | FIRMWARE | Record actual boot state separately from pending firmware changes
+  ansible.builtin.set_fact:
+    windows_manage_stig_2019_result:
+      status: "{{ 'PASS' if windows_manage_stig__2019_firmware_after.result.compliant else 'FAIL' }}"
+      scored: true
+      current_value: "{{ windows_manage_stig__2019_firmware_after.result.value }}"
+      expected_value: "{{ windows_manage_stig_2019_control.title }}"
+      changed: >-
+        {{ not ansible_check_mode and windows_manage_stig__2019_redfish_apply.changed | default(false) and windows_manage_stig__2019_firmware_after.result.compliant }}
+      manual_remediation: "{{ not windows_manage_stig__2019_firmware_after.result.compliant }}"
+      remediation_notes: >-
+        Redfish requires verified TLS, an exact native UUID match and backup/maintenance approvals.
+        UEFI switching additionally requires a GPT boot disk and EFI system partition; no boot-disk conversion is attempted.
+        Native post-boot evidence determines compliance, not a pending BIOS job or API response.
+        Platforms without supported remote firmware management require documented vendor-console steps or approved replacement/migration.
+        Secure Boot key enrollment and platform/reboot qualification remain pending; no unverified platform is silently accepted.

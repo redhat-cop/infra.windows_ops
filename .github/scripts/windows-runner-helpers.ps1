@@ -86,3 +86,23 @@ function Get-DnsInventoryFixture {
     }
     throw 'No active default-route adapter with IPv4 DNS servers was found'
 }
+
+# Preserve only user rights for disposable-runner teardown. Policy assertions run
+# before restoration; no compliance controls are skipped or weakened for tests.
+function Save-IntegrationUserRightSnapshot {
+    param([string]$Path)
+
+    & secedit.exe /export /cfg $Path /areas USER_RIGHTS /quiet
+    if ($LASTEXITCODE -ne 0) { throw 'Could not snapshot runner user rights' }
+}
+
+function Restore-IntegrationUserRightSnapshot {
+    param([string]$Path)
+
+    if (-not (Test-Path -LiteralPath $Path)) { return }
+    $database = [IO.Path]::ChangeExtension($Path, '.sdb')
+    & secedit.exe /configure /db $database /cfg $Path /areas USER_RIGHTS /quiet
+    if ($LASTEXITCODE -ne 0) { throw 'Could not restore runner user rights before WSL cleanup' }
+    Remove-Item -LiteralPath $Path -Force
+    Remove-Item -LiteralPath $database -Force -ErrorAction SilentlyContinue
+}
