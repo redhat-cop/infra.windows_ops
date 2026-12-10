@@ -1,6 +1,6 @@
 minor_changes:
-  - windows_manage_stig - Added Windows Server 2019 V3R9 automation backends and a source-bound 282-rule treatment ledger with manual procedures, unresolved decisions and explicit domain/GPO validation status.
+  - windows_manage_stig - Added Windows Server 2019 V3R9 automation backends and a source-bound 282-rule treatment ledger with manual procedures, unresolved decisions and explicit domain/GPO validation status (https://github.com/redhat-cop/infra.windows_ops/pull/128).
 bugfixes:
-  - windows_manage_stig - Preserved source-permitted 2019 policy alternatives, assessed guarded controls without silently hiding their state and removed blanket deferral of DC controls that have handlers.
-  - windows_manage_stig - Bounded 2019 account-policy writes to a single security-template entry, preserving unrelated multiline legal notices and supporting native indefinite lockout.
-  - windows_manage_stig - Included removable local volumes in the 2019 filesystem assessment and retained the source's system-partition exemptions.
+  - windows_manage_stig - Preserved source-permitted 2019 policy alternatives, assessed guarded controls without silently hiding their state and removed blanket deferral of DC controls that have handlers (https://github.com/redhat-cop/infra.windows_ops/pull/128).
+  - windows_manage_stig - Bounded 2019 account-policy writes to a single security-template entry, preserving unrelated multiline legal notices and supporting native indefinite lockout (https://github.com/redhat-cop/infra.windows_ops/pull/128).
+  - windows_manage_stig - Included removable local volumes in the 2019 filesystem assessment and retained the source's system-partition exemptions (https://github.com/redhat-cop/infra.windows_ops/pull/128).
