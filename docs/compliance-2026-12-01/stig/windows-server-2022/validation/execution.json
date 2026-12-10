@@ -104,9 +104,27 @@
   },
   "external_and_physical_native": "PENDING_MATCHING_APPROVED_INPUTS_AND_CONTEXTS",
   "native_standalone_retest": {
-    "status": "RUNNING",
-    "scope": "Owned password rotation, account separation/removal, SMB/NTFS permissions and encrypted shares",
-    "fixture_correction": "Reconstruct a plain native array before PowerShell 5 reserialization; otherwise ConvertFrom-Json array ETS value/Count members wrap the input as an object. Earlier failed fixture runs retained; all owned resources removed.",
-    "negative_service_sid_guard": "PASS on final corrected fixture; actual password state unchanged"
+    "status": "PARTIAL_FAILED",
+    "ok": 183,
+    "failed": 1,
+    "rescued": 1,
+    "unreachable": 0,
+    "scope": "Owned password, account and share fixtures; later account/share cases were not reached",
+    "passed": [
+      "Native service-SID mismatch rejection with unchanged password state",
+      "V-254242 check mode, actual password rotation/readback, protected receipt and repeat no-op",
+      "V-254243 departure-event check-mode negative assessment"
+    ],
+    "first_failure": "V-254243 actual departure-triggered local credential rotation returned ERROR; the result is redacted by no_log and the expected-PASS assertion failed. Root cause remains to be diagnosed.",
+    "owned_account_and_receipt_cleanup_verified": true,
+    "qualification_limit": "Not caused by unavailable domain fixtures. The complete standalone/native target is not PASS. Earlier failed fixture-development attempts remain historical."
+  },
+  "repository_tox_linters": {
+    "status": "PASS_LOCAL_FOLLOWUP",
+    "commands": [
+      "flake8 .",
+      "yamllint -s ."
+    ],
+    "prior_ci_failure": "3bc2748: two validators exceeded repository flake8 79-column limit; formatting corrected without changing validation predicates."
   }
 }

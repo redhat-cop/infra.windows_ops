@@ -1,4 +1,4 @@
-"""Require exact 2022 coverage/manual accounting without inflating qualification."""
+"""Check exact 2022 treatment accounting, separately from qualification."""
 
 import json
 from pathlib import Path
@@ -9,7 +9,9 @@ root = Path(sys.argv[1]).resolve()
 role = root / "roles/windows_manage_stig"
 source = yaml.safe_load((role / "vars/stig_2022_v2r11.yml").read_text())
 rules = source["windows_manage_stig_2022_catalog"]
-folder = root / "docs/compliance-2026-12-01/stig/windows-server-2022/validation"
+folder = (
+    root / "docs/compliance-2026-12-01/stig/windows-server-2022/validation"
+)
 ledger = json.loads((folder / "results.json").read_text())
 manual = (folder / "manual-configuration.md").read_text()
 assert len(ledger["rules"]) == len(rules) == 277

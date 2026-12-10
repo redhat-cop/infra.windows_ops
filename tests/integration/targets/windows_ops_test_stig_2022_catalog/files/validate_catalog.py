@@ -29,7 +29,8 @@ assert (
 document = ET.fromstring(source_bytes)
 ns = {"x": document.tag.split("}")[0].strip("{")}
 upstream = {
-    g.attrib["id"]: g.find("x:Rule", ns) for g in document.findall("x:Group", ns)
+    g.attrib["id"]: g.find("x:Rule", ns)
+    for g in document.findall("x:Group", ns)
 }
 actual = {rule["stig_id"]: rule for rule in rules}
 assert len(rules) == len(actual) == len(upstream) == 277
@@ -41,8 +42,12 @@ assert actual["V-271427"]["applies_to"] == "dc"
 for vid, source in upstream.items():
     rule = actual[vid]
     assert rule["rule_id"] == source.attrib["id"], vid
-    assert rule["rule_version"] == source.findtext("x:version", namespaces=ns), vid
-    assert rule["title"] == source.findtext("x:title", namespaces=ns).strip(), vid
+    assert rule["rule_version"] == source.findtext(
+        "x:version", namespaces=ns
+    ), vid
+    assert (
+        rule["title"] == source.findtext("x:title", namespaces=ns).strip()
+    ), vid
     assert (
         rule["severity"]
         == {"high": "CAT I", "medium": "CAT II", "low": "CAT III"}[
@@ -53,7 +58,9 @@ for vid, source in upstream.items():
         rule["check"]
         == source.findtext("x:check/x:check-content", namespaces=ns).strip()
     ), vid
-    assert rule["fix"] == source.findtext("x:fixtext", namespaces=ns).strip(), vid
+    assert (
+        rule["fix"] == source.findtext("x:fixtext", namespaces=ns).strip()
+    ), vid
     assert rule["cci"] == [
         i.text
         for i in source.findall("x:ident", ns)
@@ -62,7 +69,9 @@ for vid, source in upstream.items():
     assert rule["check_reference"] == [
         dict(
             c.attrib,
-            content_refs=[dict(r.attrib) for r in c.findall("x:check-content-ref", ns)],
+            content_refs=[
+                dict(r.attrib) for r in c.findall("x:check-content-ref", ns)
+            ],
         )
         for c in source.findall("x:check", ns)
     ], vid
@@ -142,7 +151,11 @@ assert actual["V-254457"]["settings"][0]["canonical_text"].startswith(
     "You are accessing a U.S. Government"
 )
 assert all(r["rule_version"] != "WN22-SO-000140" for r in rules)
-assert len(actual["V-254340"]["settings"]) == len(actual["V-254343"]["settings"]) == 2
+assert (
+    len(actual["V-254340"]["settings"])
+    == len(actual["V-254343"]["settings"])
+    == 2
+)
 assert actual["V-254391"]["kind"] == "filesystem_acl_2022"
 assert actual["V-254490"]["kind"] == "zone_2022"
 assert (
@@ -158,7 +171,9 @@ assert actual["V-254437"]["principals"] == []
 
 # Derive alternatives from the independent check. Its prohibited-3 note
 # is not an accepted choice.
-delivery_check = upstream["V-254357"].findtext("x:check/x:check-content", namespaces=ns)
+delivery_check = upstream["V-254357"].findtext(
+    "x:check/x:check-content", namespaces=ns
+)
 source_modes = [
     int(value, 16)
     for value in re.findall(
@@ -202,15 +217,17 @@ print(
     )
 )
 
-# The KDC source gives a named administrative policy rather than a registry table.
-# Independently resolve its Enabled representation from Microsoft's ADMX fixture.
+# Resolve the named KDC policy independently from Microsoft's ADMX fixture.
 facts = json.loads((xml.parent / "kdc-policy-facts.json").read_text())
 assert facts["git_blob_sha"] == "b42a7dc899773dc2fca7ecab3df3ecb30fd887aa"
 policy = ET.fromstring(facts["policy_xml"])
 assert policy.attrib["name"] == "StrongNameMatches"
 setting = actual["V-271427"]["settings"][0]
 assert setting["name"] == policy.attrib["valueName"]
-assert setting["path"].replace("HKLM:\\", "").lower() == policy.attrib["key"].lower()
+assert (
+    setting["path"].replace("HKLM:\\", "").lower()
+    == policy.attrib["key"].lower()
+)
 assert setting["data"] == int(
     next(e for e in policy.iter() if e.tag.endswith("decimal")).attrib["value"]
 )
