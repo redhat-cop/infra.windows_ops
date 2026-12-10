@@ -1,0 +1,135 @@
+---
+- name: STIG 2019 | FIM | Load source-bound options
+  ansible.builtin.include_tasks: 2019/checks/options_2019.yml
+
+- name: STIG 2019 | FIM | Validate the approved baseline artifact identity
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig__2019_options.keys() | difference(['baseline_src', 'baseline_sha256']) | length == 0
+      - windows_manage_stig__2019_options.get('baseline_src', '') is string
+      - windows_manage_stig__2019_options.get('baseline_sha256', '') is string
+      - windows_manage_stig__2019_options.get('baseline_src', '') | length == 0 or windows_manage_stig__2019_options.get('baseline_sha256', '') is match('^[0-9A-Fa-f]{64}$')
+    fail_msg: Supply the approved controller-side baseline_src JSON and its SHA256; current server contents are never automatically trusted as a golden baseline.
+
+- name: STIG 2019 | FIM | Compute the exact shipped monitoring worker identity
+  ansible.builtin.set_fact:
+    windows_manage_stig__2019_fim_worker_sha256: "{{ lookup('ansible.builtin.file', role_path ~ '/files/2019/fim_worker_2019.ps1', rstrip=false) | hash('sha256') }}"
+
+- name: STIG 2019 | FIM | Read effective task, artifact protection and actual weekly scan evidence
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/read_fim_2019.ps1"
+    parameters:
+      BaselineSha256: "{{ windows_manage_stig__2019_options.get('baseline_sha256', '') }}"
+      WorkerSha256: "{{ windows_manage_stig__2019_fim_worker_sha256 }}"
+    depth: 6
+  register: windows_manage_stig__2019_fim_before
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2019 | FIM | Deploy and run the approved source monitoring process
+  when:
+    - not (windows_manage_stig_2019_audit_only | bool)
+    - not ansible_check_mode
+    - not windows_manage_stig__2019_fim_before.result.compliant
+    - windows_manage_stig__2019_options.get('baseline_src', '') | length > 0 or windows_manage_stig__2019_fim_before.result.configured
+  block:
+    - name: STIG 2019 | FIM | Protect the collection-owned monitoring directory
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2019/prepare_artifact_directory_2019.ps1"
+        parameters:
+          Purpose: FIM
+      register: windows_manage_stig__2019_fim_directory
+
+    - name: STIG 2019 | FIM | Copy only the explicitly approved baseline manifest
+      ansible.windows.win_copy:
+        src: "{{ windows_manage_stig__2019_options.baseline_src }}"
+        dest: "{{ windows_manage_stig__2019_fim_before.result.baseline }}"
+      when: windows_manage_stig__2019_options.get('baseline_src', '') | length > 0
+
+    - name: STIG 2019 | FIM | Deploy the fixed monitoring worker
+      ansible.windows.win_copy:
+        src: 2019/fim_worker_2019.ps1
+        dest: "{{ windows_manage_stig__2019_fim_before.result.worker }}"
+
+    - name: STIG 2019 | FIM | Validate manifest hash, source build and mandatory system-file roots before scheduling
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2019/fim_worker_2019.ps1"
+        parameters:
+          BaselinePath: "{{ windows_manage_stig__2019_fim_before.result.baseline }}"
+          ExpectedBaselineSha256: "{{ windows_manage_stig__2019_options.get('baseline_sha256', windows_manage_stig__2019_fim_before.result.baseline_sha256) }}"
+          ReportPath: "{{ windows_manage_stig__2019_fim_before.result.report_path }}"
+          Mode: Validate
+      changed_when: false
+
+    - name: STIG 2019 | FIM | Register a weekly SYSTEM comparison with the exact pinned baseline
+      community.windows.win_scheduled_task:
+        name: "{{ windows_manage_stig__2019_fim_before.result.task_name }}"
+        path: \
+        state: present
+        enabled: true
+        username: SYSTEM
+        logon_type: service_account
+        run_level: highest
+        execution_time_limit: PT4H
+        actions:
+          - path: "{{ windows_manage_stig__2019_fim_before.result.executable }}"
+            arguments: "{{ windows_manage_stig__2019_fim_before.result.arguments }}"
+        triggers:
+          - type: weekly
+            days_of_week: Sunday
+            weeks_interval: 1
+            start_boundary: '2026-01-04T02:00:00'
+      register: windows_manage_stig__2019_fim_task
+
+    - name: STIG 2019 | FIM | Start an actual first or overdue comparison
+      ansible.windows.win_powershell:
+        script: |
+          $Ansible.Changed = $true
+          $Ansible.Result = @{ requested_utc = [DateTime]::UtcNow.ToString('o') }
+          Start-ScheduledTask -TaskName 'infra_windows_ops_stig_2019_fim' -TaskPath '\'
+      register: windows_manage_stig__2019_fim_scan
+
+    - name: STIG 2019 | FIM | Wait for the scheduled comparison to finish
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2019/read_fim_2019.ps1"
+        parameters:
+          BaselineSha256: "{{ windows_manage_stig__2019_options.get('baseline_sha256', windows_manage_stig__2019_fim_before.result.baseline_sha256) }}"
+          WorkerSha256: "{{ windows_manage_stig__2019_fim_worker_sha256 }}"
+        depth: 6
+      register: windows_manage_stig__2019_fim_wait
+      changed_when: false
+      until:
+        - not windows_manage_stig__2019_fim_wait.result.running
+        - windows_manage_stig__2019_fim_wait.result.completed_utc | length > 0
+        - windows_manage_stig__2019_fim_wait.result.completed_utc >= windows_manage_stig__2019_fim_scan.result.requested_utc
+      retries: 120
+      delay: 5
+
+- name: STIG 2019 | FIM | Independently reread actual task, manifest and completed scan proof
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/read_fim_2019.ps1"
+    parameters:
+      BaselineSha256: "{{ windows_manage_stig__2019_options.get('baseline_sha256', '') }}"
+      WorkerSha256: "{{ windows_manage_stig__2019_fim_worker_sha256 }}"
+    depth: 6
+  register: windows_manage_stig__2019_fim_after
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2019 | FIM | Record monitoring health separately from detected file changes
+  ansible.builtin.set_fact:
+    windows_manage_stig_2019_result:
+      status: "{{ 'MANUAL' if not windows_manage_stig__2019_fim_after.result.configured else 'PASS' if windows_manage_stig__2019_fim_after.result.compliant else 'FAIL' }}"
+      scored: "{{ windows_manage_stig__2019_fim_after.result.configured }}"
+      current_value: "{{ windows_manage_stig__2019_fim_after.result.observed | to_json }}"
+      expected_value: Approved complete system-file baseline and functioning comparison at least weekly
+      changed: >-
+        {{ not ansible_check_mode and (windows_manage_stig__2019_fim_task.changed | default(false) or windows_manage_stig__2019_fim_scan.changed | default(false)) and
+           windows_manage_stig__2019_fim_before.result.observed != windows_manage_stig__2019_fim_after.result.observed }}
+      manual_remediation: "{{ not windows_manage_stig__2019_fim_after.result.configured or windows_manage_stig__2019_fim_after.result.observed.findings_for_review | default(0, true) | int > 0 }}"
+      remediation_notes: >-
+        Baseline approval and complete application/system-file scope come from the system owner; live contents are not self-approved.
+        The pinned worker compares hashes, detects added/deleted files, writes a protected report and logs findings in Application.
+        Native task principal/action/weekly schedule, protected artifact identities and recent successful scans are independently checked.
+        Detected changes require owner investigation; they are separate from whether monitoring itself works.
+        Inaccessible or uncovered redirected locations produce scan failure. Native deployment/scope variants remain unqualified.

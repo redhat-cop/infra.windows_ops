@@ -1,0 +1,19 @@
+---
+- name: Exercise the production effective firewall comparison
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2019/checks/firewall_compare.yml
+  vars:
+    windows_manage_stig__2019_firewall_read:
+      result:
+        service_running: "{{ stig_coverage_firewall.service }}"
+        profiles:
+          - {name: Domain, enabled: "{{ stig_coverage_firewall.domain }}"}
+          - {name: Private, enabled: "{{ stig_coverage_firewall.private }}"}
+          - {name: Public, enabled: "{{ stig_coverage_firewall.public }}"}
+
+- name: Require a running firewall and every effective profile
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig__2019_firewall_compliant is boolean
+      - windows_manage_stig__2019_firewall_compliant == stig_coverage_firewall.compliant

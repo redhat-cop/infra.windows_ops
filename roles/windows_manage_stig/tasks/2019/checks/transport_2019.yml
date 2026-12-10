@@ -1,0 +1,50 @@
+---
+- name: STIG 2019 | TRANSPORT | Load source-bound options
+  ansible.builtin.include_tasks: 2019/checks/options_2019.yml
+
+- name: STIG 2019 | TRANSPORT | Read native state
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/transport_2019.ps1"
+    parameters:
+      OptionsJson: "{{ windows_manage_stig__2019_options | to_json }}"
+    depth: 8
+  register: windows_manage_stig__2019_transport_2019_before
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2019 | TRANSPORT | Require encryption on the approved SMB flows
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/transport_2019.ps1"
+    parameters:
+      OptionsJson: "{{ windows_manage_stig__2019_options | to_json }}"
+      Apply: true
+  register: windows_manage_stig__2019_transport_apply
+  when: not (windows_manage_stig_2019_audit_only | bool)
+
+- name: STIG 2019 | TRANSPORT | Independently reread native state
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/transport_2019.ps1"
+    parameters:
+      OptionsJson: "{{ windows_manage_stig__2019_options | to_json }}"
+    depth: 8
+  register: windows_manage_stig__2019_transport_2019_after
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2019 | TRANSPORT | Record independently verified state and pending inputs
+  ansible.builtin.set_fact:
+    windows_manage_stig_2019_result:
+      status: >-
+        {{ 'MANUAL' if not windows_manage_stig__2019_transport_2019_after.result.assessment_complete else
+           'NOT_APPLICABLE' if not windows_manage_stig__2019_transport_2019_after.result.applicable else
+           'PASS' if windows_manage_stig__2019_transport_2019_after.result.compliant else 'FAIL' }}
+      scored: "{{ windows_manage_stig__2019_transport_2019_after.result.assessment_complete and windows_manage_stig__2019_transport_2019_after.result.applicable }}"
+      current_value: "{{ windows_manage_stig__2019_transport_2019_after.result.observed | to_json }}"
+      expected_value: "{{ windows_manage_stig_2019_control.title }}"
+      pending_inputs: "{{ windows_manage_stig__2019_transport_2019_after.result.pending | default(windows_manage_stig__2019_transport_2019_after.result.unknown | default([])) }}"
+      changed: >-
+        {{ not ansible_check_mode and (windows_manage_stig__2019_transport_apply.changed | default(false)) and
+           windows_manage_stig__2019_transport_2019_before.result.observed != windows_manage_stig__2019_transport_2019_after.result.observed }}
+      manual_remediation: "{{ not windows_manage_stig__2019_transport_2019_after.result.assessment_complete }}"
+      remediation_notes: >-
+        The data owner decides strict transport requirements and attests complete flow coverage. The native SMB backend rejects unencrypted data-share access; policy state alone does not qualify actual protected data transfer. TLS/VPN/IPsec and multihop application flows need their owning integrations and remain unsupported by this backend. No broad network or management policy is altered. Native encrypted-transfer qualification remains pending.

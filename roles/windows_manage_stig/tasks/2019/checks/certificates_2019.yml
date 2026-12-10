@@ -1,0 +1,63 @@
+---
+- name: STIG 2019 | CERTIFICATES | Load source-bound options
+  ansible.builtin.include_tasks: 2019/checks/options_2019.yml
+
+- name: STIG 2019 | CERTIFICATES | Validate public artifact inputs
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig__2019_options.keys() | difference(['certificate_files'] + (['fbca'] if windows_manage_stig_2019_control.stig_id in ['V-205649', 'V-205650'] else [])) | length == 0
+      - windows_manage_stig__2019_options.get('certificate_files', {}) is mapping
+    fail_msg: Certificate controls accept a certificate_files mapping of complete source thumbprints to public certificate paths.
+
+- name: STIG 2019 | CERTIFICATES | Read exact source certificate identities and validate artifacts
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/certificates_2019.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2019_control.stig_id }}"
+      CertificateFilesJson: "{{ windows_manage_stig__2019_options.get('certificate_files', {}) | to_json }}"
+    depth: 5
+  register: windows_manage_stig__2019_certificates_before
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2019 | CERTIFICATES | Import only the validated source-pinned public certificates
+  ansible.windows.win_certificate_store:
+    path: "{{ windows_manage_stig__2019_certificate.path }}"
+    store_location: LocalMachine
+    store_name: "{{ windows_manage_stig__2019_certificate.store_name }}"
+    state: present
+  loop: "{{ windows_manage_stig__2019_certificates_before.result.imports }}"
+  loop_control:
+    loop_var: windows_manage_stig__2019_certificate
+    label: "{{ windows_manage_stig__2019_certificate.thumbprint }}"
+  when: not (windows_manage_stig_2019_audit_only | bool)
+  register: windows_manage_stig__2019_certificates_apply
+
+- name: STIG 2019 | CERTIFICATES | Independently reread the actual machine stores
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/certificates_2019.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2019_control.stig_id }}"
+    depth: 5
+  register: windows_manage_stig__2019_certificates_after
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2019 | CERTIFICATES | Record actual source state independently of import predictions
+  ansible.builtin.set_fact:
+    windows_manage_stig_2019_result:
+      status: "{{ 'PASS' if windows_manage_stig__2019_certificates_after.result.compliant else 'FAIL' }}"
+      scored: true
+      current_value: "{{ windows_manage_stig__2019_certificates_after.result.observed | to_json }}"
+      expected_value: "{{ windows_manage_stig__2019_certificates_after.result.requirements | to_json }}"
+      changed: >-
+        {{ windows_manage_stig__2019_certificates_apply.changed | default(false) and
+           windows_manage_stig__2019_certificates_before.result.observed != windows_manage_stig__2019_certificates_after.result.observed }}
+      pending_inputs: "{{ windows_manage_stig__2019_certificates_after.result.pending_certificate_artifacts }}"
+      manual_remediation: "{{ not windows_manage_stig__2019_certificates_after.result.compliant }}"
+      remediation_notes: >-
+        Exact V3R9 subject/thumbprint/issuer and LocalMachine store read-back.
+        Missing source-pinned public artifacts remain required inputs; no trust identity is guessed.
+        {{ 'The source FBCA cleanup step is tracked separately; certificate presence does not prove that tool ran in machine and current-user contexts.'
+           if windows_manage_stig__2019_certificates_after.result.fbca_cleanup_source_step else
+           'The valid 40-hex Root CA 6 pin from the initial source list is used; the 41-character alternate occurrence is not accepted.' }}

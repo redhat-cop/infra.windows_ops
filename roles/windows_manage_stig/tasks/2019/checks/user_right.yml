@@ -1,5 +1,5 @@
 ---
-- name: STIG 2019 | Read merged user rights and resolve canonical principal SIDs
+- name: "STIG | CATALOG | Read merged user rights and resolve canonical principal SIDs{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.windows.win_powershell:
     path: "{{ role_path }}/files/2019/read_policy.ps1"
     parameters:
@@ -7,16 +7,17 @@
       Section: Privilege Rights
       Key: "{{ windows_manage_stig_2019_control.key }}"
       Principals: "{{ windows_manage_stig_2019_control.principals + (windows_manage_stig_2019_control.domain_principals | default([]) if windows_manage_stig_2019_domain_joined | bool else []) }}"
+      AllowHyperVVirtualMachines: "{{ windows_manage_stig_2019_control.allow_hyperv_virtual_machines | default(false) | bool }}"
   register: windows_manage_stig_2019_right_before
   check_mode: false
   changed_when: false
 
-- name: STIG 2019 | Assess current user-right SID membership
+- name: "STIG | CATALOG | Assess current user-right SID membership{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.builtin.include_tasks: 2019/checks/rights_compare.yml
   vars:
     windows_manage_stig_2019_right_read: "{{ windows_manage_stig_2019_right_before }}"
 
-- name: STIG 2019 | Reconcile the selected user right
+- name: "STIG | CATALOG | Reconcile the selected user right{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.windows.win_user_right:
     name: "{{ windows_manage_stig_2019_control.key }}"
     users: "{{ windows_manage_stig_2019_right_before.result.expected_names }}"
@@ -26,7 +27,7 @@
     - not (windows_manage_stig_2019_audit_only | bool)
     - not (windows_manage_stig_2019_right_compliant | bool)
 
-- name: STIG 2019 | Independently read the effective user right after remediation
+- name: "STIG | CATALOG | Independently read the effective user right after remediation{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.windows.win_powershell:
     path: "{{ role_path }}/files/2019/read_policy.ps1"
     parameters:
@@ -37,12 +38,12 @@
   check_mode: false
   changed_when: false
 
-- name: STIG 2019 | Evaluate effective user-right SID membership after remediation
+- name: "STIG | CATALOG | Evaluate effective user-right SID membership after remediation{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.builtin.include_tasks: 2019/checks/rights_compare.yml
   vars:
     windows_manage_stig_2019_right_read: "{{ windows_manage_stig_2019_right_after }}"
 
-- name: STIG 2019 | Record SID-based effective user-right evidence
+- name: "STIG | CATALOG | Record SID-based effective user-right evidence{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.builtin.set_fact:
     windows_manage_stig_2019_result:
       status: "{{ 'PASS' if windows_manage_stig_2019_right_compliant | bool else 'FAIL' }}"
@@ -54,6 +55,8 @@
            windows_manage_stig_2019_right_before.result.value | sort != windows_manage_stig_2019_right_after.result.value | sort }}
       manual_remediation: false
       policy_scope: "{{ windows_manage_stig_2019_right_after.result.policy_scope }}"
+      conditional_principal_evidence:
+        hyperv_installed: "{{ windows_manage_stig_2019_right_before.result.hyperv_installed }}"
       remediation_notes: Effective policy SID comparison; standalone local or merged domain/local scope is recorded explicitly
   vars:
     actual: "{{ windows_manage_stig_2019_right_after.result.value }}"

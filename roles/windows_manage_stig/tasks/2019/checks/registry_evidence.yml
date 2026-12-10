@@ -1,5 +1,5 @@
 ---
-- name: STIG 2019 | Retain the registry property's independent evidence
+- name: "STIG | CATALOG | Retain the registry property's independent evidence{{ windows_manage_stig__2019_junit_suffix | default('') }}"
   ansible.builtin.set_fact:
     windows_manage_stig_2019_registry_evidence: >-
       {{ windows_manage_stig_2019_registry_evidence + [{

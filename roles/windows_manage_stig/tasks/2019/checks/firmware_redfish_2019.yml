@@ -1,0 +1,57 @@
+---
+- name: STIG 2019 | FIRMWARE | Require exact controller identity and vendor-approved boot readiness
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig__2019_options.redfish.keys() | difference(['baseuri', 'resource_id', 'username', 'password', 'ca_path']) | length == 0
+      - windows_manage_stig__2019_options.redfish.baseuri is match('^[A-Za-z0-9.-]+(:[0-9]+)?$')
+      - windows_manage_stig__2019_options.redfish.resource_id is match('^[A-Za-z0-9_.-]+$')
+      - windows_manage_stig__2019_options.redfish.username is string
+      - windows_manage_stig__2019_options.redfish.password is string
+      - windows_manage_stig_2019_control.stig_id != 'V-205856' or (windows_manage_stig__2019_firmware_before.result.gpt_boot_disk and windows_manage_stig__2019_firmware_before.result.efi_system_partition)
+  no_log: true
+
+- name: STIG 2019 | FIRMWARE | Read the controller's actual managed-system UUID
+  ansible.builtin.uri:
+    url: "https://{{ windows_manage_stig__2019_options.redfish.baseuri }}/redfish/v1/Systems/{{ windows_manage_stig__2019_options.redfish.resource_id }}"
+    url_username: "{{ windows_manage_stig__2019_options.redfish.username }}"
+    url_password: "{{ windows_manage_stig__2019_options.redfish.password }}"
+    force_basic_auth: true
+    validate_certs: true
+    ca_path: "{{ windows_manage_stig__2019_options.redfish.get('ca_path', omit) }}"
+    return_content: true
+  delegate_to: localhost
+  vars:
+    ansible_connection: local
+  register: windows_manage_stig__2019_redfish_identity
+  no_log: true
+
+- name: STIG 2019 | FIRMWARE | Reject another physical system before any firmware write
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig__2019_redfish_identity.json.UUID | lower == windows_manage_stig__2019_firmware_before.result.uuid | lower
+  no_log: true
+
+- name: STIG 2019 | FIRMWARE | Set only the selected boot security control
+  community.general.redfish_config:
+    baseuri: "{{ windows_manage_stig__2019_options.redfish.baseuri }}"
+    username: "{{ windows_manage_stig__2019_options.redfish.username }}"
+    password: "{{ windows_manage_stig__2019_options.redfish.password }}"
+    resource_id: "{{ windows_manage_stig__2019_options.redfish.resource_id }}"
+    validate_certs: true
+    ca_path: "{{ windows_manage_stig__2019_options.redfish.get('ca_path', omit) }}"
+    category: Systems
+    command: "{{ 'SetBiosAttributes' if windows_manage_stig_2019_control.stig_id == 'V-205856' else 'SetSecureBoot' }}"
+    bios_attributes: "{{ {'BootMode': 'Uefi'} if windows_manage_stig_2019_control.stig_id == 'V-205856' else omit }}"
+    secure_boot_enable: "{{ true if windows_manage_stig_2019_control.stig_id == 'V-205857' else omit }}"
+  delegate_to: localhost
+  vars:
+    ansible_connection: local
+  register: windows_manage_stig__2019_redfish_apply
+  no_log: true
+
+- name: STIG 2019 | FIRMWARE | Reboot only when the approved maintenance configuration requests it
+  ansible.windows.win_reboot:
+    reboot_timeout: 900
+  when:
+    - windows_manage_stig__2019_redfish_apply.changed
+    - windows_manage_stig__2019_options.get('reboot', false)

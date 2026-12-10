@@ -1,0 +1,12 @@
+---
+- name: STIG 2019 | Load the exact source-specific automation scope
+  ansible.builtin.include_vars: "{{ role_path }}/vars/automation_2019.yml"
+
+- name: "STIG 2019 | Validate source-bound rule-option keys{{ windows_manage_stig__2019_junit_suffix | default('') }}"
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_2019_rule_options is mapping
+      - windows_manage_stig_2019_rule_options.keys() | difference(windows_manage_stig__2019_automation_ids) | length == 0
+      - windows_manage_stig_2019_rule_options.values() | select('mapping') | list | length == windows_manage_stig_2019_rule_options | length
+    fail_msg: 2019 automation options accept only the captured V3R9 rule IDs and typed mappings, not another OS rulebook or arbitrary commands.
+  no_log: true

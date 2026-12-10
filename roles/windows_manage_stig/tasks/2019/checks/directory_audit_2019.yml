@@ -1,0 +1,57 @@
+---
+- name: STIG 2019 | DIRECTORY AUDIT | Load source-bound options
+  ansible.builtin.include_tasks: 2019/checks/options_2019.yml
+
+- name: STIG 2019 | DIRECTORY AUDIT | Reject arbitrary objects and weaker audit overrides
+  ansible.builtin.assert:
+    that: windows_manage_stig__2019_options | length == 0
+    fail_msg: Directory audit targets and required success/failure coverage come only from this 2019 source control.
+
+- name: STIG 2019 | DIRECTORY AUDIT | Read all source-object SACLs and evaluate coverage
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/directory_audit_2019.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2019_control.stig_id }}"
+    depth: 9
+  register: windows_manage_stig__2019_directory_audit_before
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2019 | DIRECTORY AUDIT | Add only missing source audit requirements
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/directory_audit_2019.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2019_control.stig_id }}"
+      Apply: true
+    depth: 9
+  register: windows_manage_stig__2019_directory_audit_apply
+  when:
+    - not (windows_manage_stig_2019_audit_only | bool)
+    - not windows_manage_stig__2019_directory_audit_before.result.compliant
+
+- name: STIG 2019 | DIRECTORY AUDIT | Independently reread every source object's audit rules
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/directory_audit_2019.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2019_control.stig_id }}"
+    depth: 9
+  register: windows_manage_stig__2019_directory_audit_after
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2019 | DIRECTORY AUDIT | Record complete success/failure coverage without replacing DACLs
+  ansible.builtin.set_fact:
+    windows_manage_stig_2019_result:
+      status: "{{ 'PASS' if windows_manage_stig__2019_directory_audit_after.result.compliant else 'FAIL' }}"
+      scored: true
+      current_value: "{{ windows_manage_stig__2019_directory_audit_after.result.observed | to_json }}"
+      expected_value: "{{ windows_manage_stig__2019_directory_audit_after.result.requirements | to_json }}"
+      changed: >-
+        {{ not ansible_check_mode and windows_manage_stig__2019_directory_audit_apply.changed | default(false) and
+           windows_manage_stig__2019_directory_audit_before.result.observed != windows_manage_stig__2019_directory_audit_after.result.observed }}
+      manual_remediation: false
+      remediation_notes: >-
+        Assess actual SID, audit flags, rights and property/class/inheritance scope; union compatible ACEs and preserve more-inclusive coverage.
+        Include source success defaults as well as Everyone/Failure/Full Control. Blank GUI defaults are gPLink/gPOptions property audits.
+        Add missing SACL entries only; existing audit entries, DACL and owner remain unchanged.
+        Native DC qualification of inheritance and every target class remains pending.

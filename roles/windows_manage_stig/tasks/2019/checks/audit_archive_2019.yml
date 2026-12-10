@@ -1,0 +1,139 @@
+---
+- name: STIG 2019 | AUDIT ARCHIVE | Load source-bound options
+  ansible.builtin.include_tasks: 2019/checks/options_2019.yml
+
+- name: STIG 2019 | AUDIT ARCHIVE | Validate the approved off-host weekly archive configuration
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig__2019_options.keys() | difference(['base_uri', 'client_thumbprint', 'channels', 'approval_reference', 'scope_reference']) | length == 0
+      - windows_manage_stig__2019_options.get('base_uri', '') is string
+      - windows_manage_stig__2019_options.get('base_uri', '') | length == 0 or windows_manage_stig__2019_options.base_uri is match('^https://[^/?#@]+/[^?#]*$')
+      - windows_manage_stig__2019_options.get('channels', ['Security', 'System', 'Application']) is sequence
+      - windows_manage_stig__2019_options.get('channels', ['Security', 'System', 'Application']) is not string
+      - windows_manage_stig__2019_options.get('channels', ['Security', 'System', 'Application']) is not mapping
+      - "'Security' in windows_manage_stig__2019_options.get('channels', ['Security', 'System', 'Application'])"
+      - windows_manage_stig__2019_options.get('base_uri', '') | length == 0 or (windows_manage_stig__2019_options.get('client_thumbprint', '') is match('^[0-9A-Fa-f]{40}$') and windows_manage_stig__2019_options.get('approval_reference', '') | length > 0 and windows_manage_stig__2019_options.get('scope_reference', '') | length > 0)
+
+- name: STIG 2019 | AUDIT ARCHIVE | Compute the shipped worker and approved configuration identities
+  ansible.builtin.set_fact:
+    windows_manage_stig__2019_archive_worker_sha256: "{{ lookup('ansible.builtin.file', role_path ~ '/files/2019/audit_archive_worker_2019.ps1', rstrip=false) | hash('sha256') }}"
+    windows_manage_stig__2019_archive_configuration: >-
+      {{ {'base_uri': windows_manage_stig__2019_options.get('base_uri', ''),
+          'client_thumbprint': windows_manage_stig__2019_options.get('client_thumbprint', ''),
+          'channels': windows_manage_stig__2019_options.get('channels', ['Security', 'System', 'Application']),
+          'approval_reference': windows_manage_stig__2019_options.get('approval_reference', ''),
+          'scope_reference': windows_manage_stig__2019_options.get('scope_reference', '')} | to_json }}
+
+- name: STIG 2019 | AUDIT ARCHIVE | Read actual scheduling and destination-side backup contents
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/read_audit_archive_2019.ps1"
+    parameters:
+      WorkerSha256: "{{ windows_manage_stig__2019_archive_worker_sha256 }}"
+      ConfigurationSha256: "{{ (windows_manage_stig__2019_archive_configuration | hash('sha256')) if windows_manage_stig__2019_options.get('base_uri', '') | length > 0 else '' }}"
+    depth: 8
+  check_mode: false
+  changed_when: false
+  register: windows_manage_stig__2019_archive_before
+
+- name: STIG 2019 | AUDIT ARCHIVE | Deploy and execute the approved weekly archive process
+  when:
+    - not (windows_manage_stig_2019_audit_only | bool)
+    - not ansible_check_mode
+    - not windows_manage_stig__2019_archive_before.result.compliant
+    - windows_manage_stig__2019_options.get('base_uri', '') | length > 0 or windows_manage_stig__2019_archive_before.result.configured
+    - windows_manage_stig_2019_control.stig_id != 'V-205843' or not windows_manage_stig__2019_archive_before.result.domain_joined
+  block:
+    - name: STIG 2019 | AUDIT ARCHIVE | Require an idle owned task before replacing executable artifacts
+      ansible.builtin.assert:
+        that: not windows_manage_stig__2019_archive_before.result.running
+        fail_msg: The owned archive task is running; wait for its completion before updating its artifacts.
+
+    - name: STIG 2019 | AUDIT ARCHIVE | Protect the collection-owned artifact directory
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2019/prepare_artifact_directory_2019.ps1"
+        parameters:
+          Purpose: AuditArchive
+
+    - name: STIG 2019 | AUDIT ARCHIVE | Write only explicitly approved delivery configuration
+      ansible.windows.win_copy:
+        content: "{{ windows_manage_stig__2019_archive_configuration }}"
+        dest: "{{ windows_manage_stig__2019_archive_before.result.configuration_path }}"
+      when: windows_manage_stig__2019_options.get('base_uri', '') | length > 0
+
+    - name: STIG 2019 | AUDIT ARCHIVE | Deploy the fixed export and independent HTTPS read-back worker
+      ansible.windows.win_copy:
+        src: 2019/audit_archive_worker_2019.ps1
+        dest: "{{ windows_manage_stig__2019_archive_before.result.worker }}"
+
+    - name: STIG 2019 | AUDIT ARCHIVE | Register the weekly SYSTEM backup task
+      community.windows.win_scheduled_task:
+        name: "{{ windows_manage_stig__2019_archive_before.result.task_name }}"
+        path: \
+        state: present
+        enabled: true
+        username: SYSTEM
+        logon_type: service_account
+        run_level: highest
+        execution_time_limit: PT4H
+        actions:
+          - path: "{{ windows_manage_stig__2019_archive_before.result.executable }}"
+            arguments: >-
+              -NoProfile -NonInteractive -File "{{ windows_manage_stig__2019_archive_before.result.worker }}" -ConfigurationPath "{{ windows_manage_stig__2019_archive_before.result.configuration_path }}" -ConfigurationSha256 {{ (windows_manage_stig__2019_archive_configuration | hash('sha256')) if windows_manage_stig__2019_options.get('base_uri', '') | length > 0 else windows_manage_stig__2019_archive_before.result.configuration_sha256 }} -ReportPath "{{ windows_manage_stig__2019_archive_before.result.report_path }}"
+        triggers:
+          - type: weekly
+            days_of_week: Sunday
+            weeks_interval: 1
+            start_boundary: '2026-01-04T03:00:00'
+
+    - name: STIG 2019 | AUDIT ARCHIVE | Start an actual backup and retain its requested time
+      ansible.windows.win_powershell:
+        script: |
+          $Ansible.Changed = $true
+          $Ansible.Result = @{ requested_utc = [DateTime]::UtcNow.ToString('o') }
+          Start-ScheduledTask -TaskName 'infra_windows_ops_stig_2019_audit_archive' -TaskPath '\'
+      register: windows_manage_stig__2019_archive_start
+
+    - name: STIG 2019 | AUDIT ARCHIVE | Wait for fresh completed backup and delivery evidence
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2019/read_audit_archive_2019.ps1"
+        parameters:
+          WorkerSha256: "{{ windows_manage_stig__2019_archive_worker_sha256 }}"
+      register: windows_manage_stig__2019_archive_wait
+      changed_when: false
+      until:
+        - not windows_manage_stig__2019_archive_wait.result.running
+        - windows_manage_stig__2019_archive_wait.result.completed_utc | length > 0
+        - windows_manage_stig__2019_archive_wait.result.completed_utc >= windows_manage_stig__2019_archive_start.result.requested_utc
+      retries: 120
+      delay: 5
+
+- name: STIG 2019 | AUDIT ARCHIVE | Independently verify the configured task and actual remote archives
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/read_audit_archive_2019.ps1"
+    parameters:
+      WorkerSha256: "{{ windows_manage_stig__2019_archive_worker_sha256 }}"
+      ConfigurationSha256: "{{ (windows_manage_stig__2019_archive_configuration | hash('sha256')) if windows_manage_stig__2019_options.get('base_uri', '') | length > 0 else '' }}"
+    depth: 8
+  check_mode: false
+  changed_when: false
+  register: windows_manage_stig__2019_archive_after
+
+- name: STIG 2019 | AUDIT ARCHIVE | Preserve the distinction between weekly backup and real-time forwarding
+  ansible.builtin.set_fact:
+    windows_manage_stig_2019_result:
+      status: >-
+        {{ 'MANUAL' if not windows_manage_stig__2019_archive_after.result.configured or
+           (windows_manage_stig_2019_control.stig_id == 'V-205843' and windows_manage_stig__2019_archive_after.result.domain_joined) else
+           'PASS' if windows_manage_stig__2019_archive_after.result.compliant else 'FAIL' }}
+      scored: "{{ windows_manage_stig__2019_archive_after.result.configured and (windows_manage_stig_2019_control.stig_id != 'V-205843' or not windows_manage_stig__2019_archive_after.result.domain_joined) }}"
+      current_value: "{{ windows_manage_stig__2019_archive_after.result.observed | to_json }}"
+      expected_value: Off-host audit backups; at least weekly for standalone systems and real time where required
+      changed: >-
+        {{ not ansible_check_mode and windows_manage_stig__2019_archive_start.changed | default(false) and windows_manage_stig__2019_archive_before.result.observed != windows_manage_stig__2019_archive_after.result.observed }}
+      manual_remediation: "{{ not windows_manage_stig__2019_archive_after.result.configured or (windows_manage_stig_2019_control.stig_id == 'V-205843' and windows_manage_stig__2019_archive_after.result.domain_joined) }}"
+      remediation_notes: >-
+        The owner supplies the HTTPS WebDAV-compatible backup endpoint, mTLS certificate and complete channel scope.
+        Export real EVTX records, require off-host PUT and independently GET/hash the remote bytes on each audit.
+        Redirects, local destinations, old reports and task configuration alone cannot establish delivery.
+        This backend implements standalone weekly backups. Real-time forwarding remains a separate backend gap for interconnected/domain contexts.
+        Retention, destination protection, PKI issuance and restore review require their owners; positive off-host delivery qualification remains pending.

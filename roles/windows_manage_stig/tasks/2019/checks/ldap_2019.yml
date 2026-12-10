@@ -1,0 +1,56 @@
+---
+- name: STIG 2019 | LDAP | Load source-bound options
+  ansible.builtin.include_tasks: 2019/checks/options_2019.yml
+
+- name: STIG 2019 | LDAP | Reject arbitrary LDAP objects and changes
+  ansible.builtin.assert:
+    that: windows_manage_stig__2019_options | length == 0
+    fail_msg: LDAP targets are discovered from this domain controller; no user-supplied DN or arbitrary directory attributes are accepted.
+
+- name: STIG 2019 | LDAP | Read effective query policy or perform a real anonymous bind and search
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/ldap_2019.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2019_control.stig_id }}"
+    depth: 5
+  register: windows_manage_stig__2019_ldap_before
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2019 | LDAP | Reconcile only the selected source setting
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/ldap_2019.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2019_control.stig_id }}"
+      Apply: true
+    depth: 5
+  register: windows_manage_stig__2019_ldap_apply
+  when:
+    - not (windows_manage_stig_2019_audit_only | bool)
+    - not windows_manage_stig__2019_ldap_before.result.compliant
+
+- name: STIG 2019 | LDAP | Independently rebind and reread actual directory state
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/ldap_2019.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2019_control.stig_id }}"
+    depth: 5
+  register: windows_manage_stig__2019_ldap_after
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2019 | LDAP | Record live directory evidence
+  ansible.builtin.set_fact:
+    windows_manage_stig_2019_result:
+      status: "{{ 'PASS' if windows_manage_stig__2019_ldap_after.result.compliant else 'FAIL' }}"
+      scored: true
+      current_value: "{{ windows_manage_stig__2019_ldap_after.result.observed | to_json }}"
+      expected_value: "{{ windows_manage_stig__2019_ldap_after.result.expected }}"
+      changed: >-
+        {{ windows_manage_stig__2019_ldap_apply.changed | default(false) and
+           windows_manage_stig__2019_ldap_before.result.observed != windows_manage_stig__2019_ldap_after.result.observed }}
+      manual_remediation: "{{ not windows_manage_stig__2019_ldap_after.result.compliant }}"
+      remediation_notes: >-
+        Query policy precedence is DC, then site, then forest default; unrelated limits are preserved.
+        Anonymous access is tested with a separate anonymous LDAP connection, never inferred from a registry bit.
+        Forest policy changes may need replication before read-back succeeds; a remaining failure remains FAIL.

@@ -1,0 +1,84 @@
+---
+- name: STIG 2019 | ACCOUNT OWNERSHIP | Load source-bound options
+  ansible.builtin.include_tasks: 2019/checks/options_2019.yml
+
+- name: STIG 2019 | ACCOUNT OWNERSHIP | Read native state
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/read_identity_2019.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2019_control.stig_id }}"
+      OptionsJson: "{{ windows_manage_stig__2019_options | to_json }}"
+    depth: 8
+  register: windows_manage_stig__2019_read_identity_2019_before
+  check_mode: false
+  changed_when: false
+  no_log: true
+
+- name: STIG 2019 | ACCOUNT OWNERSHIP | Validate explicit new ordinary account credentials
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig__2019_ordinary.password is string
+      - windows_manage_stig__2019_ordinary.password | length >= 14
+  loop: "{{ windows_manage_stig__2019_options.get('ordinary_accounts', []) }}"
+  loop_control:
+    loop_var: windows_manage_stig__2019_ordinary
+  no_log: true
+
+- name: STIG 2019 | ACCOUNT OWNERSHIP | Create only missing approved ordinary identities
+  ansible.windows.win_user:
+    name: "{{ windows_manage_stig__2019_identity_action.name }}"
+    password: "{{ (windows_manage_stig__2019_options.ordinary_accounts | selectattr('name', 'equalto', windows_manage_stig__2019_identity_action.name) | first).password }}"
+    state: present
+    update_password: on_create
+    account_disabled: false
+  loop: "{{ windows_manage_stig__2019_read_identity_2019_before.result.actions if windows_manage_stig_2019_control.stig_id != 'V-205699' else [] }}"
+  loop_control:
+    loop_var: windows_manage_stig__2019_identity_action
+  no_log: true
+  register: windows_manage_stig__2019_identity_create
+  when:
+    - not (windows_manage_stig_2019_audit_only | bool)
+    - windows_manage_stig_2019_control.stig_id != 'V-205699'
+
+- name: STIG 2019 | ACCOUNT OWNERSHIP | Remove only explicitly reviewed unapproved shared identities
+  ansible.windows.win_user:
+    name: "{{ windows_manage_stig__2019_identity_action.name }}"
+    state: absent
+  loop: "{{ windows_manage_stig__2019_read_identity_2019_before.result.actions if windows_manage_stig_2019_control.stig_id == 'V-205699' else [] }}"
+  loop_control:
+    loop_var: windows_manage_stig__2019_identity_action
+    label: "{{ windows_manage_stig__2019_identity_action.sid }}"
+  register: windows_manage_stig__2019_identity_remove
+  when:
+    - not (windows_manage_stig_2019_audit_only | bool)
+    - windows_manage_stig_2019_control.stig_id == 'V-205699'
+
+- name: STIG 2019 | ACCOUNT OWNERSHIP | Independently reread native state
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2019/read_identity_2019.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2019_control.stig_id }}"
+      OptionsJson: "{{ windows_manage_stig__2019_options | to_json }}"
+    depth: 8
+  register: windows_manage_stig__2019_read_identity_2019_after
+  check_mode: false
+  changed_when: false
+  no_log: true
+
+- name: STIG 2019 | ACCOUNT OWNERSHIP | Record independently verified state and pending inputs
+  ansible.builtin.set_fact:
+    windows_manage_stig_2019_result:
+      status: >-
+        {{ 'MANUAL' if not windows_manage_stig__2019_read_identity_2019_after.result.assessment_complete else
+           'NOT_APPLICABLE' if not windows_manage_stig__2019_read_identity_2019_after.result.applicable else
+           'PASS' if windows_manage_stig__2019_read_identity_2019_after.result.compliant else 'FAIL' }}
+      scored: "{{ windows_manage_stig__2019_read_identity_2019_after.result.assessment_complete and windows_manage_stig__2019_read_identity_2019_after.result.applicable }}"
+      current_value: "{{ windows_manage_stig__2019_read_identity_2019_after.result.observed | to_json }}"
+      expected_value: "{{ windows_manage_stig_2019_control.title }}"
+      pending_inputs: "{{ windows_manage_stig__2019_read_identity_2019_after.result.pending | default(windows_manage_stig__2019_read_identity_2019_after.result.unknown | default([])) }}"
+      changed: >-
+        {{ not ansible_check_mode and (windows_manage_stig__2019_identity_create.changed | default(false) or windows_manage_stig__2019_identity_remove.changed | default(false)) and
+           windows_manage_stig__2019_read_identity_2019_before.result.observed != windows_manage_stig__2019_read_identity_2019_after.result.observed }}
+      manual_remediation: "{{ not windows_manage_stig__2019_read_identity_2019_after.result.assessment_complete }}"
+      remediation_notes: >-
+        Ownership and actual use require account-owner/ISSO review. Enumerate real recursive privileged membership; require complete mappings. Remove only expressly approved unapproved shared accounts; disabled accounts are still assessed. Approved application-sharing exceptions retain all source-required documentation. Preserve the active connection identity. Local transitions and domain-context variants need qualification.

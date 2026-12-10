@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-10",
+  "baseline": "2800db22405417327bdcb40ef0d17ca15ed62756",
+  "controller": {
+    "218": {
+      "successful_tasks_by_target": {
+        "catalog": 263,
+        "coverage": 394,
+        "extensions": 45
+      },
+      "status": "PASS"
+    },
+    "222": {
+      "successful_tasks_by_target": {
+        "catalog": 263,
+        "coverage": 394,
+        "extensions": 45
+      },
+      "status": "PASS"
+    }
+  },
+  "ansible_lint": "PASS",
+  "flake8": "PASS",
+  "powershell": {
+    "scripts": 44,
+    "analyzer": "PSScriptAnalyzer 1.21.0",
+    "harness": "Unchanged Ansible Core 2.18 pslint",
+    "findings": 0,
+    "status": "PASS"
+  },
+  "native_main_audit": {
+    "PASS": 172,
+    "FAIL": 10,
+    "MANUAL": 47,
+    "NOT_APPLICABLE": 53,
+    "ERROR": 0,
+    "security_nonmutation_verified": true
+  },
+  "native_current_payload": "BLOCKED_UNREACHABLE",
+  "domain_contexts": "PENDING_FIXTURES",
+  "other_os_paths_byte_identical": 23,
+  "sanity": {
+    "218": "PASS (applicable non-pslint checks; pslint independently passed)",
+    "222": "PASS (applicable non-pslint checks; Python 3.15 compile skipped: interpreter unavailable; pslint independently passed)"
+  }
+}

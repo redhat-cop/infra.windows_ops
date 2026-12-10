@@ -36,3 +36,33 @@
       tags: stig_feature_info
   when: "'stig_feature_info' in ansible_run_tags"
   tags: stig_feature_info
+
+- name: Exercise Windows Server 2019 extensions with owned fixtures
+  ansible.builtin.include_tasks:
+    file: 2019/extensions.yml
+    apply:
+      tags: stig_2019_extensions
+  when:
+    - "ansible_facts['distribution_version'] is match('^10\\.0\\.17763(?:\\.|$)')"
+    - "'stig_2019_extensions' in ansible_run_tags"
+  tags: stig_2019_extensions
+
+- name: Exercise Windows Server 2019 standalone with owned fixtures
+  ansible.builtin.include_tasks:
+    file: 2019/standalone.yml
+    apply:
+      tags: stig_2019_standalone
+  when:
+    - "ansible_facts['distribution_version'] is match('^10\\.0\\.17763(?:\\.|$)')"
+    - "'stig_2019_standalone' in ansible_run_tags"
+  tags: stig_2019_standalone
+
+- name: Verify Windows Server 2019 account flags and protection with owned fixtures
+  ansible.builtin.include_tasks:
+    file: 2019/coverage.yml
+    apply:
+      tags: stig_2019_coverage
+  when:
+    - "ansible_facts['distribution_version'] is match('^10\\.0\\.17763(?:\\.|$)')"
+    - "'stig_2019_coverage' in ansible_run_tags"
+  tags: stig_2019_coverage

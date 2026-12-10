@@ -1,0 +1,21 @@
+---
+- name: Exercise the production TPM source comparison
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2019/checks/tpm_compare.yml
+  vars:
+    windows_manage_stig__2019_tpm_read:
+      result:
+        state:
+          present: "{{ stig_coverage_tpm.present }}"
+          ready: "{{ stig_coverage_tpm.ready }}"
+          enabled: "{{ stig_coverage_tpm.enabled }}"
+          activated: "{{ stig_coverage_tpm.activated }}"
+          owned: true
+          version: "{{ stig_coverage_tpm.version }}"
+
+- name: Require the complete source-required TPM 2.0 state
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig__2019_tpm_compliant is boolean
+      - windows_manage_stig__2019_tpm_compliant == stig_coverage_tpm.compliant
