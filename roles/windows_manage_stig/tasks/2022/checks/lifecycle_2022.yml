@@ -1,0 +1,80 @@
+---
+- name: STIG 2022 | LIFECYCLE | Load source-bound options
+  ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+- name: STIG 2022 | LIFECYCLE | Inventory actual identities and evaluate approved classifications
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/read_lifecycle_2022.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+      OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+      ApplicationSids: "{{ windows_manage_stig_2022_application_account_sids }}"
+    depth: 6
+  register: windows_manage_stig__2022_lifecycle_before
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2022 | LIFECYCLE | Reconcile only reviewed existing local identities
+  ansible.windows.win_user:
+    name: "{{ windows_manage_stig__2022_account_action.name }}"
+    state: present
+    account_disabled: "{{ true if windows_manage_stig__2022_account_action.disable else omit }}"
+    account_expires: "{{ windows_manage_stig__2022_account_action.expiration | default(omit, true) }}"
+  loop: "{{ windows_manage_stig__2022_lifecycle_before.result.actions }}"
+  loop_control:
+    loop_var: windows_manage_stig__2022_account_action
+    label: "{{ windows_manage_stig__2022_account_action.sid }}"
+  register: windows_manage_stig__2022_lifecycle_local_apply
+  when:
+    - not (windows_manage_stig_2022_audit_only | bool)
+    - not windows_manage_stig__2022_lifecycle_before.result.domain_controller
+
+- name: STIG 2022 | LIFECYCLE | Reconcile only reviewed SID-bound domain identities on this DC
+  microsoft.ad.user:
+    identity: "{{ windows_manage_stig__2022_account_action.sid }}"
+    domain_server: "{{ windows_manage_stig__2022_lifecycle_before.result.domain_server }}"
+    state: present
+    enabled: "{{ false if windows_manage_stig__2022_account_action.disable else omit }}"
+    attributes: >-
+      {{ {'set': {'accountExpires': {'type': 'date_time', 'value': windows_manage_stig__2022_account_action.expiration}}}
+         if windows_manage_stig__2022_account_action.expiration else {} }}
+  loop: "{{ windows_manage_stig__2022_lifecycle_before.result.actions }}"
+  loop_control:
+    loop_var: windows_manage_stig__2022_account_action
+    label: "{{ windows_manage_stig__2022_account_action.sid }}"
+  register: windows_manage_stig__2022_lifecycle_domain_apply
+  when:
+    - not (windows_manage_stig_2022_audit_only | bool)
+    - windows_manage_stig__2022_lifecycle_before.result.domain_controller
+
+- name: STIG 2022 | LIFECYCLE | Independently reread native enabled and expiration properties
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/read_lifecycle_2022.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+      OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+      ApplicationSids: "{{ windows_manage_stig_2022_application_account_sids }}"
+    depth: 6
+  register: windows_manage_stig__2022_lifecycle_after
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2022 | LIFECYCLE | Record verified lifecycle state and unclassified identities
+  ansible.builtin.set_fact:
+    windows_manage_stig_2022_result:
+      status: >-
+        {{ 'MANUAL' if not windows_manage_stig__2022_lifecycle_after.result.assessment_complete else
+           'NOT_APPLICABLE' if not windows_manage_stig__2022_lifecycle_after.result.applicable else
+           'PASS' if windows_manage_stig__2022_lifecycle_after.result.compliant else 'FAIL' }}
+      scored: "{{ windows_manage_stig__2022_lifecycle_after.result.assessment_complete and windows_manage_stig__2022_lifecycle_after.result.applicable }}"
+      current_value: "{{ windows_manage_stig__2022_lifecycle_after.result.observed | to_json }}"
+      expected_value: "{{ windows_manage_stig_2022_control.title }}"
+      changed: >-
+        {{ (windows_manage_stig__2022_lifecycle_local_apply.changed | default(false) or windows_manage_stig__2022_lifecycle_domain_apply.changed | default(false)) and
+           windows_manage_stig__2022_lifecycle_before.result.observed != windows_manage_stig__2022_lifecycle_after.result.observed }}
+      pending_account_classification: "{{ windows_manage_stig__2022_lifecycle_after.result.unclassified_enabled_sids }}"
+      manual_remediation: "{{ not windows_manage_stig__2022_lifecycle_after.result.assessment_complete }}"
+      remediation_notes: >-
+        Temporary/emergency classifications must cover every enabled identity; newly created or unknown accounts prevent N/A/PASS.
+        Expiration is anchored to issued_at, never extended by rolling now+72. Resolved crisis accounts are disabled.
+        Inactive accounts require reviewed disable_sids or an ISSO retained_accounts reference. The active connection identity is preserved.

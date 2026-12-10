@@ -1,0 +1,26 @@
+---
+- name: Execute the actual volume reader and guarded converter in the selected mode
+  ansible.windows.win_powershell:
+    path: "{{ _stig_2022_role_path }}/files/2022/volumes_2022.ps1"
+    parameters:
+      OptionsJson: "{{ {'conversions': [{'volume_id': _stig_2022_volume_fixture.result.volume_id, 'backup_reference': 'Owned disposable VHD; no retained data', 'maintenance_reference': 'Isolated native integration test'}]} | to_json }}"
+      Apply: true
+  check_mode: "{{ _stig_2022_volume_phase.check }}"
+  register: _stig_2022_volume_apply
+
+- name: Independently reread actual filesystem identity through the owned disk image
+  ansible.windows.win_powershell:
+    path: "{{ _stig_2022_target_path }}/files/2022/volume_fixture.ps1"
+    parameters:
+      Action: Read
+      Root: "{{ _stig_2022_temp.path }}"
+  register: _stig_2022_volume_after
+  changed_when: false
+
+- name: Require exact native filesystem transition, check-mode immutability and idempotence
+  ansible.builtin.assert:
+    that:
+      - _stig_2022_volume_after.result.filesystem == _stig_2022_volume_phase.filesystem
+      - _stig_2022_volume_after.result.volume_id == _stig_2022_volume_fixture.result.volume_id
+      - _stig_2022_volume_after.result.disk_number == _stig_2022_volume_fixture.result.disk_number
+      - _stig_2022_volume_apply.changed if _stig_2022_volume_phase.check else _stig_2022_volume_apply.changed == _stig_2022_volume_phase.changed

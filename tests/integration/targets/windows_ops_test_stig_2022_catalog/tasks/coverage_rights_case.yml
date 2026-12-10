@@ -1,0 +1,19 @@
+---
+- name: Exercise the symbolic-link right against the feature-resolved expected SIDs
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2022/checks/rights_compare.yml
+  vars:
+    windows_manage_stig_2022_control: "{{ windows_manage_stig_2022_catalog | selectattr('stig_id', 'equalto', 'V-254499') | first }}"
+    windows_manage_stig_2022_right_before:
+      result:
+        expected_sids: "{{ ['S-1-5-32-544'] + (['S-1-5-83-0'] if stig_coverage_rights.installed else []) }}"
+    windows_manage_stig_2022_right_read:
+      result:
+        value: "{{ ['S-1-5-32-544'] + (['S-1-5-83-0'] if stig_coverage_rights.virtual_machines else []) + (['S-1-5-32-545'] if stig_coverage_rights.unexpected else []) }}"
+
+- name: Require the Hyper-V exception only in its source-permitted context
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_2022_right_compliant is boolean
+      - windows_manage_stig_2022_right_compliant == stig_coverage_rights.compliant

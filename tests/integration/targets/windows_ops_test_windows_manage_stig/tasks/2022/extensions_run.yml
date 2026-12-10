@@ -1,0 +1,48 @@
+---
+- name: Prepare the actual selected 2022 descriptor and typed rule options
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2022/prepare.yml
+    vars_from: stig_2022_v2r11.yml
+    public: true
+  vars:
+    windows_manage_stig_system_info: "{{ stig_2022_extension_context.result }}"
+    windows_manage_stig_only_rules: "{{ [stig_2022_extension_rule] }}"
+    windows_manage_stig_skip_rules: []
+    windows_manage_stig_2022_rule_options: "{{ stig_2022_extension_options }}"
+
+- name: Reset findings for the exact selected source rule
+  ansible.builtin.set_fact:
+    windows_manage_stig_results: []
+    windows_manage_stig_is_domain_controller: false
+
+- name: Execute the production canonical dispatcher with real task-level check mode
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2022/rule.yml
+    vars_from: stig_2022_v2r11.yml
+    apply:
+      check_mode: "{{ stig_2022_extension_phase.check_mode }}"
+  vars:
+    windows_manage_stig_2022_control: "{{ windows_manage_stig_2022_selected_rules[0] }}"
+    windows_manage_stig_2022_rule_options: "{{ stig_2022_extension_options }}"
+    windows_manage_stig_2022_audit_only: false
+    windows_manage_stig_2022_allow_disruptive: true
+
+- name: Expose only nonsecret shared-account reader diagnostics on an unexpected error
+  ansible.builtin.debug:
+    msg:
+      native_errors: "{{ windows_manage_stig__2022_read_identity_2022_before.error | default([]) | map(attribute='message') | list }}"
+      ownership_fixture: "{{ stig_2022_standalone_native.result.ownership | default([]) }}"
+  when:
+    - stig_2022_extension_rule == 'V-254244'
+    - windows_manage_stig_results[0].status == 'ERROR'
+
+- name: Require exactly one truthful source-versioned outcome and verified change flag
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_results | length == 1
+      - windows_manage_stig_results[0].stig_id == stig_2022_extension_rule
+      - windows_manage_stig_results[0].benchmark_version == 'V2R11'
+      - windows_manage_stig_results[0].status == stig_2022_extension_phase.status
+      - windows_manage_stig_results[0].changed == stig_2022_extension_phase.changed

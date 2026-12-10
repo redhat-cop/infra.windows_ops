@@ -1,0 +1,68 @@
+---
+- name: STIG 2022 | KERBEROS GPO | Load source-bound options
+  ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+- name: STIG 2022 | KERBEROS GPO | Reject alternate GPOs and out-of-source policy bounds
+  ansible.builtin.assert:
+    that: windows_manage_stig__2022_options | length == 0
+    fail_msg: These source rules target only Default Domain Policy with the exact V2R11 field, unit and permitted range.
+
+- name: STIG 2022 | KERBEROS GPO | Read Default Domain Policy and merged effective DC policy
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/kerberos_gpo_2022.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+    depth: 6
+  register: windows_manage_stig__2022_kerberos_gpo_before
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2022 | KERBEROS GPO | Install the official GPO management API only when remediation requires it
+  ansible.windows.win_feature:
+    name: GPMC
+    state: present
+    include_management_tools: true
+  when:
+    - not (windows_manage_stig_2022_audit_only | bool)
+    - not ansible_check_mode
+    - not windows_manage_stig__2022_kerberos_gpo_before.result.compliant
+    - not windows_manage_stig__2022_kerberos_gpo_before.result.group_policy_module_available
+
+- name: STIG 2022 | KERBEROS GPO | Reconcile only the selected field through backup and the Microsoft import API
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/kerberos_gpo_2022.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+      Apply: true
+    depth: 6
+  register: windows_manage_stig__2022_kerberos_gpo_apply
+  when:
+    - not (windows_manage_stig_2022_audit_only | bool)
+    - not windows_manage_stig__2022_kerberos_gpo_before.result.compliant
+
+- name: STIG 2022 | KERBEROS GPO | Independently reread GPO and effective policy
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/kerberos_gpo_2022.ps1"
+    parameters:
+      RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+    depth: 6
+  register: windows_manage_stig__2022_kerberos_gpo_after
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2022 | KERBEROS GPO | Record authoritative and effective state without local-policy substitution
+  ansible.builtin.set_fact:
+    windows_manage_stig_2022_result:
+      status: "{{ 'PASS' if windows_manage_stig__2022_kerberos_gpo_after.result.compliant else 'FAIL' }}"
+      scored: true
+      current_value: "{{ windows_manage_stig__2022_kerberos_gpo_after.result.observed | to_json }}"
+      expected_value: "{{ windows_manage_stig__2022_kerberos_gpo_after.result.expected | to_json }}"
+      changed: >-
+        {{ not ansible_check_mode and windows_manage_stig__2022_kerberos_gpo_apply.changed | default(false) and
+           windows_manage_stig__2022_kerberos_gpo_before.result.observed != windows_manage_stig__2022_kerberos_gpo_after.result.observed }}
+      manual_remediation: false
+      remediation_notes: >-
+        Default Domain Policy and effective DC policy must both satisfy the source bounds.
+        A local security-policy override alone cannot pass. Backup/import preserves unrelated settings and checks
+        for concurrent version changes. Domain fixture qualification, empty-template bootstrapping, RODC routing
+        and replication/convergence remain pending. Refresh may apply other existing winning computer policies.

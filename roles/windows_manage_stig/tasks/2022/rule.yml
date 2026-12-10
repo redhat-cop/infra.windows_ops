@@ -1,0 +1,115 @@
+---
+- name: "STIG | CATALOG | Initialize a separate result for this canonical rule{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+  ansible.builtin.set_fact:
+    windows_manage_stig_2022_result:
+      status: MANUAL
+      scored: false
+      current_value: Requires source-prescribed manual verification
+      expected_value: See authoritative check and fix text in this finding
+      changed: false
+      manual_remediation: true
+      remediation_notes: "{{ 'Operator requested manual source/exception review; supplied evidence remains unverified and no security setting was changed' if windows_manage_stig_2022_control.stig_id in windows_manage_stig_2022_manual_review_rules else windows_manage_stig_2022_control.manual_reason | default('Automation coverage is pending for this control; follow the exact source check/fix and retain verification evidence. This status does not establish that the control cannot be automated.') }}"
+    windows_manage_stig_2022_applicable: >-
+      {{ (windows_manage_stig_2022_control.applies_to != 'dc' or windows_manage_stig_is_domain_controller | bool)
+         and (windows_manage_stig_2022_control.applies_to != 'member' or not windows_manage_stig_is_domain_controller | bool)
+         and (not windows_manage_stig_2022_control.exclude_core or not windows_manage_stig_2022_is_core | bool)
+         and (not windows_manage_stig_2022_control.domain_only or windows_manage_stig_2022_domain_joined | bool)
+         and (not windows_manage_stig_2022_control.unclassified_only or windows_manage_stig_classification | upper == 'UNCLASSIFIED')
+         and (not windows_manage_stig_2022_control.sharepoint_exception or not windows_manage_stig_2022_sharepoint_host | bool) }}
+    windows_manage_stig__2022_remediation_blocked: >-
+      {{ windows_manage_stig_2022_control.requires_disruption_approval and
+         not (windows_manage_stig_2022_allow_disruptive | bool) and
+         not (windows_manage_stig_2022_audit_only | bool) and not ansible_check_mode }}
+    windows_manage_stig__2022_control_audit_only: >-
+      {{ windows_manage_stig_2022_audit_only | bool or
+         (windows_manage_stig_2022_control.requires_disruption_approval and
+          not (windows_manage_stig_2022_allow_disruptive | bool) and not ansible_check_mode) }}
+
+- name: "STIG | CATALOG | Preserve explicit not-applicable outcomes{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+  ansible.builtin.set_fact:
+    windows_manage_stig_2022_result:
+      status: NOT_APPLICABLE
+      scored: false
+      current_value: Host role or installation does not match source applicability
+      expected_value: Source-applicable host role and installation
+      changed: false
+      manual_remediation: false
+      remediation_notes: "{{ 'Domain-controller-only source requirement on a non-DC host' if windows_manage_stig_2022_control.applies_to == 'dc' and not windows_manage_stig_is_domain_controller | bool else 'Member/standalone-only source requirement on a DC' if windows_manage_stig_2022_control.applies_to == 'member' and windows_manage_stig_is_domain_controller | bool else 'Source excludes Server Core installations' if windows_manage_stig_2022_control.exclude_core and windows_manage_stig_2022_is_core | bool else 'Source explicitly excludes standalone or nondomain-joined hosts' if windows_manage_stig_2022_control.domain_only and not windows_manage_stig_2022_domain_joined | bool else 'Source classification condition does not match this host' if windows_manage_stig_2022_control.unclassified_only and windows_manage_stig_classification | upper != 'UNCLASSIFIED' else 'Source permits the documented SharePoint exception' }}"
+  when: not (windows_manage_stig_2022_applicable | bool)
+
+- name: "STIG | CATALOG | Assess and conditionally remediate the selected requirement{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+  when:
+    - windows_manage_stig_2022_applicable | bool
+    - windows_manage_stig_2022_control.kind != 'manual'
+    - windows_manage_stig_2022_control.stig_id not in windows_manage_stig_2022_manual_review_rules
+  block:
+    - name: "STIG | CATALOG | Execute the declared control implementation{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+      ansible.builtin.include_tasks: "2022/checks/{{ windows_manage_stig_2022_control.kind }}.yml"
+      vars:
+        windows_manage_stig_2022_audit_only: "{{ windows_manage_stig__2022_control_audit_only }}"
+  rescue:
+    - name: "STIG | CATALOG | Retain assessment and remediation errors as errors{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: ERROR
+          scored: false
+          current_value: Assessment or remediation failed; no verified compliance result
+          expected_value: Successful independent state assessment
+          changed: null
+          change_verification: "{{ 'audit_no_security_change' if ansible_check_mode or windows_manage_stig__2022_control_audit_only | bool else 'unknown_after_error' }}"
+          manual_remediation: true
+          remediation_notes: >-
+            {{ 'Sensitive operation failed; protected arguments and output are not included in this report'
+               if (ansible_failed_result._ansible_no_log | default(false) | bool) or (ansible_failed_task.no_log | default(false) | bool)
+               else ansible_failed_result.msg | default('Review the failed task execution evidence') }}
+
+    - name: "STIG | CATALOG | Preserve known audit-only nonmutation on errors{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result: "{{ windows_manage_stig_2022_result | combine({'changed': false}) }}"
+      when: ansible_check_mode or windows_manage_stig__2022_control_audit_only | bool
+
+- name: "STIG | CATALOG | Explain withheld remediation without hiding the observed assessment{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+  ansible.builtin.set_fact:
+    windows_manage_stig_2022_result: >-
+      {{ windows_manage_stig_2022_result | combine({
+         'remediation_withheld': true,
+         'remediation_notes': windows_manage_stig_2022_result.remediation_notes ~
+           '; assessment completed without remediation because this control requires allow_disruptive=true'}) }}
+  when:
+    - windows_manage_stig_2022_applicable | bool
+    - windows_manage_stig_2022_control.kind != 'manual'
+    - windows_manage_stig__2022_remediation_blocked | bool
+    - windows_manage_stig_2022_control.stig_id not in windows_manage_stig_2022_manual_review_rules
+
+- name: "STIG | CATALOG | Append exactly one source-versioned finding{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+  no_log: true # Avoid returning the growing findings list in controller job events.
+  ansible.builtin.set_fact:
+    windows_manage_stig_results: >-
+      {{ windows_manage_stig_results + [windows_manage_stig_2022_result | combine({
+         'stig_id': windows_manage_stig_2022_control.stig_id,
+         'rule_version': windows_manage_stig_2022_control.rule_version,
+         'rule_id': windows_manage_stig_2022_control.rule_id,
+         'automated_remediation_available': windows_manage_stig_2022_control.kind not in ['manual', 'type1_2022'],
+         'manual_responsibilities_documented': true,
+         'automation_path_available': windows_manage_stig_2022_control.kind != 'manual',
+         'manual_procedure': 'docs/compliance-2026-12-01/stig/windows-server-2022/validation/manual-configuration.md#' ~ windows_manage_stig_2022_control.stig_id | lower,
+         'title': windows_manage_stig_2022_control.title,
+         'severity': windows_manage_stig_2022_control.severity,
+         'cci': windows_manage_stig_2022_control.cci,
+         'check_content': windows_manage_stig_2022_control.check,
+         'check_reference': windows_manage_stig_2022_control.check_reference,
+         'fix_text': windows_manage_stig_2022_control.fix,
+         'fix_reference': windows_manage_stig_2022_control.fix_reference,
+         'benchmark_version': windows_manage_stig_benchmark_metadata.version,
+         'source_sha256': windows_manage_stig_benchmark_metadata.source_sha256,
+         'operational_impact': windows_manage_stig_2022_control.operational_impact,
+         'operator_evidence': windows_manage_stig_2022_manual_evidence.get(windows_manage_stig_2022_control.stig_id, {}),
+         'applicability_evidence': {
+           'domain_controller': windows_manage_stig_is_domain_controller,
+           'domain_joined': windows_manage_stig_2022_domain_joined,
+           'server_core': windows_manage_stig_2022_is_core,
+           'classification': windows_manage_stig_classification,
+           'sharepoint_exception_evidence': windows_manage_stig_2022_sharepoint_evidence},
+         'rule_section': windows_manage_stig_2022_control.category,
+         'check_mode': ansible_check_mode,
+         'skip_reason': windows_manage_stig_2022_result.remediation_notes if windows_manage_stig_2022_result.status == 'NOT_APPLICABLE' else ''})] }}

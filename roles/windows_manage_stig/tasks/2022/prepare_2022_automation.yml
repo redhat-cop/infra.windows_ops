@@ -1,0 +1,25 @@
+---
+- name: STIG 2022 | Load the exact source-specific automation scope
+  ansible.builtin.include_vars: "{{ role_path }}/vars/automation_2022.yml"
+
+- name: "STIG 2022 | Validate source-bound rule-option keys{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_2022_rule_options is mapping
+      - windows_manage_stig_2022_rule_options.keys() | difference(windows_manage_stig__2022_automation_ids) | length == 0
+      - windows_manage_stig_2022_rule_options.values() | select('mapping') | list | length == windows_manage_stig_2022_rule_options | length
+    fail_msg: 2022 automation options accept only the captured V2R11 rule IDs and typed mappings, not another OS rulebook or arbitrary commands.
+  no_log: true
+
+- name: STIG 2022 | Validate exact approved application-account exemptions
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_2022_application_account_sids is sequence
+      - windows_manage_stig_2022_application_account_sids is not string
+      - windows_manage_stig_2022_application_account_sids is not mapping
+      - windows_manage_stig_2022_application_account_sids | select('string') | list | length == windows_manage_stig_2022_application_account_sids | length
+      - windows_manage_stig_2022_application_account_sids | select('match', '^S-1-5-21-[0-9]+-[0-9]+-[0-9]+-[0-9]+$') | list | length == windows_manage_stig_2022_application_account_sids | length
+      - windows_manage_stig_2022_application_account_sids | unique | length == windows_manage_stig_2022_application_account_sids | length
+      - windows_manage_stig_2022_application_account_evidence is string
+      - windows_manage_stig_2022_application_account_sids | length == 0 or windows_manage_stig_2022_application_account_evidence | trim | length > 0
+    fail_msg: Application-account exclusions require exact unique SIDs and the source-required owner/ISSO review.

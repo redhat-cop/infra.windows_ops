@@ -1,0 +1,22 @@
+---
+- name: Reconcile the actual compound 2022 transcription rule
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+  vars:
+    windows_manage_stig_only_rules: [V-254384]
+    windows_manage_stig_skip_rules: []
+    windows_manage_stig_categories: [security_options]
+    windows_manage_stig_2022_audit_only: false
+    windows_manage_stig_2022_allow_disruptive: true
+    windows_manage_stig_generate_report: false
+    windows_manage_stig_2022_rule_options:
+      V-254384:
+        directory: "{{ _stig_2022_temp.path }}\\transcripts"
+        approval_reference: Owned integration fixture
+
+- name: Require complete ACL and policy compliance with actual change reporting
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_results | map(attribute='stig_id') | list == ['V-254384']
+      - windows_manage_stig_results[0].status == 'PASS'
+      - windows_manage_stig_results[0].changed == _stig_2022_transcription_expect_change

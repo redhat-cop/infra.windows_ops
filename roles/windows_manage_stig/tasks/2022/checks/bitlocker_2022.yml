@@ -1,0 +1,69 @@
+---
+- name: STIG 2022 | DATA AT REST | Load source-bound options
+  ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+- name: STIG 2022 | DATA AT REST | Read native state
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/bitlocker_2022.ps1"
+    parameters:
+      OptionsJson: "{{ windows_manage_stig__2022_options | dict2items | rejectattr('key', 'equalto', 'recovery_passwords') | items2dict | to_json }}"
+      RecoverySecretsJson: "{{ windows_manage_stig__2022_options.get('recovery_passwords', {}) | to_json }}"
+    depth: 8
+  register: windows_manage_stig__2022_bitlocker_2022_before
+  check_mode: false
+  changed_when: false
+  no_log: true
+
+- name: STIG 2022 | DATA AT REST | Install native tooling only for approved encryption requirements
+  ansible.windows.win_feature:
+    name: BitLocker
+    state: present
+    include_management_tools: true
+  register: windows_manage_stig__2022_bitlocker_feature
+  when:
+    - not (windows_manage_stig_2022_audit_only | bool)
+    - windows_manage_stig__2022_options.get('install_feature', false)
+    - not windows_manage_stig__2022_bitlocker_2022_before.result.feature_available
+
+- name: STIG 2022 | DATA AT REST | Enable protection only after off-host recovery verification
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/bitlocker_2022.ps1"
+    parameters:
+      OptionsJson: "{{ windows_manage_stig__2022_options | dict2items | rejectattr('key', 'equalto', 'recovery_passwords') | items2dict | to_json }}"
+      RecoverySecretsJson: "{{ windows_manage_stig__2022_options.get('recovery_passwords', {}) | to_json }}"
+      Apply: true
+    depth: 8
+  register: windows_manage_stig__2022_bitlocker_apply
+  no_log: true
+  when: not (windows_manage_stig_2022_audit_only | bool)
+
+- name: STIG 2022 | DATA AT REST | Independently reread native state
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/bitlocker_2022.ps1"
+    parameters:
+      OptionsJson: "{{ windows_manage_stig__2022_options | dict2items | rejectattr('key', 'equalto', 'recovery_passwords') | items2dict | to_json }}"
+      RecoverySecretsJson: "{{ windows_manage_stig__2022_options.get('recovery_passwords', {}) | to_json }}"
+    depth: 8
+  register: windows_manage_stig__2022_bitlocker_2022_after
+  check_mode: false
+  changed_when: false
+  no_log: true
+
+- name: STIG 2022 | DATA AT REST | Record independently verified state and pending inputs
+  ansible.builtin.set_fact:
+    windows_manage_stig_2022_result:
+      status: >-
+        {{ 'MANUAL' if not windows_manage_stig__2022_bitlocker_2022_after.result.assessment_complete else
+           'NOT_APPLICABLE' if not windows_manage_stig__2022_bitlocker_2022_after.result.applicable else
+           'PASS' if windows_manage_stig__2022_bitlocker_2022_after.result.compliant else 'FAIL' }}
+      scored: "{{ windows_manage_stig__2022_bitlocker_2022_after.result.assessment_complete and windows_manage_stig__2022_bitlocker_2022_after.result.applicable }}"
+      current_value: "{{ windows_manage_stig__2022_bitlocker_2022_after.result.observed | to_json }}"
+      expected_value: "{{ windows_manage_stig_2022_control.title }}"
+      reboot_required: "{{ windows_manage_stig__2022_bitlocker_feature.reboot_required | default(false) }}"
+      pending_inputs: "{{ windows_manage_stig__2022_bitlocker_2022_after.result.pending | default(windows_manage_stig__2022_bitlocker_2022_after.result.unknown | default([])) }}"
+      changed: >-
+        {{ not ansible_check_mode and (windows_manage_stig__2022_bitlocker_apply.changed | default(false)) and
+           windows_manage_stig__2022_bitlocker_2022_before.result.observed != windows_manage_stig__2022_bitlocker_2022_after.result.observed }}
+      manual_remediation: "{{ not windows_manage_stig__2022_bitlocker_2022_after.result.assessment_complete }}"
+      remediation_notes: >-
+        Data owners classify every data volume. Recovery material stays secret and must already exist in a matching off-host escrow with encrypted SMB access and approved reader SIDs before encryption begins. Only software XTS-AES256 is accepted by this backend. In-progress encryption, suspended protection, missing recovery inputs and pending hardware-test reboot cannot pass. Native encryption/recovery qualification and other volume/encryption backends remain pending.

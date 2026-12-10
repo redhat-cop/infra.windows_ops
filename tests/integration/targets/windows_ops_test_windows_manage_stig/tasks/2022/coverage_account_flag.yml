@@ -1,0 +1,90 @@
+---
+- name: Read the literal native flag before the production setter
+  ansible.windows.win_powershell:
+    script: |
+      param([string]$Sid, [string]$Flag)
+      $Ansible.Changed = $false
+      $user = Get-CimInstance Win32_UserAccount -Filter "LocalAccount=True and SID='$Sid'" -ErrorAction Stop
+      $Ansible.Result = @{ value = if ($Flag -eq 'password_required') { $user.PasswordRequired } else { $user.PasswordExpires } }
+    parameters:
+      Sid: "{{ stig_coverage_native_owned.result.sid }}"
+      Flag: "{{ stig_coverage_native_flag }}"
+  check_mode: false
+  changed_when: false
+  register: stig_coverage_native_flag_before
+
+- name: Require an actual noncompliant fixture value
+  ansible.builtin.assert:
+    that:
+      - stig_coverage_native_flag_before.result.value is boolean
+      - not stig_coverage_native_flag_before.result.value
+
+- name: Predict the selected account flag with real task-level check mode
+  ansible.windows.win_powershell:
+    path: "{{ stig_coverage_native_role }}/files/2022/set_account_flag.ps1"
+    parameters:
+      Flag: "{{ stig_coverage_native_flag }}"
+      Sid: "{{ stig_coverage_native_owned.result.sid }}"
+  check_mode: true
+  register: stig_coverage_native_flag_prediction
+
+- name: Independently verify the check-mode flag remains unchanged
+  ansible.windows.win_powershell:
+    script: |
+      param([string]$Sid, [string]$Flag)
+      $Ansible.Changed = $false
+      $user = Get-CimInstance Win32_UserAccount -Filter "LocalAccount=True and SID='$Sid'" -ErrorAction Stop
+      $Ansible.Result = @{ value = if ($Flag -eq 'password_required') { $user.PasswordRequired } else { $user.PasswordExpires } }
+    parameters:
+      Sid: "{{ stig_coverage_native_owned.result.sid }}"
+      Flag: "{{ stig_coverage_native_flag }}"
+  check_mode: false
+  changed_when: false
+  register: stig_coverage_native_flag_check_after
+
+- name: Require a prediction without an actual native state change
+  ansible.builtin.assert:
+    that:
+      - stig_coverage_native_flag_prediction is changed
+      - not stig_coverage_native_flag_check_after.result.value
+
+- name: Apply the selected flag through the production SID-bound setter
+  ansible.windows.win_powershell:
+    path: "{{ stig_coverage_native_role }}/files/2022/set_account_flag.ps1"
+    parameters:
+      Flag: "{{ stig_coverage_native_flag }}"
+      Sid: "{{ stig_coverage_native_owned.result.sid }}"
+  register: stig_coverage_native_flag_apply
+
+- name: Independently read actual post-remediation state
+  ansible.windows.win_powershell:
+    script: |
+      param([string]$Sid, [string]$Flag)
+      $Ansible.Changed = $false
+      $user = Get-CimInstance Win32_UserAccount -Filter "LocalAccount=True and SID='$Sid'" -ErrorAction Stop
+      $Ansible.Result = @{ value = if ($Flag -eq 'password_required') { $user.PasswordRequired } else { $user.PasswordExpires } }
+    parameters:
+      Sid: "{{ stig_coverage_native_owned.result.sid }}"
+      Flag: "{{ stig_coverage_native_flag }}"
+  check_mode: false
+  changed_when: false
+  register: stig_coverage_native_flag_after
+
+- name: Require a real source-correct transition
+  ansible.builtin.assert:
+    that:
+      - stig_coverage_native_flag_apply is changed
+      - stig_coverage_native_flag_after.result.value
+
+- name: Repeat the production setter on the compliant account
+  ansible.windows.win_powershell:
+    path: "{{ stig_coverage_native_role }}/files/2022/set_account_flag.ps1"
+    parameters:
+      Flag: "{{ stig_coverage_native_flag }}"
+      Sid: "{{ stig_coverage_native_owned.result.sid }}"
+  register: stig_coverage_native_flag_noop
+
+- name: Require idempotence on the already compliant native flag
+  ansible.builtin.assert:
+    that:
+      - stig_coverage_native_flag_noop is not changed

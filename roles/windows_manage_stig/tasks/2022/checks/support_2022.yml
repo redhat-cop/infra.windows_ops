@@ -1,0 +1,53 @@
+---
+- name: STIG 2022 | SUPPORT | Load source-bound options
+  ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+- name: STIG 2022 | SUPPORT | Validate explicit servicing options
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig__2022_options.keys() | difference(['install_updates', 'approval_reference']) | length == 0
+      - windows_manage_stig__2022_options.get('install_updates', false) is boolean
+      - not windows_manage_stig__2022_options.get('install_updates', false) or windows_manage_stig__2022_options.get('approval_reference', '') | length > 0
+
+- name: STIG 2022 | SUPPORT | Read native state
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/read_support_2022.ps1"
+    depth: 8
+  register: windows_manage_stig__2022_read_support_2022_before
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2022 | SUPPORT | Install approved security servicing without changing the OS rulebook
+  ansible.windows.win_updates:
+    category_names: [CriticalUpdates, SecurityUpdates, UpdateRollups]
+    state: installed
+    reboot: false
+  register: windows_manage_stig__2022_support_apply
+  when:
+    - not (windows_manage_stig_2022_audit_only | bool)
+    - windows_manage_stig__2022_options.get('install_updates', false)
+
+- name: STIG 2022 | SUPPORT | Independently reread native state
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/read_support_2022.ps1"
+    depth: 8
+  register: windows_manage_stig__2022_read_support_2022_after
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2022 | SUPPORT | Record independently verified state and pending inputs
+  ansible.builtin.set_fact:
+    windows_manage_stig_2022_result:
+      status: >-
+        {{ 'MANUAL' if not windows_manage_stig__2022_read_support_2022_after.result.assessment_complete else
+           'NOT_APPLICABLE' if not windows_manage_stig__2022_read_support_2022_after.result.applicable else
+           'PASS' if windows_manage_stig__2022_read_support_2022_after.result.compliant else 'FAIL' }}
+      scored: "{{ windows_manage_stig__2022_read_support_2022_after.result.assessment_complete and windows_manage_stig__2022_read_support_2022_after.result.applicable }}"
+      current_value: "{{ windows_manage_stig__2022_read_support_2022_after.result.observed | to_json }}"
+      expected_value: "{{ windows_manage_stig_2022_control.title }}"
+      changed: >-
+        {{ not ansible_check_mode and (windows_manage_stig__2022_support_apply.changed | default(false)) and
+           windows_manage_stig__2022_read_support_2022_before.result.observed != windows_manage_stig__2022_read_support_2022_after.result.observed }}
+      manual_remediation: "{{ not windows_manage_stig__2022_read_support_2022_after.result.assessment_complete }}"
+      remediation_notes: >-
+        Verify native 2022 LTSC identity and Microsoft's maintained support cutoff. Optional approved servicing uses Windows Update and never reboots automatically. An unsupported OS needs an approved migration/recovery workflow and the destination OS rulebook; cumulative updates cannot extend vendor support. Lifecycle cutoff maintenance and OS migration remain separate obligations.

@@ -1,0 +1,52 @@
+---
+- name: "STIG | ACCOUNTS | Read every source-applicable local or domain user{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/read_accounts.ps1"
+    depth: 5
+  register: windows_manage_stig__2022_accounts_before
+  check_mode: false
+  changed_when: false
+
+- name: "STIG | ACCOUNTS | Compare enabled users with the source requirement{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+  ansible.builtin.include_tasks: 2022/checks/account_flags_compare.yml
+  vars:
+    windows_manage_stig__2022_accounts_read: "{{ windows_manage_stig__2022_accounts_before }}"
+
+- name: "STIG | ACCOUNTS | Enforce only the selected flag on existing violating identities{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/set_account_flag.ps1"
+    parameters:
+      Flag: "{{ windows_manage_stig_2022_control.account_flag }}"
+      Sid: "{{ windows_manage_stig__2022_violating_account.sid }}"
+  loop: "{{ windows_manage_stig__2022_account_violations }}"
+  loop_control:
+    loop_var: windows_manage_stig__2022_violating_account
+    label: "{{ windows_manage_stig__2022_violating_account.sid }}"
+  when: not (windows_manage_stig_2022_audit_only | bool)
+  register: windows_manage_stig__2022_account_flag_apply
+
+- name: "STIG | ACCOUNTS | Independently read effective account flags after remediation{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/read_accounts.ps1"
+    depth: 5
+  register: windows_manage_stig__2022_accounts_after
+  check_mode: false
+  changed_when: false
+
+- name: "STIG | ACCOUNTS | Compare independently observed post-remediation state{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+  ansible.builtin.include_tasks: 2022/checks/account_flags_compare.yml
+  vars:
+    windows_manage_stig__2022_accounts_read: "{{ windows_manage_stig__2022_accounts_after }}"
+
+- name: "STIG | ACCOUNTS | Record actual account compliance and verified change{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+  ansible.builtin.set_fact:
+    windows_manage_stig_2022_result:
+      status: "{{ 'FAIL' if windows_manage_stig__2022_account_violations | length else 'PASS' }}"
+      scored: true
+      current_value: "{{ windows_manage_stig__2022_account_violations | map(attribute='sid') | list | to_json }}"
+      expected_value: "{{ 'Every enabled user must require a password' if windows_manage_stig_2022_control.account_flag == 'password_required' else 'Every enabled non-application user except domain krbtgt must have an expiring password' }}"
+      changed: >-
+        {{ windows_manage_stig__2022_account_flag_apply.changed | default(false) and
+           windows_manage_stig__2022_accounts_before.result.accounts != windows_manage_stig__2022_accounts_after.result.accounts }}
+      manual_remediation: false
+      remediation_notes: "{{ 'Application-account exemptions are SID-bound and require documented ISSO evidence; no accounts were created and no passwords changed' if windows_manage_stig_2022_control.account_flag == 'password_expires' else 'Disabled and trusted-domain accounts excluded by the source; no account-name or password changes' }}"

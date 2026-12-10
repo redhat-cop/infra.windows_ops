@@ -1,0 +1,57 @@
+---
+- name: STIG | CATALOG | Read source-specific system or account evidence
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/read_probe.ps1"
+    parameters:
+      Probe: "{{ windows_manage_stig_2022_control.probe }}"
+    depth: 4
+  register: windows_manage_stig_2022_probe_before
+  check_mode: false
+  changed_when: false
+
+- name: STIG | CATALOG | Disable only the built-in Guest account identified by SID
+  ansible.windows.win_user:
+    name: "{{ windows_manage_stig_2022_probe_before.result.account_name }}"
+    account_disabled: true
+    state: present
+  register: windows_manage_stig_2022_probe_apply
+  when:
+    - windows_manage_stig_2022_control.probe == 'guest'
+    - not windows_manage_stig_2022_probe_before.result.domain_controller
+    - not windows_manage_stig_2022_probe_before.result.compliant
+    - not (windows_manage_stig_2022_audit_only | bool)
+
+- name: STIG 2022 | GUEST | Disable only the domain RID-501 identity on a DC
+  microsoft.ad.user:
+    identity: "{{ windows_manage_stig_2022_probe_before.result.sid }}"
+    enabled: false
+    state: present
+  register: windows_manage_stig__2022_guest_domain_apply
+  when:
+    - windows_manage_stig_2022_control.probe == 'guest'
+    - windows_manage_stig_2022_probe_before.result.domain_controller
+    - not windows_manage_stig_2022_probe_before.result.compliant
+    - not (windows_manage_stig_2022_audit_only | bool)
+
+- name: STIG | CATALOG | Independently read actual system or account state
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/read_probe.ps1"
+    parameters:
+      Probe: "{{ windows_manage_stig_2022_control.probe }}"
+    depth: 4
+  register: windows_manage_stig_2022_probe_after
+  check_mode: false
+  changed_when: false
+
+- name: STIG | CATALOG | Record actual probe evidence without changing firmware or formatting disks
+  ansible.builtin.set_fact:
+    windows_manage_stig_2022_result:
+      status: "{{ 'PASS' if windows_manage_stig_2022_probe_after.result.compliant else 'FAIL' }}"
+      scored: true
+      current_value: "{{ windows_manage_stig_2022_probe_after.result.value | to_json }}"
+      expected_value: "{{ windows_manage_stig_2022_control.title }}"
+      changed: >-
+        {{ (windows_manage_stig_2022_probe_apply.changed | default(false) or windows_manage_stig__2022_guest_domain_apply.changed | default(false)) and
+           windows_manage_stig_2022_probe_before.result != windows_manage_stig_2022_probe_after.result }}
+      manual_remediation: "{{ windows_manage_stig_2022_control.probe != 'guest' }}"
+      remediation_notes: Independently read SID-bound Guest state and disable the local or domain identity using its matching native module. Firmware and filesystem controls use their separate source-bound handlers.

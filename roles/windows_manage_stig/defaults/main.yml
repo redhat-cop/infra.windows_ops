@@ -10,7 +10,7 @@
 
 # DISA STIG Benchmark Information
 windows_manage_stig_benchmark_name: Microsoft Windows Server 2022 Security Technical Implementation Guide
-windows_manage_stig_benchmark_version: V2R7
+windows_manage_stig_benchmark_version: V2R11
 windows_manage_stig_profile: STIG
 windows_manage_stig_classification: UNCLASSIFIED
 
@@ -23,13 +23,13 @@ windows_manage_stig_supported_versions:
 # Benchmark version mapping (auto-loaded based on detected OS)
 windows_manage_stig_benchmark_versions:
   "2019": "V3R9"
-  "2022": "V2R7"
+  "2022": "V2R11"
   "2025": "V1R0-1"
 
 # Expected rule counts by version (for validation)
 windows_manage_stig_expected_rule_counts:
   "2019": 282
-  "2022": 283
+  "2022": 277
   "2025": 281
 
 # Version-specific feature flags (overridden by var files)
@@ -84,6 +84,22 @@ windows_manage_stig_2019_ftp_approval: ""
 windows_manage_stig_2019_legal_notice_text: "{{ windows_manage_stig_legal_notice_text | default(windows_manage_stig_2019_legal_notice_default) }}"
 windows_manage_stig_2019_legal_notice_caption: "{{ windows_manage_stig_legal_notice_caption | default('DoD Notice and Consent Banner') }}"
 
+# Windows Server 2022 V2R11 execution and documented exception inputs.
+windows_manage_stig_2022_audit_only: false
+windows_manage_stig_2022_allow_disruptive: false
+windows_manage_stig_2022_sharepoint_host: false
+windows_manage_stig_2022_sharepoint_evidence: ""
+windows_manage_stig_2022_manual_evidence: {}
+windows_manage_stig_2022_manual_review_rules: []
+# Supply measured one-week capacity. Zero requests manual review, not a guessed size.
+windows_manage_stig_2022_security_log_size_kb: 0
+windows_manage_stig_2022_security_log_sizing_evidence: ""
+windows_manage_stig_2022_direct_audit_forwarding: false
+windows_manage_stig_2022_forwarding_evidence: ""
+windows_manage_stig_2022_ftp_required: false
+windows_manage_stig_2022_ftp_approval: ""
+windows_manage_stig_2022_legal_notice_text: "{{ windows_manage_stig_legal_notice_text | default(windows_manage_stig_2022_legal_notice_default) }}"
+
 # =============================================================================
 # COMPLIANCE REPORTING CONFIGURATION
 # =============================================================================
@@ -100,9 +116,8 @@ windows_manage_stig_report_output_dir: C:\temp\stig_compliance_report
 # Recommendation: Enforce 24 or more passwords remembered
 windows_manage_stig_password_history_size: 24
 
-# STIG V-254239 - Maximum password age (60 days maximum)
-# Recommendation: 60 days or less for government systems
-windows_manage_stig_maximum_password_age: 60
+# Maximum age: 180 days for 2022 V2R11; retain the existing 60-day default for other OS versions.
+windows_manage_stig_maximum_password_age: "{{ 180 if (windows_manage_stig_benchmark_metadata | default({})).get('os_version', '') == '2022' else 60 }}"
 
 # STIG V-254240 - Minimum password age (1+ days required)
 # Recommendation: 1 day minimum to prevent rapid password cycling
@@ -235,3 +250,16 @@ windows_manage_stig_hotpatching_enabled: true
 
 # Next-Gen Credential Guard (2025 only)
 windows_manage_stig_credential_guard_enabled: true
+
+# Windows Server 2022 V2R11 source-bound automation inputs.
+windows_manage_stig_2022_rule_options: {}
+windows_manage_stig_2022_application_account_sids: []
+windows_manage_stig_2022_application_account_evidence: ''
+windows_manage_stig_2022_reboot: false
+windows_manage_stig_2022_reboot_timeout: 900
+windows_manage_stig_2022_antivirus_provider: auto
+windows_manage_stig_2022_antivirus_services: []
+windows_manage_stig_2022_antivirus_evidence: ''
+windows_manage_stig_2022_antivirus_package_path: ''
+windows_manage_stig_2022_antivirus_package_sha256: ''
+windows_manage_stig_2022_antivirus_package_arguments: []

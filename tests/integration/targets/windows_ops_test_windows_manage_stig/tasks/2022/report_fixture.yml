@@ -1,0 +1,116 @@
+---
+- name: Load source metadata for the synthetic reporting fixture
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2022/prepare.yml
+    vars_from: stig_2022_v2r11.yml
+    public: true
+  vars:
+    windows_manage_stig_system_info: {DomainRole: 2, InstallationType: Server}
+    windows_manage_stig_only_rules: []
+    windows_manage_stig_skip_rules: []
+    windows_manage_stig_categories: []
+
+- name: Create a directory owned by the synthetic report fixture
+  ansible.windows.win_tempfile:
+    state: directory
+    suffix: stig-2022-report-fixture
+  register: _stig_2022_report_fixture_dir
+
+- name: Verify synthetic unresolved outcomes survive actual Windows report serialization
+  block:
+    - name: Initialize synthetic error and not-applicable findings
+      ansible.builtin.set_fact:
+        windows_manage_stig_results:
+          - stig_id: V-254333
+            title: Synthetic assessment error
+            severity: CAT II
+            status: ERROR
+            changed: null
+            current_value: '<unverified & unresolved>'
+            expected_value: Independently verified state
+            remediation_notes: Investigate the synthetic error
+          - stig_id: V-254412
+            title: Synthetic host applicability
+            severity: CAT II
+            status: NOT_APPLICABLE
+            changed: false
+            current_value: Synthetic host role does not match
+            expected_value: Applicable host role
+            remediation_notes: No setting was changed
+        windows_manage_stig_total_controls: 2
+        windows_manage_stig_passed_controls: 0
+        windows_manage_stig_failed_controls_count: 0
+        windows_manage_stig_failed_controls: []
+        windows_manage_stig_manual_controls: []
+        windows_manage_stig_execution_id: synthetic-report-fixture
+        windows_manage_stig_execution_start: "{{ ansible_date_time.iso8601 }}"
+        windows_manage_stig_validation_summary:
+          product_name: Synthetic reporting fixture
+          windows_version: Not measured by this reporting fixture
+          architecture: Not measured by this reporting fixture
+          is_domain_controller: false
+          uefi_mode: Not measured by this reporting fixture
+          secure_boot: null
+
+    - name: Calculate real metrics for the synthetic outcomes
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+        tasks_from: 2022/metrics.yml
+
+    - name: Write actual JSON and HTML reports in normal audit-only mode
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+        tasks_from: generate_report.yml
+      vars:
+        windows_manage_stig_detected_version: '2022'
+        windows_manage_stig_benchmark_name: "{{ windows_manage_stig_benchmark_metadata.name }}"
+        windows_manage_stig_benchmark_version: V2R11
+        windows_manage_stig_generate_report: true
+        windows_manage_stig_report_output_dir: "{{ _stig_2022_report_fixture_dir.path }}"
+        windows_manage_stig_2022_audit_only: true
+
+    - name: Independently read each emitted synthetic report
+      ansible.windows.slurp:
+        src: "{{ _stig_2022_report_fixture_dir.path }}\\{{ inventory_hostname }}_stig_compliance.{{ item }}"
+      loop: [json, html]
+      register: _stig_2022_synthetic_reports
+      no_log: true
+
+    - name: Assert the serialized outcomes and audit label cannot imply successful remediation
+      ansible.builtin.assert:
+        that:
+          - _stig_json.execution_mode == 'audit'
+          - _stig_json.results | map(attribute='status') | list == ['ERROR', 'NOT_APPLICABLE']
+          - _stig_json.results[0].changed is none
+          - _stig_json.coverage.outcomes.ERROR | int == 1
+          - _stig_json.coverage.outcomes.NOT_APPLICABLE | int == 1
+          - _stig_json.compliance_score | float == 0
+          - _stig_json.system_validation.secure_boot is none
+          - "'Not assessed in prerequisite checks' in _stig_html"
+          - "'AUDIT ONLY' in _stig_html"
+          - "'REMEDIATION APPLIED' not in _stig_html"
+          - "'Assessment Errors Requiring Investigation (1)' in _stig_html"
+          - "'Not Applicable Controls (1)' in _stig_html"
+          - "'V-254333' in _stig_html and 'V-254412' in _stig_html"
+          - "'&lt;unverified &amp; unresolved&gt;' in _stig_html"
+      vars:
+        _stig_json: "{{ _stig_2022_synthetic_reports.results[0].content | b64decode | from_json }}"
+        _stig_html: "{{ _stig_2022_synthetic_reports.results[1].content | b64decode }}"
+
+  always:
+    - name: Remove the synthetic report fixture directory
+      ansible.windows.win_file:
+        path: "{{ _stig_2022_report_fixture_dir.path }}"
+        state: absent
+      failed_when: false
+
+    - name: Independently verify synthetic report fixture cleanup
+      ansible.windows.win_stat:
+        path: "{{ _stig_2022_report_fixture_dir.path }}"
+      register: _stig_2022_report_fixture_cleanup
+
+    - name: Assert the synthetic reports have been removed
+      ansible.builtin.assert:
+        that:
+          - not _stig_2022_report_fixture_cleanup.stat.exists

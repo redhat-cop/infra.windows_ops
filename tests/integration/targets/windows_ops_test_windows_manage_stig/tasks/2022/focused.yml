@@ -1,0 +1,106 @@
+---
+# Reuse every actual 2022 transition after a separately recorded full read-only audit.
+- name: Read the actual host role and installation context
+  ansible.windows.win_powershell:
+    script: |
+      $Ansible.Changed = $false
+      $Ansible.Result = @{
+        Build = [int](Get-CimInstance Win32_OperatingSystem).BuildNumber
+        DomainRole = [int](Get-CimInstance Win32_ComputerSystem).DomainRole
+        InstallationType = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').InstallationType
+      }
+  register: _stig_2022_host_context
+- name: Require the approved standalone Windows Server 2022 fixture
+  ansible.builtin.assert:
+    that:
+      - _stig_2022_host_context.result.Build == 20348
+      - _stig_2022_host_context.result.DomainRole == 2
+- name: Locate the installed role and load the canonical catalog without executing controls
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2022/prepare.yml
+    vars_from: stig_2022_v2r11.yml
+    public: true
+  vars:
+    windows_manage_stig_system_info: '{{ _stig_2022_host_context.result }}'
+    windows_manage_stig_only_rules: []
+    windows_manage_stig_skip_rules: []
+    windows_manage_stig_categories: []
+- name: Initialize the Windows Server 2022 test paths
+  ansible.builtin.set_fact:
+    _stig_2022_target_path: '{{ role_path }}'
+    _stig_2022_role_path: '{{ windows_manage_stig_2022_role_path }}'
+- name: Create an isolated report directory owned by this test run
+  ansible.windows.win_tempfile:
+    state: directory
+    suffix: stig-2022-tests
+  register: _stig_2022_temp
+- name: Run all focused Windows Server 2022 transitions with restoration
+  block:
+    - name: Snapshot effective security state before full assessment
+      ansible.windows.win_powershell:
+        path: '{{ _stig_2022_target_path }}/files/2022/snapshot.ps1'
+        depth: 8
+        parameters:
+          RegistrySettingsJson: '{{ windows_manage_stig_2022_catalog | selectattr(''kind'', ''equalto'', ''registry'') | map(attribute=''settings'') | flatten | to_json
+            }}'
+      register: _stig_2022_initial
+    - name: Exercise source volume-scope and required policy-parameter regressions
+      ansible.builtin.include_tasks: 2022/regression_scopes.yml
+      when: not (_stig_2022_lockout_only | default(false) | bool)
+    - name: Exercise V-254465 actual policy remediation and exact restoration
+      ansible.builtin.include_tasks: 2022/anonymous_lookup.yml
+      when: not (_stig_2022_lockout_only | default(false) | bool)
+    - name: Exercise owned account flags and inactive firewall profile with exact restoration
+      ansible.builtin.include_tasks: 2022/coverage.yml
+      vars:
+        stig_coverage_native_source:
+          year: '2022'
+          version: v2r11
+      when: not (_stig_2022_lockout_only | default(false) | bool)
+    - name: Exercise registry selection, check mode, readback, idempotence and restoration
+      ansible.builtin.include_tasks: 2022/registry.yml
+      when: not (_stig_2022_lockout_only | default(false) | bool)
+    - name: Exercise account-policy and paired audit-flag remediation with restoration
+      ansible.builtin.include_tasks: 2022/policy_audit.yml
+      when: not (_stig_2022_lockout_only | default(false) | bool)
+    - name: Exercise native indefinite-lockout policy translation
+      ansible.builtin.include_tasks: 2022/lockout.yml
+    - name: Verify owned VHD filesystem conversion and complete cleanup
+      ansible.builtin.include_tasks: 2022/volume_fixture.yml
+      when: not (_stig_2022_lockout_only | default(false) | bool)
+    - name: Verify transcription location and existing-file ACL enforcement with exact restoration
+      ansible.builtin.include_tasks: 2022/transcription.yml
+      when: not (_stig_2022_lockout_only | default(false) | bool)
+    - name: Verify Guest renaming and loaded/unloaded profile policies with restoration
+      ansible.builtin.include_tasks: 2022/extensions.yml
+      when: not (_stig_2022_lockout_only | default(false) | bool)
+    - name: Verify application password rotation, ownership, shares and encrypted transport on owned resources
+      ansible.builtin.include_tasks: 2022/standalone.yml
+      when: not (_stig_2022_lockout_only | default(false) | bool)
+  always:
+    - name: Verify original security state after all focused fixtures are restored
+      ansible.windows.win_powershell:
+        path: '{{ _stig_2022_target_path }}/files/2022/snapshot.ps1'
+        depth: 8
+        parameters:
+          RegistrySettingsJson: '{{ windows_manage_stig_2022_catalog | selectattr(''kind'', ''equalto'', ''registry'') | map(attribute=''settings'') | flatten | to_json
+            }}'
+      register: _stig_2022_restored
+    - name: Assert verified security-state restoration
+      ansible.builtin.assert:
+        that:
+          - _stig_2022_initial.result == _stig_2022_restored.result
+    - name: Remove the test-owned report directory
+      ansible.windows.win_file:
+        path: '{{ _stig_2022_temp.path }}'
+        state: absent
+      failed_when: false
+    - name: Independently verify report cleanup
+      ansible.windows.win_stat:
+        path: '{{ _stig_2022_temp.path }}'
+      register: _stig_2022_cleanup
+    - name: Assert no test report directory remains
+      ansible.builtin.assert:
+        that:
+          - not _stig_2022_cleanup.stat.exists

@@ -1,0 +1,53 @@
+---
+- name: STIG 2022 | ORPHAN RIGHTS | Load source-bound options
+  ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+- name: STIG 2022 | ORPHAN RIGHTS | Inventory every effective user-right SID
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/read_orphan_rights_2022.ps1"
+    parameters:
+      OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+    depth: 6
+  register: windows_manage_stig__2022_orphan_rights_before
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2022 | ORPHAN RIGHTS | Remove only identities reviewed as obsolete from the affected rights
+  ansible.windows.win_user_right:
+    name: "{{ windows_manage_stig__2022_orphan_right.right }}"
+    users: "{{ windows_manage_stig__2022_orphan_right.sids }}"
+    action: remove
+  loop: "{{ windows_manage_stig__2022_orphan_rights_before.result.removals }}"
+  loop_control:
+    loop_var: windows_manage_stig__2022_orphan_right
+    label: "{{ windows_manage_stig__2022_orphan_right.right }}"
+  register: windows_manage_stig__2022_orphan_rights_apply
+  when: not (windows_manage_stig_2022_audit_only | bool)
+
+- name: STIG 2022 | ORPHAN RIGHTS | Independently export all effective rights again
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/read_orphan_rights_2022.ps1"
+    parameters:
+      OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+    depth: 6
+  register: windows_manage_stig__2022_orphan_rights_after
+  check_mode: false
+  changed_when: false
+
+- name: STIG 2022 | ORPHAN RIGHTS | Preserve disconnected-domain uncertainty instead of deleting unknown principals
+  ansible.builtin.set_fact:
+    windows_manage_stig_2022_result:
+      status: >-
+        {{ 'MANUAL' if not windows_manage_stig__2022_orphan_rights_after.result.assessment_complete else
+           'PASS' if windows_manage_stig__2022_orphan_rights_after.result.compliant else 'FAIL' }}
+      scored: "{{ windows_manage_stig__2022_orphan_rights_after.result.assessment_complete }}"
+      current_value: "{{ windows_manage_stig__2022_orphan_rights_after.result.observed | to_json }}"
+      expected_value: No unresolved user-right SID remains unless it is established to represent a currently valid principal
+      changed: >-
+        {{ not ansible_check_mode and windows_manage_stig__2022_orphan_rights_apply.changed | default(false) and
+           windows_manage_stig__2022_orphan_rights_before.result.assignments != windows_manage_stig__2022_orphan_rights_after.result.assignments }}
+      manual_remediation: "{{ not windows_manage_stig__2022_orphan_rights_after.result.assessment_complete }}"
+      remediation_notes: >-
+        An unresolved SID can be a valid identity on a temporarily disconnected domain. Only exact obsolete_sids
+        reviewed by the account/directory owner are removed; currently resolvable SIDs are rejected as stale approvals.
+        Domain GPOs may reapply assignments; effective merged read-back retains a remaining failure.
