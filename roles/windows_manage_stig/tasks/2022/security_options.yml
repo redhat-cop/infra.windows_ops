@@ -1,662 +1,1377 @@
 ---
-# =============================================================================
-# DISA STIG V-254259 through V-254350 - Security Options
-# Core Security Policy Settings for Government Compliance
-# Enterprise Implementation using data-driven approach with proper idempotency
-# =============================================================================
+# DISA V2R11 security options.
+# Source applicability and result recording are handled by rule.yml.
 
-# =============================================================================
-# STRUCTURED SECURITY OPTIONS CONFIGURATION - Data-driven approach
-# =============================================================================
+- name: "STIG 2022 | Reject an unsupported security_options implementation{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_2022_control.kind in ['applocker_2022', 'filesystem_acl_2022', 'registry_acl_2022', 'printers_2022', 'shares_2022', 'certificate_files_2022', 'bitlocker_2022', 'transport_2022', 'registry', 'event_file_acl_2022', 'transcription_2022', 'administrators_2022', 'directory_acl_2022', 'dc_storage_2022', 'dc_dedicated_2022', 'type1_2022', 'ldap_2022', 'dc_certificate_2022', 'user_pki_2022', 'krbtgt_2022', 'certificates_2022', 'rename_2022', 'account_policy']
 
-- name: STIG Security Options | SETUP | Define security options configuration matrix
-  ansible.builtin.set_fact:
-    windows_manage_stig_security_options:
-      # INTERACTIVE LOGON CONTROLS (V-254259 to V-254262)
-      interactive_logon:
-        - stig_id: V-254259
-          title: Interactive logon machine inactivity limit
-          path: HKLM:\Software\Microsoft\Windows\CurrentVersion\Policies\System
-          name: InactivityTimeoutSecs
-          data: 900 # 15 minutes
-          type: dword
-          severity: CAT II
-          description: 15 minute inactivity timeout
-        - stig_id: V-254260
-          title: Interactive logon message title
-          path: HKLM:\Software\Microsoft\Windows\CurrentVersion\Policies\System
-          name: LegalNoticeCaption
-          data: US Department of Defense Warning Statement
-          type: string
-          severity: CAT II
-          description: Legal notice banner title
-        - stig_id: V-254261
-          title: Interactive logon message text
-          path: HKLM:\Software\Microsoft\Windows\CurrentVersion\Policies\System
-          name: LegalNoticeText
-          data: You are accessing a U.S. Government (USG) Information System (IS) that is provided for USG-authorized use only.
-          type: string
-          severity: CAT II
-          description: Legal notice banner text
-        - stig_id: V-254262
-          title: CTRL+ALT+DEL required for logon
-          path: HKLM:\Software\Microsoft\Windows\CurrentVersion\Policies\System
-          name: DisableCAD
-          data: 0 # 0 = Require CTRL+ALT+DEL, 1 = Disable requirement
-          type: dword
-          severity: CAT II
-          description: Require CTRL+ALT+DEL
+- name: STIG 2022 | security_options | applocker_2022
+  when: windows_manage_stig_2022_control.kind == 'applocker_2022'
+  block:
+    - name: STIG 2022 | APPLICATION CONTROL | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
 
-      # USER ACCOUNT CONTROL (V-254263 to V-254272)
-      user_account_control:
-        - stig_id: V-254263
-          title: UAC Admin Approval Mode
-          path: HKLM:\Software\Microsoft\Windows\CurrentVersion\Policies\System
-          name: FilterAdministratorToken
-          data: 1
-          type: dword
-          severity: CAT II
-          description: Enable Admin Approval Mode for Administrator
-        - stig_id: V-254264
-          title: UAC Elevation prompt for administrators
-          path: HKLM:\Software\Microsoft\Windows\CurrentVersion\Policies\System
-          name: ConsentPromptBehaviorAdmin
-          data: 2 # Prompt for consent on the secure desktop
-          type: dword
-          severity: CAT II
-          description: Prompt for consent on secure desktop
-        - stig_id: V-254265
-          title: UAC Elevation prompt for standard users
-          path: HKLM:\Software\Microsoft\Windows\CurrentVersion\Policies\System
-          name: ConsentPromptBehaviorUser
-          data: 0 # Automatically deny elevation requests
-          type: dword
-          severity: CAT II
-          description: Automatically deny elevation requests
-        - stig_id: V-254266
-          title: UAC Detect application installations
-          path: HKLM:\Software\Microsoft\Windows\CurrentVersion\Policies\System
-          name: EnableInstallerDetection
-          data: 1
-          type: dword
-          severity: CAT II
-          description: Detect application installations and prompt
-        - stig_id: V-254267
-          title: UAC Only elevate UIAccess applications
-          path: HKLM:\Software\Microsoft\Windows\CurrentVersion\Policies\System
-          name: EnableSecureUIAPaths
-          data: 1
-          type: dword
-          severity: CAT II
-          description: Only elevate UIAccess applications in secure locations
-        - stig_id: V-254268
-          title: UAC Run all administrators in Admin Approval Mode
-          path: HKLM:\Software\Microsoft\Windows\CurrentVersion\Policies\System
-          name: EnableLUA
-          data: 1
-          type: dword
-          severity: CAT II
-          description: Run all administrators in Admin Approval Mode
-        - stig_id: V-254269
-          title: UAC Switch to the secure desktop
-          path: HKLM:\Software\Microsoft\Windows\CurrentVersion\Policies\System
-          name: PromptOnSecureDesktop
-          data: 1
-          type: dword
-          severity: CAT II
-          description: Switch to secure desktop when prompting
-        - stig_id: V-254270
-          title: UAC Virtualize file and registry write failures
-          path: HKLM:\Software\Microsoft\Windows\CurrentVersion\Policies\System
-          name: EnableVirtualization
-          data: 1
-          type: dword
-          severity: CAT II
-          description: Virtualize file and registry write failures
+    - name: STIG 2022 | APPLICATION CONTROL | Read native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/applocker_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2022_applocker_2022_before
+      check_mode: false
+      changed_when: false
 
-      # NETWORK SECURITY (V-254271 to V-254285)
-      network_security:
-        - stig_id: V-254272
-          title: LDAP client signing requirements
-          path: HKLM:\System\CurrentControlSet\Services\LDAP
-          name: LDAPClientIntegrity
-          data: 1 # Negotiate signing
-          type: dword
-          severity: CAT II
-          description: Negotiate signing
-        - stig_id: V-254273
-          title: Session security for NTLM SSP based clients
-          path: HKLM:\System\CurrentControlSet\Control\Lsa\MSV1_0
-          name: NTLMMinClientSec
-          data: 537395200 # Require NTLMv2, 128-bit encryption
-          type: dword
-          severity: CAT II
-          description: Require NTLMv2 session security
-        - stig_id: V-254274
-          title: Session security for NTLM SSP based servers
-          path: HKLM:\System\CurrentControlSet\Control\Lsa\MSV1_0
-          name: NTLMMinServerSec
-          data: 537395200 # Require NTLMv2, 128-bit encryption
-          type: dword
-          severity: CAT II
-          description: Require NTLMv2 session security
-        - stig_id: V-254275
-          title: Digitally encrypt or sign secure channel data
-          path: HKLM:\System\CurrentControlSet\Services\Netlogon\Parameters
-          name: RequireSignOrSeal
-          data: 1
-          type: dword
-          severity: CAT II
-          description: Always digitally encrypt or sign secure channel data
-        - stig_id: V-254276
-          title: Digitally encrypt secure channel data
-          path: HKLM:\System\CurrentControlSet\Services\Netlogon\Parameters
-          name: SealSecureChannel
-          data: 1
-          type: dword
-          severity: CAT II
-          description: Digitally encrypt secure channel data when possible
-        - stig_id: V-254277
-          title: Digitally sign secure channel data
-          path: HKLM:\System\CurrentControlSet\Services\Netlogon\Parameters
-          name: SignSecureChannel
-          data: 1
-          type: dword
-          severity: CAT II
-          description: Digitally sign secure channel data when possible
+    - name: STIG 2022 | APPLICATION CONTROL | Reconcile only approved source-specific state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/applocker_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+          Apply: true
+        depth: 8
+      register: windows_manage_stig__2022_applocker_2022_apply
+      when: not (windows_manage_stig_2022_audit_only | bool)
 
-      # ACCESS CONTROLS (V-254441, V-254446, V-254466, V-254467, V-254469, V-254474, V-254475, V-254281)
-      access_controls:
-        - stig_id: V-254441
-          title: Windows Server 2022 must be running Credential Guard on domain-joined member servers
-          path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeviceGuard
-          name: LsaCfgFlags
-          data: 1
-          type: dword
-          severity: CAT I
-          description: Enable Credential Guard
-        - stig_id: V-254446
-          title: Windows Server 2022 must prevent local accounts with blank passwords from being used
-          path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
-          name: LimitBlankPasswordUse
-          data: 1
-          type: dword
-          severity: CAT I
-          description: Prevent blank password use
-        - stig_id: V-254466
-          title: Windows Server 2022 must not allow anonymous enumeration of SAM accounts
-          path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
-          name: RestrictAnonymousSAM
-          data: 1
-          type: dword
-          severity: CAT I
-          description: Do not allow anonymous SAM enumeration
-        - stig_id: V-254467
-          title: Windows Server 2022 must not allow anonymous enumeration of shares
-          path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
-          name: RestrictAnonymous
-          data: 1
-          type: dword
-          severity: CAT I
-          description: Do not allow anonymous share enumeration
-        - stig_id: V-254469
-          title: Windows Server 2022 must restrict anonymous access to Named Pipes and Shares
-          path: HKLM:\SYSTEM\CurrentControlSet\Services\LanManServer\Parameters
-          name: RestrictNullSessAccess
-          data: 1
-          type: dword
-          severity: CAT I
-          description: Restrict anonymous access to Named Pipes and Shares
-        - stig_id: V-254474
-          title: Windows Server 2022 must be configured to prevent the storage of the LAN Manager hash
-          path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
-          name: NoLMHash
-          data: 1
-          type: dword
-          severity: CAT I
-          description: Prevent LAN Manager hash storage
-        # V-254475 (LAN Manager Auth Level) moved to manual controls to prevent lockout
-        - stig_id: V-254281
-          title: Remote access to registry paths and sub-paths
-          path: HKLM:\System\CurrentControlSet\Control\SecurePipeServers\Winreg\AllowedExactPaths
-          name: Machine
-          data: [] # Empty - no remote access
-          type: multistring
-          severity: CAT II
-          description: No remote registry access allowed
+    - name: STIG 2022 | APPLICATION CONTROL | Start the policy enforcement service only for an approved deployment
+      ansible.windows.win_service:
+        name: AppIDSvc
+        start_mode: auto
+        state: started
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - windows_manage_stig__2022_options.get('policy_path', '') | length > 0
 
-      # CRYPTOGRAPHIC SETTINGS (V-254285 to V-254295)
-      cryptographic:
-        - stig_id: V-254285
-          title: System cryptography FIPS compliant algorithms
-          path: HKLM:\System\CurrentControlSet\Control\Lsa\FIPSAlgorithmPolicy
-          name: Enabled
-          data: 1
-          type: dword
-          severity: CAT II
-          description: Use FIPS compliant algorithms
-        - stig_id: V-254286
-          title: Strong key protection for user keys
-          path: HKLM:\Software\Policies\Microsoft\Cryptography
-          name: ForceKeyProtection
-          data: 2 # Force strong key protection
-          type: dword
-          severity: CAT II
-          description: Force strong key protection
-        - stig_id: V-254287
-          title: .NET Framework strong cryptography
-          path: HKLM:\Software\Microsoft\.NETFramework\v4.0.30319
-          name: SchUseStrongCrypto
-          data: 1
-          type: dword
-          severity: CAT II
-          description: Use strong cryptography
+    - name: STIG 2022 | APPLICATION CONTROL | Independently reread native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/applocker_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2022_applocker_2022_after
+      check_mode: false
+      changed_when: false
 
-      # EVENT LOG MANAGEMENT (V-254295 to V-254310)
-      event_logs:
-        - stig_id: V-254295
-          title: Application event log maximum size
-          path: HKLM:\Software\Policies\Microsoft\Windows\EventLog\Application
-          name: MaxSize
-          data: 32768 # 32MB minimum
-          type: dword
-          severity: CAT III
-          description: Minimum 32MB
-        - stig_id: V-254296
-          title: Security event log maximum size
-          path: HKLM:\Software\Policies\Microsoft\Windows\EventLog\Security
-          name: MaxSize
-          data: 196608 # 192MB minimum
-          type: dword
-          severity: CAT II
-          description: Minimum 192MB
-        - stig_id: V-254297
-          title: System event log maximum size
-          path: HKLM:\Software\Policies\Microsoft\Windows\EventLog\System
-          name: MaxSize
-          data: 32768 # 32MB minimum
-          type: dword
-          severity: CAT III
-          description: Minimum 32MB
-        - stig_id: V-254298
-          title: Application event log retention
-          path: HKLM:\Software\Policies\Microsoft\Windows\EventLog\Application
-          name: Retention
-          data: "0" # Overwrite as needed
-          type: string
-          severity: CAT III
-          description: Overwrite events as needed
-        - stig_id: V-254299
-          title: Security event log retention
-          path: HKLM:\Software\Policies\Microsoft\Windows\EventLog\Security
-          name: Retention
-          data: "0" # Overwrite as needed
-          type: string
-          severity: CAT II
-          description: Overwrite events as needed
-        - stig_id: V-254300
-          title: System event log retention
-          path: HKLM:\Software\Policies\Microsoft\Windows\EventLog\System
-          name: Retention
-          data: "0" # Overwrite as needed
-          type: string
-          severity: CAT III
-          description: Overwrite events as needed
+    - name: STIG 2022 | APPLICATION CONTROL | Record independently verified state and pending inputs
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: >-
+            {{ 'MANUAL' if not windows_manage_stig__2022_applocker_2022_after.result.assessment_complete else
+               'NOT_APPLICABLE' if not windows_manage_stig__2022_applocker_2022_after.result.applicable else
+               'PASS' if windows_manage_stig__2022_applocker_2022_after.result.compliant else 'FAIL' }}
+          scored: "{{ windows_manage_stig__2022_applocker_2022_after.result.assessment_complete and windows_manage_stig__2022_applocker_2022_after.result.applicable }}"
+          current_value: "{{ windows_manage_stig__2022_applocker_2022_after.result.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2022_control.title }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2022_applocker_2022_apply.changed | default(false)) and
+               windows_manage_stig__2022_applocker_2022_before.result.observed != windows_manage_stig__2022_applocker_2022_after.result.observed }}
+          manual_remediation: "{{ not windows_manage_stig__2022_applocker_2022_after.result.assessment_complete }}"
+          remediation_notes: >-
+            Deploy only a pinned approved policy after positive/negative decision preflight. Independently assess effective enforcement in all executable categories and Application Identity health. Organizational administrative-use policy issuance and usage review remain manual for V-254240; native deployment and process-execution qualification remain pending.
 
-      # DEVICE ACCESS CONTROLS (V-254310 to V-254325)
-      device_controls:
-        - stig_id: V-254310
-          title: Restrict CD-ROM access to locally logged-on user only
-          path: HKLM:\Software\Microsoft\Windows NT\CurrentVersion\Winlogon
-          name: AllocateCDRoms
-          data: "1"
-          type: string
-          severity: CAT III
-          description: Local user only
-        - stig_id: V-254311
-          title: Restrict floppy access to locally logged-on user only
-          path: HKLM:\Software\Microsoft\Windows NT\CurrentVersion\Winlogon
-          name: AllocateFloppies
-          data: "1"
-          type: string
-          severity: CAT III
-          description: Local user only
-        - stig_id: V-254312
-          title: Prevent users from installing printer drivers
-          path: HKLM:\System\CurrentControlSet\Control\Print\Providers\LanMan Print Services\Servers
-          name: AddPrinterDrivers
-          data: 1 # Security privilege required
-          type: dword
-          severity: CAT II
-          description: Security privilege required
+- name: STIG 2022 | security_options | filesystem_acl_2022
+  when: windows_manage_stig_2022_control.kind == 'filesystem_acl_2022'
+  block:
+    - name: STIG 2022 | FILESYSTEM ACL | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
 
-      # DOMAIN MEMBER SETTINGS (V-254325 to V-254340)
-      domain_member:
-        - stig_id: V-254325
-          title: Machine account lockout threshold
-          method: security_policy
-          section: System Access
-          key: LockoutBadCount
-          value: "3"
-          severity: CAT II
-          description: 3 invalid logon attempts
-        - stig_id: V-254326
-          title: Maximum machine account password age
-          path: HKLM:\System\CurrentControlSet\Services\Netlogon\Parameters
-          name: MaximumPasswordAge
-          data: 30 # 30 days
-          type: dword
-          severity: CAT II
-          description: 30 day maximum
-        - stig_id: V-254327
-          title: Require strong session key
-          path: HKLM:\System\CurrentControlSet\Services\Netlogon\Parameters
-          name: RequireStrongKey
-          data: 1
-          type: dword
-          severity: CAT II
-          description: Require strong (Windows 2000 or later) session key
+    - name: STIG 2022 | FILESYSTEM ACL | Discover source paths and assess SID/right/inheritance bounds
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/filesystem_acl_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2022_filesystem_acl_before
+      check_mode: false
+      changed_when: false
 
-      # MISCELLANEOUS SECURITY (V-254340 to V-254350)
-      miscellaneous:
-        - stig_id: V-254340
-          title: Force logoff when logon hours expire
-          method: security_policy
-          section: System Access
-          key: ForceLogoffWhenHourExpire
-          value: "1"
-          severity: CAT III
-          description: Automatically log off users when hours expire
-        - stig_id: V-254341
-          title: Removable media formatting
-          method: user_rights
-          right: SeTcbPrivilege
-          users: [Administrators]
-          severity: CAT II
-          description: Administrators only
-        - stig_id: V-254342
-          title: Smart card removal behavior
-          path: HKLM:\Software\Microsoft\Windows NT\CurrentVersion\Winlogon
-          name: ScRemoveOption
-          data: "1" # Lock workstation
-          type: string
-          severity: CAT II
-          description: Lock workstation when smart card removed
-        - stig_id: V-254350
-          title: Prompt to authenticate when system wakes from sleep (plugged in)
-          path: HKLM:\SOFTWARE\Policies\Microsoft\Power\PowerSettings\0e796bdb-100d-47d6-a2d5-f7d2daa51f51
-          name: ACSettingIndex
-          data: 1
-          type: dword
-          severity: CAT II
-          description: Require authentication when waking from sleep
-  tags:
-    - security_options
-    - setup
+    - name: STIG 2022 | FILESYSTEM ACL | Restrict excessive rights while preserving narrower grants and deny entries
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/filesystem_acl_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+          Apply: true
+        depth: 8
+      register: windows_manage_stig__2022_filesystem_acl_apply
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - not windows_manage_stig__2022_filesystem_acl_before.result.compliant
 
-# =============================================================================
-# AUDIT-THEN-REMEDIATE PHASE - Registry Settings
-# =============================================================================
+    - name: STIG 2022 | FILESYSTEM ACL | Disable the source's anonymous Everyone companion option
+      ansible.windows.win_regedit:
+        path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
+        name: EveryoneIncludesAnonymous
+        type: dword
+        data: 0
+        state: present
+      register: windows_manage_stig__2022_filesystem_acl_anonymous_apply
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - windows_manage_stig__2022_filesystem_acl_before.result.anonymous_fix_needed
 
-- name: STIG Security Options | AUDIT | Get current registry security options
-  ansible.windows.win_reg_stat:
-    path: "{{ item.path }}"
-    name: "{{ item.name }}"
-  register: windows_manage_stig_security_registry_current
-  loop: "{{ windows_manage_stig_security_options | dict2items | map(attribute='value') | flatten | selectattr('path', 'defined') }}"
-  check_mode: false
-  tags:
-    - security_options
-    - audit
+    - name: STIG 2022 | FILESYSTEM ACL | Independently reopen actual paths and read the anonymous option
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/filesystem_acl_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2022_filesystem_acl_after
+      check_mode: false
+      changed_when: false
 
-- name: STIG Security Options | SCORED | Configure registry security options (modernized)
-  ansible.windows.win_regedit:
-    path: "{{ item.path }}"
-    name: "{{ item.name }}"
-    data: "{{ item.data }}"
-    type: "{{ item.type }}"
-  register: windows_manage_stig_security_registry_results
-  loop: "{{ windows_manage_stig_security_options | dict2items | map(attribute='value') | flatten | selectattr('path', 'defined') }}"
-  when:
-    - item.stig_id not in windows_manage_stig_skip_rules
-    - windows_manage_stig_only_rules | length == 0 or item.stig_id in windows_manage_stig_only_rules
-    - windows_manage_stig_security_registry_current.results[ansible_loop.index0].value | default('') | string != item.data | string
-  loop_control:
-    extended: true
-  tags:
-    - security_options
-    - registry
-    - scored
-    - remediation
+    - name: STIG 2022 | FILESYSTEM ACL | Record source-specific path and permission evidence
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: >-
+            {{ 'MANUAL' if not windows_manage_stig__2022_filesystem_acl_after.result.assessment_complete else
+               'PASS' if windows_manage_stig__2022_filesystem_acl_after.result.compliant else 'FAIL' }}
+          scored: "{{ windows_manage_stig__2022_filesystem_acl_after.result.assessment_complete }}"
+          current_value: "{{ windows_manage_stig__2022_filesystem_acl_after.result.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2022_control.title }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2022_filesystem_acl_apply.changed | default(false) or
+               windows_manage_stig__2022_filesystem_acl_anonymous_apply.changed | default(false)) and
+               windows_manage_stig__2022_filesystem_acl_before.result.observed != windows_manage_stig__2022_filesystem_acl_after.result.observed }}
+          pending_identity_classification: "{{ windows_manage_stig__2022_filesystem_acl_after.result.unknown_identity_sids }}"
+          manual_remediation: "{{ not windows_manage_stig__2022_filesystem_acl_after.result.assessment_complete }}"
+          remediation_notes: >-
+            Source permissions are bounded separately for self, descendant directories and descendant files.
+            Preserve more restrictive grants, owner, SACL and deny entries; split excessive allow rights by scope.
+            Resolve human account types natively; disconnected/unknown domain identities remain pending review.
+            NTDS and SYSVOL locations are discovered from native configuration, not guessed defaults.
+            Root/program/Windows ACL rules include the required disabled anonymous-Everyone option.
+            Parent inheritance changes may propagate to children; full native transition/inheritance qualification remains pending.
 
-# =============================================================================
-# AUDIT-THEN-REMEDIATE PHASE - Security Policies
-# =============================================================================
+- name: STIG 2022 | security_options | registry_acl_2022
+  when: windows_manage_stig_2022_control.kind == 'registry_acl_2022'
+  block:
+    - name: STIG 2022 | REGISTRY ACL | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
 
-- name: STIG Security Options | SCORED | Configure security policy options (modernized)
-  community.windows.win_security_policy:
-    section: "{{ item.section }}"
-    key: "{{ item.key }}"
-    value: "{{ item.value }}"
-  register: windows_manage_stig_security_policy_results
-  loop: >-
-    {{
-      windows_manage_stig_security_options | dict2items | map(attribute='value') |
-      flatten | selectattr('method', 'defined') | selectattr('method', 'equalto', 'security_policy')
-    }}
-  when:
-    - item.stig_id not in windows_manage_stig_skip_rules
-    - windows_manage_stig_only_rules | length == 0 or item.stig_id in windows_manage_stig_only_rules
-  tags:
-    - security_options
-    - security_policy
-    - scored
-    - remediation
+    - name: STIG 2022 | REGISTRY ACL | Read actual source hive and approved sample descriptors
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/registry_acl_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 7
+      register: windows_manage_stig__2022_registry_acl_before
+      check_mode: false
+      changed_when: false
 
-# =============================================================================
-# COMPLIANCE TRACKING - Structured results
-# =============================================================================
+    - name: STIG 2022 | REGISTRY ACL | Restrict only excessive source permissions
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/registry_acl_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+          Apply: true
+        depth: 7
+      register: windows_manage_stig__2022_registry_acl_apply
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - not windows_manage_stig__2022_registry_acl_before.result.compliant
 
-- name: STIG Security Options | AUDIT | Record compliance results
-  ansible.builtin.set_fact:
-    windows_manage_stig_results: "{{ windows_manage_stig_results | default([]) + [windows_manage_stig_current_result] }}"
-  vars:
-    windows_manage_stig_all_security_options: "{{ windows_manage_stig_security_options | dict2items | map(attribute='value') | flatten }}"
-    windows_manage_stig_registry_results: "{{ windows_manage_stig_security_registry_current.results | default([]) }}"
-    windows_manage_stig_current_registry_value: "{{ windows_manage_stig_registry_results[ansible_loop.index0].value | default('Not Configured') }}"
-    windows_manage_stig_current_result:
-      stig_id: "{{ security_option.stig_id }}"
-      title: "{{ security_option.title }}"
-      path: "{{ security_option.path | default('') }}"
-      name: "{{ security_option.name | default('') }}"
-      data: "{{ security_option.data | default('') }}"
-      type: "{{ security_option.type | default('') }}"
-      severity: "{{ security_option.severity }}"
-      description: "{{ security_option.description }}"
-      method: "{{ security_option.method | default('') }}"
-      rule_section: Security Options
-      scored: true
-      current_value: "{{ ('Registry: ' + (windows_manage_stig_current_registry_value | string)) if security_option.path is defined else 'Policy: Applied' }}"
-      expected_value: "{{ security_option.description }}"
-      status: "{{ 'PASS' if ((security_option.path is defined and windows_manage_stig_current_registry_value | default('') | string == security_option.data | string) or (security_option.method is defined) or (windows_manage_stig_security_registry_results.results | default([]) | selectattr('item.stig_id', 'equalto', security_option.stig_id) | map(attribute='changed') | first | default(false)) or (windows_manage_stig_security_policy_results.results | default([]) | selectattr('item.stig_id', 'equalto', security_option.stig_id) | map(attribute='changed') | first | default(false))) else 'FAIL' }}"
-      changed: "{{ (windows_manage_stig_security_registry_results.results | default([]) | selectattr('item.stig_id', 'equalto', security_option.stig_id) | map(attribute='changed') | first | default(false)) or (windows_manage_stig_security_policy_results.results | default([]) | selectattr('item.stig_id', 'equalto', security_option.stig_id) | map(attribute='changed') | first | default(false)) }}"
-      skip_reason: "{{ 'User configured skip' if security_option.stig_id in windows_manage_stig_skip_rules else '' }}"
-      check_mode: "{{ ansible_check_mode }}"
-  when:
-    - windows_manage_stig_only_rules | length == 0 or security_option.stig_id in windows_manage_stig_only_rules
-  loop: "{{ windows_manage_stig_all_security_options }}"
-  loop_control:
-    loop_var: security_option
-    extended: true
-  tags:
-    - security_options
-    - compliance
+    - name: STIG 2022 | REGISTRY ACL | Independently reopen each registry descriptor
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/registry_acl_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 7
+      register: windows_manage_stig__2022_registry_acl_after
+      check_mode: false
+      changed_when: false
 
-# =============================================================================
-# VERSION-SPECIFIC SECURITY CONTROLS
-# =============================================================================
+    - name: STIG 2022 | REGISTRY ACL | Record actual default-permission bounds and approved sampling exceptions
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: "{{ 'PASS' if windows_manage_stig__2022_registry_acl_after.result.compliant else 'FAIL' }}"
+          scored: true
+          current_value: "{{ windows_manage_stig__2022_registry_acl_after.result.observed | to_json }}"
+          expected_value: Source-default SECURITY, SOFTWARE and SYSTEM permissions; source-permitted defaults for additional approved samples
+          changed: >-
+            {{ not ansible_check_mode and windows_manage_stig__2022_registry_acl_apply.changed | default(false) and
+               windows_manage_stig__2022_registry_acl_before.result.observed != windows_manage_stig__2022_registry_acl_after.result.observed }}
+          manual_remediation: false
+          remediation_notes: >-
+            SECURITY Administrators special rights are READ_CONTROL and WRITE_DAC, independently read from native 2022.
+            Nonprivileged top-level SOFTWARE/SYSTEM grants are bounded by ReadKey, including the source capability-SID exception.
+            Additional samples need exact key/default_sddl/baseline_reference records from the approved vendor/image authority;
+            legitimate unchanged vendor subkey defaults are not blindly reduced to top-level ReadKey.
+            Registry values, owner, SACL and deny entries are preserved. Native transitions and default-sample variants remain unqualified.
 
-# LAPS Configuration - Version-aware implementation
-# 2019: Requires MSI installation
-# 2022+: Native OS support
+- name: STIG 2022 | security_options | printers_2022
+  when: windows_manage_stig_2022_control.kind == 'printers_2022'
+  block:
+    - name: STIG 2022 | PRINTERS | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
 
-- name: STIG | SECURITY | Check current OS version for LAPS implementation
-  ansible.builtin.set_fact:
-    windows_manage_stig_laps_implementation_method: >-
-      {{ windows_manage_stig_version_defaults.laps_installation_method
-         if windows_manage_stig_version_defaults is defined and windows_manage_stig_version_defaults.laps_installation_method is defined
-         else 'msi' if windows_manage_stig_detected_version == '2019' else 'native' }}
+    - name: STIG 2022 | PRINTERS | Require explicit maintenance approval before activating printing
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig__2022_options.get('start_spooler', false) is boolean
+          - not windows_manage_stig__2022_options.get('start_spooler', false) or windows_manage_stig__2022_options.get('maintenance_reference', '') | trim | length > 0
 
-- name: STIG | SECURITY | LAPS | Check if MSI exists (Windows Server 2019)
-  when:
-    - windows_manage_stig_laps_enabled | default(true)
-    - windows_manage_stig_detected_version == '2019'
-    - windows_manage_stig_laps_implementation_method == 'msi'
-    - windows_manage_stig_only_rules | length == 0 or 'V-LAPS' in windows_manage_stig_only_rules
-  ansible.windows.win_stat:
-    path: "{{ windows_manage_stig_laps_msi_path }}"
-  register: windows_manage_stig_laps_msi_check
+    - name: STIG 2022 | PRINTERS | Inventory actual shared-printer security descriptors
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/printers_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 7
+      register: windows_manage_stig__2022_printers_before
+      check_mode: false
+      changed_when: false
 
-- name: STIG | SECURITY | LAPS | Install via MSI (Windows Server 2019)
-  when:
-    - windows_manage_stig_laps_enabled | default(true)
-    - windows_manage_stig_detected_version == '2019'
-    - windows_manage_stig_laps_implementation_method == 'msi'
-    - windows_manage_stig_laps_msi_check.stat.exists | default(false)
-    - windows_manage_stig_only_rules | length == 0 or 'V-LAPS' in windows_manage_stig_only_rules
-  ansible.windows.win_package:
-    path: "{{ windows_manage_stig_laps_msi_path }}"
-    state: present
-  register: windows_manage_stig_laps_install_2019
+    - name: STIG 2022 | PRINTERS | Activate the existing print service for expressly approved maintenance
+      ansible.windows.win_service:
+        name: Spooler
+        start_mode: "{{ 'manual' if windows_manage_stig__2022_printers_before.result.observed.spooler_start_type == 'Disabled' else omit }}"
+        state: started
+      register: windows_manage_stig__2022_printer_service_apply
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - windows_manage_stig__2022_options.get('start_spooler', false)
+        - not windows_manage_stig__2022_printers_before.result.assessment_complete
 
-- name: STIG | SECURITY | LAPS | Configure native LAPS (Windows Server 2022/2025)
-  when:
-    - windows_manage_stig_laps_enabled | default(true)
-    - windows_manage_stig_detected_version in ['2022', '2025']
-    - windows_manage_stig_laps_implementation_method == 'native'
-    - windows_manage_stig_only_rules | length == 0 or 'V-LAPS' in windows_manage_stig_only_rules
-  ansible.windows.win_shell: |
-    # Check if LAPS is available
-    $lapsAvailable = Get-Command Set-LapsADComputerSelfPermission -ErrorAction SilentlyContinue
-    if ($lapsAvailable) {
-      Write-Output "LAPS native support available"
-    } else {
-      Write-Output "LAPS not available"
-    }
-  register: windows_manage_stig_laps_native_check
-  changed_when: false
+    - name: STIG 2022 | PRINTERS | Reconcile only prohibited standard-user printer permissions
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/printers_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+          Apply: true
+        depth: 7
+      register: windows_manage_stig__2022_printers_apply
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - not windows_manage_stig__2022_printers_before.result.compliant
 
-- name: STIG | SECURITY | LAPS | Record compliance result
-  when:
-    - windows_manage_stig_only_rules | length == 0 or 'V-LAPS' in windows_manage_stig_only_rules
-  ansible.builtin.set_fact:
-    windows_manage_stig_results: >-
-      {{ windows_manage_stig_results + [{
-        'stig_id': 'V-LAPS',
-        'title': 'LAPS must be configured for local administrator password management',
-        'rule_section': 'Security Options',
-        'severity': 'CAT II',
-        'scored': true,
-        'implementation': windows_manage_stig_laps_implementation_method,
-        'status': 'PASS' if (windows_manage_stig_laps_install_2019.changed | default(false) or (windows_manage_stig_laps_native_check.stdout is defined and windows_manage_stig_laps_native_check.stdout is search('available'))) else 'INFO',
-        'current_value': 'MSI installed' if (windows_manage_stig_laps_install_2019.changed | default(false)) else ('Native available' if (windows_manage_stig_laps_native_check.stdout is defined and windows_manage_stig_laps_native_check.stdout is search('available')) else ('MSI not found at ' + windows_manage_stig_laps_msi_path if (windows_manage_stig_laps_msi_check.stat is defined and not windows_manage_stig_laps_msi_check.stat.exists) else 'Not configured')),
-        'expected_value': 'Configured',
-        'changed': windows_manage_stig_laps_install_2019.changed | default(false),
-        'check_mode': ansible_check_mode,
-        'version_specific': true,
-        'os_version': windows_manage_stig_detected_version,
-        'notes': 'LAPS MSI must be provided at ' + windows_manage_stig_laps_msi_path + ' for Windows Server 2019' if (windows_manage_stig_detected_version == '2019' and windows_manage_stig_laps_msi_check.stat is defined and not windows_manage_stig_laps_msi_check.stat.exists) else ''
-      }] }}
+    - name: STIG 2022 | PRINTERS | Independently reread shared-printer DACLs
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/printers_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 7
+      register: windows_manage_stig__2022_printers_after
+      check_mode: false
+      changed_when: false
 
-# SMB Signing - Version-aware implementation
-# 2019/2022: Enforce SMB signing
-# 2025: Verify SMB signing (enabled by default)
+    - name: STIG 2022 | PRINTERS | Record actual printer applicability and permission state
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: "{{ 'MANUAL' if not windows_manage_stig__2022_printers_after.result.assessment_complete else 'NOT_APPLICABLE' if not windows_manage_stig__2022_printers_after.result.applicable else 'PASS' if windows_manage_stig__2022_printers_after.result.compliant else 'FAIL' }}"
+          scored: "{{ windows_manage_stig__2022_printers_after.result.assessment_complete and windows_manage_stig__2022_printers_after.result.applicable }}"
+          current_value: "{{ windows_manage_stig__2022_printers_after.result.observed | to_json }}"
+          expected_value: Standard users have at most Print rights on shared printers
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2022_printers_apply.changed | default(false) or windows_manage_stig__2022_printer_service_apply.changed | default(false)) and
+               windows_manage_stig__2022_printers_before.result.observed != windows_manage_stig__2022_printers_after.result.observed }}
+          manual_remediation: "{{ not windows_manage_stig__2022_printers_after.result.assessment_complete }}"
+          remediation_notes: >-
+            Shared printers are enumerated natively. SYSTEM and Administrators are privileged;
+            Creator Owner and ALL APPLICATION PACKAGES retain the source exceptions.
+            Additional responsible printer administrators need exact privileged_sids and approval_reference.
+            No configured shared printers with stopped/absent Spooler, or an empty actual running-service query, is N/A. Offline configured queues remain MANUAL unless service activation is explicitly approved for maintenance. A missing, null or unreadable DACL is an error, never a pass.
 
-- name: STIG | SECURITY | SMB Signing | Check current status
-  when:
-    - windows_manage_stig_only_rules | length == 0 or 'V-SMB' in windows_manage_stig_only_rules
-  ansible.windows.win_shell: |
-    @{
-      'ServerSigning' = (Get-SmbServerConfiguration).RequireSecuritySignature
-      'ClientSigning' = (Get-SmbClientConfiguration).RequireSecuritySignature
-    } | ConvertTo-Json
-  register: windows_manage_stig_smb_signing_status
-  changed_when: false
+- name: STIG 2022 | security_options | shares_2022
+  when: windows_manage_stig_2022_control.kind == 'shares_2022'
+  block:
+    - name: STIG 2022 | SHARES | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
 
-- name: STIG | SECURITY | SMB Signing | Parse status
-  when:
-    - windows_manage_stig_smb_signing_status is defined
-    - windows_manage_stig_smb_signing_status.stdout is defined
-  ansible.builtin.set_fact:
-    windows_manage_stig_smb_signing_parsed: "{{ windows_manage_stig_smb_signing_status.stdout | from_json }}"
+    - name: STIG 2022 | SHARES | Read native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/shares_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2022_shares_2022_before
+      check_mode: false
+      changed_when: false
 
-- name: STIG | SECURITY | SMB Signing | Enforce on Windows Server 2019/2022
-  when:
-    - windows_manage_stig_detected_version in ['2019', '2022']
-    - windows_manage_stig_smb_signing_parsed is defined
-    - not (windows_manage_stig_smb_signing_parsed.ServerSigning | default(false) | bool and windows_manage_stig_smb_signing_parsed.ClientSigning | default(false) | bool)
-    - windows_manage_stig_only_rules | length == 0 or 'V-SMB' in windows_manage_stig_only_rules
-  ansible.windows.win_shell: |
-    Set-SmbServerConfiguration -RequireSecuritySignature $true -Force
-    Set-SmbClientConfiguration -RequireSecuritySignature $true -Force
-  register: windows_manage_stig_smb_signing_enforced
+    - name: STIG 2022 | SHARES | Reconcile only approved source-specific state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/shares_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+          Apply: true
+        depth: 8
+      register: windows_manage_stig__2022_shares_2022_apply
+      when: not (windows_manage_stig_2022_audit_only | bool)
 
-- name: STIG | SECURITY | SMB Signing | Verify on Windows Server 2025 (default enabled)
-  when:
-    - windows_manage_stig_detected_version == '2025'
-    - windows_manage_stig_smb_signing_parsed is defined
-  ansible.builtin.set_fact:
-    windows_manage_stig_smb_signing_2025_status: >-
-      {{ 'PASS' if (windows_manage_stig_smb_signing_parsed.ServerSigning | default(false) | bool and windows_manage_stig_smb_signing_parsed.ClientSigning | default(false) | bool) else 'FAIL' }}
+    - name: STIG 2022 | SHARES | Independently reread native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/shares_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2022_shares_2022_after
+      check_mode: false
+      changed_when: false
 
-- name: STIG | SECURITY | SMB Signing | Record compliance result
-  when:
-    - windows_manage_stig_only_rules | length == 0 or 'V-SMB' in windows_manage_stig_only_rules
-  ansible.builtin.set_fact:
-    windows_manage_stig_results: >-
-      {{ windows_manage_stig_results + [{
-        'stig_id': 'V-SMB',
-        'title': 'SMB signing must be required for server and client',
-        'rule_section': 'Security Options',
-        'severity': 'CAT II',
-        'scored': true,
-        'current_value': 'Server: ' + (windows_manage_stig_smb_signing_parsed.ServerSigning | default(false) | string) + ', Client: ' + (windows_manage_stig_smb_signing_parsed.ClientSigning | default(false) | string),
-        'expected_value': 'Both enabled',
-        'status': 'PASS' if (
-          (windows_manage_stig_detected_version in ['2019', '2022'] and (windows_manage_stig_smb_signing_enforced.changed | default(false) or (windows_manage_stig_smb_signing_parsed.ServerSigning | default(false) | bool and windows_manage_stig_smb_signing_parsed.ClientSigning | default(false) | bool))) or
-          (windows_manage_stig_detected_version == '2025' and windows_manage_stig_smb_signing_2025_status == 'PASS')
-        ) else 'FAIL',
-        'changed': windows_manage_stig_smb_signing_enforced.changed | default(false),
-        'action_taken': 'Verified only (default behavior in 2025)' if windows_manage_stig_detected_version == '2025' else 'Enforced',
-        'check_mode': ansible_check_mode,
-        'version_specific': true,
-        'os_version': windows_manage_stig_detected_version
-      }] }}
+    - name: STIG 2022 | SHARES | Record independently verified state and pending inputs
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: >-
+            {{ 'MANUAL' if not windows_manage_stig__2022_shares_2022_after.result.assessment_complete else
+               'NOT_APPLICABLE' if not windows_manage_stig__2022_shares_2022_after.result.applicable else
+               'PASS' if windows_manage_stig__2022_shares_2022_after.result.compliant else 'FAIL' }}
+          scored: "{{ windows_manage_stig__2022_shares_2022_after.result.assessment_complete and windows_manage_stig__2022_shares_2022_after.result.applicable }}"
+          current_value: "{{ windows_manage_stig__2022_shares_2022_after.result.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2022_control.title }}"
+          pending_inputs: "{{ windows_manage_stig__2022_shares_2022_after.result.pending | default(windows_manage_stig__2022_shares_2022_after.result.unknown | default([])) }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2022_shares_2022_apply.changed | default(false)) and
+               windows_manage_stig__2022_shares_2022_before.result.observed != windows_manage_stig__2022_shares_2022_after.result.observed }}
+          manual_remediation: "{{ not windows_manage_stig__2022_shares_2022_after.result.assessment_complete }}"
+          remediation_notes: >-
+            Discover non-system SMB shares including hidden user shares. Data owners approve exact paths and SID/right bounds. Restrict excessive SMB and NTFS allow rights while preserving deny entries, owner and SACL. Parent inheritance changes can propagate; independent reread and mutation qualification remain required.
 
-# =============================================================================
-# SECTION SUMMARY
-# =============================================================================
+- name: STIG 2022 | security_options | certificate_files_2022
+  when: windows_manage_stig_2022_control.kind == 'certificate_files_2022'
+  block:
+    - name: STIG 2022 | CERTIFICATE FILES | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
 
-- name: STIG Security Options | Display configuration summary
-  ansible.builtin.debug:
-    msg:
-      - ==========================================
-      - STIG Security Options Summary
-      - ==========================================
-      - "Security Categories Configured:"
-      - "Interactive Logon Controls: {{ (windows_manage_stig_security_options.interactive_logon | length) }} settings"
-      - "User Account Control: {{ (windows_manage_stig_security_options.user_account_control | length) }} settings"
-      - "Network Security: {{ (windows_manage_stig_security_options.network_security | length) }} settings"
-      - "Access Controls: {{ (windows_manage_stig_security_options.access_controls | length) }} settings"
-      - "Cryptographic Settings: {{ (windows_manage_stig_security_options.cryptographic | length) }} settings"
-      - "Event Log Management: {{ (windows_manage_stig_security_options.event_logs | length) }} settings"
-      - "Device Access Controls: {{ (windows_manage_stig_security_options.device_controls | length) }} settings"
-      - "Domain Member Settings: {{ (windows_manage_stig_security_options.domain_member | length) }} settings"
-      - "Miscellaneous Security: {{ (windows_manage_stig_security_options.miscellaneous | length) }} settings"
-      - ==========================================
-      - "Execution Mode: {{ 'CHECK MODE (No Changes Applied)' if ansible_check_mode else 'APPLY MODE (Changes Applied)' }}"
-      - ==========================================
-  when: not ansible_check_mode or true
-  tags:
-    - security_options
-    - summary
+    - name: STIG 2022 | CERTIFICATE FILES | Read native state
+      become: true
+      become_method: ansible.builtin.runas
+      become_user: SYSTEM
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/certificate_files_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2022_certificate_files_2022_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | CERTIFICATE FILES | Reconcile only approved source-specific state
+      become: true
+      become_method: ansible.builtin.runas
+      become_user: SYSTEM
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/certificate_files_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+          Apply: true
+        depth: 8
+      register: windows_manage_stig__2022_certificate_files_2022_apply
+      when: not (windows_manage_stig_2022_audit_only | bool)
+
+    - name: STIG 2022 | CERTIFICATE FILES | Independently reread native state
+      become: true
+      become_method: ansible.builtin.runas
+      become_user: SYSTEM
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/certificate_files_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2022_certificate_files_2022_after
+      check_mode: false
+      changed_when: false
+      when: not (windows_manage_stig_2022_audit_only | bool)
+
+    - name: STIG 2022 | CERTIFICATE FILES | Preserve the complete single read-only scan when no mutation was requested
+      ansible.builtin.set_fact:
+        windows_manage_stig__2022_certificate_files_2022_after: "{{ windows_manage_stig__2022_certificate_files_2022_before }}"
+      when: windows_manage_stig_2022_audit_only | bool
+
+    - name: STIG 2022 | CERTIFICATE FILES | Record independently verified state and pending inputs
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: >-
+            {{ 'MANUAL' if not windows_manage_stig__2022_certificate_files_2022_after.result.assessment_complete else
+               'NOT_APPLICABLE' if not windows_manage_stig__2022_certificate_files_2022_after.result.applicable else
+               'PASS' if windows_manage_stig__2022_certificate_files_2022_after.result.compliant else 'FAIL' }}
+          scored: "{{ windows_manage_stig__2022_certificate_files_2022_after.result.assessment_complete and windows_manage_stig__2022_certificate_files_2022_after.result.applicable }}"
+          current_value: "{{ windows_manage_stig__2022_certificate_files_2022_after.result.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2022_control.title }}"
+          pending_inputs: "{{ windows_manage_stig__2022_certificate_files_2022_after.result.pending | default(windows_manage_stig__2022_certificate_files_2022_after.result.unknown | default([])) }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2022_certificate_files_2022_apply.changed | default(false)) and
+               windows_manage_stig__2022_certificate_files_2022_before.result.observed != windows_manage_stig__2022_certificate_files_2022_after.result.observed }}
+          manual_remediation: "{{ not windows_manage_stig__2022_certificate_files_2022_after.result.assessment_complete }}"
+          remediation_notes: >-
+            Search all filesystem drives; denied/unresolved paths cannot produce a clean result. Remove only reviewed path/hash identities. Required or noncertificate .p12 exceptions need an ISSO reason; .pfx is not exempted. Independent rescan and native qualification remain required.
+
+- name: STIG 2022 | security_options | bitlocker_2022
+  when: windows_manage_stig_2022_control.kind == 'bitlocker_2022'
+  block:
+    - name: STIG 2022 | DATA AT REST | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+    - name: STIG 2022 | DATA AT REST | Read native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/bitlocker_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | dict2items | rejectattr('key', 'equalto', 'recovery_passwords') | items2dict | to_json }}"
+          RecoverySecretsJson: "{{ windows_manage_stig__2022_options.get('recovery_passwords', {}) | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2022_bitlocker_2022_before
+      check_mode: false
+      changed_when: false
+      no_log: true
+
+    - name: STIG 2022 | DATA AT REST | Install native tooling only for approved encryption requirements
+      ansible.windows.win_feature:
+        name: BitLocker
+        state: present
+        include_management_tools: true
+      register: windows_manage_stig__2022_bitlocker_feature
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - windows_manage_stig__2022_options.get('install_feature', false)
+        - not windows_manage_stig__2022_bitlocker_2022_before.result.feature_available
+
+    - name: STIG 2022 | DATA AT REST | Enable protection only after off-host recovery verification
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/bitlocker_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | dict2items | rejectattr('key', 'equalto', 'recovery_passwords') | items2dict | to_json }}"
+          RecoverySecretsJson: "{{ windows_manage_stig__2022_options.get('recovery_passwords', {}) | to_json }}"
+          Apply: true
+        depth: 8
+      register: windows_manage_stig__2022_bitlocker_apply
+      no_log: true
+      when: not (windows_manage_stig_2022_audit_only | bool)
+
+    - name: STIG 2022 | DATA AT REST | Independently reread native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/bitlocker_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | dict2items | rejectattr('key', 'equalto', 'recovery_passwords') | items2dict | to_json }}"
+          RecoverySecretsJson: "{{ windows_manage_stig__2022_options.get('recovery_passwords', {}) | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2022_bitlocker_2022_after
+      check_mode: false
+      changed_when: false
+      no_log: true
+
+    - name: STIG 2022 | DATA AT REST | Record independently verified state and pending inputs
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: >-
+            {{ 'MANUAL' if not windows_manage_stig__2022_bitlocker_2022_after.result.assessment_complete else
+               'NOT_APPLICABLE' if not windows_manage_stig__2022_bitlocker_2022_after.result.applicable else
+               'PASS' if windows_manage_stig__2022_bitlocker_2022_after.result.compliant else 'FAIL' }}
+          scored: "{{ windows_manage_stig__2022_bitlocker_2022_after.result.assessment_complete and windows_manage_stig__2022_bitlocker_2022_after.result.applicable }}"
+          current_value: "{{ windows_manage_stig__2022_bitlocker_2022_after.result.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2022_control.title }}"
+          reboot_required: "{{ windows_manage_stig__2022_bitlocker_feature.reboot_required | default(false) }}"
+          pending_inputs: "{{ windows_manage_stig__2022_bitlocker_2022_after.result.pending | default(windows_manage_stig__2022_bitlocker_2022_after.result.unknown | default([])) }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2022_bitlocker_apply.changed | default(false)) and
+               windows_manage_stig__2022_bitlocker_2022_before.result.observed != windows_manage_stig__2022_bitlocker_2022_after.result.observed }}
+          manual_remediation: "{{ not windows_manage_stig__2022_bitlocker_2022_after.result.assessment_complete }}"
+          remediation_notes: >-
+            Data owners classify every data volume. Recovery material stays secret and must already exist in a matching off-host escrow with encrypted SMB access and approved reader SIDs before encryption begins. Only software XTS-AES256 is accepted by this backend. In-progress encryption, suspended protection, missing recovery inputs and pending hardware-test reboot cannot pass. Native encryption/recovery qualification and other volume/encryption backends remain pending.
+
+- name: STIG 2022 | security_options | transport_2022
+  when: windows_manage_stig_2022_control.kind == 'transport_2022'
+  block:
+    - name: STIG 2022 | TRANSPORT | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+    - name: STIG 2022 | TRANSPORT | Read native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/transport_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2022_transport_2022_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | TRANSPORT | Require encryption on approved SMB and exact IPsec data flows
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/transport_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+          Apply: true
+      register: windows_manage_stig__2022_transport_apply
+      when: not (windows_manage_stig_2022_audit_only | bool)
+
+    - name: STIG 2022 | TRANSPORT | Independently reread native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/transport_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2022_transport_2022_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | TRANSPORT | Record independently verified state and pending inputs
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: >-
+            {{ 'MANUAL' if not windows_manage_stig__2022_transport_2022_after.result.assessment_complete else
+               'NOT_APPLICABLE' if not windows_manage_stig__2022_transport_2022_after.result.applicable else
+               'PASS' if windows_manage_stig__2022_transport_2022_after.result.compliant else 'FAIL' }}
+          scored: "{{ windows_manage_stig__2022_transport_2022_after.result.assessment_complete and windows_manage_stig__2022_transport_2022_after.result.applicable }}"
+          current_value: "{{ windows_manage_stig__2022_transport_2022_after.result.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2022_control.title }}"
+          pending_inputs: "{{ windows_manage_stig__2022_transport_2022_after.result.pending | default(windows_manage_stig__2022_transport_2022_after.result.unknown | default([])) }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2022_transport_apply.changed | default(false)) and
+               windows_manage_stig__2022_transport_2022_before.result.observed != windows_manage_stig__2022_transport_2022_after.result.observed }}
+          manual_remediation: "{{ not windows_manage_stig__2022_transport_2022_after.result.assessment_complete }}"
+          remediation_notes: >-
+            The data owner decides strict transport requirements and attests complete flow coverage. The native SMB backend rejects unencrypted data-share access; policy state alone does not qualify actual protected data transfer. Non-SMB IP flows use exact-address/port Windows IPsec ESP AES-256 with machine Kerberos or pinned-CA certificate authentication; verify actual effective policies and encrypted security associations. Application owners exercise real transfers; protect every hop described in the approved flow inventory. External appliances require their owning platform configuration. No broad network or management policy is altered. Native encrypted-transfer qualification remains pending.
+
+- name: STIG 2022 | security_options | registry
+  when: windows_manage_stig_2022_control.kind == 'registry'
+  block:
+    - name: STIG 2022 | Assess the shared registry operation
+      ansible.builtin.include_tasks: 2022/checks/registry.yml
+
+- name: STIG 2022 | security_options | event_file_acl_2022
+  when: windows_manage_stig_2022_control.kind == 'event_file_acl_2022'
+  block:
+    - name: STIG 2022 | EVENT FILE ACL | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+    - name: STIG 2022 | EVENT FILE ACL | Reject alternate files and privilege exemptions
+      ansible.builtin.assert:
+        that: windows_manage_stig__2022_options | length == 0
+        fail_msg: The event channel configuration and source rule determine the file and allowed principals.
+
+    - name: STIG 2022 | EVENT FILE ACL | Inspect actual file permissions
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/event_file_acl_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+        depth: 6
+      register: windows_manage_stig__2022_event_acl_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | EVENT FILE ACL | Remove only source-prohibited allow permissions
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/event_file_acl_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          Apply: true
+        depth: 6
+      register: windows_manage_stig__2022_event_acl_apply
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - not windows_manage_stig__2022_event_acl_before.result.compliant
+
+    - name: STIG 2022 | EVENT FILE ACL | Independently reopen the actual DACL
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/event_file_acl_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+        depth: 6
+      register: windows_manage_stig__2022_event_acl_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | EVENT FILE ACL | Record source-specific permission evidence
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: "{{ 'PASS' if windows_manage_stig__2022_event_acl_after.result.compliant else 'FAIL' }}"
+          scored: true
+          current_value: "{{ windows_manage_stig__2022_event_acl_after.result.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig__2022_event_acl_after.result.expected }}"
+          changed: >-
+            {{ windows_manage_stig__2022_event_acl_apply.changed | default(false) and
+               windows_manage_stig__2022_event_acl_before.result.observed != windows_manage_stig__2022_event_acl_after.result.observed }}
+          manual_remediation: false
+          remediation_notes: Actual channel file location and SID-bound rights are read independently; owner, SACL, other files and existing deny ACEs are preserved.
+
+- name: STIG 2022 | security_options | transcription_2022
+  when: windows_manage_stig_2022_control.kind == 'transcription_2022'
+  block:
+    - name: STIG 2022 | TRANSCRIPTION_2022 | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+    - name: STIG 2022 | TRANSCRIPTION_2022 | Read actual native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/transcription_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 10
+      register: windows_manage_stig__2022_transcription_2022_before
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: STIG 2022 | TRANSCRIPTION_2022 | Reconcile explicitly approved configuration
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/transcription_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+          Apply: true
+        depth: 10
+      register: windows_manage_stig__2022_transcription_2022_apply
+      when: not (windows_manage_stig_2022_audit_only | bool)
+      no_log: true
+
+    - name: STIG 2022 | TRANSCRIPTION_2022 | Independently reread actual state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/transcription_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 10
+      register: windows_manage_stig__2022_transcription_2022_after
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: STIG 2022 | TRANSCRIPTION_2022 | Record native evidence and precise manual remainder
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: "{{ 'MANUAL' if not windows_manage_stig__2022_after.assessment_complete else 'NOT_APPLICABLE' if not windows_manage_stig__2022_after.applicable else 'PASS' if windows_manage_stig__2022_after.compliant else 'FAIL' }}"
+          scored: "{{ windows_manage_stig__2022_after.assessment_complete and windows_manage_stig__2022_after.applicable }}"
+          current_value: "{{ windows_manage_stig__2022_after.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2022_control.title }}"
+          pending_inputs: "{{ windows_manage_stig__2022_after.pending | default([]) }}"
+          manual_requirements: "{{ windows_manage_stig__2022_after.manual_requirements | default([]) }}"
+          manual_remediation: "{{ not windows_manage_stig__2022_after.assessment_complete or not windows_manage_stig__2022_after.compliant }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2022_transcription_2022_apply.changed | default(false)) and
+                windows_manage_stig__2022_transcription_2022_before.result.observed != windows_manage_stig__2022_after.observed }}
+          remediation_notes: "{{ windows_manage_stig__2022_after.notes | default('Actual native read-back; unresolved inputs or human/physical requirements remain explicit. Domain/context qualification requires matching fixtures.') }}"
+      vars:
+        windows_manage_stig__2022_after: "{{ windows_manage_stig__2022_transcription_2022_after.result }}"
+
+- name: STIG 2022 | security_options | administrators_2022
+  when: windows_manage_stig_2022_control.kind == 'administrators_2022'
+  block:
+    - name: STIG 2022 | ADMINISTRATORS | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+    - name: STIG 2022 | ADMINISTRATORS | Read SID-bound membership and responsibility requirements
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/read_administrators_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 6
+      register: windows_manage_stig__2022_administrators_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | ADMINISTRATORS | Add approved member-server administrators before removals
+      ansible.windows.win_group_membership:
+        name: "{{ windows_manage_stig__2022_administrators_before.result.group_name }}"
+        members: "{{ windows_manage_stig__2022_administrators_before.result.add | map(attribute='name') | list }}"
+        state: present
+      register: windows_manage_stig__2022_administrators_local_add
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - not windows_manage_stig__2022_administrators_before.result.domain_controller
+        - windows_manage_stig__2022_administrators_before.result.add | length > 0
+
+    - name: STIG 2022 | ADMINISTRATORS | Remove reviewed unauthorized local administrator memberships
+      ansible.windows.win_group_membership:
+        name: "{{ windows_manage_stig__2022_administrators_before.result.group_name }}"
+        members: "{{ windows_manage_stig__2022_administrators_before.result.remove | map(attribute='name') | list }}"
+        state: absent
+      register: windows_manage_stig__2022_administrators_local_remove
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - not windows_manage_stig__2022_administrators_before.result.domain_controller
+        - windows_manage_stig__2022_administrators_before.result.remove | length > 0
+
+    - name: STIG 2022 | ADMINISTRATORS | Reconcile the DC Builtin Administrators group by SID
+      microsoft.ad.group:
+        identity: S-1-5-32-544
+        domain_server: "{{ windows_manage_stig__2022_administrators_before.result.domain_server }}"
+        state: present
+        members:
+          add: "{{ windows_manage_stig__2022_administrators_before.result.add | map(attribute='sid') | list }}"
+          remove: "{{ windows_manage_stig__2022_administrators_before.result.remove | map(attribute='sid') | list }}"
+      register: windows_manage_stig__2022_administrators_domain_apply
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - windows_manage_stig__2022_administrators_before.result.domain_controller
+        - windows_manage_stig__2022_administrators_before.result.assessment_complete
+
+    - name: STIG 2022 | ADMINISTRATORS | Independently reread the actual membership
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/read_administrators_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 6
+      register: windows_manage_stig__2022_administrators_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | ADMINISTRATORS | Record actual scope and protected connection identities
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: >-
+            {{ 'MANUAL' if not windows_manage_stig__2022_administrators_after.result.assessment_complete else
+               'PASS' if windows_manage_stig__2022_administrators_after.result.compliant else 'FAIL' }}
+          scored: "{{ windows_manage_stig__2022_administrators_after.result.assessment_complete }}"
+          current_value: "{{ windows_manage_stig__2022_administrators_after.result.observed | to_json }}"
+          expected_value: Only approved responsible administrators; domain members replace Domain Admins with an approved member-server administrator group
+          changed: >-
+            {{ (windows_manage_stig__2022_administrators_local_add.changed | default(false) or
+                windows_manage_stig__2022_administrators_local_remove.changed | default(false) or
+                windows_manage_stig__2022_administrators_domain_apply.changed | default(false)) and
+               windows_manage_stig__2022_administrators_before.result.observed != windows_manage_stig__2022_administrators_after.result.observed }}
+          protected_connection_sids: "{{ windows_manage_stig__2022_administrators_after.result.protected_connection_sids }}"
+          manual_remediation: "{{ not windows_manage_stig__2022_administrators_after.result.assessment_complete }}"
+          remediation_notes: >-
+            The owner supplies exact approved_sids and a responsibility-review approval_reference.
+            The built-in SID-500 identity remains source-permitted. Domain Admins cannot be approved on a member server.
+            A membership used by the current connection is not removed; reconnect through an approved alternate before finishing that removal.
+
+- name: STIG 2022 | security_options | directory_acl_2022
+  when: windows_manage_stig_2022_control.kind == 'directory_acl_2022'
+  block:
+    - name: STIG 2022 | DIRECTORY ACL | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+    - name: STIG 2022 | DIRECTORY ACL | Enumerate every source GPO or OU and its exact directory rights
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/directory_acl_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2022_directory_acl_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | DIRECTORY ACL | Reconcile only non-exempt prohibited allow rights
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/directory_acl_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+          Apply: true
+        depth: 8
+      register: windows_manage_stig__2022_directory_acl_apply
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - not windows_manage_stig__2022_directory_acl_before.result.compliant
+
+    - name: STIG 2022 | DIRECTORY ACL | Independently reopen every target DACL
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/directory_acl_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2022_directory_acl_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | DIRECTORY ACL | Record source-specific delegation evidence
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: >-
+            {{ 'MANUAL' if not windows_manage_stig__2022_directory_acl_after.result.assessment_complete else
+               'NOT_APPLICABLE' if not windows_manage_stig__2022_directory_acl_after.result.applicable else
+               'PASS' if windows_manage_stig__2022_directory_acl_after.result.compliant else 'FAIL' }}
+          scored: "{{ windows_manage_stig__2022_directory_acl_after.result.assessment_complete and windows_manage_stig__2022_directory_acl_after.result.applicable }}"
+          current_value: "{{ windows_manage_stig__2022_directory_acl_after.result.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2022_control.title }}"
+          changed: >-
+            {{ not ansible_check_mode and windows_manage_stig__2022_directory_acl_apply.changed | default(false) and
+               windows_manage_stig__2022_directory_acl_before.result.observed != windows_manage_stig__2022_directory_acl_after.result.observed }}
+          pending_exchange_review: "{{ windows_manage_stig__2022_directory_acl_after.result.pending_exchange_review }}"
+          manual_remediation: "{{ not windows_manage_stig__2022_directory_acl_after.result.assessment_complete }}"
+          remediation_notes: >-
+            Enumerate all GPOs or applicable OUs; preserve source-default privileged principals, deny ACEs and read rights.
+            Delegations require exact DN/SID/right/object/inheritance scope and the source authority reference.
+            Exchange exceptions on the DC OU require a real Exchange organization and review before removing uncertain permissions.
+            No organization-created OUs is N/A only for V-254395. Domain native mutation, inheritance and exception variants remain unqualified.
+
+- name: STIG 2022 | security_options | dc_storage_2022
+  when: windows_manage_stig_2022_control.kind == 'dc_storage_2022'
+  block:
+    - name: STIG 2022 | DC_STORAGE_2022 | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+    - name: STIG 2022 | DC_STORAGE_2022 | Read actual native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/dc_storage_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 10
+      register: windows_manage_stig__2022_dc_storage_2022_before
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: STIG 2022 | DC_STORAGE_2022 | Reconcile explicitly approved configuration
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/dc_storage_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+          Apply: true
+        depth: 10
+      register: windows_manage_stig__2022_dc_storage_2022_apply
+      when: not (windows_manage_stig_2022_audit_only | bool)
+      no_log: true
+
+    - name: STIG 2022 | DC_STORAGE_2022 | Independently reread actual state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/dc_storage_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 10
+      register: windows_manage_stig__2022_dc_storage_2022_after
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: STIG 2022 | DC_STORAGE_2022 | Record native evidence and precise manual remainder
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: "{{ 'MANUAL' if not windows_manage_stig__2022_after.assessment_complete else 'NOT_APPLICABLE' if not windows_manage_stig__2022_after.applicable else 'PASS' if windows_manage_stig__2022_after.compliant else 'FAIL' }}"
+          scored: "{{ windows_manage_stig__2022_after.assessment_complete and windows_manage_stig__2022_after.applicable }}"
+          current_value: "{{ windows_manage_stig__2022_after.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2022_control.title }}"
+          pending_inputs: "{{ windows_manage_stig__2022_after.pending | default([]) }}"
+          manual_requirements: "{{ windows_manage_stig__2022_after.manual_requirements | default([]) }}"
+          manual_remediation: "{{ not windows_manage_stig__2022_after.assessment_complete or not windows_manage_stig__2022_after.compliant }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2022_dc_storage_2022_apply.changed | default(false)) and
+                windows_manage_stig__2022_dc_storage_2022_before.result.observed != windows_manage_stig__2022_after.observed }}
+          remediation_notes: "{{ windows_manage_stig__2022_after.notes | default('Actual native read-back; unresolved inputs or human/physical requirements remain explicit. Domain/context qualification requires matching fixtures.') }}"
+      vars:
+        windows_manage_stig__2022_after: "{{ windows_manage_stig__2022_dc_storage_2022_after.result }}"
+
+- name: STIG 2022 | security_options | dc_dedicated_2022
+  when: windows_manage_stig_2022_control.kind == 'dc_dedicated_2022'
+  block:
+    - name: STIG 2022 | DC_DEDICATED_2022 | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+    - name: STIG 2022 | DC_DEDICATED_2022 | Read actual native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/dc_dedicated_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 10
+      register: windows_manage_stig__2022_dc_dedicated_2022_before
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: STIG 2022 | DEDICATED DC | Remove expressly approved unnecessary roles
+      ansible.windows.win_feature:
+        name: "{{ windows_manage_stig__2022_dc_dedicated_2022_before.result.remove_roles }}"
+        state: absent
+      register: windows_manage_stig__2022_dc_roles_apply
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - windows_manage_stig__2022_dc_dedicated_2022_before.result.remove_roles | length > 0
+
+    - name: STIG 2022 | DEDICATED DC | Uninstall expressly approved unnecessary products
+      ansible.windows.win_package:
+        product_id: "{{ windows_manage_stig__2022_dc_product }}"
+        state: absent
+      loop: "{{ windows_manage_stig__2022_dc_dedicated_2022_before.result.remove_products }}"
+      loop_control:
+        loop_var: windows_manage_stig__2022_dc_product
+      register: windows_manage_stig__2022_dc_products_apply
+      when: not (windows_manage_stig_2022_audit_only | bool)
+
+    - name: STIG 2022 | DC_DEDICATED_2022 | Independently reread actual state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/dc_dedicated_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 10
+      register: windows_manage_stig__2022_dc_dedicated_2022_after
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: STIG 2022 | DC_DEDICATED_2022 | Record native evidence and precise manual remainder
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: "{{ 'MANUAL' if not windows_manage_stig__2022_after.assessment_complete else 'NOT_APPLICABLE' if not windows_manage_stig__2022_after.applicable else 'PASS' if windows_manage_stig__2022_after.compliant else 'FAIL' }}"
+          scored: "{{ windows_manage_stig__2022_after.assessment_complete and windows_manage_stig__2022_after.applicable }}"
+          current_value: "{{ windows_manage_stig__2022_after.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2022_control.title }}"
+          reboot_required: "{{ windows_manage_stig__2022_dc_roles_apply.reboot_required | default(false) or windows_manage_stig__2022_dc_products_apply.reboot_required | default(false) }}"
+          pending_inputs: "{{ windows_manage_stig__2022_after.pending | default([]) }}"
+          manual_requirements: "{{ windows_manage_stig__2022_after.manual_requirements | default([]) }}"
+          manual_remediation: "{{ not windows_manage_stig__2022_after.assessment_complete or not windows_manage_stig__2022_after.compliant }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2022_dc_roles_apply.changed | default(false) or windows_manage_stig__2022_dc_products_apply.changed | default(false)) and
+                windows_manage_stig__2022_dc_dedicated_2022_before.result.observed != windows_manage_stig__2022_after.observed }}
+          remediation_notes: "{{ windows_manage_stig__2022_after.notes | default('Actual native read-back; unresolved inputs or human/physical requirements remain explicit. Domain/context qualification requires matching fixtures.') }}"
+      vars:
+        windows_manage_stig__2022_after: "{{ windows_manage_stig__2022_dc_dedicated_2022_after.result }}"
+
+- name: STIG 2022 | security_options | type1_2022
+  when: windows_manage_stig_2022_control.kind == 'type1_2022'
+  block:
+    - name: STIG 2022 | TYPE1_2022 | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+    - name: STIG 2022 | TYPE1_2022 | Read actual native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/type1_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 10
+      register: windows_manage_stig__2022_type1_2022_before
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: STIG 2022 | TYPE1_2022 | Independently reread actual state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/type1_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 10
+      register: windows_manage_stig__2022_type1_2022_after
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: STIG 2022 | TYPE1_2022 | Record native evidence and precise manual remainder
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: "{{ 'MANUAL' if not windows_manage_stig__2022_after.assessment_complete else 'NOT_APPLICABLE' if not windows_manage_stig__2022_after.applicable else 'PASS' if windows_manage_stig__2022_after.compliant else 'FAIL' }}"
+          scored: "{{ windows_manage_stig__2022_after.assessment_complete and windows_manage_stig__2022_after.applicable }}"
+          current_value: "{{ windows_manage_stig__2022_after.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2022_control.title }}"
+          pending_inputs: "{{ windows_manage_stig__2022_after.pending | default([]) }}"
+          manual_requirements: "{{ windows_manage_stig__2022_after.manual_requirements | default([]) }}"
+          manual_remediation: "{{ not windows_manage_stig__2022_after.assessment_complete or not windows_manage_stig__2022_after.compliant }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2022_type1_2022_apply.changed | default(false)) and
+                windows_manage_stig__2022_type1_2022_before.result.observed != windows_manage_stig__2022_after.observed }}
+          remediation_notes: "{{ windows_manage_stig__2022_after.notes | default('Actual native read-back; unresolved inputs or human/physical requirements remain explicit. Domain/context qualification requires matching fixtures.') }}"
+      vars:
+        windows_manage_stig__2022_after: "{{ windows_manage_stig__2022_type1_2022_after.result }}"
+
+- name: STIG 2022 | security_options | ldap_2022
+  when: windows_manage_stig_2022_control.kind == 'ldap_2022'
+  block:
+    - name: STIG 2022 | LDAP | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+    - name: STIG 2022 | LDAP | Reject arbitrary LDAP objects and changes
+      ansible.builtin.assert:
+        that: windows_manage_stig__2022_options | length == 0
+        fail_msg: LDAP targets are discovered from this domain controller; no user-supplied DN or arbitrary directory attributes are accepted.
+
+    - name: STIG 2022 | LDAP | Read effective query policy or perform a real anonymous bind and search
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/ldap_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+        depth: 5
+      register: windows_manage_stig__2022_ldap_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | LDAP | Reconcile only the selected source setting
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/ldap_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          Apply: true
+        depth: 5
+      register: windows_manage_stig__2022_ldap_apply
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - not windows_manage_stig__2022_ldap_before.result.compliant
+
+    - name: STIG 2022 | LDAP | Independently rebind and reread actual directory state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/ldap_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+        depth: 5
+      register: windows_manage_stig__2022_ldap_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | LDAP | Record live directory evidence
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: "{{ 'PASS' if windows_manage_stig__2022_ldap_after.result.compliant else 'FAIL' }}"
+          scored: true
+          current_value: "{{ windows_manage_stig__2022_ldap_after.result.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig__2022_ldap_after.result.expected }}"
+          changed: >-
+            {{ windows_manage_stig__2022_ldap_apply.changed | default(false) and
+               windows_manage_stig__2022_ldap_before.result.observed != windows_manage_stig__2022_ldap_after.result.observed }}
+          manual_remediation: "{{ not windows_manage_stig__2022_ldap_after.result.compliant }}"
+          remediation_notes: >-
+            Query policy precedence is DC, then site, then forest default; unrelated limits are preserved.
+            Anonymous access is tested with a separate anonymous LDAP connection, never inferred from a registry bit.
+            Forest policy changes may need replication before read-back succeeds; a remaining failure remains FAIL.
+
+- name: STIG 2022 | security_options | dc_certificate_2022
+  when: windows_manage_stig_2022_control.kind == 'dc_certificate_2022'
+  block:
+    - name: STIG 2022 | DC_CERTIFICATE_2022 | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+    - name: STIG 2022 | DC_CERTIFICATE_2022 | Read actual native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/dc_certificate_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 10
+      register: windows_manage_stig__2022_dc_certificate_2022_before
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: STIG 2022 | DC_CERTIFICATE_2022 | Reconcile explicitly approved configuration
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/dc_certificate_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+          Apply: true
+        depth: 10
+      register: windows_manage_stig__2022_dc_certificate_2022_apply
+      when: not (windows_manage_stig_2022_audit_only | bool)
+      no_log: true
+
+    - name: STIG 2022 | DC_CERTIFICATE_2022 | Independently reread actual state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/dc_certificate_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 10
+      register: windows_manage_stig__2022_dc_certificate_2022_after
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: STIG 2022 | DC_CERTIFICATE_2022 | Record native evidence and precise manual remainder
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: "{{ 'MANUAL' if not windows_manage_stig__2022_after.assessment_complete else 'NOT_APPLICABLE' if not windows_manage_stig__2022_after.applicable else 'PASS' if windows_manage_stig__2022_after.compliant else 'FAIL' }}"
+          scored: "{{ windows_manage_stig__2022_after.assessment_complete and windows_manage_stig__2022_after.applicable }}"
+          current_value: "{{ windows_manage_stig__2022_after.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2022_control.title }}"
+          pending_inputs: "{{ windows_manage_stig__2022_after.pending | default([]) }}"
+          manual_requirements: "{{ windows_manage_stig__2022_after.manual_requirements | default([]) }}"
+          manual_remediation: "{{ not windows_manage_stig__2022_after.assessment_complete or not windows_manage_stig__2022_after.compliant }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2022_dc_certificate_2022_apply.changed | default(false)) and
+                windows_manage_stig__2022_dc_certificate_2022_before.result.observed != windows_manage_stig__2022_after.observed }}
+          remediation_notes: "{{ windows_manage_stig__2022_after.notes | default('Actual native read-back; unresolved inputs or human/physical requirements remain explicit. Domain/context qualification requires matching fixtures.') }}"
+      vars:
+        windows_manage_stig__2022_after: "{{ windows_manage_stig__2022_dc_certificate_2022_after.result }}"
+
+- name: STIG 2022 | security_options | user_pki_2022
+  when: windows_manage_stig_2022_control.kind == 'user_pki_2022'
+  block:
+    - name: STIG 2022 | USER PKI | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+    - name: STIG 2022 | USER PKI | Read every enabled AD user's actual PKI mapping or smart-card flag
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/user_pki_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          Classification: "{{ windows_manage_stig_classification }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 6
+      register: windows_manage_stig__2022_user_pki_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | USER PKI | Set only the approved certificate-specific UPN on the existing SID
+      microsoft.ad.user:
+        identity: "{{ windows_manage_stig__2022_upn.sid }}"
+        upn: "{{ windows_manage_stig__2022_upn.upn }}"
+        domain_server: "{{ windows_manage_stig__2022_user_pki_before.result.domain_server }}"
+        state: present
+      loop: "{{ windows_manage_stig__2022_user_pki_before.result.actions }}"
+      loop_control:
+        loop_var: windows_manage_stig__2022_upn
+        label: "{{ windows_manage_stig__2022_upn.sid }}"
+      register: windows_manage_stig__2022_user_pki_upn_apply
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - windows_manage_stig_2022_control.stig_id == 'V-254414'
+
+    - name: STIG 2022 | USER PKI | Set only the source-required smart-card logon flag
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/user_pki_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          ApplySmartcard: true
+        depth: 6
+      register: windows_manage_stig__2022_user_pki_smartcard_apply
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - windows_manage_stig_2022_control.stig_id == 'V-254415'
+        - not windows_manage_stig__2022_user_pki_before.result.compliant
+
+    - name: STIG 2022 | USER PKI | Independently query every enabled identity again
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/user_pki_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          Classification: "{{ windows_manage_stig_classification }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 6
+      register: windows_manage_stig__2022_user_pki_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | USER PKI | Record identity-bound native state and missing identity-authority inputs
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: >-
+            {{ 'MANUAL' if not windows_manage_stig__2022_user_pki_after.result.assessment_complete else
+               'PASS' if windows_manage_stig__2022_user_pki_after.result.compliant else 'FAIL' }}
+          scored: "{{ windows_manage_stig__2022_user_pki_after.result.assessment_complete }}"
+          current_value: "{{ windows_manage_stig__2022_user_pki_after.result.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2022_control.title }}"
+          changed: >-
+            {{ (windows_manage_stig__2022_user_pki_upn_apply.changed | default(false) or windows_manage_stig__2022_user_pki_smartcard_apply.changed | default(false)) and
+               windows_manage_stig__2022_user_pki_before.result.observed != windows_manage_stig__2022_user_pki_after.result.observed }}
+          pending_identity_sids: "{{ windows_manage_stig__2022_user_pki_after.result.unknown_identity_sids }}"
+          protected_connection_sids: "{{ windows_manage_stig__2022_user_pki_after.result.protected_connection_sids }}"
+          manual_remediation: "{{ not windows_manage_stig__2022_user_pki_after.result.assessment_complete }}"
+          remediation_notes: >-
+            The PKI authority supplies exact SID-to-UPN identity mappings and approval_reference; EDI-PI, alternate-token identifiers
+            and domain suffixes are never derived from usernames. Disabled users and krbtgt are excluded only for V-254414.
+            V-254415 covers all enabled users. Reconnect with an approved certificate-capable management identity before changing its own logon flag.
+
+- name: STIG 2022 | security_options | krbtgt_2022
+  when: windows_manage_stig_2022_control.kind == 'krbtgt_2022'
+  block:
+    - name: STIG 2022 | KRBTGT_2022 | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+    - name: STIG 2022 | KRBTGT_2022 | Read actual native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/krbtgt_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 10
+      register: windows_manage_stig__2022_krbtgt_2022_before
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: STIG 2022 | KRBTGT | Protect the owned two-phase rotation evidence before a selected reset
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/prepare_artifact_directory_2022.ps1"
+        parameters:
+          Purpose: Krbtgt
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - not ansible_check_mode
+        - windows_manage_stig__2022_options.get('phase', 0) in [1, 2]
+
+    - name: STIG 2022 | KRBTGT_2022 | Reconcile explicitly approved configuration
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/krbtgt_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+          Apply: true
+        depth: 10
+      register: windows_manage_stig__2022_krbtgt_2022_apply
+      when: not (windows_manage_stig_2022_audit_only | bool)
+      no_log: true
+
+    - name: STIG 2022 | KRBTGT_2022 | Independently reread actual state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/krbtgt_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 10
+      register: windows_manage_stig__2022_krbtgt_2022_after
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: STIG 2022 | KRBTGT_2022 | Record native evidence and precise manual remainder
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: "{{ 'MANUAL' if not windows_manage_stig__2022_after.assessment_complete else 'NOT_APPLICABLE' if not windows_manage_stig__2022_after.applicable else 'PASS' if windows_manage_stig__2022_after.compliant else 'FAIL' }}"
+          scored: "{{ windows_manage_stig__2022_after.assessment_complete and windows_manage_stig__2022_after.applicable }}"
+          current_value: "{{ windows_manage_stig__2022_after.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2022_control.title }}"
+          pending_inputs: "{{ windows_manage_stig__2022_after.pending | default([]) }}"
+          manual_requirements: "{{ windows_manage_stig__2022_after.manual_requirements | default([]) }}"
+          manual_remediation: "{{ not windows_manage_stig__2022_after.assessment_complete or not windows_manage_stig__2022_after.compliant }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2022_krbtgt_2022_apply.changed | default(false)) and
+                windows_manage_stig__2022_krbtgt_2022_before.result.observed != windows_manage_stig__2022_after.observed }}
+          remediation_notes: "{{ windows_manage_stig__2022_after.notes | default('Actual native read-back; unresolved inputs or human/physical requirements remain explicit. Domain/context qualification requires matching fixtures.') }}"
+      vars:
+        windows_manage_stig__2022_after: "{{ windows_manage_stig__2022_krbtgt_2022_after.result }}"
+
+- name: STIG 2022 | security_options | certificates_2022
+  when: windows_manage_stig_2022_control.kind == 'certificates_2022'
+  block:
+    - name: STIG 2022 | CERTIFICATES | Load approved source-specific manifest
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+    - name: STIG 2022 | CERTIFICATES | Read actual certificate identities and validate public artifacts
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/certificates_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+          Classification: "{{ windows_manage_stig_classification }}"
+        depth: 8
+      register: windows_manage_stig__2022_certificates_before
+      check_mode: false
+      changed_when: false
+      no_log: true
+
+    - name: STIG 2022 | CERTIFICATES | Reconcile only approved pinned in-memory public artifacts
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/certificates_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+          Classification: "{{ windows_manage_stig_classification }}"
+          Apply: true
+      register: windows_manage_stig__2022_certificates_apply
+      when: not (windows_manage_stig_2022_audit_only | bool)
+      no_log: true
+
+    - name: STIG 2022 | CERTIFICATES | Independently reread approved machine-store identities
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/certificates_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+          Classification: "{{ windows_manage_stig_classification }}"
+        depth: 8
+      register: windows_manage_stig__2022_certificates_after
+      check_mode: false
+      changed_when: false
+      no_log: true
+
+    - name: STIG 2022 | CERTIFICATES | Record actual configuration and manual PKI approval portions
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: "{{ 'MANUAL' if not windows_manage_stig__2022_after.assessment_complete else 'PASS' if windows_manage_stig__2022_after.compliant else 'FAIL' }}"
+          scored: "{{ windows_manage_stig__2022_after.assessment_complete }}"
+          current_value: "{{ windows_manage_stig__2022_after.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig__2022_after.requirements | to_json }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2022_certificates_apply.changed | default(false)) and
+               windows_manage_stig__2022_certificates_before.result.observed != windows_manage_stig__2022_after.observed }}
+          pending_inputs: "{{ windows_manage_stig__2022_after.pending }}"
+          manual_requirements: "{{ windows_manage_stig__2022_after.manual_requirements }}"
+          manual_remediation: "{{ not windows_manage_stig__2022_after.compliant }}"
+          remediation_notes: "{{ windows_manage_stig__2022_after.notes }}"
+      vars:
+        windows_manage_stig__2022_after: "{{ windows_manage_stig__2022_certificates_after.result }}"
+
+    - name: STIG 2022 | CERTIFICATES | Complete the source-required FBCA tool workflow
+      ansible.builtin.include_tasks: 2022/checks/fbca_2022.yml
+      when: windows_manage_stig_2022_control.stig_id in ['V-254443', 'V-254444']
+
+- name: STIG 2022 | security_options | rename_2022
+  when: windows_manage_stig_2022_control.kind == 'rename_2022'
+  block:
+    - name: STIG 2022 | RENAME | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+    - name: STIG 2022 | RENAME | Validate approved account name
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig__2022_options.keys() | difference(['name']) | length == 0
+          - windows_manage_stig__2022_options.get('name', '') is string
+          - windows_manage_stig__2022_options.get('name', '') | length == 0 or windows_manage_stig__2022_options.name is match('^[A-Za-z_][A-Za-z0-9_.-]{0,19}$')
+          - windows_manage_stig__2022_options.get('name', '') | lower not in ['administrator', 'guest']
+        fail_msg: Supply an approved non-default account name (1–20 letters, digits, underscore, dot or hyphen); no identity is invented.
+
+    - name: STIG 2022 | RENAME | Read the actual SID-bound account before changing policy
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/read_rename_2022.ps1"
+        parameters:
+          Rid: "{{ 500 if windows_manage_stig_2022_control.stig_id == 'V-254447' else 501 }}"
+      register: windows_manage_stig__2022_rename_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | RENAME | Rename only the SID-bound local built-in identity
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/rename_builtin_2022.ps1"
+        parameters:
+          Sid: "{{ windows_manage_stig__2022_rename_before.result.sid }}"
+          Name: "{{ windows_manage_stig__2022_options.name }}"
+      register: windows_manage_stig__2022_rename_apply
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - not windows_manage_stig__2022_rename_before.result.domain_controller
+        - not windows_manage_stig__2022_rename_before.result.compliant
+        - not windows_manage_stig__2022_rename_before.result.current_connection_account
+        - windows_manage_stig__2022_options.get('name', '') | length > 0
+
+    - name: STIG 2022 | RENAME | Rename only the approved SID-bound domain built-in identity
+      microsoft.ad.user:
+        identity: "{{ windows_manage_stig__2022_rename_before.result.sid }}"
+        sam_account_name: "{{ windows_manage_stig__2022_options.name }}"
+        state: present
+      register: windows_manage_stig__2022_rename_domain_apply
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - windows_manage_stig__2022_rename_before.result.domain_controller
+        - not windows_manage_stig__2022_rename_before.result.compliant
+        - not windows_manage_stig__2022_rename_before.result.current_connection_account
+        - windows_manage_stig__2022_options.get('name', '') | length > 0
+
+    - name: STIG 2022 | RENAME | Independently resolve the unchanged built-in SID again
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/read_rename_2022.ps1"
+        parameters:
+          Rid: "{{ 500 if windows_manage_stig_2022_control.stig_id == 'V-254447' else 501 }}"
+      register: windows_manage_stig__2022_rename_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | RENAME | Record actual identity and remaining recovery requirements
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: "{{ 'PASS' if windows_manage_stig__2022_rename_after.result.compliant else 'FAIL' }}"
+          scored: true
+          current_value: "{{ windows_manage_stig__2022_rename_after.result | to_json }}"
+          expected_value: Built-in SID-500 or SID-501 account has a non-default name
+          changed: >-
+            {{ (windows_manage_stig__2022_rename_apply.changed | default(false) or windows_manage_stig__2022_rename_domain_apply.changed | default(false)) and
+               windows_manage_stig__2022_rename_after.result.name != windows_manage_stig__2022_rename_before.result.name and
+               windows_manage_stig__2022_rename_after.result.sid == windows_manage_stig__2022_rename_before.result.sid }}
+          manual_remediation: "{{ not windows_manage_stig__2022_rename_after.result.compliant }}"
+          remediation_notes: >-
+            The SID-bound native local or directory identity is renamed without reimporting unrelated security policy. The well-known RID is independently resolved. Domain transitions remain pending a fixture.
+            Supply name to remediate. When this is the current connection account, reconnect through a separate
+            approved administrator before renaming; the role preserves management access and reports the actual failure.
+
+- name: STIG 2022 | security_options | account_policy
+  when: windows_manage_stig_2022_control.kind == 'account_policy'
+  block:
+    - name: STIG 2022 | Assess the shared account_policy operation
+      ansible.builtin.include_tasks: 2022/checks/account_policy.yml

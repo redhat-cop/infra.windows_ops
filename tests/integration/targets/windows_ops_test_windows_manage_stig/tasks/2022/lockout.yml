@@ -1,0 +1,121 @@
+---
+- name: Snapshot the native lockout duration before the owned sentinel fixture
+  ansible.windows.win_powershell:
+    path: "{{ _stig_2022_role_path }}/files/2022/read_policy.ps1"
+    parameters:
+      Area: SECURITYPOLICY
+      Section: System Access
+      Key: LockoutDuration
+  register: _stig_2022_duration_before
+
+- name: Require a restorable native lockout policy before changing it
+  ansible.builtin.assert:
+    that:
+      - _stig_2022_duration_before.result.exists
+      - _stig_2022_duration_before.result.value | string is match('^-?[0-9]+$')
+
+- name: Exercise UI zero to native indefinite-lockout translation
+  block:
+    - name: Seed a finite duration compatible with every valid reset window
+      ansible.windows.win_powershell:
+        path: "{{ _stig_2022_role_path }}/files/2022/write_account_policy.ps1"
+        parameters:
+          Key: LockoutDuration
+          Value: 99999
+
+    - name: Predict administrator-unlock policy in actual check mode
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+        apply:
+          check_mode: true
+      vars:
+        windows_manage_stig_only_rules: [V-254285]
+        windows_manage_stig_skip_rules: []
+        windows_manage_stig_categories: [account_policies]
+        windows_manage_stig_account_lockout_duration: 0
+        windows_manage_stig_2022_audit_only: false
+        windows_manage_stig_generate_report: false
+
+    - name: Independently read the native duration after prediction
+      ansible.windows.win_powershell:
+        path: "{{ _stig_2022_role_path }}/files/2022/read_policy.ps1"
+        parameters:
+          Area: SECURITYPOLICY
+          Section: System Access
+          Key: LockoutDuration
+      register: _stig_2022_duration_predicted
+
+    - name: Assert prediction did not write the indefinite sentinel or claim PASS
+      ansible.builtin.assert:
+        that:
+          - _stig_2022_duration_predicted.result.value | int == 99999
+          - windows_manage_stig_results[0].status == 'FAIL'
+          - not windows_manage_stig_results[0].changed
+
+    - name: Apply only the requested administrator-unlock duration
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+      vars:
+        windows_manage_stig_only_rules: [V-254285]
+        windows_manage_stig_skip_rules: []
+        windows_manage_stig_categories: [account_policies]
+        windows_manage_stig_account_lockout_duration: 0
+        windows_manage_stig_2022_audit_only: false
+        windows_manage_stig_generate_report: false
+
+    - name: Independently read the applied native sentinel
+      ansible.windows.win_powershell:
+        path: "{{ _stig_2022_role_path }}/files/2022/read_policy.ps1"
+        parameters:
+          Area: SECURITYPOLICY
+          Section: System Access
+          Key: LockoutDuration
+      register: _stig_2022_duration_applied
+
+    - name: Assert UI zero is represented by native minus one and verified PASS
+      ansible.builtin.assert:
+        that:
+          - _stig_2022_duration_applied.result.value | int == -1
+          - windows_manage_stig_results | map(attribute='stig_id') | list == ['V-254285']
+          - windows_manage_stig_results[0].status == 'PASS'
+          - windows_manage_stig_results[0].changed
+
+    - name: Repeat the same administrator-unlock request
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+      vars:
+        windows_manage_stig_only_rules: [V-254285]
+        windows_manage_stig_skip_rules: []
+        windows_manage_stig_categories: [account_policies]
+        windows_manage_stig_account_lockout_duration: 0
+        windows_manage_stig_2022_audit_only: false
+        windows_manage_stig_generate_report: false
+
+    - name: Assert the native indefinite duration is idempotent
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig_results[0].status == 'PASS'
+          - not windows_manage_stig_results[0].changed
+
+  always:
+    - name: Restore the exact original native duration
+      ansible.windows.win_powershell:
+        path: "{{ _stig_2022_role_path }}/files/2022/write_account_policy.ps1"
+        parameters:
+          Key: LockoutDuration
+          Value: "{{ _stig_2022_duration_before.result.value }}"
+      failed_when: false
+
+    - name: Independently read the restored native duration
+      ansible.windows.win_powershell:
+        path: "{{ _stig_2022_role_path }}/files/2022/read_policy.ps1"
+        parameters:
+          Area: SECURITYPOLICY
+          Section: System Access
+          Key: LockoutDuration
+      register: _stig_2022_duration_restored
+
+    - name: Assert the original native lockout duration is restored
+      ansible.builtin.assert:
+        that:
+          - _stig_2022_duration_restored.result.value == _stig_2022_duration_before.result.value

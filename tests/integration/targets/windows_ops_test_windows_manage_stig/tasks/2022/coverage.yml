@@ -1,0 +1,17 @@
+---
+- name: Read native context for the portable account and firewall fixtures
+  ansible.windows.win_powershell:
+    script: |
+      $Ansible.Changed = $false
+      $Ansible.Result = @{
+        DomainRole = [int](Get-CimInstance Win32_ComputerSystem).DomainRole
+        InstallationType = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').InstallationType
+        Build = (Get-CimInstance Win32_OperatingSystem).BuildNumber
+      }
+  register: stig_coverage_native_context
+  check_mode: false
+  changed_when: false
+
+- name: Run local-account mutation fixtures only on standalone Windows servers
+  ansible.builtin.include_tasks: 2022/coverage_standalone.yml
+  when: stig_coverage_native_context.result.DomainRole | int == 2

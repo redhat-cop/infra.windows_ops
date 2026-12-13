@@ -1,0 +1,263 @@
+---
+- name: Require the approved standalone fixture for local-account mutation tests
+  ansible.builtin.assert:
+    that:
+      - stig_coverage_native_context.result.DomainRole | int == 2
+
+- name: Prepare the native source without running unrelated security controls
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2022/prepare.yml
+    vars_from: "stig_{{ stig_coverage_native_source.year }}_{{ stig_coverage_native_source.version }}.yml"
+    public: true
+  vars:
+    windows_manage_stig_system_info: "{{ stig_coverage_native_context.result }}"
+    windows_manage_stig_only_rules: []
+    windows_manage_stig_skip_rules: []
+    windows_manage_stig_categories: []
+    stig_coverage_native_source: "{{ {'20348': {'year': '2022', 'version': 'v2r11'}}[stig_coverage_native_context.result.Build] }}"
+
+- name: Preserve fixture ownership and the real firewall descriptor
+  ansible.builtin.set_fact:
+    stig_coverage_native_role: "{{ windows_manage_stig_2022_role_path }}"
+    stig_coverage_native_name: "ans_stig_{{ lookup('ansible.builtin.password', '/dev/null', length=10, chars=['ascii_lowercase', 'digits']) }}"
+    stig_coverage_native_firewall: "{{ windows_manage_stig_2022_catalog | selectattr('kind', 'equalto', 'firewall') | first }}"
+    windows_manage_stig_results: []
+    windows_manage_stig_is_domain_controller: false
+
+- name: Capture native account and effective firewall baselines
+  ansible.windows.win_powershell:
+    script: |
+      $Ansible.Changed = $false
+      $accounts = @(Get-CimInstance Win32_UserAccount -Filter 'LocalAccount=True' | Sort-Object SID | Select-Object SID, Name, Disabled, PasswordRequired, PasswordExpires)
+      $profiles = @(Get-NetFirewallProfile -PolicyStore ActiveStore | Sort-Object Name | ForEach-Object { @{ name = $_.Name; enabled = $_.Enabled.ToString() -eq 'True' } })
+      $persistent = @(Get-NetFirewallProfile -PolicyStore PersistentStore | Sort-Object Name | ForEach-Object { @{ name = $_.Name; enabled = $_.Enabled.ToString() -eq 'True' } })
+      $policy = @(foreach ($name in @('Domain', 'Private', 'Public')) {
+        $path = "HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\$($name)Profile"
+        $value = Get-ItemProperty -LiteralPath $path -Name EnableFirewall -ErrorAction SilentlyContinue
+        @{ name = $name; path = $path; exists = $null -ne $value; value = if ($null -ne $value) { $value.EnableFirewall } else { $null }; kind = if ($null -ne $value) { (Get-Item $path).GetValueKind('EnableFirewall').ToString() } else { 'Missing' } }
+      })
+      $active = @(Get-NetConnectionProfile | ForEach-Object { if ($_.NetworkCategory -eq 'DomainAuthenticated') { 'Domain' } else { $_.NetworkCategory.ToString() } } | Sort-Object -Unique)
+      $Ansible.Result = @{ accounts = $accounts; profiles = $profiles; persistent = $persistent; policy = $policy; service_running = (Get-Service MpsSvc).Status -eq 'Running'; inactive = @(@('Domain', 'Private', 'Public') | Where-Object { $_ -notin $active }) }
+    depth: 5
+  register: stig_coverage_native_before
+  check_mode: false
+  changed_when: false
+
+- name: Require an unused profile and a unique owned account name before seeding
+  ansible.builtin.assert:
+    that:
+      - stig_coverage_native_before.result.inactive | length > 0
+      - stig_coverage_native_before.result.service_running
+      - stig_coverage_native_before.result.profiles | rejectattr('enabled') | list | length == 0
+      - stig_coverage_native_name | length <= 20
+      - stig_coverage_native_name not in (stig_coverage_native_before.result.accounts | map(attribute='Name') | list)
+
+- name: Require restorable native policy-override types before the fixture
+  ansible.builtin.assert:
+    that:
+      - not stig_coverage_native_policy.exists or stig_coverage_native_policy.kind == 'DWord'
+      - not stig_coverage_native_policy.exists or stig_coverage_native_policy.value in [0, 1]
+  loop: "{{ stig_coverage_native_before.result.policy }}"
+  loop_control:
+    loop_var: stig_coverage_native_policy
+
+- name: Exercise the source-bound conditional Hyper-V user-right reader without mutation
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2022/rule.yml
+  vars:
+    windows_manage_stig_2022_control: "{{ windows_manage_stig_2022_catalog | selectattr('kind', 'equalto', 'user_right') | selectattr('key', 'equalto', 'SeCreateSymbolicLinkPrivilege') | first }}"
+    windows_manage_stig_2022_audit_only: true
+    windows_manage_stig_2022_allow_disruptive: false
+
+- name: Require native feature evidence and no speculative conditional principal
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_results[-1].status in ['PASS', 'FAIL']
+      - not windows_manage_stig_results[-1].changed
+      - windows_manage_stig_2022_right_before.result.hyperv_installed is boolean
+      - "('S-1-5-83-0' in windows_manage_stig_2022_right_before.result.expected_sids) == windows_manage_stig_2022_right_before.result.hyperv_installed"
+
+- name: Assess native TPM and antivirus without changing protection
+  ansible.builtin.include_tasks: 2022/coverage_protection.yml
+
+- name: Exercise actual flag transitions and firewall reconciliation with restoration
+  block:
+    - name: Generate a private strong password for the owned fixture account
+      ansible.builtin.set_fact:
+        stig_coverage_native_password: "St1g!{{ lookup('ansible.builtin.password', '/dev/null', length=27, chars=['ascii_letters', 'digits']) }}"
+      no_log: true
+
+    - name: Create only the uniquely owned nonprivileged fixture account
+      ansible.windows.win_user:
+        name: "{{ stig_coverage_native_name }}"
+        password: "{{ stig_coverage_native_password }}"
+        password_never_expires: true
+        state: present
+      register: stig_coverage_native_created
+      no_log: true
+      check_mode: false
+
+    - name: Seed the owned password-required flag without changing other accounts
+      ansible.windows.win_powershell:
+        script: |
+          param([string]$Name)
+          $ErrorActionPreference = 'Stop'
+          $user = Get-LocalUser -Name $Name -ErrorAction Stop
+          $entry = New-Object DirectoryServices.DirectoryEntry("WinNT://$env:COMPUTERNAME/$Name,user")
+          try {
+            $entry.Properties['UserFlags'].Value = [int]$entry.Properties['UserFlags'].Value -bor 0x20
+            $entry.CommitChanges()
+          }
+          finally { $entry.Dispose() }
+          $Ansible.Result = @{ sid = $user.SID.Value }
+        parameters:
+          Name: "{{ stig_coverage_native_name }}"
+      register: stig_coverage_native_owned
+      check_mode: false
+
+    - name: Test both production setters with independent native read-back
+      ansible.builtin.include_tasks: 2022/coverage_account_flag.yml
+      loop: [password_required, password_expires]
+      loop_control:
+        loop_var: stig_coverage_native_flag
+
+    - name: Seed only an inactive persistent profile for the controlled failure
+      ansible.windows.win_firewall:
+        profiles: "{{ [stig_coverage_native_before.result.inactive[0]] }}"
+        state: disabled
+      check_mode: false
+
+    - name: Independently distinguish a real effective failure from a winning enabled policy
+      ansible.windows.win_powershell:
+        script: |
+          param([string]$Name)
+          $Ansible.Changed = $false
+          $Ansible.Result = @{ enabled = (Get-NetFirewallProfile -PolicyStore ActiveStore -Name $Name -ErrorAction Stop).Enabled.ToString() -eq 'True'; persistent_enabled = (Get-NetFirewallProfile -PolicyStore PersistentStore -Name $Name -ErrorAction Stop).Enabled.ToString() -eq 'True' }
+        parameters:
+          Name: "{{ stig_coverage_native_before.result.inactive[0] }}"
+      register: stig_coverage_native_seeded_profile
+      check_mode: false
+      changed_when: false
+
+    - name: Require an actual stored-preference transition and typed effective evidence
+      ansible.builtin.assert:
+        that:
+          - stig_coverage_native_seeded_profile.result.enabled is boolean
+          - not stig_coverage_native_seeded_profile.result.persistent_enabled
+
+    - name: Assess without applying a disruptive control when permission is withheld
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+        tasks_from: 2022/rule.yml
+      vars:
+        windows_manage_stig_2022_control: "{{ stig_coverage_native_firewall }}"
+        windows_manage_stig_2022_allow_disruptive: false
+        windows_manage_stig_2022_audit_only: false
+
+    - name: Verify withheld remediation still produced an actual failure assessment
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig_results[-1].status == ('PASS' if stig_coverage_native_seeded_profile.result.enabled else 'FAIL')
+          - windows_manage_stig_results[-1].remediation_withheld
+          - not windows_manage_stig_results[-1].changed
+
+    - name: Exercise actual inherited check mode on the failing firewall
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+        tasks_from: 2022/rule.yml
+        apply:
+          check_mode: true
+      vars:
+        windows_manage_stig_2022_control: "{{ stig_coverage_native_firewall }}"
+        windows_manage_stig_2022_allow_disruptive: true
+        windows_manage_stig_2022_audit_only: false
+
+    - name: Verify check-mode predictions did not become an observed pass or change
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig_results[-1].status == ('PASS' if stig_coverage_native_seeded_profile.result.enabled else 'FAIL')
+          - not windows_manage_stig_results[-1].changed
+
+    - name: Apply the real source-bound firewall control
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+        tasks_from: 2022/rule.yml
+      vars:
+        windows_manage_stig_2022_control: "{{ stig_coverage_native_firewall }}"
+        windows_manage_stig_2022_allow_disruptive: true
+        windows_manage_stig_2022_audit_only: false
+
+    - name: Verify actual firewall remediation was independently observed
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig_results[-1].status == 'PASS'
+          - windows_manage_stig_results[-1].changed == (not stig_coverage_native_seeded_profile.result.enabled)
+
+    - name: Repeat the compliant source-bound firewall control
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+        tasks_from: 2022/rule.yml
+      vars:
+        windows_manage_stig_2022_control: "{{ stig_coverage_native_firewall }}"
+        windows_manage_stig_2022_allow_disruptive: true
+        windows_manage_stig_2022_audit_only: false
+
+    - name: Verify an already compliant firewall is a no-op
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig_results[-1].status == 'PASS'
+          - not windows_manage_stig_results[-1].changed
+
+  rescue:
+    - name: Expose the fixture failure with any generated secret removed
+      ansible.builtin.fail:
+        msg: "{{ ansible_failed_result.msg | default('Native coverage fixture failed; cleanup follows') | replace(stig_coverage_native_password | default('NO_GENERATED_PASSWORD'), '[redacted]') }}"
+
+  always:
+    - name: Restore each original persistent firewall profile setting
+      ansible.windows.win_firewall:
+        profiles: "{{ [stig_coverage_native_profile.name] }}"
+        state: "{{ 'enabled' if stig_coverage_native_profile.enabled else 'disabled' }}"
+      loop: "{{ stig_coverage_native_before.result.persistent }}"
+      loop_control:
+        loop_var: stig_coverage_native_profile
+      check_mode: false
+      register: stig_coverage_native_restore_profiles
+      failed_when: false
+
+    - name: Remove only the account whose generated name was absent before the fixture
+      ansible.windows.win_user:
+        name: "{{ stig_coverage_native_name }}"
+        state: absent
+      check_mode: false
+      register: stig_coverage_native_remove_account
+      failed_when: false
+
+    - name: Independently read the original account and firewall state after cleanup
+      ansible.windows.win_powershell:
+        script: |
+          $Ansible.Changed = $false
+          $accounts = @(Get-CimInstance Win32_UserAccount -Filter 'LocalAccount=True' | Sort-Object SID | Select-Object SID, Name, Disabled, PasswordRequired, PasswordExpires)
+          $profiles = @(Get-NetFirewallProfile -PolicyStore ActiveStore | Sort-Object Name | ForEach-Object { @{ name = $_.Name; enabled = $_.Enabled.ToString() -eq 'True' } })
+          $persistent = @(Get-NetFirewallProfile -PolicyStore PersistentStore | Sort-Object Name | ForEach-Object { @{ name = $_.Name; enabled = $_.Enabled.ToString() -eq 'True' } })
+          $policy = @(foreach ($name in @('Domain', 'Private', 'Public')) {
+            $path = "HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\$($name)Profile"
+            $value = Get-ItemProperty -LiteralPath $path -Name EnableFirewall -ErrorAction SilentlyContinue
+            @{ name = $name; path = $path; exists = $null -ne $value; value = if ($null -ne $value) { $value.EnableFirewall } else { $null }; kind = if ($null -ne $value) { (Get-Item $path).GetValueKind('EnableFirewall').ToString() } else { 'Missing' } }
+          })
+          $Ansible.Result = @{ accounts = $accounts; profiles = $profiles; persistent = $persistent; policy = $policy }
+        depth: 5
+      check_mode: false
+      changed_when: false
+      register: stig_coverage_native_after
+
+    - name: Require complete restoration and expose any retained fixture state
+      ansible.builtin.assert:
+        that:
+          - stig_coverage_native_before.result.accounts == stig_coverage_native_after.result.accounts
+          - stig_coverage_native_before.result.profiles == stig_coverage_native_after.result.profiles
+          - stig_coverage_native_before.result.persistent == stig_coverage_native_after.result.persistent
+          - stig_coverage_native_before.result.policy == stig_coverage_native_after.result.policy
+          - stig_coverage_native_name not in (stig_coverage_native_after.result.accounts | map(attribute='Name') | list)

@@ -1,716 +1,1059 @@
 ---
-# =============================================================================
-# DISA STIG V-254401 through V-254450 - System Services
-# Windows Service Security Controls for Reduced Attack Surface
-# Enterprise Implementation using data-driven approach with proper idempotency
-# =============================================================================
+# DISA V2R11 system services.
+# Source applicability and result recording are handled by rule.yml.
 
-# =============================================================================
-# STRUCTURED SYSTEM SERVICES CONFIGURATION - Data-driven approach
-# =============================================================================
-
-- name: STIG System Services | SETUP | Define system services configuration matrix
-  ansible.builtin.set_fact:
-    windows_manage_stig_system_services:
-      # CRITICAL SECURITY SERVICES (CAT I - Must be disabled)
-      critical_disable:
-        - name: tlntsvr
-          display_name: Telnet Service
-          state: stopped
-          start_mode: disabled
-          stig_id: V-254405
-          severity: CAT I
-          description: Telnet transmits credentials in clear text
-          justification: Security vulnerability - unencrypted transmission
-
-      # HIGH-RISK SERVICES TO DISABLE (Attack surface reduction)
-      standard_disable:
-        - name: Fax
-          display_name: Fax Service
-          state: stopped
-          start_mode: disabled
-          stig_id: V-254401
-          severity: CAT II
-          description: Legacy fax service - unnecessary attack surface
-        - name: FTPSVC
-          display_name: FTP Publishing Service
-          state: stopped
-          start_mode: disabled
-          stig_id: V-254402
-          severity: CAT II
-          description: FTP service can expose system to attack
-        - name: IISADMIN
-          display_name: IIS Admin Service
-          state: stopped
-          start_mode: disabled
-          stig_id: V-254403
-          severity: CAT II
-          description: IIS admin service not required
-        - name: MSiSCSI
-          display_name: Microsoft iSCSI Initiator Service
-          state: stopped
-          start_mode: disabled
-          stig_id: V-254404
-          severity: CAT II
-          description: iSCSI service not required
-        - name: simptcp
-          display_name: Simple TCP/IP Services
-          state: stopped
-          start_mode: disabled
-          stig_id: V-254406
-          severity: CAT II
-          description: Legacy TCP/IP services - security risk
-        - name: SNMP
-          display_name: SNMP Service
-          state: stopped
-          start_mode: disabled
-          stig_id: V-254409
-          severity: CAT II
-          description: SNMP can expose system information
-        - name: SNMPTRAP
-          display_name: SNMP Trap Service
-          state: stopped
-          start_mode: disabled
-          stig_id: V-254410
-          severity: CAT II
-          description: SNMP trap service not required
-        - name: TSGateway
-          display_name: Remote Desktop Gateway
-          state: stopped
-          start_mode: disabled
-          stig_id: V-254413
-          severity: CAT II
-          description: TS Gateway not required for standard servers
-        - name: WMPNetworkSvc
-          display_name: Windows Media Player Network Sharing
-          state: stopped
-          start_mode: disabled
-          stig_id: V-254414
-          severity: CAT II
-          description: Media sharing service not required
-        - name: SharedAccess
-          display_name: Internet Connection Sharing
-          state: stopped
-          start_mode: disabled
-          stig_id: V-254432
-          severity: CAT II
-          description: ICS not appropriate for servers
-        - name: RemoteAccess
-          display_name: Routing and Remote Access
-          state: stopped
-          start_mode: disabled
-          stig_id: V-254433
-          severity: CAT II
-          description: RRAS not required unless routing server
-        - name: WINS
-          display_name: Windows Internet Name Service
-          state: stopped
-          start_mode: disabled
-          stig_id: V-254434
-          severity: CAT II
-          description: WINS is legacy NetBIOS name resolution
-        - name: CertSvc
-          display_name: Certificate Services
-          state: stopped
-          start_mode: disabled
-          stig_id: V-254435
-          severity: CAT II
-          description: Certificate services not required
-        - name: WLBS
-          display_name: Network Load Balancing
-          state: stopped
-          start_mode: disabled
-          stig_id: V-254436
-          severity: CAT II
-          description: NLB not required for standard servers
-        - name: WMServer
-          display_name: Windows Media Services
-          state: stopped
-          start_mode: disabled
-          stig_id: V-254437
-          severity: CAT II
-          description: Media services not required
-        - name: CiSvc
-          display_name: Indexing Service
-          state: stopped
-          start_mode: disabled
-          stig_id: V-254438
-          severity: CAT II
-          description: Legacy indexing service
-        - name: TermServLicensing
-          display_name: Terminal Services Licensing
-          state: stopped
-          start_mode: disabled
-          stig_id: V-254439
-          severity: CAT II
-          description: TS Licensing not required for standard servers
-        - name: upnphost
-          display_name: Universal Plug and Play Device Host
-          state: stopped
-          start_mode: disabled
-          stig_id: V-254440
-          severity: CAT II
-          description: UPnP exposes system to network attacks
-        - name: AeLookupSvc
-          display_name: Application Experience Service
-          state: stopped
-          start_mode: disabled
-          stig_id: V-AE-LOOKUP
-          severity: CAT II
-          description: Application compatibility service not required
-        - name: ALG
-          display_name: Application Layer Gateway
-          state: stopped
-          start_mode: disabled
-          stig_id: V-254442
-          severity: CAT II
-          description: ALG service not required
-        - name: Browser
-          display_name: Computer Browser
-          state: stopped
-          start_mode: disabled
-          stig_id: V-254443
-          severity: CAT II
-          description: Legacy network browsing service
-        - name: Messenger
-          display_name: Messenger Service
-          state: stopped
-          start_mode: disabled
-          stig_id: V-254444
-          severity: CAT II
-          description: Legacy messenger service - security risk
-        - name: TrkSvr
-          display_name: Distributed Link Tracking Server
-          state: stopped
-          start_mode: disabled
-          stig_id: V-254445
-          severity: CAT II
-          description: Link tracking not required for security
-        - name: WerSvc
-          display_name: Windows Error Reporting
-          state: stopped
-          start_mode: disabled
-          stig_id: V-254448
-          severity: CAT II
-          description: Error reporting can leak system information
-
-      # ESSENTIAL SECURITY SERVICES (Must be enabled for security)
-      essential_enable:
-        - name: WinRM
-          display_name: Windows Remote Management
-          state: started
-          start_mode: auto
-          stig_id: V-254408
-          severity: CAT II
-          description: Required for secure remote management
-        - name: LanmanServer
-          display_name: Server Service
-          state: started
-          start_mode: auto
-          stig_id: V-254417
-          severity: CAT II
-          description: Core network communication service
-        - name: LanmanWorkstation
-          display_name: Workstation Service
-          state: started
-          start_mode: auto
-          stig_id: V-254418
-          severity: CAT II
-          description: Core network client service
-        - name: Dnscache
-          display_name: DNS Client Service
-          state: started
-          start_mode: auto
-          stig_id: V-254419
-          severity: CAT II
-          description: DNS resolution required for security
-        - name: Dhcp
-          display_name: DHCP Client Service
-          state: started
-          start_mode: auto
-          stig_id: V-254420
-          severity: CAT II
-          description: DHCP client for network configuration
-        - name: MpsSvc
-          display_name: Windows Firewall
-          state: started
-          start_mode: auto
-          stig_id: V-254421
-          severity: CAT I
-          description: Host-based firewall - critical security control
-        - name: WinDefend
-          display_name: Windows Defender Antivirus
-          state: started
-          start_mode: auto
-          stig_id: V-254422
-          severity: CAT I
-          description: Antivirus protection - critical security control
-        - name: EventLog
-          display_name: Windows Event Log
-          state: started
-          start_mode: auto
-          stig_id: V-254423
-          severity: CAT I
-          description: Security event logging - critical for compliance
-        - name: W32Time
-          display_name: Windows Time Service
-          state: started
-          start_mode: auto
-          stig_id: V-254424
-          severity: CAT II
-          description: Time synchronization - required for security logs
-        - name: wuauserv
-          display_name: Windows Update Service
-          state: started
-          start_mode: auto
-          stig_id: V-254425
-          severity: CAT I
-          description: Automatic security updates - critical
-        - name: Schedule
-          display_name: Task Scheduler
-          state: started
-          start_mode: auto
-          stig_id: V-254426
-          severity: CAT II
-          description: System maintenance and security tasks
-        - name: SamSs
-          display_name: Security Accounts Manager
-          state: started
-          start_mode: auto
-          stig_id: V-254427
-          severity: CAT I
-          description: User authentication - critical security service
-        - name: LSM
-          display_name: Local Security Authority Process
-          state: started
-          start_mode: auto
-          stig_id: V-254428
-          severity: CAT I
-          description: Security policy enforcement - critical
-        - name: RpcSs
-          display_name: Remote Procedure Call
-          state: started
-          start_mode: auto
-          stig_id: V-254429
-          severity: CAT II
-          description: Core Windows communication service
-        # V-254429 actually refers to local admin token filtering in the 2022 benchmark, 
-        # but it was misclassified here. Removing it to prevent lockout.
-        - name: SCardSvr
-          display_name: Smart Card Service
-          state: started
-          start_mode: auto
-          stig_id: V-SCARD-SVC
-          severity: CAT II
-          description: Smart card authentication support
-        - name: SCPolicySvc
-          display_name: Smart Card Removal Policy
-          state: started
-          start_mode: auto
-          stig_id: V-254447
-          severity: CAT II
-          description: Smart card security policy enforcement
-        - name: Winmgmt
-          display_name: Windows Management Instrumentation
-          state: started
-          start_mode: auto
-          stig_id: V-254449
-          severity: CAT II
-          description: System management and monitoring
-        - name: TrustedInstaller
-          display_name: Windows Modules Installer
-          state: started
-          start_mode: manual
-          stig_id: V-254450
-          severity: CAT II
-          description: Secure Windows component installation
-
-      # WINDOWS FEATURES TO REMOVE (Security hardening)
-      features_disable:
-        - name: PowerShell-V2
-          display_name: PowerShell 2.0
-          state: absent
-          stig_id: V-254278
-          severity: CAT II
-          description: PowerShell 2.0 must not be installed - legacy version with security vulnerabilities
-
-      # CONDITIONAL SERVICES (Environment-dependent configuration)
-      conditional:
-        - name: Spooler
-          display_name: Print Spooler
-          state: "{{ 'started' if windows_manage_stig_print_spooler_required | default(false) else 'stopped' }}"
-          start_mode: "{{ 'auto' if windows_manage_stig_print_spooler_required | default(false) else 'disabled' }}"
-          condition_var: windows_manage_stig_print_spooler_required
-          stig_id: V-254407
-          severity: CAT II
-          description: Print service - enable only if printing required
-        - name: SessionEnv
-          display_name: Remote Desktop Configuration
-          state: "{{ 'started' if windows_manage_stig_remote_desktop_required | default(false) else 'stopped' }}"
-          start_mode: "{{ 'auto' if windows_manage_stig_remote_desktop_required | default(false) else 'disabled' }}"
-          condition_var: windows_manage_stig_remote_desktop_required
-          stig_id: V-254412
-          severity: CAT II
-          description: Remote desktop configuration service
-        - name: W3SVC
-          display_name: World Wide Web Publishing Service
-          state: "{{ 'started' if windows_manage_stig_iis_required | default(false) else 'stopped' }}"
-          start_mode: "{{ 'auto' if windows_manage_stig_iis_required | default(false) else 'disabled' }}"
-          condition_var: windows_manage_stig_iis_required
-          stig_id: V-254415
-          severity: CAT II
-          description: IIS web server - enable only if web services required
-        - name: WSearch
-          display_name: Windows Search
-          state: "{{ 'started' if windows_manage_stig_search_required | default(false) else 'stopped' }}"
-          start_mode: "{{ 'auto' if windows_manage_stig_search_required | default(false) else 'disabled' }}"
-          condition_var: windows_manage_stig_search_required
-          stig_id: V-254416
-          severity: CAT II
-          description: Windows search indexing - enable if search required
-        - name: DNS
-          display_name: DNS Server
-          state: "{{ 'started' if windows_manage_stig_dns_server_required | default(false) else 'stopped' }}"
-          start_mode: "{{ 'auto' if windows_manage_stig_dns_server_required | default(false) else 'disabled' }}"
-          condition_var: windows_manage_stig_dns_server_required
-          stig_id: V-254430
-          severity: CAT II
-          description: DNS server role - enable only for DNS servers
-        - name: DHCPServer
-          display_name: DHCP Server
-          state: "{{ 'started' if windows_manage_stig_dhcp_server_required | default(false) else 'stopped' }}"
-          start_mode: "{{ 'auto' if windows_manage_stig_dhcp_server_required | default(false) else 'disabled' }}"
-          condition_var: windows_manage_stig_dhcp_server_required
-          stig_id: V-254431
-          severity: CAT II
-          description: DHCP server role - enable only for DHCP servers
-  tags:
-    - system_services
-    - setup
-
-# =============================================================================
-# AUDIT-THEN-REMEDIATE PHASE - Service Facts Collection
-# =============================================================================
-
-- name: STIG System Services | AUDIT | Get current service states
-  ansible.windows.win_service_info:
-    name: "{{ item.name }}"
-  register: windows_manage_stig_services_current
-  loop: "{{ windows_manage_stig_all_services }}"
-  when:
-    - item.stig_id not in windows_manage_stig_skip_rules
-    - windows_manage_stig_only_rules | length == 0 or item.stig_id in windows_manage_stig_only_rules
-  check_mode: false
-  failed_when: false # Some services may not exist on all systems
-  vars:
-    windows_manage_stig_all_services: >-
-      {{
-        (windows_manage_stig_system_services.critical_disable +
-         windows_manage_stig_system_services.standard_disable +
-         windows_manage_stig_system_services.essential_enable +
-         windows_manage_stig_system_services.conditional)
-      }}
-  tags:
-    - system_services
-    - audit
-
-- name: STIG System Services | AUDIT | Get current Windows feature states
-  ansible.windows.win_feature_info:
-    name: "{{ item.name }}"
-  register: windows_manage_stig_features_current
-  loop: "{{ windows_manage_stig_system_services.features_disable }}"
-  when:
-    - item.stig_id not in windows_manage_stig_skip_rules
-    - windows_manage_stig_only_rules | length == 0 or item.stig_id in windows_manage_stig_only_rules
-  check_mode: false
-  tags: [system_services, features, audit]
-
-- name: STIG System Services | Validate exact feature evidence before remediation
+- name: "STIG 2022 | Reject an unsupported system_services implementation{{ windows_manage_stig__2022_junit_suffix | default('') }}"
   ansible.builtin.assert:
     that:
-      - item.exists
-      - item.features | length == 1
-      - item.features[0].name == item.item.name
-      - item.features[0].installed is boolean
-    fail_msg: Native feature evidence must identify exactly one selected feature.
-  loop: "{{ windows_manage_stig_features_current.results }}"
-  loop_control:
-    label: "{{ item.item.name }}"
-  when: not item.skipped | default(false)
-  tags: [system_services, features, audit]
+      - windows_manage_stig_2022_control.kind in ['tpm', 'support_2022', 'antivirus', 'endpoint_2022', 'volumes_2022', 'fim_2022', 'features_2022', 'firewall', 'feature', 'ftp_2022', 'time_2022', 'firmware_2022']
 
-# =============================================================================
-# REMEDIATION PHASE - Configure Services by Category
-# =============================================================================
+- name: STIG 2022 | system_services | tpm
+  when: windows_manage_stig_2022_control.kind == 'tpm'
+  block:
+    - name: STIG | TPM | Read native TPM presence, specification and readiness
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/tpm.ps1"
+      register: windows_manage_stig__2022_tpm_before
+      check_mode: false
+      changed_when: false
 
-- name: STIG System Services | SCORED | Configure critical security services (disable)
-  ansible.windows.win_service:
-    name: "{{ item.name }}"
-    state: "{{ item.state }}"
-    start_mode: "{{ item.start_mode }}"
-  register: windows_manage_stig_services_critical_results
-  loop: "{{ windows_manage_stig_system_services.critical_disable }}"
-  when:
-    - item.stig_id not in windows_manage_stig_skip_rules
-    - windows_manage_stig_only_rules | length == 0 or item.stig_id in windows_manage_stig_only_rules
-    - windows_manage_stig_current_service.exists | default(false)
-    - (windows_manage_stig_current_service.state != item.state) or (windows_manage_stig_current_service.start_mode != item.start_mode)
-  vars:
-    windows_manage_stig_current_service: >-
-      {{
-        (windows_manage_stig_services_current.results |
-        selectattr('item.name', 'equalto', item.name) | first).services[item.name] |
-        default({'exists': false})
-      }}
-  tags:
-    - system_services
-    - critical
-    - scored
+    - name: STIG | TPM | Compare initial native source evidence
+      ansible.builtin.include_tasks: 2022/checks/tpm_compare.yml
+      vars:
+        windows_manage_stig__2022_tpm_read: "{{ windows_manage_stig__2022_tpm_before }}"
 
-- name: STIG System Services | SCORED | Configure standard services (disable)
-  ansible.windows.win_service:
-    name: "{{ item.name }}"
-    state: "{{ item.state }}"
-    start_mode: "{{ item.start_mode }}"
-  register: windows_manage_stig_services_disable_results
-  loop: "{{ windows_manage_stig_system_services.standard_disable }}"
-  when:
-    - item.stig_id not in windows_manage_stig_skip_rules
-    - windows_manage_stig_only_rules | length == 0 or item.stig_id in windows_manage_stig_only_rules
-    - windows_manage_stig_current_service.exists | default(false)
-    - (windows_manage_stig_current_service.state != item.state) or (windows_manage_stig_current_service.start_mode != item.start_mode)
-  vars:
-    windows_manage_stig_current_service: >-
-      {{
-        (windows_manage_stig_services_current.results |
-        selectattr('item.name', 'equalto', item.name) | first).services[item.name] |
-        default({'exists': false})
-      }}
-  tags:
-    - system_services
-    - standard_disable
-    - scored
+    - name: STIG | TPM | Initialize only an existing source-compatible unready TPM
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/tpm.ps1"
+        parameters:
+          Action: Initialize
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - windows_manage_stig__2022_tpm_before.result.state.present
+        - windows_manage_stig__2022_tpm_before.result.state.version == '2.0'
+        - not windows_manage_stig__2022_tpm_before.result.state.ready
+      register: windows_manage_stig__2022_tpm_apply
 
-- name: STIG System Services | SCORED | Configure essential security services (enable)
-  ansible.windows.win_service:
-    name: "{{ item.name }}"
-    state: "{{ item.state }}"
-    start_mode: "{{ item.start_mode }}"
-  register: windows_manage_stig_services_enable_results
-  loop: "{{ windows_manage_stig_system_services.essential_enable }}"
-  when:
-    - item.stig_id not in windows_manage_stig_skip_rules
-    - windows_manage_stig_only_rules | length == 0 or item.stig_id in windows_manage_stig_only_rules
-    - windows_manage_stig_current_service.exists | default(false)
-    - (windows_manage_stig_current_service.state != item.state) or (windows_manage_stig_current_service.start_mode != item.start_mode)
-  vars:
-    windows_manage_stig_current_service: >-
-      {{
-        (windows_manage_stig_services_current.results |
-        selectattr('item.name', 'equalto', item.name) | first).services[item.name] |
-        default({'exists': false})
-      }}
-  tags:
-    - system_services
-    - essential_enable
-    - scored
+    - name: STIG | TPM | Perform an explicitly requested provisioning restart
+      ansible.windows.win_reboot:
+        reboot_timeout: "{{ windows_manage_stig_2022_reboot_timeout }}"
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - not ansible_check_mode
+        - windows_manage_stig_2022_reboot | bool
+        - windows_manage_stig__2022_tpm_apply.result.restart_required | default(false)
+        - not (windows_manage_stig__2022_tpm_apply.result.shutdown_required | default(false))
+      register: windows_manage_stig__2022_tpm_reboot
 
-- name: STIG System Services | SCORED | Configure conditional services (role-based)
-  ansible.windows.win_service:
-    name: "{{ item.name }}"
-    state: "{{ item.state }}"
-    start_mode: "{{ item.start_mode }}"
-  register: windows_manage_stig_services_conditional_results
-  loop: "{{ windows_manage_stig_system_services.conditional }}"
-  when:
-    - item.stig_id not in windows_manage_stig_skip_rules
-    - windows_manage_stig_only_rules | length == 0 or item.stig_id in windows_manage_stig_only_rules
-    - windows_manage_stig_current_service.exists | default(false)
-    - (windows_manage_stig_current_service.state != item.state) or (windows_manage_stig_current_service.start_mode != item.start_mode)
-  vars:
-    windows_manage_stig_current_service: >-
-      {{
-        (windows_manage_stig_services_current.results |
-        selectattr('item.name', 'equalto', item.name) | first).services[item.name] |
-        default({'exists': false})
-      }}
-  tags:
-    - system_services
-    - conditional
-    - scored
+    - name: STIG | TPM | Independently read actual state after any initialization or reboot
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/tpm.ps1"
+      register: windows_manage_stig__2022_tpm_after
+      check_mode: false
+      changed_when: false
 
-- name: STIG System Services | SCORED | Remove insecure Windows features
-  ansible.windows.win_feature:
-    name: "{{ item.name }}"
-    state: "{{ item.state }}"
-  register: windows_manage_stig_features_disable_results
-  loop: "{{ windows_manage_stig_system_services.features_disable }}"
-  when:
-    - item.stig_id not in windows_manage_stig_skip_rules
-    - windows_manage_stig_only_rules | length == 0 or item.stig_id in windows_manage_stig_only_rules
-  tags:
-    - system_services
-    - features
-    - scored
+    - name: STIG | TPM | Compare observed state without promoting a provisioning prediction
+      ansible.builtin.include_tasks: 2022/checks/tpm_compare.yml
+      vars:
+        windows_manage_stig__2022_tpm_read: "{{ windows_manage_stig__2022_tpm_after }}"
 
-- name: STIG System Services | AUDIT | Read actual Windows feature states after remediation
-  ansible.windows.win_feature_info:
-    name: "{{ item.name }}"
-  register: windows_manage_stig_features_after
-  loop: "{{ windows_manage_stig_system_services.features_disable }}"
-  when:
-    - item.stig_id not in windows_manage_stig_skip_rules
-    - windows_manage_stig_only_rules | length == 0 or item.stig_id in windows_manage_stig_only_rules
-  check_mode: false
-  tags: [system_services, features, audit]
+    - name: STIG | TPM | Record actual compliance and any remaining platform procedure
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: "{{ 'PASS' if windows_manage_stig__2022_tpm_compliant | bool else 'FAIL' }}"
+          scored: true
+          current_value: "{{ windows_manage_stig__2022_tpm_after.result.state | to_json }}"
+          expected_value: TPM specification 2.0 present and ready for use
+          changed: >-
+            {{ windows_manage_stig__2022_tpm_apply.changed | default(false) and
+               windows_manage_stig__2022_tpm_before.result.state != windows_manage_stig__2022_tpm_after.result.state }}
+          reboot_required: "{{ windows_manage_stig__2022_tpm_apply.result.restart_required | default(false) and not windows_manage_stig__2022_tpm_after.result.state.ready }}"
+          provisioning_requirements:
+            shutdown_required: "{{ windows_manage_stig__2022_tpm_apply.result.shutdown_required | default(false) }}"
+            physical_presence_required: "{{ windows_manage_stig__2022_tpm_apply.result.physical_presence_required | default(false) }}"
+            clear_required: "{{ windows_manage_stig__2022_tpm_apply.result.clear_required | default(false) }}"
+          manual_remediation: "{{ not (windows_manage_stig__2022_tpm_compliant | bool) }}"
+          remediation_notes: >-
+            {{ 'Native version and readiness verified' if windows_manage_stig__2022_tpm_compliant | bool else
+               'Provision/enable a TPM 2.0 through the approved hardware or virtualization workflow, then reassess. Windows initialization is automated for an existing TPM; hardware creation, firmware enablement, physical presence and any required clearing require their documented platform procedure. No TPM is cleared and owner secrets are never returned.' }}
 
-- name: STIG System Services | Validate exact feature evidence after remediation
-  ansible.builtin.assert:
-    that:
-      - item.exists
-      - item.features | length == 1
-      - item.features[0].name == item.item.name
-      - item.features[0].installed is boolean
-    fail_msg: Native feature evidence must identify exactly one selected feature.
-  loop: "{{ windows_manage_stig_features_after.results }}"
-  loop_control:
-    label: "{{ item.item.name }}"
-  when: not item.skipped | default(false)
-  tags: [system_services, features, audit]
+- name: STIG 2022 | system_services | support_2022
+  when: windows_manage_stig_2022_control.kind == 'support_2022'
+  block:
+    - name: STIG 2022 | SUPPORT | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
 
-# =============================================================================
-# COMPLIANCE TRACKING - Structured results
-# =============================================================================
+    - name: STIG 2022 | SUPPORT | Validate explicit servicing options
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig__2022_options.keys() | difference(['install_updates', 'approval_reference']) | length == 0
+          - windows_manage_stig__2022_options.get('install_updates', false) is boolean
+          - not windows_manage_stig__2022_options.get('install_updates', false) or windows_manage_stig__2022_options.get('approval_reference', '') | length > 0
 
-- name: STIG System Services | AUDIT | Record compliance results for services
-  ansible.builtin.set_fact:
-    windows_manage_stig_results: "{{ windows_manage_stig_results | default([]) + [windows_manage_stig_current_result] }}"
-  vars:
-    windows_manage_stig_all_services: "{{ (windows_manage_stig_system_services.critical_disable + windows_manage_stig_system_services.standard_disable + windows_manage_stig_system_services.essential_enable + windows_manage_stig_system_services.conditional) }}"
-    windows_manage_stig_current_state_info: "{{ (windows_manage_stig_services_current.results | selectattr('item.name', 'equalto', service.name) | first).services[service.name] | default({'exists': false, 'state': 'unknown', 'start_mode': 'unknown'}) }}"
-    windows_manage_stig_service_changed: >-
-      {{
-        (
-          (windows_manage_stig_services_critical_results.results | default([])) +
-          (windows_manage_stig_services_disable_results.results | default([])) +
-          (windows_manage_stig_services_enable_results.results | default([])) +
-          (windows_manage_stig_services_conditional_results.results | default([]))
-        ) | selectattr('item.name', 'equalto', service.name) | map(attribute='changed') | first | default(false)
-      }}
-    windows_manage_stig_current_result:
-      name: "{{ service.name }}"
-      display_name: "{{ service.display_name }}"
-      state: "{{ service.state }}"
-      start_mode: "{{ service.start_mode }}"
-      stig_id: "{{ service.stig_id }}"
-      severity: "{{ service.severity }}"
-      description: "{{ service.description }}"
-      justification: "{{ service.justification | default('') }}"
-      rule_section: System Services
-      scored: true
-      current_value: "{{ windows_manage_stig_current_state_info.state + ' / ' + windows_manage_stig_current_state_info.start_mode if windows_manage_stig_current_state_info.exists else 'Service not installed' }}"
-      expected_value: "{{ service.description }}"
-      status: "{{ 'PASS' if ((not windows_manage_stig_current_state_info.exists or (windows_manage_stig_current_state_info.state == service.state and windows_manage_stig_current_state_info.start_mode == service.start_mode)) or windows_manage_stig_service_changed) else 'FAIL' }}"
-      changed: "{{ windows_manage_stig_service_changed }}"
-      skip_reason: "{{ 'User configured skip' if service.stig_id in windows_manage_stig_skip_rules else ('Service not installed' if not windows_manage_stig_current_state_info.exists else '') }}"
-      check_mode: "{{ ansible_check_mode }}"
-  when:
-    - windows_manage_stig_only_rules | length == 0 or service.stig_id in windows_manage_stig_only_rules
-  loop: "{{ windows_manage_stig_all_services }}"
-  loop_control:
-    loop_var: service
-    extended: true
-  tags:
-    - system_services
-    - compliance
+    - name: STIG 2022 | SUPPORT | Read native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/read_support_2022.ps1"
+        depth: 8
+      register: windows_manage_stig__2022_read_support_2022_before
+      check_mode: false
+      changed_when: false
 
-- name: STIG System Services | AUDIT | Record compliance results for features
-  ansible.builtin.set_fact:
-    windows_manage_stig_results: "{{ windows_manage_stig_results | default([]) + [windows_manage_stig_current_result] }}"
-  vars:
-    windows_manage_stig__feature_before: >-
-      {{ (windows_manage_stig_features_current.results | selectattr('item.name', 'equalto', feature.name)
-         | first | default({})).features | default([]) | first | default({}) }}
-    windows_manage_stig__feature_after: >-
-      {{ (windows_manage_stig_features_after.results | selectattr('item.name', 'equalto', feature.name)
-         | first | default({})).features | default([]) | first | default({}) }}
-    windows_manage_stig_current_result:
-      name: "{{ feature.name }}"
-      display_name: "{{ feature.display_name }}"
-      state: "{{ feature.state }}"
-      stig_id: "{{ feature.stig_id }}"
-      severity: "{{ feature.severity }}"
-      description: "{{ feature.description }}"
-      rule_section: Windows Features
-      scored: "{{ feature.stig_id not in windows_manage_stig_skip_rules }}"
-      current_value: "{{ 'Skipped' if feature.stig_id in windows_manage_stig_skip_rules else ('Installed' if windows_manage_stig__feature_after.installed else 'Not installed') }}"
-      expected_value: "{{ feature.state }}"
-      status: "{{ 'SKIPPED' if feature.stig_id in windows_manage_stig_skip_rules else ('FAIL' if windows_manage_stig__feature_after.installed else 'PASS') }}"
-      changed: "{{ (windows_manage_stig__feature_before.installed | default(false)) != (windows_manage_stig__feature_after.installed | default(false)) }}"
-      skip_reason: "{{ 'User configured skip' if feature.stig_id in windows_manage_stig_skip_rules else '' }}"
-      check_mode: "{{ ansible_check_mode }}"
-  when:
-    - windows_manage_stig_only_rules | length == 0 or feature.stig_id in windows_manage_stig_only_rules
-  loop: "{{ windows_manage_stig_system_services.features_disable }}"
-  loop_control:
-    loop_var: feature
-  tags:
-    - system_services
-    - features
-    - compliance
+    - name: STIG 2022 | SUPPORT | Install approved security servicing without changing the OS rulebook
+      ansible.windows.win_updates:
+        category_names: [CriticalUpdates, SecurityUpdates, UpdateRollups]
+        state: installed
+        reboot: false
+      register: windows_manage_stig__2022_support_apply
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - windows_manage_stig__2022_options.get('install_updates', false)
 
-# =============================================================================
-# SECTION SUMMARY
-# =============================================================================
+    - name: STIG 2022 | SUPPORT | Independently reread native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/read_support_2022.ps1"
+        depth: 8
+      register: windows_manage_stig__2022_read_support_2022_after
+      check_mode: false
+      changed_when: false
 
-- name: STIG System Services | Display configuration summary
-  vars:
-    windows_manage_stig__ps2_evidence: >-
-      {{ (windows_manage_stig_features_after.results | selectattr('item.name', 'equalto', 'PowerShell-V2')
-         | first | default({})).features | default([]) | first | default({}) }}
-  ansible.builtin.debug:
-    msg:
-      - ==========================================
-      - STIG System Services Summary
-      - ==========================================
-      - "Service Categories Configured:"
-      - "Critical Disable (CAT I): {{ (windows_manage_stig_system_services.critical_disable | length) }} services"
-      - "Standard Disable: {{ (windows_manage_stig_system_services.standard_disable | length) }} services"
-      - "Essential Enable: {{ (windows_manage_stig_system_services.essential_enable | length) }} services"
-      - "Conditional (Role-based): {{ (windows_manage_stig_system_services.conditional | length) }} services"
-      - "Features to Disable: {{ (windows_manage_stig_system_services.features_disable | length) }} features"
-      - ""
-      - "Security Service Status:"
-      - >-
-        Windows Firewall:
-        {{ 'RUNNING' if (windows_manage_stig_services_current.results |
-        selectattr('item.name', 'equalto', 'MpsSvc') | first).services['MpsSvc'].state |
-        default('stopped') == 'started' else 'STOPPED' }}
-      - >-
-        Windows Defender:
-        {{ 'RUNNING' if (windows_manage_stig_services_current.results |
-        selectattr('item.name', 'equalto', 'WinDefend') | first).services['WinDefend'].state |
-        default('stopped') == 'started' else 'STOPPED' }}
-      - >-
-        Event Log:
-        {{ 'RUNNING' if (windows_manage_stig_services_current.results |
-        selectattr('item.name', 'equalto', 'EventLog') | first).services['EventLog'].state |
-        default('stopped') == 'started' else 'STOPPED' }}
-      - >-
-        Windows Update:
-        {{ 'RUNNING' if (windows_manage_stig_services_current.results |
-        selectattr('item.name', 'equalto', 'wuauserv') | first).services['wuauserv'].state |
-        default('stopped') == 'started' else 'STOPPED' }}
-      - ""
-      - "Features Status:"
-      - >-
-        PowerShell 2.0:
-        {{ 'NOT ASSESSED' if windows_manage_stig__ps2_evidence.installed is not defined
-           else ('INSTALLED (REMOVE REQUIRED)' if windows_manage_stig__ps2_evidence.installed else 'REMOVED') }}
-      - ==========================================
-      - "Execution Mode: {{ 'CHECK MODE (No Changes Applied)' if ansible_check_mode else 'APPLY MODE (Changes Applied)' }}"
-      - ==========================================
-  when: not ansible_check_mode or true
-  tags:
-    - system_services
-    - summary
+    - name: STIG 2022 | SUPPORT | Record independently verified state and pending inputs
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: >-
+            {{ 'MANUAL' if not windows_manage_stig__2022_read_support_2022_after.result.assessment_complete else
+               'NOT_APPLICABLE' if not windows_manage_stig__2022_read_support_2022_after.result.applicable else
+               'PASS' if windows_manage_stig__2022_read_support_2022_after.result.compliant else 'FAIL' }}
+          scored: "{{ windows_manage_stig__2022_read_support_2022_after.result.assessment_complete and windows_manage_stig__2022_read_support_2022_after.result.applicable }}"
+          current_value: "{{ windows_manage_stig__2022_read_support_2022_after.result.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2022_control.title }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2022_support_apply.changed | default(false)) and
+               windows_manage_stig__2022_read_support_2022_before.result.observed != windows_manage_stig__2022_read_support_2022_after.result.observed }}
+          manual_remediation: "{{ not windows_manage_stig__2022_read_support_2022_after.result.assessment_complete }}"
+          remediation_notes: >-
+            Verify native 2022 LTSC identity and Microsoft's maintained support cutoff. Optional approved servicing uses Windows Update and never reboots automatically. An unsupported OS needs an approved migration/recovery workflow and the destination OS rulebook; cumulative updates cannot extend vendor support. Lifecycle cutoff maintenance and OS migration remain separate obligations.
+
+- name: STIG 2022 | system_services | antivirus
+  when: windows_manage_stig_2022_control.kind == 'antivirus'
+  block:
+    - name: STIG | ANTIVIRUS | Reset conditional installer evidence for this invocation
+      ansible.builtin.set_fact:
+        windows_manage_stig__2022_antivirus_package_apply:
+          changed: false
+          reboot_required: false
+
+    - name: STIG | ANTIVIRUS | Read actual Defender and approved external engine state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/read_antivirus.ps1"
+        parameters:
+          ApprovedEngineServices: "{{ windows_manage_stig_2022_antivirus_services }}"
+        depth: 4
+      register: windows_manage_stig__2022_antivirus_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG | ANTIVIRUS | Compare initial source evidence
+      ansible.builtin.include_tasks: 2022/checks/antivirus_compare.yml
+      vars:
+        windows_manage_stig__2022_antivirus_read: "{{ windows_manage_stig__2022_antivirus_before }}"
+
+    - name: STIG | ANTIVIRUS | Install the explicitly selected Microsoft protection feature
+      ansible.windows.win_feature:
+        name: Windows-Defender
+        state: present
+        include_management_tools: true
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - windows_manage_stig_2022_antivirus_provider == 'defender'
+        - not (windows_manage_stig__2022_antivirus_compliant | bool)
+      register: windows_manage_stig__2022_defender_feature_apply
+
+    - name: STIG | ANTIVIRUS | Start the selected Microsoft antivirus engine
+      ansible.windows.win_service:
+        name: WinDefend
+        state: started
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - windows_manage_stig_2022_antivirus_provider == 'defender'
+        - not windows_manage_stig__2022_antivirus_before.result.defender_running
+        - not (windows_manage_stig__2022_defender_feature_apply.reboot_required | default(false))
+        - not ansible_check_mode or windows_manage_stig__2022_antivirus_before.result.defender_installed
+      register: windows_manage_stig__2022_defender_service_apply
+
+    - name: STIG | ANTIVIRUS | Install an approved external provider only from a pinned artifact
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - windows_manage_stig_2022_antivirus_provider == 'external'
+        - not (windows_manage_stig__2022_antivirus_compliant | bool)
+        - windows_manage_stig_2022_antivirus_package_path | length > 0
+      block:
+        - name: STIG | ANTIVIRUS | Run the approved installer without exposing arguments
+          ansible.windows.win_package:
+            path: "{{ windows_manage_stig_2022_antivirus_package_path }}"
+            checksum: "{{ windows_manage_stig_2022_antivirus_package_sha256 }}"
+            checksum_algorithm: sha256
+            arguments: "{{ windows_manage_stig_2022_antivirus_package_arguments }}"
+            creates_service: "{{ windows_manage_stig_2022_antivirus_services[0] }}"
+            state: present
+          no_log: true
+          register: windows_manage_stig__2022_antivirus_package_apply
+      rescue:
+        - name: STIG | ANTIVIRUS | Report a secret-free approved-installer failure
+          ansible.builtin.fail:
+            msg: "Approved antivirus installer failed; return code {{ windows_manage_stig__2022_antivirus_package_apply.rc | default('unavailable') }}. No installer arguments are copied into compliance findings."
+
+    - name: STIG | ANTIVIRUS | Read installed engines after any approved installer
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/read_antivirus.ps1"
+        parameters:
+          ApprovedEngineServices: "{{ windows_manage_stig_2022_antivirus_services }}"
+        depth: 4
+      register: windows_manage_stig__2022_antivirus_installed
+      check_mode: false
+      changed_when: false
+
+    - name: STIG | ANTIVIRUS | Start installed approved external engines
+      ansible.windows.win_service:
+        name: "{{ windows_manage_stig__2022_engine.name }}"
+        state: started
+      loop: "{{ windows_manage_stig__2022_antivirus_installed.result.approved_engines }}"
+      loop_control:
+        loop_var: windows_manage_stig__2022_engine
+        label: "{{ windows_manage_stig__2022_engine.name }}"
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - windows_manage_stig_2022_antivirus_provider == 'external'
+        - windows_manage_stig__2022_engine.installed
+        - not windows_manage_stig__2022_engine.running
+      register: windows_manage_stig__2022_antivirus_services_apply
+
+    - name: STIG | ANTIVIRUS | Verify the external engine before changing competing protection
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/read_antivirus.ps1"
+        parameters:
+          ApprovedEngineServices: "{{ windows_manage_stig_2022_antivirus_services }}"
+        depth: 4
+      register: windows_manage_stig__2022_antivirus_external_ready
+      check_mode: false
+      changed_when: false
+
+    - name: STIG | ANTIVIRUS | Remove Defender only after the explicitly selected external engine is running
+      ansible.windows.win_feature:
+        name: Windows-Defender
+        state: absent
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - windows_manage_stig_2022_antivirus_provider == 'external'
+        - windows_manage_stig__2022_antivirus_external_ready.result.approved_engines | selectattr('running') | list | length > 0
+        - windows_manage_stig__2022_antivirus_external_ready.result.defender_installed
+      register: windows_manage_stig__2022_defender_remove
+
+    - name: STIG | ANTIVIRUS | Perform an explicitly enabled feature or installer restart
+      ansible.windows.win_reboot:
+        reboot_timeout: "{{ windows_manage_stig_2022_reboot_timeout }}"
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - not ansible_check_mode
+        - windows_manage_stig_2022_reboot | bool
+        - windows_manage_stig__2022_defender_feature_apply.reboot_required | default(false) or windows_manage_stig__2022_antivirus_package_apply.reboot_required | default(false) or windows_manage_stig__2022_defender_remove.reboot_required | default(false)
+      register: windows_manage_stig__2022_antivirus_reboot
+
+    - name: STIG | ANTIVIRUS | Independently read actual protection after any requested remediation
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/read_antivirus.ps1"
+        parameters:
+          ApprovedEngineServices: "{{ windows_manage_stig_2022_antivirus_services }}"
+        depth: 4
+      register: windows_manage_stig__2022_antivirus_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG | ANTIVIRUS | Compare observed source evidence after remediation
+      ansible.builtin.include_tasks: 2022/checks/antivirus_compare.yml
+      vars:
+        windows_manage_stig__2022_antivirus_read: "{{ windows_manage_stig__2022_antivirus_after }}"
+
+    - name: STIG | ANTIVIRUS | Record verified protection and unresolved configuration inputs
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: "{{ windows_manage_stig__2022_antivirus_status }}"
+          scored: "{{ windows_manage_stig__2022_antivirus_status in ['PASS', 'FAIL'] }}"
+          current_value: "{{ windows_manage_stig__2022_antivirus_after.result | to_json }}"
+          expected_value: An approved antivirus engine installed and in use
+          changed: >-
+            {{ (windows_manage_stig__2022_defender_feature_apply.changed | default(false) or
+                windows_manage_stig__2022_defender_service_apply.changed | default(false) or
+                windows_manage_stig__2022_defender_remove.changed | default(false) or
+                windows_manage_stig__2022_antivirus_package_apply.changed | default(false) or
+                windows_manage_stig__2022_antivirus_services_apply.changed | default(false)) and
+               windows_manage_stig__2022_antivirus_before.result != windows_manage_stig__2022_antivirus_after.result }}
+          reboot_required: "{{ windows_manage_stig__2022_defender_feature_apply.reboot_required | default(false) or windows_manage_stig__2022_antivirus_package_apply.reboot_required | default(false) or windows_manage_stig__2022_defender_remove.reboot_required | default(false) }}"
+          manual_remediation: "{{ not (windows_manage_stig__2022_antivirus_compliant | bool) }}"
+          remediation_notes: >-
+            {{ 'Native engine evidence independently verified; display-name matches and evidence notes alone never establish PASS' if windows_manage_stig__2022_antivirus_compliant | bool else
+               'Get-MpComputerStatus failed for a running Defender engine. Restore access to native protection status and reassess; a query failure cannot establish compliance.' if windows_manage_stig__2022_antivirus_status == 'ERROR' else
+               'Provide the approved provider and exact engine service identities. Defender installation/start and SHA-256-pinned external installation/start are automated when selected; auto mode preserves existing protection and never guesses approval or installs a competing product. Missing configuration remains pending input, not an inherently manual control.' }}
+
+- name: STIG 2022 | system_services | endpoint_2022
+  when: windows_manage_stig_2022_control.kind == 'endpoint_2022'
+  block:
+    - name: STIG 2022 | HIDS HIPS | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+    - name: STIG 2022 | HIDS HIPS | Validate a pinned approved installer before any deployment
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig__2022_options.get('package', {}) is mapping
+          - windows_manage_stig__2022_options.get('package', {}).keys() | difference(['path', 'sha256', 'arguments', 'product_id']) | length == 0
+          - windows_manage_stig__2022_options.get('package', {}).get('path', '') is string
+          - windows_manage_stig__2022_options.get('package', {}).get('product_id', '') is string
+          - windows_manage_stig__2022_options.get('package', {}).get('path', '') | length == 0 or windows_manage_stig__2022_options.package.get('sha256', '') is match('^[0-9A-Fa-f]{64}$')
+          - not windows_manage_stig__2022_options.get('package', {}).get('path', '') is match('(?i)^http://')
+          - windows_manage_stig__2022_options.get('package', {}).get('arguments', []) is sequence
+          - windows_manage_stig__2022_options.get('package', {}).get('arguments', []) is not string
+          - windows_manage_stig__2022_options.get('package', {}).get('arguments', []) is not mapping
+          - windows_manage_stig__2022_options.get('package', {}).get('arguments', []) | select('string') | list | length == windows_manage_stig__2022_options.get('package', {}).get('arguments', []) | length
+        fail_msg: An approved endpoint installer needs its SHA256, literal argument list and optional native product_id; plaintext HTTP is not accepted.
+
+    - name: STIG 2022 | HIDS HIPS | Verify actual approved service and driver binaries
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/read_endpoint_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | dict2items | rejectattr('key', 'equalto', 'package') | items2dict | to_json }}"
+        depth: 6
+      register: windows_manage_stig__2022_endpoint_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | HIDS HIPS | Install only the approved hash-pinned deployment artifact
+      ansible.windows.win_package:
+        path: "{{ windows_manage_stig__2022_options.package.path }}"
+        checksum: "{{ windows_manage_stig__2022_options.package.sha256 }}"
+        checksum_algorithm: sha256
+        arguments: "{{ windows_manage_stig__2022_options.package.get('arguments', []) }}"
+        product_id: "{{ windows_manage_stig__2022_options.package.get('product_id', omit) }}"
+        state: present
+      register: windows_manage_stig__2022_endpoint_package
+      no_log: true # Installer arguments may contain vendor enrollment/license secrets.
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - windows_manage_stig__2022_endpoint_before.result.configured
+        - not windows_manage_stig__2022_endpoint_before.result.compliant
+        - windows_manage_stig__2022_options.get('package', {}).get('path', '') | length > 0
+
+    - name: STIG 2022 | HIDS HIPS | Discover startable verified services after deployment
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/read_endpoint_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | dict2items | rejectattr('key', 'equalto', 'package') | items2dict | to_json }}"
+        depth: 6
+      register: windows_manage_stig__2022_endpoint_installed
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | HIDS HIPS | Start verified installed engines without changing driver boot modes
+      ansible.windows.win_service:
+        name: "{{ windows_manage_stig__2022_endpoint_service.name }}"
+        start_mode: "{{ omit if windows_manage_stig__2022_endpoint_service.driver else 'auto' }}"
+        state: started
+      loop: "{{ windows_manage_stig__2022_endpoint_installed.result.start_services }}"
+      loop_control:
+        loop_var: windows_manage_stig__2022_endpoint_service
+        label: "{{ windows_manage_stig__2022_endpoint_service.name }}"
+      register: windows_manage_stig__2022_endpoint_services
+      when: not (windows_manage_stig_2022_audit_only | bool)
+
+    - name: STIG 2022 | HIDS HIPS | Independently reread actual installed and running engine identities
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/read_endpoint_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | dict2items | rejectattr('key', 'equalto', 'package') | items2dict | to_json }}"
+        depth: 6
+      register: windows_manage_stig__2022_endpoint_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | HIDS HIPS | Record native engine proof separately from product approval
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: "{{ 'MANUAL' if not windows_manage_stig__2022_endpoint_after.result.configured else 'PASS' if windows_manage_stig__2022_endpoint_after.result.compliant else 'FAIL' }}"
+          scored: "{{ windows_manage_stig__2022_endpoint_after.result.configured }}"
+          current_value: "{{ windows_manage_stig__2022_endpoint_after.result.observed | to_json }}"
+          expected_value: Installed and running approved HIDS and HIPS engines; documented installed NID replaces HIDS only
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2022_endpoint_package.changed | default(false) or windows_manage_stig__2022_endpoint_services.changed | default(false)) and
+               windows_manage_stig__2022_endpoint_before.result.observed != windows_manage_stig__2022_endpoint_after.result.observed }}
+          reboot_required: "{{ windows_manage_stig__2022_endpoint_package.reboot_required | default(false) }}"
+          manual_remediation: "{{ not windows_manage_stig__2022_endpoint_after.result.configured }}"
+          remediation_notes: >-
+            The security authority identifies actual product capabilities and pins each service/driver binary.
+            A vendor-looking service name or approval note alone cannot pass. Drivers retain vendor boot modes.
+            The NID source exception needs ISSO documentation and installed NID proof; HIPS remains required.
+            Vendor-specific policy/health and deployment-transition qualification remain pending; no provider is invented.
+
+- name: STIG 2022 | system_services | volumes_2022
+  when: windows_manage_stig_2022_control.kind == 'volumes_2022'
+  block:
+    - name: STIG 2022 | VOLUMES | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+    - name: STIG 2022 | VOLUMES | Read native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/volumes_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2022_volumes_2022_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | VOLUMES | Reconcile only approved source-specific state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/volumes_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+          Apply: true
+        depth: 8
+      register: windows_manage_stig__2022_volumes_2022_apply
+      when: not (windows_manage_stig_2022_audit_only | bool)
+
+    - name: STIG 2022 | VOLUMES | Independently reread native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/volumes_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2022_volumes_2022_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | VOLUMES | Record independently verified state and pending inputs
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: >-
+            {{ 'MANUAL' if not windows_manage_stig__2022_volumes_2022_after.result.assessment_complete else
+               'NOT_APPLICABLE' if not windows_manage_stig__2022_volumes_2022_after.result.applicable else
+               'PASS' if windows_manage_stig__2022_volumes_2022_after.result.compliant else 'FAIL' }}
+          scored: "{{ windows_manage_stig__2022_volumes_2022_after.result.assessment_complete and windows_manage_stig__2022_volumes_2022_after.result.applicable }}"
+          current_value: "{{ windows_manage_stig__2022_volumes_2022_after.result.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2022_control.title }}"
+          pending_inputs: "{{ windows_manage_stig__2022_volumes_2022_after.result.pending | default(windows_manage_stig__2022_volumes_2022_after.result.unknown | default([])) }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2022_volumes_2022_apply.changed | default(false)) and
+               windows_manage_stig__2022_volumes_2022_before.result.observed != windows_manage_stig__2022_volumes_2022_after.result.observed }}
+          manual_remediation: "{{ not windows_manage_stig__2022_volumes_2022_after.result.assessment_complete }}"
+          remediation_notes: >-
+            Assess every local volume, including removable and unknown drive types, including unlettered volumes and source-permitted recovery/EFI exclusions. Only explicitly backed-up nonboot FAT/FAT32 data volumes may be converted to NTFS. An explicit exact-identity, size and original-filesystem approval can reformat nonboot disposable data volumes to NTFS/ReFS only when discard_existing_data=true and backup/maintenance references are supplied. Retained data must use the owner-approved migration/restore procedure; no implicit formatting or forced dismount is performed. Native conversion qualification remains pending.
+
+- name: STIG 2022 | system_services | fim_2022
+  when: windows_manage_stig_2022_control.kind == 'fim_2022'
+  block:
+    - name: STIG 2022 | FIM | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+    - name: STIG 2022 | FIM | Validate the approved baseline artifact identity
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig__2022_options.keys() | difference(['baseline_src', 'baseline_sha256']) | length == 0
+          - windows_manage_stig__2022_options.get('baseline_src', '') is string
+          - windows_manage_stig__2022_options.get('baseline_sha256', '') is string
+          - windows_manage_stig__2022_options.get('baseline_src', '') | length == 0 or windows_manage_stig__2022_options.get('baseline_sha256', '') is match('^[0-9A-Fa-f]{64}$')
+        fail_msg: Supply the approved controller-side baseline_src JSON and its SHA256; current server contents are never automatically trusted as a golden baseline.
+
+    - name: STIG 2022 | FIM | Compute the exact shipped monitoring worker identity
+      ansible.builtin.set_fact:
+        windows_manage_stig__2022_fim_worker_sha256: "{{ lookup('ansible.builtin.file', role_path ~ '/files/2022/fim_worker_2022.ps1', rstrip=false) | hash('sha256') }}"
+
+    - name: STIG 2022 | FIM | Read effective task, artifact protection and actual weekly scan evidence
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/read_fim_2022.ps1"
+        parameters:
+          BaselineSha256: "{{ windows_manage_stig__2022_options.get('baseline_sha256', '') }}"
+          WorkerSha256: "{{ windows_manage_stig__2022_fim_worker_sha256 }}"
+        depth: 6
+      register: windows_manage_stig__2022_fim_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | FIM | Deploy and run the approved source monitoring process
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - not ansible_check_mode
+        - not windows_manage_stig__2022_fim_before.result.compliant
+        - windows_manage_stig__2022_options.get('baseline_src', '') | length > 0 or windows_manage_stig__2022_fim_before.result.configured
+      block:
+        - name: STIG 2022 | FIM | Protect the collection-owned monitoring directory
+          ansible.windows.win_powershell:
+            path: "{{ role_path }}/files/2022/prepare_artifact_directory_2022.ps1"
+            parameters:
+              Purpose: FIM
+          register: windows_manage_stig__2022_fim_directory
+
+        - name: STIG 2022 | FIM | Copy only the explicitly approved baseline manifest
+          ansible.windows.win_copy:
+            src: "{{ windows_manage_stig__2022_options.baseline_src }}"
+            dest: "{{ windows_manage_stig__2022_fim_before.result.baseline }}"
+          when: windows_manage_stig__2022_options.get('baseline_src', '') | length > 0
+
+        - name: STIG 2022 | FIM | Deploy the fixed monitoring worker
+          ansible.windows.win_copy:
+            src: 2022/fim_worker_2022.ps1
+            dest: "{{ windows_manage_stig__2022_fim_before.result.worker }}"
+
+        - name: STIG 2022 | FIM | Validate manifest hash, source build and mandatory system-file roots before scheduling
+          ansible.windows.win_powershell:
+            path: "{{ role_path }}/files/2022/fim_worker_2022.ps1"
+            parameters:
+              BaselinePath: "{{ windows_manage_stig__2022_fim_before.result.baseline }}"
+              ExpectedBaselineSha256: "{{ windows_manage_stig__2022_options.get('baseline_sha256', windows_manage_stig__2022_fim_before.result.baseline_sha256) }}"
+              ReportPath: "{{ windows_manage_stig__2022_fim_before.result.report_path }}"
+              Mode: Validate
+          changed_when: false
+
+        - name: STIG 2022 | FIM | Register a weekly SYSTEM comparison with the exact pinned baseline
+          community.windows.win_scheduled_task:
+            name: "{{ windows_manage_stig__2022_fim_before.result.task_name }}"
+            path: \
+            state: present
+            enabled: true
+            username: SYSTEM
+            logon_type: service_account
+            run_level: highest
+            execution_time_limit: PT4H
+            actions:
+              - path: "{{ windows_manage_stig__2022_fim_before.result.executable }}"
+                arguments: "{{ windows_manage_stig__2022_fim_before.result.arguments }}"
+            triggers:
+              - type: weekly
+                days_of_week: Sunday
+                weeks_interval: 1
+                start_boundary: '2026-01-04T02:00:00'
+          register: windows_manage_stig__2022_fim_task
+
+        - name: STIG 2022 | FIM | Start an actual first or overdue comparison
+          ansible.windows.win_powershell:
+            script: |
+              $Ansible.Changed = $true
+              $Ansible.Result = @{ requested_utc = [DateTime]::UtcNow.ToString('o') }
+              Start-ScheduledTask -TaskName 'infra_windows_ops_stig_2022_fim' -TaskPath '\'
+          register: windows_manage_stig__2022_fim_scan
+
+        - name: STIG 2022 | FIM | Wait for the scheduled comparison to finish
+          ansible.windows.win_powershell:
+            path: "{{ role_path }}/files/2022/read_fim_2022.ps1"
+            parameters:
+              BaselineSha256: "{{ windows_manage_stig__2022_options.get('baseline_sha256', windows_manage_stig__2022_fim_before.result.baseline_sha256) }}"
+              WorkerSha256: "{{ windows_manage_stig__2022_fim_worker_sha256 }}"
+            depth: 6
+          register: windows_manage_stig__2022_fim_wait
+          changed_when: false
+          until:
+            - not windows_manage_stig__2022_fim_wait.result.running
+            - windows_manage_stig__2022_fim_wait.result.completed_utc | length > 0
+            - windows_manage_stig__2022_fim_wait.result.completed_utc >= windows_manage_stig__2022_fim_scan.result.requested_utc
+          retries: 120
+          delay: 5
+
+    - name: STIG 2022 | FIM | Independently reread actual task, manifest and completed scan proof
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/read_fim_2022.ps1"
+        parameters:
+          BaselineSha256: "{{ windows_manage_stig__2022_options.get('baseline_sha256', '') }}"
+          WorkerSha256: "{{ windows_manage_stig__2022_fim_worker_sha256 }}"
+        depth: 6
+      register: windows_manage_stig__2022_fim_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | FIM | Record monitoring health separately from detected file changes
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: "{{ 'MANUAL' if not windows_manage_stig__2022_fim_after.result.configured else 'PASS' if windows_manage_stig__2022_fim_after.result.compliant else 'FAIL' }}"
+          scored: "{{ windows_manage_stig__2022_fim_after.result.configured }}"
+          current_value: "{{ windows_manage_stig__2022_fim_after.result.observed | to_json }}"
+          expected_value: Approved complete system-file baseline and functioning comparison at least weekly
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2022_fim_task.changed | default(false) or windows_manage_stig__2022_fim_scan.changed | default(false)) and
+               windows_manage_stig__2022_fim_before.result.observed != windows_manage_stig__2022_fim_after.result.observed }}
+          manual_remediation: "{{ not windows_manage_stig__2022_fim_after.result.configured or windows_manage_stig__2022_fim_after.result.observed.findings_for_review | default(0, true) | int > 0 }}"
+          remediation_notes: >-
+            Baseline approval and complete application/system-file scope come from the system owner; live contents are not self-approved.
+            The pinned worker compares hashes, detects added/deleted files, writes a protected report and logs findings in Application.
+            Native task principal/action/weekly schedule, protected artifact identities and recent successful scans are independently checked.
+            Detected changes require owner investigation; they are separate from whether monitoring itself works.
+            Inaccessible or uncovered redirected locations produce scan failure. Native deployment/scope variants remain unqualified.
+
+- name: STIG 2022 | system_services | features_2022
+  when: windows_manage_stig_2022_control.kind == 'features_2022'
+  block:
+    - name: STIG 2022 | FEATURES | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+    - name: STIG 2022 | FEATURES | Read installed features and the approved requirements document
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/read_features_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 5
+      register: windows_manage_stig__2022_features_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | FEATURES | Document requirements and remove only unapproved installed features
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - windows_manage_stig__2022_features_before.result.configured
+        - not ansible_check_mode
+      block:
+        - name: STIG 2022 | FEATURES | Create the fixed source-versioned documentation directory
+          ansible.windows.win_file:
+            path: "{{ windows_manage_stig__2022_features_before.result.document_path | ansible.builtin.win_dirname }}"
+            state: directory
+
+        - name: STIG 2022 | FEATURES | Write the approved feature requirements
+          ansible.windows.win_copy:
+            dest: "{{ windows_manage_stig__2022_features_before.result.document_path }}"
+            content: >-
+              {{ {'benchmark': '2022 V2R11', 'rule': 'V-254264',
+                  'approval_reference': windows_manage_stig__2022_options.approval_reference,
+                  'required_features': windows_manage_stig__2022_features_before.result.required_features} | to_nice_json }}
+          register: windows_manage_stig__2022_features_document
+
+        - name: STIG 2022 | FEATURES | Remove explicitly unapproved features without rebooting
+          ansible.windows.win_feature:
+            name: "{{ windows_manage_stig__2022_features_before.result.unapproved_features }}"
+            state: absent
+            include_management_tools: false
+          register: windows_manage_stig__2022_features_apply
+          when: windows_manage_stig__2022_features_before.result.unapproved_features | length > 0
+
+    - name: STIG 2022 | FEATURES | Independently reread installed features and their requirements
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/read_features_2022.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 5
+      register: windows_manage_stig__2022_features_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | FEATURES | Record requirements evidence without inventing the system's function
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: "{{ 'MANUAL' if not windows_manage_stig__2022_features_after.result.configured else 'PASS' if windows_manage_stig__2022_features_after.result.compliant else 'FAIL' }}"
+          scored: "{{ windows_manage_stig__2022_features_after.result.configured }}"
+          current_value: "{{ windows_manage_stig__2022_features_after.result.observed | to_json }}"
+          expected_value: Document the owner-approved required features and remove unneeded installed features
+          changed: >-
+            {{ (windows_manage_stig__2022_features_document.changed | default(false) or windows_manage_stig__2022_features_apply.changed | default(false)) and
+               windows_manage_stig__2022_features_before.result.observed != windows_manage_stig__2022_features_after.result.observed }}
+          manual_remediation: "{{ not windows_manage_stig__2022_features_after.result.configured }}"
+          reboot_required: "{{ windows_manage_stig__2022_features_apply.reboot_required | default(false) }}"
+          remediation_notes: >-
+            The system owner defines required_features (including required dependencies/management tools) and approval_reference.
+            The role inventories, documents and reconciles that approved list; it cannot decide the server's business purpose.
+            No automatic reboot is performed. This control removes unrequired features and does not install missing optional workloads.
+
+- name: STIG 2022 | system_services | firewall
+  when: windows_manage_stig_2022_control.kind == 'firewall'
+  block:
+    - name: "STIG | FIREWALL | Read effective firewall profiles and service{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/read_firewall.ps1"
+        depth: 4
+      register: windows_manage_stig__2022_firewall_before
+      check_mode: false
+      changed_when: false
+
+    - name: "STIG | FIREWALL | Compare the initial effective state{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+      ansible.builtin.include_tasks: 2022/checks/firewall_compare.yml
+      vars:
+        windows_manage_stig__2022_firewall_read: "{{ windows_manage_stig__2022_firewall_before }}"
+
+    - name: "STIG | FIREWALL | Start the native firewall service when required{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+      ansible.windows.win_service:
+        name: MpsSvc
+        state: started
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - not windows_manage_stig__2022_firewall_before.result.service_running
+      register: windows_manage_stig__2022_firewall_service_apply
+
+    - name: "STIG | FIREWALL | Enable the native firewall without changing traffic rules{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+      ansible.windows.win_firewall:
+        state: enabled
+        profiles: [Domain, Private, Public]
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_firewall_compliant | bool)
+      register: windows_manage_stig__2022_firewall_profile_apply
+
+    - name: STIG | FIREWALL | Correct an existing policy override that keeps the firewall disabled
+      ansible.windows.win_regedit:
+        path: "HKLM:\\SOFTWARE\\Policies\\Microsoft\\WindowsFirewall\\{{ windows_manage_stig__2022_firewall_policy.policy_key }}"
+        name: EnableFirewall
+        type: dword
+        data: 1
+        state: present
+      loop: "{{ windows_manage_stig__2022_firewall_before.result.profiles }}"
+      loop_control:
+        loop_var: windows_manage_stig__2022_firewall_policy
+        label: "{{ windows_manage_stig__2022_firewall_policy.name }}"
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_firewall_compliant | bool)
+        - windows_manage_stig__2022_firewall_policy.policy_exists
+        - windows_manage_stig__2022_firewall_policy.policy_enabled is not sameas true
+      register: windows_manage_stig__2022_firewall_policy_apply
+
+    - name: "STIG | FIREWALL | Independently read effective firewall state after remediation{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/read_firewall.ps1"
+        depth: 4
+      register: windows_manage_stig__2022_firewall_after
+      check_mode: false
+      changed_when: false
+
+    - name: "STIG | FIREWALL | Compare the independently observed final state{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+      ansible.builtin.include_tasks: 2022/checks/firewall_compare.yml
+      vars:
+        windows_manage_stig__2022_firewall_read: "{{ windows_manage_stig__2022_firewall_after }}"
+
+    - name: "STIG | FIREWALL | Record actual compliance without promoting check-mode predictions{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: "{{ 'PASS' if windows_manage_stig__2022_firewall_compliant | bool else 'FAIL' }}"
+          scored: true
+          current_value: "{{ windows_manage_stig__2022_firewall_after.result | to_json }}"
+          expected_value: Native host firewall service running and all effective profiles enabled
+          changed: >-
+            {{ (windows_manage_stig__2022_firewall_service_apply.changed | default(false) or
+                windows_manage_stig__2022_firewall_profile_apply.changed | default(false) or
+                windows_manage_stig__2022_firewall_policy_apply.changed | default(false)) and
+               windows_manage_stig__2022_firewall_before.result != windows_manage_stig__2022_firewall_after.result }}
+          manual_remediation: false
+          remediation_notes: Effective ActiveStore read-back; traffic rules and the separate firewall STIG remain independently governed
+
+- name: STIG 2022 | system_services | feature
+  when: windows_manage_stig_2022_control.kind == 'feature'
+  block:
+    - name: STIG | CATALOG | Initialize feature applicability
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_feature_applicable: true
+
+    - name: STIG | CATALOG | Read the source-permitted SMB1 registry alternative
+      when: windows_manage_stig_2022_control.stig_id == windows_manage_stig_2022_bindings.smb1_feature
+      block:
+        - name: STIG | CATALOG | Read SMB1 server disablement
+          ansible.windows.win_reg_stat:
+            path: HKLM:\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters
+            name: SMB1
+          register: windows_manage_stig_2022_smb_server
+          check_mode: false
+
+        - name: STIG | CATALOG | Read SMB1 client driver disablement
+          ansible.windows.win_reg_stat:
+            path: HKLM:\SYSTEM\CurrentControlSet\Services\mrxsmb10
+            name: Start
+          register: windows_manage_stig_2022_smb_client
+          check_mode: false
+
+        - name: STIG | CATALOG | Preserve independently verified SMB1 registry disablement
+          ansible.builtin.set_fact:
+            windows_manage_stig_2022_feature_applicable: false
+            windows_manage_stig_2022_result:
+              status: NOT_APPLICABLE
+              scored: false
+              current_value: SMB1 server and client driver are disabled by their source registry settings
+              expected_value: Either source-prescribed SMB1 removal or both disablement controls
+              changed: false
+              manual_remediation: false
+              remediation_notes: No feature was removed because the source permits this alternative
+          when:
+            - windows_manage_stig_2022_smb_server.exists and windows_manage_stig_2022_smb_client.exists
+            - windows_manage_stig_2022_smb_server.type == 'REG_DWORD' and windows_manage_stig_2022_smb_client.type == 'REG_DWORD'
+            - windows_manage_stig_2022_smb_server.value | int == 0 and windows_manage_stig_2022_smb_client.value | int == 4
+
+    - name: STIG | CATALOG | Preserve the documented organizational FTP exception
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: NOT_APPLICABLE
+          scored: false
+          current_value: "{{ windows_manage_stig_2022_ftp_approval }}"
+          expected_value: FTP server role required and documented with the ISSO
+          changed: false
+          manual_remediation: false
+          remediation_notes: Operator-supplied organizational requirement; FTP service was not removed
+      when:
+        - windows_manage_stig_2022_control.stig_id == windows_manage_stig_2022_bindings.ftp_feature
+        - windows_manage_stig_2022_ftp_required | bool
+
+    - name: STIG | CATALOG | Assess and remove only a prohibited selected feature
+      when:
+        - windows_manage_stig_2022_feature_applicable | bool
+        - windows_manage_stig_2022_control.stig_id != windows_manage_stig_2022_bindings.ftp_feature or not (windows_manage_stig_2022_ftp_required | bool)
+      block:
+        - name: STIG | CATALOG | Read feature state before remediation
+          ansible.windows.win_feature_info:
+            name: "{{ windows_manage_stig_2022_control.feature }}"
+          register: windows_manage_stig_2022_feature_before
+
+        - name: STIG | CATALOG | Validate exact feature evidence before remediation
+          ansible.builtin.assert:
+            that:
+              - windows_manage_stig_2022_feature_before.exists
+              - windows_manage_stig_2022_feature_before.features | length == 1
+              - windows_manage_stig_2022_feature_before.features[0].name == windows_manage_stig_2022_control.feature
+              - windows_manage_stig_2022_feature_before.features[0].installed is boolean
+              - windows_manage_stig_2022_feature_before.features[0].install_state in ['Available', 'Removed', 'Installed']
+            fail_msg: Expected exactly one named Windows feature; missing or ambiguous evidence cannot establish compliance.
+
+        - name: STIG | CATALOG | Remove a prohibited installed feature
+          ansible.windows.win_feature:
+            name: "{{ windows_manage_stig_2022_control.feature }}"
+            state: absent
+          register: windows_manage_stig_2022_feature_apply
+          when:
+            - windows_manage_stig_2022_feature_before.features[0].installed
+            - not (windows_manage_stig_2022_audit_only | bool)
+
+        - name: STIG | CATALOG | Read actual feature state after remediation
+          ansible.windows.win_feature_info:
+            name: "{{ windows_manage_stig_2022_control.feature }}"
+          register: windows_manage_stig_2022_feature_after
+
+        - name: STIG | CATALOG | Validate exact feature evidence after remediation
+          ansible.builtin.assert:
+            that:
+              - windows_manage_stig_2022_feature_after.exists
+              - windows_manage_stig_2022_feature_after.features | length == 1
+              - windows_manage_stig_2022_feature_after.features[0].name == windows_manage_stig_2022_control.feature
+              - windows_manage_stig_2022_feature_after.features[0].installed is boolean
+              - windows_manage_stig_2022_feature_after.features[0].install_state in ['Available', 'Removed', 'Installed']
+            fail_msg: Expected exactly one named Windows feature; missing or ambiguous evidence cannot establish compliance.
+
+        - name: STIG | CATALOG | Record feature state and pending reboot honestly
+          ansible.builtin.set_fact:
+            windows_manage_stig_2022_result:
+              status: "{{ 'FAIL' if windows_manage_stig_2022_feature_after.features[0].installed else 'PASS' }}"
+              scored: true
+              current_value: "{{ windows_manage_stig_2022_feature_after.features[0].install_state }}"
+              expected_value: Feature available or removed, not installed
+              changed: >-
+                {{ windows_manage_stig_2022_feature_apply.changed | default(false) and
+                   windows_manage_stig_2022_feature_before.features[0].installed != windows_manage_stig_2022_feature_after.features[0].installed }}
+              reboot_required: "{{ windows_manage_stig_2022_feature_apply.reboot_required | default(false) }}"
+              manual_remediation: false
+              remediation_notes: No automatic reboot; a pending reboot does not substitute for independent state evidence
+
+- name: STIG 2022 | system_services | ftp_2022
+  when: windows_manage_stig_2022_control.kind == 'ftp_2022'
+  block:
+    - name: STIG 2022 | FTP | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+    - name: STIG 2022 | FTP | Read native feature and effective FTP site configuration
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/ftp_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+        depth: 6
+      register: windows_manage_stig__2022_ftp_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | FTP | Reconcile the selected FTP requirement
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/ftp_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2022_options | to_json }}"
+          Apply: true
+        depth: 6
+      register: windows_manage_stig__2022_ftp_apply
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - windows_manage_stig__2022_ftp_before.result.applicable
+        - not windows_manage_stig__2022_ftp_before.result.compliant
+
+    - name: STIG 2022 | FTP | Independently reopen native FTP configuration
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/ftp_2022.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2022_control.stig_id }}"
+        depth: 6
+      register: windows_manage_stig__2022_ftp_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | FTP | Record actual applicability and directory/authentication state
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: "{{ 'NOT_APPLICABLE' if not windows_manage_stig__2022_ftp_after.result.applicable else 'PASS' if windows_manage_stig__2022_ftp_after.result.compliant else 'FAIL' }}"
+          scored: "{{ windows_manage_stig__2022_ftp_after.result.applicable }}"
+          current_value: "{{ windows_manage_stig__2022_ftp_after.result.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2022_control.title }}"
+          changed: >-
+            {{ windows_manage_stig__2022_ftp_apply.changed | default(false) and
+               windows_manage_stig__2022_ftp_before.result.observed != windows_manage_stig__2022_ftp_after.result.observed }}
+          pending_inputs: "{{ windows_manage_stig__2022_ftp_after.result.pending_inputs }}"
+          manual_remediation: false
+          remediation_notes: >-
+            FTP feature absence is the source applicability exception. Server defaults and each FTP site's anonymous
+            setting are inspected. Local shared folders on the system drive are permitted outside system areas;
+            roots, Windows and Program Files are prohibited. Redirected/remote trees need a qualified path backend;
+            this implementation does not certify them safe or silently follow them into a system area.
+
+- name: STIG 2022 | system_services | time_2022
+  when: windows_manage_stig_2022_control.kind == 'time_2022'
+  block:
+    - name: STIG 2022 | TIME | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+    - name: STIG 2022 | TIME | Validate the approved DoD time hierarchy
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig__2022_options.keys() | difference(['approved_peers', 'approval_reference']) | length == 0
+          - windows_manage_stig__2022_options.get('approved_peers', []) is sequence
+          - windows_manage_stig__2022_options.get('approved_peers', []) is not string
+          - windows_manage_stig__2022_options.get('approved_peers', []) is not mapping
+          - windows_manage_stig__2022_options.get('approved_peers', []) | select('string') | list | length == windows_manage_stig__2022_options.get('approved_peers', []) | length
+          - windows_manage_stig__2022_options.get('approval_reference', '') is string
+          - windows_manage_stig__2022_options.get('approved_peers', []) | length == 0 or windows_manage_stig__2022_options.get('approval_reference', '') | trim | length > 0
+        fail_msg: Supply approved_peers and its DoD hierarchy approval_reference; a public peer is never assumed to be authorized.
+
+    - name: STIG 2022 | TIME | Read effective service configuration and PDC identity
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/read_time_2022.ps1"
+        parameters:
+          ApprovedPeers: "{{ windows_manage_stig__2022_options.get('approved_peers', []) }}"
+      register: windows_manage_stig__2022_time_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | TIME | Apply only source-required NTP client policy values
+      ansible.windows.win_regedit:
+        path: HKLM:\SOFTWARE\Policies\Microsoft\W32Time\TimeProviders\NtpClient
+        name: "{{ windows_manage_stig__2022_time_setting.name }}"
+        data: "{{ windows_manage_stig__2022_time_setting.data }}"
+        type: string
+        state: present
+      loop: >-
+        {{ [{'name': 'Type', 'data': 'NT5DS'}] if windows_manage_stig__2022_time_before.result.requires_domain_hierarchy else
+           [{'name': 'Type', 'data': 'NTP'}, {'name': 'NtpServer', 'data': windows_manage_stig__2022_options.get('approved_peers', []) | join(' ')}] }}
+      loop_control:
+        loop_var: windows_manage_stig__2022_time_setting
+        label: "{{ windows_manage_stig__2022_time_setting.name }}"
+      register: windows_manage_stig__2022_time_apply
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - not ansible_check_mode
+        - not windows_manage_stig__2022_time_before.result.compliant
+        - windows_manage_stig__2022_time_before.result.pending_inputs | length == 0
+
+    - name: STIG 2022 | TIME | Reload changed service configuration without forcing a clock jump
+      ansible.windows.win_command:
+        argv: [w32tm.exe, /config, /update]
+      changed_when: true
+      when:
+        - not ansible_check_mode
+        - windows_manage_stig__2022_time_apply.changed | default(false)
+
+    - name: STIG 2022 | TIME | Independently query effective configuration again
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/read_time_2022.ps1"
+        parameters:
+          ApprovedPeers: "{{ windows_manage_stig__2022_options.get('approved_peers', []) }}"
+      register: windows_manage_stig__2022_time_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | TIME | Record actual hierarchy and approved-peer state
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: "{{ 'PASS' if windows_manage_stig__2022_time_after.result.compliant else 'FAIL' }}"
+          scored: true
+          current_value: "{{ windows_manage_stig__2022_time_after.result.observed | to_json }}"
+          expected_value: NT5DS for domain members except the PDC; otherwise NTP with an approved DoD hierarchy
+          changed: >-
+            {{ windows_manage_stig__2022_time_apply.changed | default(false) and
+               windows_manage_stig__2022_time_before.result.observed != windows_manage_stig__2022_time_after.result.observed }}
+          pending_inputs: "{{ windows_manage_stig__2022_time_after.result.pending_inputs }}"
+          manual_remediation: "{{ not windows_manage_stig__2022_time_after.result.compliant }}"
+          remediation_notes: Effective w32tm configuration is queried independently. Peer authorization requires the time authority's approval reference; service registry values alone do not establish effective configuration.
+
+- name: STIG 2022 | system_services | firmware_2022
+  when: windows_manage_stig_2022_control.kind == 'firmware_2022'
+  block:
+    - name: STIG 2022 | FIRMWARE | Load source-bound options
+      ansible.builtin.include_tasks: 2022/checks/options_2022.yml
+
+    - name: STIG 2022 | FIRMWARE | Validate explicit platform and maintenance options
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig__2022_options.keys() | difference(['redfish', 'maintenance_reference', 'backup_reference', 'reboot']) | length == 0
+          - windows_manage_stig__2022_options.get('redfish', {}) is mapping
+          - windows_manage_stig__2022_options.get('reboot', false) is boolean
+          - windows_manage_stig__2022_options.get('redfish', {}) | length == 0 or (windows_manage_stig__2022_options.get('maintenance_reference', '') | length > 0 and windows_manage_stig__2022_options.get('backup_reference', '') | length > 0)
+      no_log: true
+
+    - name: STIG 2022 | FIRMWARE | Reset per-control platform change tracking
+      ansible.builtin.set_fact:
+        windows_manage_stig__2022_redfish_apply: {changed: false}
+
+    - name: STIG 2022 | FIRMWARE | Read actual guest firmware and platform identity
+      ansible.windows.win_powershell:
+        script: |
+          $ErrorActionPreference = 'Stop'
+          $Ansible.Changed = $false
+          $mode = [string](Get-ComputerInfo -Property BiosFirmwareType).BiosFirmwareType
+          if ([string]::IsNullOrWhiteSpace($mode)) { throw 'No native firmware identity returned' }
+          $secure = $false
+          if ($mode -eq 'Uefi') { $secure = Confirm-SecureBootUEFI }
+          $boot = @(Get-Partition | Where-Object IsBoot)
+          if ($boot.Count -ne 1) { throw 'The OS boot partition is ambiguous' }
+          $disk = $boot[0] | Get-Disk
+          $Ansible.Result = @{
+              uuid = (Get-CimInstance Win32_ComputerSystemProduct).UUID
+              mode = $mode; secure_boot = [bool]$secure
+              gpt_boot_disk = $disk.PartitionStyle -eq 'GPT'
+              efi_system_partition = @(Get-Partition -DiskNumber $disk.Number | Where-Object { $_.GptType -eq '{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}' }).Count -gt 0
+          }
+      register: windows_manage_stig__2022_firmware_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | FIRMWARE | Configure only the identity-matched approved Redfish system
+      ansible.builtin.include_tasks: 2022/checks/firmware_redfish_2022.yml
+      when:
+        - not (windows_manage_stig_2022_audit_only | bool)
+        - not ansible_check_mode
+        - windows_manage_stig__2022_options.get('redfish', {}) | length > 0
+        - (windows_manage_stig_2022_control.stig_id == 'V-254283' and windows_manage_stig__2022_firmware_before.result.mode != 'Uefi') or (windows_manage_stig_2022_control.stig_id == 'V-254284' and not windows_manage_stig__2022_firmware_before.result.secure_boot)
+
+    - name: STIG 2022 | FIRMWARE | Independently reread effective OS firmware state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2022/read_probe.ps1"
+        parameters:
+          Probe: "{{ 'uefi' if windows_manage_stig_2022_control.stig_id == 'V-254283' else 'secure_boot' }}"
+      register: windows_manage_stig__2022_firmware_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2022 | FIRMWARE | Record actual boot state separately from pending firmware changes
+      ansible.builtin.set_fact:
+        windows_manage_stig_2022_result:
+          status: "{{ 'PASS' if windows_manage_stig__2022_firmware_after.result.compliant else 'FAIL' }}"
+          scored: true
+          current_value: "{{ windows_manage_stig__2022_firmware_after.result.value }}"
+          expected_value: "{{ windows_manage_stig_2022_control.title }}"
+          changed: >-
+            {{ not ansible_check_mode and windows_manage_stig__2022_redfish_apply.changed | default(false) and windows_manage_stig__2022_firmware_after.result.compliant }}
+          manual_remediation: "{{ not windows_manage_stig__2022_firmware_after.result.compliant }}"
+          remediation_notes: >-
+            Redfish requires verified TLS, an exact native UUID match and backup/maintenance approvals.
+            UEFI switching additionally requires a GPT boot disk and EFI system partition; no boot-disk conversion is attempted.
+            Native post-boot evidence determines compliance, not a pending BIOS job or API response.
+            Platforms without supported remote firmware management require documented vendor-console steps or approved replacement/migration.
+            Secure Boot key enrollment and platform/reboot qualification remain pending; no unverified platform is silently accepted.
