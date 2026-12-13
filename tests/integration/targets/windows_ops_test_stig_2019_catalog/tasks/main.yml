@@ -72,6 +72,7 @@
         tasks_from: 2019/prepare.yml
         vars_from: stig_2019_v3r9.yml
       vars:
+        windows_manage_stig_2019__junit_suffix: ' EXPECTED FAILURE'
         windows_manage_stig_only_rules: [V-205728]
 
     - name: Fail if invalid selection was accepted
@@ -81,7 +82,7 @@
     - name: Confirm the expected selection-validation failure
       ansible.builtin.assert:
         that:
-          - ansible_failed_task.name == 'STIG 2019 | Validate canonical selection and catalog'
+          - ansible_failed_task.name == 'STIG 2019 | Validate canonical selection and catalog EXPECTED FAILURE'
 
 - name: Validate the complete source banner default before any remediation
   ansible.builtin.include_role:
@@ -106,6 +107,7 @@
         windows_manage_stig_only_rules: [V-205631]
         windows_manage_stig_skip_rules: []
         windows_manage_stig_categories: [registry_settings]
+        windows_manage_stig_2019__junit_suffix: ' EXPECTED FAILURE'
         windows_manage_stig_2019_legal_notice_text: Abbreviated warning
 
     - name: Fail if the incomplete warning was accepted
@@ -115,7 +117,7 @@
     - name: Verify the source-text guard rejected the override
       ansible.builtin.assert:
         that:
-          - ansible_failed_task.name == 'STIG 2019 | Reject an abbreviated or altered mandatory USG banner before remediation'
+          - ansible_failed_task.name == 'STIG 2019 | Reject an abbreviated or altered mandatory USG banner before remediation EXPECTED FAILURE'
 
 - name: Verify invalid booleans and nonnumeric durations fail before remediation
   ansible.builtin.include_tasks: invalid_input.yml
@@ -181,6 +183,7 @@
   vars:
     windows_manage_stig_2019_control: "{{ (windows_manage_stig_2019_catalog | selectattr('stig_id', 'equalto', 'V-205686') | first) | combine({'kind': 'registry_compare'}) }}"
     windows_manage_stig_2019_setting: {type: dword, comparator: equal, data: 1}
+    windows_manage_stig_2019__junit_suffix: ' EXPECTED FAILURE'
     windows_manage_stig_2019_registry_read: {}
 
 - name: Verify errors remain unresolved with unknown mutation state
@@ -190,6 +193,7 @@
       - windows_manage_stig_results[-1].status == 'ERROR'
       - windows_manage_stig_results[-1].changed is none
       - windows_manage_stig_results[-1].change_verification == 'unknown_after_error'
+      - "'exists' in windows_manage_stig_results[-1].remediation_notes"
 
 - name: Exercise outcome-aware metrics
   ansible.builtin.include_role:
