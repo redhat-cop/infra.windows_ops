@@ -5,6 +5,6 @@ bugfixes:
   - windows_manage_locale - Preserve the explicitly requested regional format independently of the input language list. (https://github.com/redhat-cop/infra.windows_ops/pull/129).
   - windows_manage_network - Configure IPv6 only on interfaces exposing an actual IPv6 binding. (https://github.com/redhat-cop/infra.windows_ops/pull/129).
   - windows_manage_user_settings - Write offline profile settings beneath the mounted hive rather than the connecting user's HKCU. (https://github.com/redhat-cop/infra.windows_ops/pull/129).
-  - windows_manage_winrm - Enumerate authentication dictionary entries without exposing dictionary metadata as setting names. (https://github.com/redhat-cop/infra.windows_ops/pull/129).
+  - windows_manage_winrm - Enumerate authentication dictionary entries without exposing dictionary metadata as setting names, and honor the shared ansible_port when protecting the active transport. (https://github.com/redhat-cop/infra.windows_ops/pull/129).
   - windows_manage_stig - Skip removal of Windows 2025 feature names absent from the successfully queried native feature inventory. (https://github.com/redhat-cop/infra.windows_ops/pull/129).
   - windows_manage_stig - Mark only deliberate 2019 controller rejection fixtures as expected failures in JUnit, retaining guard assertions and unresolved ERROR outcomes (https://github.com/redhat-cop/infra.windows_ops/pull/129).

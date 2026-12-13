@@ -80,19 +80,6 @@
         fail_msg: "Role is not idempotent - service or auth config changed on re-run"
 
     # -- HTTPS listener test --
-    - name: Remove existing HTTPS listener if present
-      ansible.windows.win_powershell:
-        script: |
-          $Ansible.Changed = $false
-          $listener = Get-WSManInstance winrm/config/Listener -Enumerate |
-            Where-Object { $_.Transport -eq 'HTTPS' }
-          if ($listener) {
-            $Ansible.Changed = $true
-            Remove-WSManInstance -ResourceURI winrm/config/Listener `
-              -SelectorSet @{Address='*';Transport='HTTPS'}
-          }
-      register: windows_manage_winrm_pre_https_cleanup
-
     - name: Configure WinRM with HTTPS enabled
       ansible.builtin.include_role:
         name: infra.windows_ops.windows_manage_winrm

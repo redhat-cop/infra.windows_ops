@@ -36,7 +36,9 @@
 
     - name: Verify route A exists
       ansible.windows.win_shell: |
-        Get-NetRoute -DestinationPrefix '{{ windows_manage_network_test_route_a.destination }}' -ErrorAction SilentlyContinue | Measure-Object | Select-Object -ExpandProperty Count
+        Get-NetRoute -ErrorAction Stop |
+          Where-Object DestinationPrefix -EQ '{{ windows_manage_network_test_route_a.destination }}' |
+          Measure-Object | Select-Object -ExpandProperty Count
       register: windows_manage_network_verify_route_a
       changed_when: false
 
@@ -71,7 +73,9 @@
 
     - name: Verify route A still present after idempotency run
       ansible.windows.win_shell: |
-        Get-NetRoute -DestinationPrefix '{{ windows_manage_network_test_route_a.destination }}' -ErrorAction SilentlyContinue | Measure-Object | Select-Object -ExpandProperty Count
+        Get-NetRoute -ErrorAction Stop |
+          Where-Object DestinationPrefix -EQ '{{ windows_manage_network_test_route_a.destination }}' |
+          Measure-Object | Select-Object -ExpandProperty Count
       register: windows_manage_network_verify_route_a_idempotent
       changed_when: false
 
@@ -110,7 +114,9 @@
 
     - name: Verify route B exists
       ansible.windows.win_shell: |
-        Get-NetRoute -DestinationPrefix '{{ windows_manage_network_test_route_b.destination }}' -ErrorAction SilentlyContinue | Measure-Object | Select-Object -ExpandProperty Count
+        Get-NetRoute -ErrorAction Stop |
+          Where-Object DestinationPrefix -EQ '{{ windows_manage_network_test_route_b.destination }}' |
+          Measure-Object | Select-Object -ExpandProperty Count
       register: windows_manage_network_verify_route_b
       changed_when: false
 
@@ -122,7 +128,9 @@
 
     - name: Verify route A removed after state B
       ansible.windows.win_shell: |
-        Get-NetRoute -DestinationPrefix '{{ windows_manage_network_test_route_a.destination }}' -ErrorAction SilentlyContinue | Measure-Object | Select-Object -ExpandProperty Count
+        Get-NetRoute -ErrorAction Stop |
+          Where-Object DestinationPrefix -EQ '{{ windows_manage_network_test_route_a.destination }}' |
+          Measure-Object | Select-Object -ExpandProperty Count
       register: windows_manage_network_verify_route_a_absent
       changed_when: false
 
