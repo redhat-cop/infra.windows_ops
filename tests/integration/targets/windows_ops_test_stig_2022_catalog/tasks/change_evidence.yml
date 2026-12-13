@@ -1,0 +1,21 @@
+---
+- name: Invoke the production evidence recorder with independent before and after reads
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2022/checks/registry_evidence.yml
+  vars:
+    windows_manage_stig_2022_setting:
+      path: HKLM:\SOFTWARE\TestFixture
+      name: SyntheticFixture
+      data: 1
+    windows_manage_stig_2022_registry_before: "{{ stig_change_case.before }}"
+    windows_manage_stig_2022_registry_after: "{{ stig_change_case.after }}"
+    windows_manage_stig_2022_registry_apply: {changed: true}
+    windows_manage_stig_2022_registry_compliant: false
+    windows_manage_stig_2022_caption_review: false
+
+- name: Assert only a verified state difference can be reported as changed
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_2022_registry_evidence[-1].changed is boolean
+      - windows_manage_stig_2022_registry_evidence[-1].changed == stig_change_case.changed
