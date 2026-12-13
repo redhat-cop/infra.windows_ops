@@ -44,10 +44,12 @@
   when: windows_manage_user_settings_registry | length > 0
 
 - name: Configure user registry settings
+  vars:
+    windows_manage_user_settings__mounted_hive: 'HKLM:\ANSIBLE'
   ansible.windows.win_regedit:
     hive: "{{ item[0].LocalPath }}\\NTUSER.DAT"
     path: >-
-      {{ 'HKLM:\\ANSIBLE' ~ item[1].path[5:]
+      {{ windows_manage_user_settings__mounted_hive ~ item[1].path[5:]
          if item[1].path is match('(?i)^HKCU:') else item[1].path }}
     name: "{{ item[1].name | default(omit) }}"
     type: "{{ item[1].type | default(omit) }}"

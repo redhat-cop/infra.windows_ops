@@ -150,3 +150,14 @@
         reg unload {{ windows_manage_user_settings__test_hive_key }}
       changed_when: true
       failed_when: false
+
+    - name: Remove the owned marker value from every profile targeted by the fixture
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_user_settings
+      vars:
+        windows_manage_user_settings_apply_to_logged_in_users: false
+        windows_manage_user_settings_registry:
+          - setting: Ansible test marker cleanup
+            path: 'HKCU:\SOFTWARE\_ansible_windows_ops_test'
+            name: UserSettingsTest
+            state: absent
