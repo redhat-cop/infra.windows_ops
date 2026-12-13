@@ -55,7 +55,7 @@ jobs:
           python .github/scripts/generate_windows_matrix.py
 
       - name: Upload coverage manifest
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: integration-coverage
           path: ansible_collections/infra/windows_ops/integration-coverage.json
@@ -104,7 +104,7 @@ jobs:
 
       - name: Upload controller JUnit results
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: controller-integration
           path: ansible_collections/infra/windows_ops/tests/output/junit/*.xml
