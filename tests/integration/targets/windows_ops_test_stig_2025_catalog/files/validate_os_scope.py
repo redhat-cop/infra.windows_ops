@@ -59,6 +59,9 @@ for version in ["2019", "2022", "2025"]:
     for size in range(len(categories) + 1):
         for selected in combinations(categories, size):
             context["windows_manage_stig_categories"] = selected
+            context[f"windows_manage_stig_{version}_selected_rules"] = [
+                {"category": c} for c in selected
+            ]
             paths = []
             for task in main:
                 include = task.get("ansible.builtin.include_tasks")
@@ -70,7 +73,43 @@ for version in ["2019", "2022", "2025"]:
                 if all(
                     env.compile_expression(c)(**context) for c in conditions
                 ):
-                    paths.append(env.from_string(include).render(context))
+                    path = env.from_string(include).render(context)
+                    if path == f"{version}/main.yml":
+                        entry_tags = task.get("tags", [])
+                        dispatch = yaml.safe_load(
+                            (role / "tasks" / path).read_text()
+                        )
+                        rule_tasks = yaml.safe_load((
+                            role / "tasks" / version / "rule.yml"
+                        ).read_text())
+                        implementation = next(
+                            child["ansible.builtin.include_tasks"]
+                            for task in rule_tasks
+                            for child in task.get("block", [])
+                            if "ansible.builtin.include_tasks" in child
+                        )
+                        if isinstance(implementation, dict):
+                            implementation = implementation["file"]
+                        assert len(dispatch) == len(categories)
+                        for task in dispatch:
+                            assert task["ansible.builtin.include_tasks"] == (
+                                f"{version}/rule.yml"
+                            )
+                            rules = env.compile_expression(
+                                task["loop"].strip()[2:-2]
+                            )(**context)
+                            for control in rules:
+                                assert control["category"] in task["tags"]
+                                assert control["category"] in entry_tags
+                                values = dict(context)
+                                values[task["loop_control"]["loop_var"]] = (
+                                    control
+                                )
+                                paths.append(env.from_string(
+                                    implementation
+                                ).render(values))
+                    else:
+                        paths.append(path)
             order = list(categories)
             if canonical and version in ["2022", "2025"]:
                 order.remove("security_options")

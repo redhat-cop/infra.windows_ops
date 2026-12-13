@@ -1,4 +1,21 @@
 ---
+- name: Preserve the unrelated legal-notice value before policy fixtures
+  ansible.windows.win_reg_stat:
+    path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+    name: LegalNoticeText
+  register: _stig_2025_notice_before
+
+- name: Require a restorable native notice before the policy-isolation fixture
+  ansible.builtin.assert:
+    that:
+      - not _stig_2025_notice_before.exists or _stig_2025_notice_before.type == 'REG_SZ'
+
+- name: Define quoted multiline content that a whole-policy import could corrupt
+  ansible.builtin.set_fact:
+    _stig_2025_notice_text: |-
+      STIG 2025 fixture "quoted", first line
+      Second line must remain complete
+
 - name: Snapshot the effective password-history policy
   ansible.windows.win_powershell:
     path: "{{ _stig_2025_role_path }}/files/2025/read_policy.ps1"
@@ -10,12 +27,19 @@
 
 - name: Exercise the supported account-policy parameter and idempotence
   block:
-    - name: Seed the noncompliant password-history fixture
-      community.windows.win_security_policy:
-        section: System Access
-        key: PasswordHistorySize
-        value: 0
+    - name: Seed the unrelated quoted multiline notice
+      ansible.windows.win_regedit:
+        path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+        name: LegalNoticeText
+        type: string
+        data: "{{ _stig_2025_notice_text }}"
 
+    - name: Seed the noncompliant password-history fixture
+      ansible.windows.win_powershell:
+        path: "{{ _stig_2025_role_path }}/files/2025/write_account_policy.ps1"
+        parameters:
+          Key: PasswordHistorySize
+          Value: 0
     - name: Remediate only password history with its supported parameter value
       ansible.builtin.include_role:
         name: infra.windows_ops.windows_manage_stig
@@ -60,12 +84,35 @@
           - not windows_manage_stig_results[0].changed
           - windows_manage_stig_results[0].status == 'PASS'
 
+    - name: Independently reread the unselected notice after policy writes
+      ansible.windows.win_reg_stat:
+        path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+        name: LegalNoticeText
+      register: _stig_2025_notice_after
+
+    - name: Reject changes to unrelated multiline registry data
+      ansible.builtin.assert:
+        that:
+          - _stig_2025_notice_after.exists
+          - _stig_2025_notice_after.type == 'REG_SZ'
+          - _stig_2025_notice_after.value == _stig_2025_notice_text
+
   always:
     - name: Restore original password-history policy
-      community.windows.win_security_policy:
-        section: System Access
-        key: PasswordHistorySize
-        value: "{{ _stig_2025_history_before.result.value }}"
+      ansible.windows.win_powershell:
+        path: "{{ _stig_2025_role_path }}/files/2025/write_account_policy.ps1"
+        parameters:
+          Key: PasswordHistorySize
+          Value: "{{ _stig_2025_history_before.result.value }}"
+      failed_when: false
+
+    - name: Restore the exact original legal-notice property
+      ansible.windows.win_regedit:
+        path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+        name: LegalNoticeText
+        state: "{{ 'present' if _stig_2025_notice_before.exists else 'absent' }}"
+        type: string
+        data: "{{ _stig_2025_notice_before.raw_value if _stig_2025_notice_before.exists else omit }}"
       failed_when: false
 
     - name: Independently export restored password history
@@ -77,10 +124,19 @@
           Key: PasswordHistorySize
       register: _stig_2025_history_restored
 
-    - name: Assert original password history is restored
+    - name: Independently reread legal-notice restoration
+      ansible.windows.win_reg_stat:
+        path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+        name: LegalNoticeText
+      register: _stig_2025_notice_restored
+
+    - name: Assert original history and unrelated notice are restored
       ansible.builtin.assert:
         that:
           - _stig_2025_history_restored.result.value == _stig_2025_history_before.result.value
+          - _stig_2025_notice_restored.exists == _stig_2025_notice_before.exists
+          - not _stig_2025_notice_before.exists or _stig_2025_notice_restored.type == _stig_2025_notice_before.type
+          - not _stig_2025_notice_before.exists or _stig_2025_notice_restored.raw_value == _stig_2025_notice_before.raw_value
 
 - name: Snapshot the effective Logon audit flags
   ansible.windows.win_audit_policy_system:
@@ -233,10 +289,19 @@
       check_mode: true
       changed_when: false
 
+    - name: Independently read restored audit override state
+      ansible.windows.win_reg_stat:
+        path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
+        name: SCENoApplyLegacyAuditPolicy
+      register: _stig_2025_override_restored
+
     - name: Assert original audit state is restored
       ansible.builtin.assert:
         that:
           - _stig_2025_logon_restored.current_audit_policy == _stig_2025_logon_before.current_audit_policy
+          - _stig_2025_override_restored.exists == _stig_2025_override_before.exists
+          - not _stig_2025_override_before.exists or _stig_2025_override_restored.type == _stig_2025_override_before.type
+          - not _stig_2025_override_before.exists or _stig_2025_override_restored.raw_value == _stig_2025_override_before.raw_value
 
     - name: Independently read the restored audit override property
       ansible.windows.win_reg_stat:

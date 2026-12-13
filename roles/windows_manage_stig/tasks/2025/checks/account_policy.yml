@@ -16,11 +16,12 @@
     windows_manage_stig_2025_policy_read: "{{ windows_manage_stig_2025_policy_before }}"
 
 - name: STIG 2025 | CATALOG | Remediate the selected account policy
-  community.windows.win_security_policy:
-    section: "{{ windows_manage_stig_2025_control.section }}"
-    key: "{{ windows_manage_stig_2025_control.key }}"
-    # Only LockoutDuration translates UI zero to the Windows INF sentinel.
-    value: "{{ -1 if windows_manage_stig_2025_control.key == 'LockoutDuration' and windows_manage_stig_2025_control.value | int == 0 else windows_manage_stig_2025_control.value }}"
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2025/write_account_policy.ps1"
+    parameters:
+      Key: "{{ windows_manage_stig_2025_control.key }}"
+      # Only LockoutDuration translates UI zero to the Windows INF sentinel.
+      Value: "{{ -1 if windows_manage_stig_2025_control.key == 'LockoutDuration' and windows_manage_stig_2025_control.value | int == 0 else windows_manage_stig_2025_control.value }}"
   register: windows_manage_stig_2025_policy_apply
   when:
     - not (windows_manage_stig_2025_audit_only | bool)

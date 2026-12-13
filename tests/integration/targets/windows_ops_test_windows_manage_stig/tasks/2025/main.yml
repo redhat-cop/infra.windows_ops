@@ -37,6 +37,7 @@
     - name: Snapshot effective security state before full assessment
       ansible.windows.win_powershell:
         path: "{{ _stig_2025_target_path }}/files/2025/snapshot.ps1"
+        depth: 8
         parameters:
           RegistrySettingsJson: "{{ windows_manage_stig_2025_catalog | selectattr('kind', 'equalto', 'registry') | map(attribute='settings') | flatten | to_json }}"
       register: _stig_2025_initial
@@ -76,6 +77,7 @@
     - name: Snapshot effective security state after full assessment
       ansible.windows.win_powershell:
         path: "{{ _stig_2025_target_path }}/files/2025/snapshot.ps1"
+        depth: 8
         parameters:
           RegistrySettingsJson: "{{ windows_manage_stig_2025_catalog | selectattr('kind', 'equalto', 'registry') | map(attribute='settings') | flatten | to_json }}"
       register: _stig_2025_after_audit
@@ -106,6 +108,7 @@
     - name: Verify original security state after all focused fixtures are restored
       ansible.windows.win_powershell:
         path: "{{ _stig_2025_target_path }}/files/2025/snapshot.ps1"
+        depth: 8
         parameters:
           RegistrySettingsJson: "{{ windows_manage_stig_2025_catalog | selectattr('kind', 'equalto', 'registry') | map(attribute='settings') | flatten | to_json }}"
       register: _stig_2025_restored
@@ -114,6 +117,10 @@
       ansible.builtin.assert:
         that:
           - _stig_2025_initial.result == _stig_2025_restored.result
+        fail_msg: >-
+          Exact security-state restoration failed. Registry values before:
+          {{ _stig_2025_initial.result.registry_values }};
+          after: {{ _stig_2025_restored.result.registry_values }}
 
   always:
     - name: Remove the test-owned report directory

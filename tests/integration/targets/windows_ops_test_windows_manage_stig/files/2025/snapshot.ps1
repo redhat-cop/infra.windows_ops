@@ -46,6 +46,7 @@ try {
         policy_hash = Get-TextHash (($policyLines | Sort-Object) -join "`n")
         audit_hash = Get-TextHash ((Get-Content -LiteralPath $auditFile | Sort-Object) -join "`n")
         registry_hash = Get-TextHash (ConvertTo-Json -InputObject $registry -Depth 8 -Compress)
+        registry_values = $registry
         feature_hash = Get-TextHash (ConvertTo-Json -InputObject $features -Depth 4 -Compress)
         capability_hash = Get-TextHash (ConvertTo-Json -InputObject $capabilities -Depth 4 -Compress)
         service_mode_hash = Get-TextHash (ConvertTo-Json -InputObject $serviceModes -Depth 4 -Compress)

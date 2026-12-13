@@ -33,6 +33,17 @@ upstream = {
     for g in document.findall("x:Group", ns)
 }
 actual = {rule["stig_id"]: rule for rule in rules}
+writer = (role / "files/2025/write_account_policy.ps1").read_text()
+allowed_keys = re.search(
+    r"\[ValidateSet\((.*?)\)\]\s*\[string\]\$Key", writer, re.S,
+)
+assert allowed_keys
+assert set(re.findall(r"'([^']+)'", allowed_keys[1])) == {
+    rule["key"] for rule in rules if rule["kind"] == "account_policy"
+}
+assert {
+    rule["section"] for rule in rules if rule["kind"] == "account_policy"
+} == {"System Access"}
 assert len(rules) == len(actual) == len(upstream) == 291
 assert set(actual) == set(upstream)
 assert "V-205728" not in actual
