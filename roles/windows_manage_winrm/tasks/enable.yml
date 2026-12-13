@@ -81,7 +81,7 @@
     script: |
       param($Key, $Value)
       $Ansible.Changed = $false
-      if ($Value -is [System.Collections.IDictionary] -or $Value -is [PSCustomObject]) {
+      if ($Value -is [PSCustomObject]) {
         $hash = @{}
         $Value.PSObject.Properties | ForEach-Object {
           $hash[$_.Name] = $_.Value

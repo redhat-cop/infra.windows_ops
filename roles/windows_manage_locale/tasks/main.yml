@@ -11,6 +11,20 @@
       }
   check_mode: false
 
+# The requested format is independent of the primary input language. Prevent
+# Windows from replacing the explicit win_region format with that language.
+- name: Preserve the explicitly configured user format
+  ansible.windows.win_powershell:
+    script: |
+      [CmdletBinding(SupportsShouldProcess)]
+      param()
+      $Ansible.Changed = -not (Get-WinCultureFromLanguageListOptOut)
+      if ($Ansible.Changed -and -not $Ansible.CheckMode -and
+          $PSCmdlet.ShouldProcess('Current user', 'Keep explicit regional format')) {
+          Set-WinCultureFromLanguageListOptOut -OptOut $true
+      }
+  register: windows_manage_locale__format_preference
+
 - name: Configure regional settings
   ansible.windows.win_region:
     location: "{{ windows_manage_locale_location }}"
@@ -257,11 +271,6 @@
         }
       }
 
-      if ((Get-WinCultureFromLanguageListOptOut) -eq $true) {
-        $Ansible.Changed = $true
-        if ('{{ ansible_check_mode }}' -eq 'true') { Exit 0 }
-        Set-WinCultureFromLanguageListOptOut -OptOut $false
-      }
   register: windows_manage_locale__config
 
 - name: Check for Copy-UserInternationalSettingsToSystem cmdlet

@@ -97,6 +97,10 @@
   loop_control:
     label: "{{ item.name }}"
 
+- name: Reset the current invocation user creation plan
+  ansible.builtin.set_fact:
+    windows_manage_accounts__create_users: []
+
 - name: Create passwordless list of local users to create
   no_log: "{{ windows_manage_accounts_no_log }}"
   ansible.builtin.set_fact:

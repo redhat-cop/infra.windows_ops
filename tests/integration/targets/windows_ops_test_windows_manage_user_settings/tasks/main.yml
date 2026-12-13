@@ -5,6 +5,12 @@
     windows_manage_user_settings__default_hive: 'C:\Users\Default\NTUSER.DAT'
     windows_manage_user_settings__verify_path: 'HKLM:\AnsibleUserSettingsTest\SOFTWARE\_ansible_windows_ops_test'
   block:
+    - name: Capture the connecting user's marker before offline profile changes
+      ansible.windows.win_reg_stat:
+        path: 'HKCU:\SOFTWARE\_ansible_windows_ops_test'
+        name: UserSettingsTest
+      register: windows_manage_user_settings__connection_before
+
     # -- State A: apply DWord = 1 to the Default profile --
     - name: Apply user setting (state A - data 1)
       ansible.builtin.include_role:
@@ -41,6 +47,16 @@
           - windows_manage_user_settings__verify_a.exists
           - windows_manage_user_settings__verify_a.value == 1
         fail_msg: "User setting was not applied to the Default profile"
+
+    - name: Read the connecting user's marker after changing the Default profile
+      ansible.windows.win_reg_stat:
+        path: 'HKCU:\SOFTWARE\_ansible_windows_ops_test'
+        name: UserSettingsTest
+      register: windows_manage_user_settings__connection_after
+
+    - name: Require offline changes to leave the connecting user untouched
+      ansible.builtin.assert:
+        that: windows_manage_user_settings__connection_before == windows_manage_user_settings__connection_after
 
     # -- Idempotency: re-run state A --
     - name: Apply user setting again (idempotency)

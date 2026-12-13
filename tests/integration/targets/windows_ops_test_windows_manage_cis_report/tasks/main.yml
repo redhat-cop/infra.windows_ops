@@ -1,0 +1,26 @@
+---
+- name: Locate the installed infra.windows_ops.windows_manage_cis report source
+  ansible.builtin.set_fact:
+    cis_report_source_candidates: >-
+      {{ lookup('ansible.builtin.config', 'COLLECTIONS_PATHS') |
+         product(['/ansible_collections/infra/windows_ops/roles/windows_manage_cis/tasks/generate_report.yml',
+                  '/infra/windows_ops/roles/windows_manage_cis/tasks/generate_report.yml']) |
+         map('join') | list }}
+
+- name: Select the report source using collection search order
+  ansible.builtin.set_fact:
+    cis_report_source_path: "{{ lookup('ansible.builtin.first_found', cis_report_source_candidates) }}"
+
+- name: Render the real infra.windows_ops.windows_manage_cis report source on the controller
+  ansible.builtin.set_fact:
+    cis_report_rendered_source: "{{ lookup('ansible.builtin.template', cis_report_source_path) }}"
+  no_log: true
+
+- name: Require primary, legacy fallback and untitled controls to render without type errors
+  ansible.builtin.assert:
+    that:
+      - "'<td>Primary fixture title</td>' in cis_report_rendered_source"
+      - "'<td>Legacy fallback fixture title</td>' in cis_report_rendered_source"
+      - "'fixture-untitled' in cis_report_rendered_source"
+      - "'ansible.builtin.copy:' not in cis_report_rendered_source"
+      - "'ansible.windows.win_copy:' in cis_report_rendered_source"
