@@ -2354,6 +2354,10 @@ windows_manage_stig_2025_catalog:
   fix_reference:
   - fixref: F-82461r1180783_fix
   feature: PowerShell-V2
+  allow_missing_feature: true
+  missing_feature_reason: Windows Server 2025 no longer includes Windows PowerShell 2.0 starting with the September 2025 update;
+    a successful exact-name native feature query finding no component confirms it is not installed. Microsoft removal notice
+    https://learn.microsoft.com/en-us/windows-server/get-started/removed-deprecated-features-windows-server-2025
 - stig_id: V-278027
   rule_version: WN25-00-000420
   rule_id: SV-278027r1268251_rule

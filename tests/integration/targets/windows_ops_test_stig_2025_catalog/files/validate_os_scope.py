@@ -71,12 +71,16 @@ for version in ["2019", "2022", "2025"]:
                     env.compile_expression(c)(**context) for c in conditions
                 ):
                     paths.append(env.from_string(include).render(context))
+            order = list(categories)
+            if canonical and version in ["2022", "2025"]:
+                order.remove("security_options")
+                order.insert(1, "security_options")
             expected = ["validate_system.yml"]
             if canonical:
                 expected.append(f"{version}/prepare.yml")
             expected.extend(
                 f"{version}/{category_files[c]}.yml"
-                for c in categories
+                for c in order
                 if c in selected
                 or (not canonical and c == "manual_controls")
             )
@@ -85,13 +89,11 @@ for version in ["2019", "2022", "2025"]:
                 else f"{version}/advanced_features.yml"
             )
             expected.append("generate_report.yml")
-            assert sorted(paths) == sorted(expected), (
-                version, selected, paths, expected
-            )
+            assert paths == expected, (version, selected, paths, expected)
             route_cases += 1
     age = env.from_string(defaults["windows_manage_stig_maximum_password_age"])
     assert int(age.render(context)) == int(
-        version_defaults.get("maximum_password_age", 60)
+        version_defaults.get("maximum_password_age", 60) if canonical else 60
     )
     if canonical:
         context[f"windows_manage_stig_{version}_coverage"] = {
@@ -219,3 +221,25 @@ for tags, expected in cases:
     assert sorted(paths) == sorted(expected), (tags, paths, expected)
 print(f"Validated {len(cases)} native selections and "
       f"{len(unique)} unique fixtures")
+
+label_guard = next(
+    t for t in main
+    if t["name"] == "STIG 2025 | Validate selected benchmark labels"
+)
+metadata = source["windows_manage_stig_benchmark_metadata"]
+for version in ["2019", "2022", "2025"]:
+    assert env.compile_expression(label_guard["when"])(
+        windows_manage_stig_detected_version=version
+    ) == (version == "2025")
+for name, version, accepted in [
+    (metadata["name"], metadata["version"], True),
+    ("Misleading benchmark", metadata["version"], False),
+    (metadata["name"], "Unqualified version", False),
+]:
+    values = {"windows_manage_stig_benchmark_metadata": metadata,
+              "windows_manage_stig_benchmark_name": name,
+              "windows_manage_stig_benchmark_version": version}
+    conditions = label_guard["ansible.builtin.assert"]["that"]
+    assert all(env.compile_expression(c)(**values)
+               for c in conditions) == accepted
+print("Validated source-bound benchmark labels")

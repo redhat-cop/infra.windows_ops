@@ -70,6 +70,15 @@
   when: windows_manage_stig_detected_version == '2025'
   tags: always
 
+- name: STIG 2025 | Validate selected benchmark labels
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_benchmark_version == windows_manage_stig_benchmark_metadata.version
+      - windows_manage_stig_benchmark_name == windows_manage_stig_benchmark_metadata.name
+    fail_msg: Benchmark labels must match the loaded 2025 source; a label override cannot select another benchmark.
+  when: windows_manage_stig_detected_version == '2025'
+  tags: always
+
 # =============================================================================
 # STIG CONTROL IMPLEMENTATION BY CATEGORY
 # =============================================================================
@@ -97,6 +106,15 @@
     - account_policies
     - stig
 
+- name: STIG 2025 | Assess selected security prerequisites before audit controls
+  ansible.builtin.include_tasks: 2025/security_options.yml
+  when:
+    - windows_manage_stig_detected_version == '2025'
+    - "'security_options' in windows_manage_stig_categories"
+  tags:
+    - security_options
+    - stig
+
 - name: STIG | Apply audit policies controls (version-specific)
   ansible.builtin.include_tasks: "{{ windows_manage_stig_detected_version }}/audit_policies.yml"
   when:
@@ -121,6 +139,7 @@
   ansible.builtin.include_tasks: "{{ windows_manage_stig_detected_version }}/security_options.yml"
   when:
     - windows_manage_stig_detected_version != '2022'
+    - windows_manage_stig_detected_version != '2025'
     - windows_manage_stig_detected_version is defined
     - "'security_options' in windows_manage_stig_categories and windows_manage_stig_detected_version != '2019'"
   tags:

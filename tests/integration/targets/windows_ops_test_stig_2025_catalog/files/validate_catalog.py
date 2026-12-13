@@ -148,11 +148,15 @@ assert sum(r["kind"] == "openssh" for r in rules) == 11
 assert actual["V-278019"]["feature"] == "PNRP"
 assert actual["V-278019"]["allow_missing_feature"]
 assert [r["stig_id"] for r in rules if r.get("allow_missing_feature")] == [
-    "V-278019"
+    "V-278019", "V-278026"
 ]
+assert actual["V-278026"]["feature"] == "PowerShell-V2"
+assert "September 2025" in actual["V-278026"]["missing_feature_reason"]
 for rule in rules:
     if rule["kind"] == "feature":
         assert rule["feature"].lower() in rule["check"].lower()
+        if rule.get("allow_missing_feature"):
+            assert rule["missing_feature_reason"].strip(), rule["stig_id"]
 # Source-specific gates and subtypes must survive descriptor generation.
 assert actual["V-278046"]["exclude_core"]
 assert actual["V-278108"]["unclassified_only"]
@@ -200,6 +204,10 @@ for rule in rules:
                 "x:check/x:check-content", namespaces=ns
             ), data["windows_manage_stig_benchmark_metadata"]["os_version"],
         )
+validate_features = runpy.run_path(str(
+    Path(__file__).with_name("validate_feature_evidence.py")
+))["validate_feature_evidence"]
+validate_features(role, rules)
 print(
     json.dumps(
         {
