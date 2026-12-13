@@ -274,12 +274,10 @@
     - name: Verify HTTP firewall rule profiles
       ansible.windows.win_powershell:
         script: |
-          $rule = Get-NetFirewallRule -DisplayName 'Windows Remote Management (HTTP-In)' -ErrorAction SilentlyContinue
-          if ($rule) {
-            $profiles = $rule.Profile.ToString()
-            $Ansible.Result = @{ profiles = $profiles }
-          } else {
-            $Ansible.Result = @{ profiles = 'NotFound' }
+          $Ansible.Changed = $false
+          $rules = @(Get-NetFirewallRule -DisplayName 'Windows Remote Management (HTTP-In)' -ErrorAction Stop)
+          $Ansible.Result = @{
+              profiles = @($rules | ForEach-Object { $_.Profile.ToString() })
           }
       register: windows_manage_winrm_verify_profiles
       check_mode: false
@@ -288,7 +286,8 @@
     - name: Assert firewall rule has domain profile
       ansible.builtin.assert:
         that:
-          - "'Domain' in windows_manage_winrm_verify_profiles.result.profiles"
+          - windows_manage_winrm_verify_profiles.result.profiles | length > 0
+          - windows_manage_winrm_verify_profiles.result.profiles | reject('equalto', 'Domain') | list | length == 0
         fail_msg: >-
           Firewall profiles not set correctly:
           {{ windows_manage_winrm_verify_profiles.result.profiles }}
