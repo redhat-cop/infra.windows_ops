@@ -1,0 +1,72 @@
+---
+windows_manage_cis_report_metadata:
+  ansible_user: fixture
+  ansible_version: fixture
+  benchmark_name: fixture
+  benchmark_version: fixture
+  collection_name: fixture
+  collection_version: fixture
+  execution_end: fixture
+  execution_id: fixture
+  execution_mode: fixture
+  execution_start: fixture
+  report_generated_iso: fixture
+  target_build: fixture
+  target_edition: fixture
+  target_fqdn: fixture
+  target_host: fixture
+  target_ip: fixture
+  target_system: fixture
+windows_manage_cis_compliance_stats:
+  audited_controls: 1
+  compliance_percentage: 33.33
+  failed_controls: 1
+  high_severity_failed: 1
+  low_severity_failed: 0
+  medium_severity_failed: 0
+  not_applicable_controls: 0
+  passed_controls: 1
+  skipped_controls: 0
+  total_controls: 3
+windows_manage_cis_system_info: {}
+windows_manage_cis_execution_id: fixture
+windows_manage_cis_execution_start: '2026-01-01T00:00:00Z'
+windows_manage_cis_report_output_dir: C:\fixture
+ansible_date_time:
+  iso8601: '2026-01-01T00:00:00Z'
+  date: '2026-01-01'
+  time: 00:00:00
+windows_manage_cis_results:
+- rule_id: fixture-primary
+  rule_title: Primary fixture title
+  title: Unused fallback title
+  status: PASS
+  severity: Low
+  expected_value: '1'
+  current_value: '1'
+  changed: false
+  category: fixture
+  remediation: Fixture remediation
+  rule_section: Fixture value
+  skip_reason: Fixture value
+- rule_id: fixture-fallback
+  title: Legacy fallback fixture title
+  status: FAIL
+  severity: High
+  expected_value: '1'
+  current_value: '0'
+  changed: false
+  category: fixture
+  remediation: Fixture remediation
+  rule_section: Fixture value
+  skip_reason: Fixture value
+- rule_id: fixture-untitled
+  status: AUDITED
+  severity: Medium
+  expected_value: review
+  current_value: review
+  changed: false
+  category: fixture
+  remediation: Fixture remediation
+  rule_section: Fixture value
+  skip_reason: Fixture value

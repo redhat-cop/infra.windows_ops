@@ -9,6 +9,7 @@
             system_locale = (Get-WinSystemLocale).Name
             user_locale = (Get-Culture).Name
             location = (Get-WinHomeLocation).GeoId
+            culture_opt_out = Get-WinCultureFromLanguageListOptOut
           }
       register: windows_manage_locale_original
 
@@ -80,3 +81,12 @@
         windows_manage_locale_user: "{{ windows_manage_locale_original.result.user_locale }}"
         windows_manage_locale_location: "{{ windows_manage_locale_original.result.location }}"
         windows_manage_locale_reboot: false
+
+    - name: Restore original culture inheritance preference
+      ansible.windows.win_powershell:
+        script: |
+          param([bool]$OptOut)
+          $Ansible.Changed = (Get-WinCultureFromLanguageListOptOut) -ne $OptOut
+          if ($Ansible.Changed) { Set-WinCultureFromLanguageListOptOut -OptOut $OptOut }
+        parameters:
+          OptOut: "{{ windows_manage_locale_original.result.culture_opt_out }}"

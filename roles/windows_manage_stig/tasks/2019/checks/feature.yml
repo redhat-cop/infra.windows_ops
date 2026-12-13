@@ -60,7 +60,7 @@
         name: "{{ windows_manage_stig_2019_control.feature }}"
       register: windows_manage_stig_2019_feature_before
 
-    - name: STIG 2019 | Validate exact feature evidence before remediation
+    - name: "STIG 2019 | Validate exact feature evidence before remediation{{ windows_manage_stig_2019__junit_suffix | default('') }}"
       ansible.builtin.assert:
         that:
           - windows_manage_stig_2019_feature_before.exists
