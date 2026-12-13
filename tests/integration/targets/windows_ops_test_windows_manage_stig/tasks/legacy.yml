@@ -3,6 +3,15 @@
 # Windows STIG Role Integration Tests
 # =============================================================================
 
+# The Linux controller shares this disposable Windows host. Restore the exact
+# virtualization rights after exercising hardening, before its next WSL launch.
+- name: Capture original controller service and symbolic-link rights
+  ansible.windows.win_powershell:
+    script: "{{ lookup('ansible.builtin.file', role_path ~ '/files/legacy_controller_rights.ps1') }}"
+  register: stig_legacy_controller_rights_before
+  check_mode: false
+  changed_when: false
+
 - name: Execute STIG integration tests
   block:
     - name: Initialize test history
@@ -25,6 +34,27 @@
       ansible.builtin.include_tasks: final_summary.yml
 
   always:
+    - name: Restore the exact original controller-dependent rights after testing hardening
+      ansible.windows.win_user_right:
+        name: "{{ item.key }}"
+        users: "{{ item.value }}"
+        action: set
+      loop: "{{ stig_legacy_controller_rights_before.result.rights | dict2items }}"
+      check_mode: false
+
+    - name: Independently reread controller rights after fixture restoration
+      ansible.windows.win_powershell:
+        script: "{{ lookup('ansible.builtin.file', role_path ~ '/files/legacy_controller_rights.ps1') }}"
+      register: stig_legacy_controller_rights_after
+      check_mode: false
+      changed_when: false
+
+    - name: Require every original controller SID assignment to be restored
+      ansible.builtin.assert:
+        that:
+          - stig_legacy_controller_rights_before.result.rights[item] == stig_legacy_controller_rights_after.result.rights[item]
+      loop: "{{ stig_legacy_controller_rights_before.result.rights.keys() | list }}"
+
     - name: Final cleanup - Remove version detection test directory
       ansible.windows.win_file:
         path: "{{ test_stig_output_dir }}_version"

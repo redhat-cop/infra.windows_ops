@@ -30,6 +30,7 @@
         tasks_from: 2019/checks/feature.yml
         vars_from: stig_2019_v3r9.yml
       vars:
+        windows_manage_stig_2019__junit_suffix: ' EXPECTED FAILURE'
         windows_manage_stig_2019_control:
           stig_id: FEATURE-INFO-FIXTURE
           feature: Ansible-STIG-Nonexistent-Feature
@@ -43,7 +44,7 @@
     - name: Verify the exact-query guard rejected missing native evidence
       ansible.builtin.assert:
         that:
-          - ansible_failed_task.name == 'STIG 2019 | Validate exact feature evidence before remediation'
+          - ansible_failed_task.name == 'STIG 2019 | Validate exact feature evidence before remediation EXPECTED FAILURE'
           - not windows_manage_stig_2019_feature_before.exists
           - windows_manage_stig_2019_feature_before.features | length == 0
 
