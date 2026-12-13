@@ -1,0 +1,103 @@
+- name: VBS running and configured
+  id: V-278090
+  registry_status: PASS
+  runtime:
+    compliant: true
+    vbs_status: 2
+    required_properties:
+    - 1
+    - 2
+    services_running: []
+  expected: PASS
+- name: VBS configured without runtime
+  id: V-278090
+  registry_status: PASS
+  runtime:
+    compliant: false
+    vbs_status: 1
+    required_properties:
+    - 1
+    - 2
+    services_running: []
+  expected: FAIL
+- name: Runtime cannot repair failed registry
+  id: V-278090
+  registry_status: FAIL
+  runtime:
+    compliant: true
+    vbs_status: 2
+    required_properties:
+    - 1
+    - 2
+    services_running: []
+  expected: FAIL
+- name: Runtime cannot certify manual configuration
+  id: V-278090
+  registry_status: MANUAL
+  runtime:
+    compliant: true
+    vbs_status: 2
+    required_properties:
+    - 1
+    - 2
+    services_running: []
+  expected: MANUAL
+- name: Credential Guard actually running
+  id: V-278190
+  registry_status: PASS
+  runtime:
+    compliant: true
+    vbs_status: 2
+    required_properties:
+    - 1
+    - 2
+    services_running:
+    - 1
+  expected: PASS
+- name: Other service is not Credential Guard
+  id: V-278190
+  registry_status: PASS
+  runtime:
+    compliant: false
+    vbs_status: 2
+    required_properties:
+    - 1
+    - 2
+    services_running:
+    - 2
+  expected: FAIL
+- name: String false is not evidence
+  id: V-278090
+  registry_status: PASS
+  runtime:
+    compliant: 'false'
+    vbs_status: 1
+    required_properties:
+    - 2
+    services_running: []
+  invalid: true
+- name: Contradictory runtime flag
+  id: V-278090
+  registry_status: PASS
+  runtime:
+    compliant: true
+    vbs_status: 1
+    required_properties:
+    - 2
+    services_running: []
+  invalid: true
+- name: Missing runtime fields
+  id: V-278090
+  registry_status: PASS
+  runtime:
+    compliant: true
+  invalid: true
+- name: Mapping cannot replace properties
+  id: V-278090
+  registry_status: PASS
+  runtime:
+    compliant: false
+    vbs_status: 1
+    required_properties: {}
+    services_running: []
+  invalid: true

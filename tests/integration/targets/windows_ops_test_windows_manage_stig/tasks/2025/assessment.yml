@@ -1,0 +1,27 @@
+---
+- name: Assess only the new 2025 native evidence families without remediation
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+  vars:
+    windows_manage_stig_2025_audit_only: true
+    windows_manage_stig_only_rules: [V-278017, V-278018, V-278019, V-285313, V-285314, V-285315, V-285316, V-285317, V-285318, V-285319, V-285320, V-285321, V-285322, V-285323]
+    windows_manage_stig_skip_rules: []
+    windows_manage_stig_categories: [system_services]
+    windows_manage_stig_generate_report: false
+
+- name: Require truthful native evidence for the new source families
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_results | length == 14
+      - windows_manage_stig_results | selectattr('changed') | list | length == 0
+      - windows_manage_stig_results | selectattr('status', 'equalto', 'ERROR') | list | length == 0
+      - windows_manage_stig_results | selectattr('stig_id', 'equalto', 'V-285314') | map(attribute='status') | list | difference(['MANUAL', 'NOT_APPLICABLE']) | length == 0
+
+- name: Require complete OpenSSH configuration and ACL evidence for every subtype
+  ansible.builtin.assert:
+    that:
+      - stig_ssh_configuration_findings | length == 10
+      - stig_ssh_configuration_findings | map(attribute='status') | difference(['MANUAL', 'NOT_APPLICABLE']) | length == 0
+      - stig_ssh_configuration_findings | selectattr('scored') | list | length == 0
+  vars:
+    stig_ssh_configuration_findings: "{{ windows_manage_stig_results | selectattr('rule_version', 'match', '^WN25-SH-') | rejectattr('rule_version', 'equalto', 'WN25-SH-000010') | list }}"

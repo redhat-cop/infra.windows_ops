@@ -14,7 +14,7 @@ Requirements
 **Supported STIG Versions:**
 * Windows Server 2019: V3R9 (282 source rules; DISA sunset publication)
 * Windows Server 2022: V2R11 (277 canonical source rules)
-* Windows Server 2025: V1R1 (295 controls)
+* Windows Server 2025: V1R4 (291 source rules)
 
 Role Variables
 --------------
@@ -419,16 +419,32 @@ The role automatically detects the Windows Server version and applies appropriat
 **Windows Server 2019:**
 * **windows_manage_stig_laps_msi_path**: Path to LAPS MSI installer. Default: **C:\\temp\\LAPS.x64.msi**
 
-**Windows Server 2025 optional hardening (outside the 2022 V2R11 workflow):**
+**Optional hardening outside the canonical STIG workflows:**
 * **windows_manage_stig_dns_over_https_enabled**: Enable DNS-over-HTTPS. Default: **true**
 * **windows_manage_stig_dns_over_https_mode**: DoH mode (2=automatic, 3=enforce). Default: **2**
 * **windows_manage_stig_smb_over_quic_required**: Enable SMB over QUIC (edge scenarios). Default: **false**
 
-**Windows Server 2025:**
-* **windows_manage_stig_hotpatching_enabled**: Enable hotpatching (requires Azure Arc). Default: **true**
-* **windows_manage_stig_credential_guard_enabled**: Enable Next-Gen Credential Guard. Default: **true**
+**Windows Server 2025 V1R4:**
 
-**Note:** The role automatically selects the correct implementation method based on detected OS version. No manual configuration required for version-specific features.
+The independent 291-rule catalog uses `tasks/2025/` and `files/2025/`. Native
+Server product type and build 26100 select this implementation. Existing
+2019/2022 implementations retain their own catalogs and handlers.
+
+* **windows_manage_stig_2025_audit_only**: Assess selected rules without security writes. Default: **false**. Ansible check mode also prevents remediation.
+* **windows_manage_stig_2025_allow_disruptive**: Approve supported disruptive actions explicitly. Default: **false**.
+* **windows_manage_stig_2025_manual_evidence**: Map rule IDs to review references. Evidence remains unverified and never establishes PASS by itself.
+* **windows_manage_stig_2025_manual_review_rules**: Request manual review for specified rules with nonempty evidence. Default: **[]**.
+* **windows_manage_stig_2025_security_log_size_kb**: Supply measured retention capacity with **windows_manage_stig_2025_security_log_sizing_evidence**. Zero retains manual sizing review.
+* **windows_manage_stig_2025_legal_notice_text**: Preserve the complete source USG banner; organization-defined captions retain manual equivalence review.
+
+Source check/fix instructions and applicability accompany every finding. Domain,
+physical and organization-owned requirements retain explicit MANUAL or
+NOT_APPLICABLE outcomes according to the selected source and host context.
+Transcription ACLs and SSH configuration/ACL requirements require the documented
+source procedures. VBS/Credential Guard require coherent runtime evidence as well
+as compliant configuration.
+
+**Note:** Version selection follows the native OS context. Review each finding's source instructions and unresolved manual requirements before claiming compliance.
 
 Tags
 ----
@@ -552,19 +568,17 @@ Example Playbook
           - "V-254290"  # Minimum password age
 ```
 
-### Windows Server 2025 with Advanced Features
+### Windows Server 2025 source-bound audit
 
 ```yaml
 - hosts: windows_2025_servers
   tasks:
-    - name: Apply STIG with 2025 features
+    - name: Assess the Windows Server 2025 source catalog
       ansible.builtin.include_role:
         name: infra.windows_ops.windows_manage_stig
       vars:
         windows_manage_stig_generate_report: true
-        windows_manage_stig_hotpatching_enabled: true
-        windows_manage_stig_credential_guard_enabled: true
-        windows_manage_stig_dns_over_https_enabled: true
+        windows_manage_stig_2025_audit_only: true
 ```
 
 License

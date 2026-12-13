@@ -1,0 +1,22 @@
+---
+- name: Reject an unsupported product or build through the production guard
+  block:
+    - name: Try a client or unknown platform
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+        tasks_from: 2025/validate_platform.yml
+      vars:
+        windows_manage_stig_2025__junit_suffix: ' EXPECTED FAILURE'
+        windows_manage_stig_system_info:
+          ProductType: "{{ stig_platform_case.product_type }}"
+          BuildNumber: "{{ stig_platform_case.build }}"
+
+    - name: Reject an unexpectedly accepted unsupported platform
+      ansible.builtin.fail:
+        msg: Unsupported platform passed the guard.
+
+  rescue:
+    - name: Confirm platform rejection preceded any security controls
+      ansible.builtin.assert:
+        that:
+          - ansible_failed_task.name == 'STIG 2025 | VALIDATE | Require the qualified Windows Server product and build EXPECTED FAILURE'
