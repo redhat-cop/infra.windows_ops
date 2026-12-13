@@ -24,7 +24,8 @@ jobs:
   test:
     name: ${{ inputs.target }} (Windows ${{ inputs.version }})
     runs-on: ${{ inputs.runner }}
-    timeout-minutes: 60
+    # The complete 2022 V2R11 audit and reversible fixtures exceed 50 minutes.
+    timeout-minutes: ${{ inputs.target == 'windows_ops_test_windows_manage_stig' && inputs.version == '2022' && 120 || 60 }}
     env:
       TEST_TARGET: ${{ inputs.target }}
       WINDOWS_VERSION: ${{ inputs.version }}
@@ -86,7 +87,7 @@ jobs:
         run: bash "$GITHUB_WORKSPACE/ansible_collections/infra/windows_ops/.github/scripts/prepare-windows-integration.sh"
 
       - name: Run the selected integration target
-        timeout-minutes: 50
+        timeout-minutes: ${{ inputs.target == 'windows_ops_test_windows_manage_stig' && inputs.version == '2022' && 100 || 50 }}
         shell: wsl-bash {0}
         run: bash "$GITHUB_WORKSPACE/ansible_collections/infra/windows_ops/.github/scripts/run-windows-integration.sh"
 
@@ -110,4 +111,13 @@ jobs:
           name: ${{ inputs.phase }}-windows-${{ inputs.version }}-${{ inputs.target }}
           path: integration-results/*.xml
           if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload Windows 2022 STIG controller diagnostics
+        if: always() && inputs.target == 'windows_ops_test_windows_manage_stig' && inputs.version == '2022'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: stig-2022-controller-diagnostics
+          path: controller-diagnostics/*.log
+          if-no-files-found: warn
           retention-days: 7
