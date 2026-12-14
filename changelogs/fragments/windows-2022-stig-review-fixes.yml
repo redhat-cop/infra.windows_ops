@@ -1,7 +1,0 @@
----
-bugfixes:
-  - windows_manage_stig - enforce Windows Server 2022 disruptive-change approval when audit_only is supplied through extra vars, and retain established direct role parameters.
-  - windows_manage_stig - accept approved forwarding operations and listener certificates, renew undelivered collector probes, and allow bounded delivery observation.
-  - windows_manage_stig - share protected krbtgt rotation state through the PDC directory, persist reset intent before password changes, and preserve exact timestamps across PowerShell versions.
-  - windows_manage_stig - preserve additional domain-member V-254437 deny entries while reporting the official title/check discrepancy for manual review; retain exact-empty standalone assignments.
-  - windows_manage_stig - report actual BitLocker mutations and remove obsolete Windows Server 2022 caption, manual-control, and result bookkeeping.

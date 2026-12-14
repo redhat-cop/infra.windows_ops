@@ -1,18 +1,27 @@
 minor_changes:
-  - windows_manage_stig - Update Windows Server 2022 to DISA STIG V2R11 with 277 canonical source rules, complete check/fix provenance, version-specific policy bounds and explicit applicability (https://github.com/redhat-cop/infra.windows_ops/pull/117).
-  - windows_manage_stig - Add Windows Server 2022 audit-only execution, evidence-backed manual review, retention sizing, documented exceptions and controller/Windows regression fixtures (https://github.com/redhat-cop/infra.windows_ops/pull/117).
-  - windows_manage_stig - Add Windows Server 2022 source-bound account, software, filesystem, encryption, audit-offload, PKI and domain-control automation, with exact per-rule manual responsibilities and separate domain qualification accounting for all 277 V2R11 rules (https://github.com/redhat-cop/infra.windows_ops/pull/117).
-  - windows_manage_stig - Add microsoft.ad and community.general dependencies for the 2022 domain and Redfish adapters (https://github.com/redhat-cop/infra.windows_ops/pull/117).
+  - windows_manage_stig - Update Windows Server 2022 to DISA STIG V2R11 with 277 source rules, version-specific policy values and applicability.
+    (https://github.com/redhat-cop/infra.windows_ops/pull/117).
+  - windows_manage_stig - Expand Windows Server 2022 automation for accounts, application control, access permissions, encryption, audit forwarding,
+    PKI and domain controls. Add audit-only execution and document required owner inputs, manual actions and domain validation requirements.
+    (https://github.com/redhat-cop/infra.windows_ops/pull/117).
+  - windows_manage_stig - Add microsoft.ad and community.general dependencies for Windows Server 2022 domain and firmware management.
+    (https://github.com/redhat-cop/infra.windows_ops/pull/117).
 bugfixes:
-  - windows_manage_stig - Kept internal documentation out of collection builds and removed runtime/test dependencies on local planning files; source-prescribed manual instructions remain in findings and operating inputs remain in the role README (https://github.com/redhat-cop/infra.windows_ops/pull/117).
-  - windows_manage_stig - Consolidated Windows Server 2022 remediation into the existing category task files and replaced duplicated official instructions and historical result dumps with a compact per-rule coverage and manual-responsibility index (https://github.com/redhat-cop/infra.windows_ops/pull/117).
-  - windows_manage_stig - Prevented Windows Server 2022 account-policy updates from rewriting unrelated security options and truncating multiline legal notices by importing only the selected policy entry (https://github.com/redhat-cop/infra.windows_ops/pull/117).
-  - windows_manage_stig - Isolated the V2R11 assessment engine, helpers and tests to Windows Server 2022 paths and preserved the existing Windows Server 2019 and 2025 implementations (https://github.com/redhat-cop/infra.windows_ops/pull/117).
-  - windows_manage_stig - Correct Windows Server 2022 rule associations, selectors, actual-state evidence, manual/error/not-applicable outcomes and source-derived metrics (https://github.com/redhat-cop/infra.windows_ops/pull/117).
-  - windows_manage_stig - Honor V2R11 password-age and telemetry values, exclude the removed banner-caption control, and keep custom optional hardening outside the official 2022 STIG workflow (https://github.com/redhat-cop/infra.windows_ops/pull/117).
-  - windows_manage_stig - Translate administrator-unlock duration from UI zero to the Windows security-template minus-one sentinel and recognize existing indefinite lockout without repeated remediation (https://github.com/redhat-cop/infra.windows_ops/pull/117).
-  - windows_manage_stig - Accept all V2R11 check-listed Delivery Optimization alternatives and verified the compound transcription output-directory and existing-log ACL requirements (https://github.com/redhat-cop/infra.windows_ops/pull/117).
-  - windows_manage_stig - Preserve both source-permitted administrator UAC prompts and reject ambiguous duplicate required UNC hardening keys (https://github.com/redhat-cop/infra.windows_ops/pull/117).
-  - windows_manage_stig - Accept the source-required LSAAnonymousNameLookup key for Windows Server 2022 V-254465 remediation and included removable, unknown and unlettered local data volumes in V-254250 assessment, with owned native policy/filesystem regressions (https://github.com/redhat-cop/infra.windows_ops/pull/117).
-  - windows_manage_stig - Reopen a protected Windows Server 2022 share DACL before narrowing copied inherited grants, and independently verify that no unapproved grant remains (https://github.com/redhat-cop/infra.windows_ops/pull/117).
-  - windows_manage_stig - Restore file-serving feature prerequisites introduced by the owned 2022 share fixture and retain exact feature rows in strict security-state snapshots (https://github.com/redhat-cop/infra.windows_ops/pull/117).
+  - windows_manage_stig - Correct Windows Server 2022 rule mappings and assessment results, honor source-permitted UAC and Delivery Optimization
+    alternatives, recognize indefinite lockout and accept the required LSAAnonymousNameLookup key for V-254465.
+    (https://github.com/redhat-cop/infra.windows_ops/pull/117).
+  - windows_manage_stig - Preserve unrelated security options and multiline legal notices during Windows Server 2022 account-policy updates.
+    Honor existing role parameters and enforce disruptive-change approval even when audit-only mode is supplied through extra variables.
+    (https://github.com/redhat-cop/infra.windows_ops/pull/117).
+  - windows_manage_stig - Include removable, unknown and unlettered local data volumes in Windows Server 2022 V-254250 assessments, report actual
+    BitLocker changes and remove unapproved share permissions, including inherited grants.
+    (https://github.com/redhat-cop/infra.windows_ops/pull/117).
+  - windows_manage_stig - Accept approved Windows Server 2022 forwarding operations and listener certificates, retry undelivered collector probes
+    and support bounded delivery observation. (https://github.com/redhat-cop/infra.windows_ops/pull/117).
+  - windows_manage_stig - Coordinate Windows Server 2022 krbtgt rotation across domain controllers through persistent PDC state, record reset intent
+    before password changes and preserve rotation timestamps across PowerShell versions. (https://github.com/redhat-cop/infra.windows_ops/pull/117).
+  - windows_manage_stig - Preserve additional domain-member deny entries for Windows Server 2022 V-254437 and report the source title/check
+    discrepancy for manual review. Retain the exact empty assignment required on standalone servers.
+    (https://github.com/redhat-cop/infra.windows_ops/pull/117).
+  - windows_manage_stig - Exclude local planning documentation from collection packages and remove runtime dependencies on local planning files.
+    (https://github.com/redhat-cop/infra.windows_ops/pull/117).
