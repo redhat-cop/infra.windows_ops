@@ -10,7 +10,6 @@
          'actual': windows_manage_stig_2022_registry_after.value | default(none),
          'expected': windows_manage_stig_2022_setting.data,
          'compliant': windows_manage_stig_2022_registry_compliant,
-         'manual': windows_manage_stig_2022_caption_review,
          'changed': (windows_manage_stig_2022_registry_apply.changed | default(false)) and (
            windows_manage_stig_2022_registry_before.exists != windows_manage_stig_2022_registry_after.exists or
            windows_manage_stig_2022_registry_before.type | default(none) != windows_manage_stig_2022_registry_after.type | default(none) or

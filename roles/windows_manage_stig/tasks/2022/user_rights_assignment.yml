@@ -33,7 +33,7 @@
         loop_var: windows_manage_stig__2022_orphan_right
         label: "{{ windows_manage_stig__2022_orphan_right.right }}"
       register: windows_manage_stig__2022_orphan_rights_apply
-      when: not (windows_manage_stig_2022_audit_only | bool)
+      when: not (windows_manage_stig__2022_control_audit_only | bool)
 
     - name: STIG 2022 | ORPHAN RIGHTS | Independently export all effective rights again
       ansible.windows.win_powershell:
@@ -88,10 +88,10 @@
       ansible.windows.win_user_right:
         name: "{{ windows_manage_stig_2022_control.key }}"
         users: "{{ windows_manage_stig_2022_right_before.result.expected_names }}"
-        action: "{{ 'add' if windows_manage_stig_2022_control.comparator == 'required' else 'set' }}"
+        action: "{{ 'add' if (windows_manage_stig_2022_control.domain_comparator | default(windows_manage_stig_2022_control.comparator) if windows_manage_stig_2022_domain_joined | bool else windows_manage_stig_2022_control.comparator) == 'required' else 'set' }}"
       register: windows_manage_stig_2022_right_apply
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - not (windows_manage_stig_2022_right_compliant | bool)
 
     - name: STIG | CATALOG | Independently read the effective user right after remediation
@@ -113,16 +113,17 @@
     - name: STIG | CATALOG | Record SID-based effective user-right evidence
       ansible.builtin.set_fact:
         windows_manage_stig_2022_result:
-          status: "{{ 'PASS' if windows_manage_stig_2022_right_compliant | bool else 'FAIL' }}"
-          scored: true
+          status: "{{ 'MANUAL' if source_ambiguous and windows_manage_stig_2022_right_compliant | bool else 'PASS' if windows_manage_stig_2022_right_compliant | bool else 'FAIL' }}"
+          scored: "{{ not (source_ambiguous and windows_manage_stig_2022_right_compliant | bool) }}"
           current_value: "{{ actual | to_json }}"
           expected_value: "{{ expected | to_json }}"
           changed: >-
             {{ windows_manage_stig_2022_right_apply.changed | default(false) and
                windows_manage_stig_2022_right_before.result.value | sort != windows_manage_stig_2022_right_after.result.value | sort }}
-          manual_remediation: false
+          manual_remediation: "{{ source_ambiguous }}"
           policy_scope: "{{ windows_manage_stig_2022_right_after.result.policy_scope }}"
-          remediation_notes: Effective policy SID comparison; standalone local or merged domain/local scope is recorded explicitly
+          remediation_notes: "{{ windows_manage_stig_2022_control.source_discrepancy if source_ambiguous else 'Effective policy SID comparison; standalone local or merged domain/local scope is recorded explicitly' }}"
       vars:
+        source_ambiguous: "{{ windows_manage_stig_2022_control.source_discrepancy is defined and windows_manage_stig_2022_domain_joined | bool and actual | difference(expected) | length > 0 }}"
         actual: "{{ windows_manage_stig_2022_right_after.result.value }}"
         expected: "{{ windows_manage_stig_2022_right_before.result.expected_sids }}"

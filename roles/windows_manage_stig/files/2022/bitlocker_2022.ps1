@@ -191,6 +191,7 @@ foreach ($volume in $volumes) {
                 if ($recovery.Count -eq 0) {
                     Add-BitLockerKeyProtector -MountPoint $mount -RecoveryPasswordProtector -RecoveryPassword $password |
                         Out-Null
+                    $Ansible.Changed = $true
                 }
                 if ($state.VolumeStatus -eq 'FullyDecrypted') {
                     if ($mount -ieq $env:SystemDrive) {
@@ -205,15 +206,22 @@ foreach ($volume in $volumes) {
                         Enable-BitLocker -MountPoint $mount -EncryptionMethod XtsAes256 -RecoveryPasswordProtector -RecoveryPassword $password |
                             Out-Null
                     }
+                    $Ansible.Changed = $true
                 }
                 elseif ($state.VolumeStatus -eq 'FullyEncrypted' -and
                     $state.ProtectionStatus -eq 'Off') {
                     Resume-BitLocker -MountPoint $mount |
                         Out-Null
+                    $Ansible.Changed = $true
                 }
-                $Ansible.Changed = $true
             }
-            elseif ($Ansible.CheckMode) { $Ansible.Changed = $true }
+            elseif ($Ansible.CheckMode) {
+                $recovery = @($state.KeyProtector | Where-Object {
+                        $_.KeyProtectorType -eq 'RecoveryPassword' -and $_.RecoveryPassword -ceq $password })
+                $Ansible.Changed = $Ansible.Changed -or $recovery.Count -eq 0 -or
+                $state.VolumeStatus -eq 'FullyDecrypted' -or
+                ($state.VolumeStatus -eq 'FullyEncrypted' -and $state.ProtectionStatus -eq 'Off')
+            }
         }
         finally {
             if ($null -ne $temporaryAccess) { $null = $temporaryAccess | Remove-PartitionAccessPath -AccessPath ($mount + '') }

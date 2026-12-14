@@ -1,0 +1,22 @@
+---
+- name: Exercise delivery-proof renewal with an existing stale receipt
+  hosts: source
+  gather_facts: false
+  tasks:
+    - name: Execute the actual forwarding tasks
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+        tasks_from: 2022/checks/forwarding_2022.yml
+      vars:
+        windows_manage_stig__2022_control_audit_only: false
+        windows_manage_stig__2022_options:
+          realtime:
+            collector: collector
+            collector_fqdn: collector.example.test
+            approval_reference: fixture approval
+            channels: [Security]
+
+    - name: Require actual renewed delivery evidence
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig_2022_result.status == 'PASS'

@@ -24,7 +24,7 @@
       Value: "{{ -1 if windows_manage_stig_2022_control.key == 'LockoutDuration' and windows_manage_stig_2022_control.value | int == 0 else windows_manage_stig_2022_control.value }}"
   register: windows_manage_stig_2022_policy_apply
   when:
-    - not (windows_manage_stig_2022_audit_only | bool)
+    - not (windows_manage_stig__2022_control_audit_only | bool)
     - not (windows_manage_stig_2022_policy_compliant | bool)
 
 - name: STIG | CATALOG | Read effective account policy after remediation

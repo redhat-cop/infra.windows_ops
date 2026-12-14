@@ -37,17 +37,6 @@
     loop_var: stig_comparison
     label: "{{ stig_comparison.name }}"
 
-- name: Preserve manual review of organization-defined captions
-  ansible.builtin.include_role:
-    name: infra.windows_ops.windows_manage_stig
-    tasks_from: 2022/checks/registry_aggregate.yml
-  vars:
-    windows_manage_stig_2022_registry_evidence:
-      - compliant: false
-        manual: true
-        changed: false
-        actual: Organization-approved caption awaiting equivalence review
-
 - name: Initialize isolated actual-change evidence
   ansible.builtin.set_fact:
     windows_manage_stig_2022_registry_evidence: []
@@ -60,13 +49,6 @@
     - {before: {exists: false}, after: {exists: true, type: REG_DWORD, value: 0}, changed: true}
   loop_control:
     loop_var: stig_change_case
-
-- name: Verify an organization-defined caption is not a false failure or pass
-  ansible.builtin.assert:
-    that:
-      - windows_manage_stig_2022_result.status == 'MANUAL'
-      - not windows_manage_stig_2022_result.scored
-      - not windows_manage_stig_2022_result.changed
 
 - name: Reject retired or fabricated selection aliases
   block:
@@ -547,3 +529,33 @@
       - "{{ role_path }}/files/validate_coverage.py"
       - "{{ windows_manage_stig_2022_role_path }}/../.."
   changed_when: false
+
+- name: Exercise review regressions with real extra-vars precedence and mocked native actions
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - "{{ role_path }}/files/validate_review.py"
+      - "{{ windows_manage_stig_2022_role_path }}/../.."
+  changed_when: false
+
+- name: Exercise production PowerShell helper contracts with native actions mocked
+  ansible.builtin.command:
+    argv:
+      - pwsh
+      - -NoProfile
+      - -NonInteractive
+      - -File
+      - "{{ role_path }}/files/review_native.ps1"
+      - -RolePath
+      - "{{ windows_manage_stig_2022_role_path }}"
+  changed_when: false
+
+- name: Cover shared native assessment outcomes and unchanged read-back
+  ansible.builtin.include_tasks: native_result_case.yml
+  loop:
+    - {complete: false, applicable: true, compliant: false, observed: before, status: MANUAL, scored: false}
+    - {complete: true, applicable: false, compliant: false, observed: before, status: NOT_APPLICABLE, scored: false}
+    - {complete: true, applicable: true, compliant: true, observed: before, status: PASS, scored: true}
+    - {complete: true, applicable: true, compliant: false, observed: after, status: FAIL, scored: true}
+  loop_control:
+    loop_var: stig_native_case

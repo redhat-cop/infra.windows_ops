@@ -27,7 +27,7 @@
     state: started
     start_mode: auto
   delegate_to: "{{ windows_manage_stig__2022_options.realtime.collector }}"
-  when: not (windows_manage_stig_2022_audit_only | bool)
+  when: not (windows_manage_stig__2022_control_audit_only | bool)
 
 - name: STIG 2022 | FORWARDING | Create the exact-source HTTPS subscription on the approved collector
   ansible.windows.win_powershell:
@@ -38,14 +38,14 @@
       SourceJson: "{{ windows_manage_stig__2022_forward_source_before.result | to_json }}"
   delegate_to: "{{ windows_manage_stig__2022_options.realtime.collector }}"
   register: windows_manage_stig__2022_forward_collector_apply
-  when: not (windows_manage_stig_2022_audit_only | bool)
+  when: not (windows_manage_stig__2022_control_audit_only | bool)
 
 - name: STIG 2022 | FORWARDING | Start the native source transport service
   ansible.windows.win_service:
     name: WinRM
     state: started
     start_mode: auto
-  when: not (windows_manage_stig_2022_audit_only | bool)
+  when: not (windows_manage_stig__2022_control_audit_only | bool)
 
 - name: STIG 2022 | FORWARDING | Grant the native forwarding service only Security-channel read access
   ansible.windows.win_powershell:
@@ -54,7 +54,7 @@
       Mode: ApplySource
       OptionsJson: "{{ windows_manage_stig__2022_options.realtime | to_json }}"
   register: windows_manage_stig__2022_forward_access_apply
-  when: not (windows_manage_stig_2022_audit_only | bool)
+  when: not (windows_manage_stig__2022_control_audit_only | bool)
 
 - name: STIG 2022 | FORWARDING | Configure the explicit HTTPS subscription manager on the source
   ansible.windows.win_regedit:
@@ -64,7 +64,20 @@
     data: "{{ windows_manage_stig__2022_forward_source_before.result.manager }}"
     state: present
   register: windows_manage_stig__2022_forward_policy_apply
-  when: not (windows_manage_stig_2022_audit_only | bool)
+  when: not (windows_manage_stig__2022_control_audit_only | bool)
+
+- name: STIG 2022 | FORWARDING | Check whether existing proof is still delivered on the approved collector
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/forwarding_2022.ps1"
+    parameters:
+      Mode: ReadCollector
+      OptionsJson: "{{ windows_manage_stig__2022_options.realtime | to_json }}"
+      SourceJson: "{{ windows_manage_stig__2022_forward_source_before.result | to_json }}"
+    depth: 6
+  delegate_to: "{{ windows_manage_stig__2022_options.realtime.collector }}"
+  register: windows_manage_stig__2022_forward_collector_before
+  changed_when: false
+  check_mode: false
 
 - name: STIG 2022 | FORWARDING | Protect the owned forwarding receipt directory
   ansible.windows.win_powershell:
@@ -72,20 +85,20 @@
     parameters:
       Purpose: AuditForwarding
   when:
-    - not (windows_manage_stig_2022_audit_only | bool)
+    - not (windows_manage_stig__2022_control_audit_only | bool)
     - not ansible_check_mode
-    - windows_manage_stig__2022_forward_source_before.result.probe is none
+    - windows_manage_stig__2022_forward_source_before.result.probe is none or not windows_manage_stig__2022_forward_collector_before.result.delivered
 
-- name: STIG 2022 | FORWARDING | Emit a native test event only when no delivery proof exists
+- name: STIG 2022 | FORWARDING | Renew the native test event when approved-collector delivery proof is absent
   ansible.windows.win_powershell:
     path: "{{ role_path }}/files/2022/forwarding_2022.ps1"
     parameters:
       Mode: ProbeSource
       OptionsJson: "{{ windows_manage_stig__2022_options.realtime | to_json }}"
   when:
-    - not (windows_manage_stig_2022_audit_only | bool)
+    - not (windows_manage_stig__2022_control_audit_only | bool)
     - not ansible_check_mode
-    - windows_manage_stig__2022_forward_source_before.result.probe is none
+    - windows_manage_stig__2022_forward_source_before.result.probe is none or not windows_manage_stig__2022_forward_collector_before.result.delivered
 
 - name: STIG 2022 | FORWARDING | Independently reread native source policy and event identity
   ansible.windows.win_powershell:
@@ -105,6 +118,7 @@
       Mode: ReadCollector
       OptionsJson: "{{ windows_manage_stig__2022_options.realtime | to_json }}"
       SourceJson: "{{ windows_manage_stig__2022_forward_source_after.result | to_json }}"
+      WaitSeconds: "{{ 0 if windows_manage_stig__2022_control_audit_only | bool or ansible_check_mode else 30 }}"
     depth: 6
   delegate_to: "{{ windows_manage_stig__2022_options.realtime.collector }}"
   register: windows_manage_stig__2022_forward_collector_after

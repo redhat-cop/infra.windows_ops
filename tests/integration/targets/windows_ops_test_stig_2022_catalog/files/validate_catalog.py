@@ -33,9 +33,6 @@ upstream = {
     for g in document.findall("x:Group", ns)
 }
 actual = {rule["stig_id"]: rule for rule in rules}
-docs = repo / "docs/compliance-2026-12-01/stig/windows-server-2022/validation"
-manual = (docs / "manual-configuration.md").read_text()
-ledger = (docs / "RESULTS.md").read_text()
 assert len(rules) == len(actual) == len(upstream) == 277
 assert set(actual) == set(upstream)
 assert "V-205728" not in actual
@@ -44,8 +41,6 @@ assert actual["V-271427"]["kind"] == "registry"
 assert actual["V-271427"]["applies_to"] == "dc"
 for vid, source in upstream.items():
     rule = actual[vid]
-    assert manual.count(f'<a id="{vid.lower()}"></a>') == 1, vid
-    assert ledger.count(f"| [{vid}](") == 1, vid
     assert rule["rule_id"] == source.attrib["id"], vid
     assert rule["rule_version"] == source.findtext(
         "x:version", namespaces=ns

@@ -2,7 +2,6 @@
 - name: STIG 2022 | FBCA | Preserve actual machine-store evidence
   ansible.builtin.set_fact:
     windows_manage_stig__2022_fbca_machine_result: "{{ windows_manage_stig_2022_result }}"
-    windows_manage_stig__2022_fbca_user_verified: false
 
 - name: STIG 2022 | FBCA | Validate the pinned tool and explicit current-user context
   ansible.builtin.assert:
@@ -48,7 +47,7 @@
 
 - name: STIG 2022 | FBCA | Run the approved tool in both required contexts
   when:
-    - not (windows_manage_stig_2022_audit_only | bool)
+    - not (windows_manage_stig__2022_control_audit_only | bool)
     - not ansible_check_mode
     - windows_manage_stig__2022_fbca_before.result.configured
     - not windows_manage_stig__2022_fbca_before.result.receipt_valid

@@ -10960,6 +10960,8 @@ windows_manage_stig_2022_catalog:
   key: SeDenyServiceLogonRight
   principals: []
   comparator: exact
+  domain_comparator: required
+  source_discrepancy: The title prohibits additional assignments, but the domain-member check and fix require inclusion. Preserve additional deny entries and request source-owner review.
   domain_principals:
   - DOMAIN_ADMINS
   - ENTERPRISE_ADMINS
@@ -15211,7 +15213,6 @@ windows_manage_stig_2022_catalog:
   audit_type: failure
 windows_manage_stig_2022_bindings:
   banner_text: V-254457
-  banner_caption: null
   security_log_size: V-254359
   smb1_feature: V-254275
   ftp_feature: V-254270
@@ -15252,7 +15253,6 @@ windows_manage_stig_2022_legal_notice_default: 'You are accessing a U.S. Governm
   User Agreement for details.'
 windows_manage_stig__2022_bindings:
   banner_text: V-254457
-  banner_caption: null
   security_log_size: V-254359
   smb1_feature: V-254275
   ftp_feature: V-254270

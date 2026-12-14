@@ -23,7 +23,15 @@ function Get-StigKrbtgtDecision {
     }
     return @{ due = $due; in_progress = $pending; can_reset = $reset; compliant = -not $due -and -not $pending -and $ReplicaHealthy }
 }
-$options = ConvertFrom-Json -InputObject $OptionsJson
+function ConvertFrom-StigKrbtgtJson {
+    param([string]$Json)
+    $parameters = @{ InputObject = $Json }
+    # PowerShell 7.5+ otherwise turns exact UTC receipt strings into DateTime
+    # objects. Keep the same wire representation as Windows PowerShell 5.1.
+    if ((Get-Command -Name ConvertFrom-Json).Parameters.ContainsKey('DateKind')) { $parameters.DateKind = 'String' }
+    return ConvertFrom-Json @parameters
+}
+$options = ConvertFrom-StigKrbtgtJson -Json $OptionsJson
 if ($options -isnot [PSCustomObject] -or
     @($options.PSObject.Properties |
             Where-Object Name -NotIn @('phase',
@@ -52,31 +60,45 @@ foreach ($dc in $controllers) {
     if (-not $ok) { $healthy = $false }
     $replication += @{ dc = $dc.HostName; password_last_set_utc = $copy.PasswordLastSet.ToUniversalTime().ToString('o'); replication_healthy = $ok }
 }
-$receiptRoot = Join-Path -Path $env:ProgramData -ChildPath 'InfraWindowsOpsSTIG2022\Krbtgt'
-$receiptPath = Join-Path -Path $receiptRoot -ChildPath ($domain.DomainSID.Value + '.json')
-$receipt = $null
-if (Test-Path -LiteralPath $receiptPath -PathType Leaf) {
-    foreach ($path in @((Split-Path -Parent $receiptRoot), $receiptRoot, $receiptPath)) {
-        $item = Get-Item -LiteralPath $path -Force
-        $acl = Get-Acl -LiteralPath $path
-        if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
-            $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -notin @('S-1-5-18',
-                'S-1-5-32-544')) {
-            throw 'Untrusted krbtgt rotation receipt identity'
-        }
-        if (@($acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier]) | Where-Object {
-                    $_.AccessControlType -eq 'Allow' -and $_.IdentityReference.Value -notin @('S-1-5-18', 'S-1-5-32-544') -and
-                    ([int]$_.FileSystemRights -band 0x500D0156) -ne 0 }).Count) { throw 'Untrusted principal can modify krbtgt rotation evidence' }
+# All controllers read the same domain-SID-bound receipt directly from the PDC.
+# The directory owner and every effective write ACE are checked before trusting it.
+$receiptName = 'InfraWindowsOpsSTIG2022KrbtgtRotationState'
+$receiptBase = 'CN=System,' + $domain.DistinguishedName
+$forestRoot = Get-ADDomain -Identity $domain.Forest -Server $server
+$trustedReceiptSids = @('S-1-5-18', 'S-1-5-32-544', ($domain.DomainSID.Value + '-512'), ($forestRoot.DomainSID.Value + '-519'))
+function Get-StigKrbtgtReceipt {
+    $entries = @(Get-ADObject -LDAPFilter ('(cn=' + $receiptName + ')') -SearchBase $receiptBase `
+            -SearchScope OneLevel -Server $server -Properties description, nTSecurityDescriptor)
+    if ($entries.Count -eq 0) { return $null }
+    if ($entries.Count -ne 1) { throw 'Rotation state identity is ambiguous' }
+    $entry = $entries[0]
+    $acl = $entry.nTSecurityDescriptor
+    if ($null -eq $acl -or $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -notin $trustedReceiptSids) {
+        throw 'Untrusted domain rotation receipt owner'
     }
-    $receipt = ConvertFrom-Json -InputObject (Get-Content -LiteralPath $receiptPath -Raw)
-    if ($receipt.domain_sid -cne $domain.DomainSID.Value -or
-        $receipt.krbtgt_sid -cne $sid) {
+    foreach ($ace in $acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])) {
+        # Reject write-property, create/delete child, extended/control and ownership
+        # rights held by identities outside the domain/forest administrative boundary.
+        if ($ace.AccessControlType -eq 'Allow' -and
+            -not ($ace.PropagationFlags -band [Security.AccessControl.PropagationFlags]::InheritOnly) -and
+            $ace.IdentityReference.Value -notin $trustedReceiptSids -and
+            ([int]$ace.ActiveDirectoryRights -band 0xD016B) -ne 0) {
+            throw 'Untrusted principal can modify domain rotation evidence'
+        }
+    }
+    if (@($entry.description).Count -ne 1) { throw 'Rotation receipt must have exactly one state record' }
+    $encoded = [string]@($entry.description)[0]
+    $proof = ConvertFrom-StigKrbtgtJson -Json $encoded
+    if ($proof.domain_sid -cne $domain.DomainSID.Value -or $proof.krbtgt_sid -cne $sid) {
         throw 'Rotation evidence belongs to another domain identity'
     }
+    return @{ entry = $entry; proof = $proof; encoded = $encoded }
 }
+$state = Get-StigKrbtgtReceipt
+$receipt = if ($null -ne $state) { $state.proof } else { $null }
 $pending = @(); $phase = $options.phase
 if ($null -ne $phase -and
- ($phase -isnot [int] -or $phase -notin @(1,
+ (($phase -isnot [int] -and $phase -isnot [long]) -or $phase -notin @(1,
         2) -or
     [string]::IsNullOrWhiteSpace($options.approval_reference))) {
     throw 'Approve an explicit first or second reset phase'
@@ -88,7 +110,7 @@ $hours = 10
 if ($selectedPhase -eq 2 -and $last.ToString('o') -ceq $options.first_reset_utc) {
     $template = '\\' + $domain.DNSRoot + '\SYSVOL\' + $domain.DNSRoot +
     '\Policies\{31B2F340-016D-11D2-945F-00C04FB984F9}\Machine\Microsoft\Windows NT\SecEdit\GptTmpl.inf'
-    $text = [IO.File]::ReadAllText($template)
+    $text = Get-Content -LiteralPath $template -Raw
     $ticket = [regex]::Matches($text, '(?im)^\s*MaxTicketAge\s*=\s*(\d+)\s*$')
     $service = [regex]::Matches($text, '(?im)^\s*MaxServiceAge\s*=\s*(\d+)\s*$')
     if ($ticket.Count -ne 1 -or $service.Count -ne 1) { throw 'Resolve the actual ticket lifetime policy before a second reset' }
@@ -105,6 +127,13 @@ $decisionParameters = @{
     TicketLifetimeHours = $hours
 }
 $decision = Get-StigKrbtgtDecision @decisionParameters
+if ($null -ne $receipt -and $receipt.pending_reset) {
+    # An interrupted reset must be reconciled by the directory owner. Never infer
+    # completion from a fresh password timestamp or repeat an uncertain reset.
+    $decision.in_progress = $true
+    $decision.can_reset = $false
+    $decision.compliant = $false
+}
 $due = $decision.due
 $inProgress = $decision.in_progress
 $canReset = $decision.can_reset
@@ -137,6 +166,37 @@ if ($Apply -and $canReset) {
             if ($current.PasswordLastSet.ToUniversalTime() -ne $last) {
                 throw 'krbtgt changed concurrently; reread domain state before another reset'
             }
+            $lockedState = Get-StigKrbtgtReceipt
+            if (($null -eq $lockedState) -ne ($null -eq $state) -or
+                ($null -ne $state -and ($lockedState.encoded -cne $state.encoded))) {
+                throw 'Rotation evidence changed concurrently; reread domain state'
+            }
+            # Persist intent BEFORE changing the password. A failure between the
+            # reset and final receipt update remains unresolved on every DC.
+            $intent = @{
+                domain_sid = $domain.DomainSID.Value
+                krbtgt_sid = $sid
+                first_reset_utc = $recordedFirst
+                second_reset_utc = $recordedSecond
+                pending_reset = $true
+                phase = $phase
+                approval_reference = $options.approval_reference
+            }
+            $encodedIntent = $intent | ConvertTo-Json -Compress
+            if ($null -eq $state) {
+                $stateParameters = @{
+                    Name = $receiptName; Type = 'container'; Path = $receiptBase; Server = $server
+                    OtherAttributes = @{ description = $encodedIntent }
+                }
+                New-ADObject @stateParameters
+            }
+            else {
+                Set-ADObject -Identity $state.entry.ObjectGUID -Server $server -Replace @{ description = $encodedIntent }
+            }
+            $preparedState = Get-StigKrbtgtReceipt
+            if ($null -eq $preparedState -or -not $preparedState.proof.pending_reset) {
+                throw 'Protected domain rotation intent was not persisted'
+            }
             Set-ADAccountPassword -Identity $sid -Server $server -Reset -NewPassword $password
             $written = (Get-ADUser -Identity $sid -Server $server -Properties PasswordLastSet).PasswordLastSet.ToUniversalTime().ToString('o')
             $proof = @{
@@ -145,8 +205,9 @@ if ($Apply -and $canReset) {
                 first_reset_utc = if ($phase -eq 1) { $written } else { $options.first_reset_utc }
                 second_reset_utc = if ($phase -eq 2) { $written } else { $null }
                 approval_reference = $options.approval_reference
+                pending_reset = $false
             }
-            [IO.File]::WriteAllText($receiptPath, ($proof | ConvertTo-Json), (New-Object Text.UTF8Encoding($false)))
+            Set-ADObject -Identity $preparedState.entry.ObjectGUID -Server $server -Replace @{ description = ($proof | ConvertTo-Json -Compress) }
         }
         finally {
             $password.Dispose()
@@ -154,9 +215,12 @@ if ($Apply -and $canReset) {
         }
     }
 }
+$stable = (Get-ADUser -Identity $sid -Server $server -Properties PasswordLastSet).PasswordLastSet.ToUniversalTime() -eq $last
 $Ansible.Result = @{
-    assessment_complete = $true; applicable = $true; compliant = -not $due -and -not $inProgress -and $healthy
+    assessment_complete = $stable; applicable = $true; compliant = -not $due -and -not $inProgress -and $healthy
     observed = @{
+        receipt_server = $server
+        receipt_scope = 'domain directory'
         domain_sid = $domain.DomainSID.Value
         krbtgt_sid = $sid
         password_last_set_utc = $last.ToString('o')
@@ -169,5 +233,5 @@ $Ansible.Result = @{
             'ticket lifetime and replication convergence.'))
     notes = ('Pin domain RID 502 and the PDC. Two resumable explicit phases enforce actual timestamp, ticket ' +
         'lifetime and writable-DC convergence. A single fresh timestamp during phase 2 is not a completed ' +
-        'rotation.')
+        'rotation. Protected domain-directory state on the PDC is shared by every controller; an interrupted reset requires owner reconciliation.')
 }

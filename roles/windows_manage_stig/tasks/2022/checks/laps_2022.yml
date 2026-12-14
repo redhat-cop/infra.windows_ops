@@ -39,7 +39,7 @@
     loop_var: windows_manage_stig__2022_laps_setting
   register: windows_manage_stig__2022_laps_policy_apply
   when:
-    - not (windows_manage_stig_2022_audit_only | bool)
+    - not (windows_manage_stig__2022_control_audit_only | bool)
     - windows_manage_stig__2022_laps_before.result.applicable
     - not windows_manage_stig__2022_laps_before.result.policy_valid
     - windows_manage_stig__2022_laps_options | length > 0
@@ -52,7 +52,7 @@
       Apply: true
   register: windows_manage_stig__2022_laps_process_apply
   when:
-    - not (windows_manage_stig_2022_audit_only | bool)
+    - not (windows_manage_stig__2022_control_audit_only | bool)
     - not ansible_check_mode
     - not windows_manage_stig__2022_laps_before.result.compliant
     - windows_manage_stig__2022_laps_options.get('process_policy', false)

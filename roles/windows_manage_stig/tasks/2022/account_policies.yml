@@ -48,7 +48,7 @@
       no_log: true
       register: windows_manage_stig__2022_identity_create
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - windows_manage_stig_2022_control.stig_id != 'V-254244'
         - not windows_manage_stig__2022_read_identity_2022_before.result.domain_controller
 
@@ -62,7 +62,7 @@
         label: "{{ windows_manage_stig__2022_identity_action.sid }}"
       register: windows_manage_stig__2022_identity_remove
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - windows_manage_stig_2022_control.stig_id == 'V-254244'
         - not windows_manage_stig__2022_read_identity_2022_before.result.domain_controller
 
@@ -80,7 +80,7 @@
       register: windows_manage_stig__2022_identity_domain_create
       no_log: true
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - windows_manage_stig__2022_read_identity_2022_before.result.domain_controller
 
     - name: STIG 2022 | ACCOUNT OWNERSHIP | Remove expressly approved shared domain identities by SID
@@ -92,7 +92,7 @@
         loop_var: windows_manage_stig__2022_identity_action
       register: windows_manage_stig__2022_identity_domain_remove
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - windows_manage_stig__2022_read_identity_2022_before.result.domain_controller
 
     - name: STIG 2022 | ACCOUNT OWNERSHIP | Independently reread native state
@@ -165,7 +165,7 @@
     - name: STIG 2022 | PASSWORD LIFECYCLE | Capture the original LAPS portion without remediation
       ansible.builtin.include_tasks: 2022/checks/laps_2022.yml
       vars:
-        windows_manage_stig_2022_audit_only: true
+        windows_manage_stig__2022_control_audit_only: true
       when: windows_manage_stig_2022_control.stig_id == 'V-254239'
 
     - name: STIG 2022 | PASSWORD LIFECYCLE | Read native state
@@ -185,7 +185,7 @@
       ansible.builtin.include_tasks: 2022/checks/laps_2022.yml
       when:
         - windows_manage_stig_2022_control.stig_id == 'V-254239'
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
 
     - name: STIG 2022 | PASSWORD LIFECYCLE | Protect the collection-owned secret-free receipt directory
       ansible.windows.win_powershell:
@@ -193,7 +193,7 @@
         parameters:
           Purpose: PasswordReceipts
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - not ansible_check_mode
         - windows_manage_stig__2022_passwords_2022_before.result.actions | length > 0
 
@@ -209,7 +209,7 @@
       register: windows_manage_stig__2022_password_apply
       no_log: true
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - not windows_manage_stig__2022_passwords_2022_before.result.domain_controller
 
     - name: STIG 2022 | PASSWORD LIFECYCLE | Rotate only selected existing domain credentials by SID
@@ -224,7 +224,7 @@
       register: windows_manage_stig__2022_password_domain_apply
       no_log: true
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - windows_manage_stig__2022_passwords_2022_before.result.domain_controller
 
     - name: STIG 2022 | PASSWORD LIFECYCLE | Update approved SID-bound Windows service dependencies
@@ -238,7 +238,7 @@
         loop_var: windows_manage_stig__2022_password_service
       register: windows_manage_stig__2022_password_services_apply
       no_log: true
-      when: not (windows_manage_stig_2022_audit_only | bool)
+      when: not (windows_manage_stig__2022_control_audit_only | bool)
 
     - name: STIG 2022 | PASSWORD LIFECYCLE | Bind nonsecret length/version proof to actual native PasswordLastSet
       ansible.windows.win_powershell:
@@ -255,7 +255,7 @@
         loop_var: windows_manage_stig__2022_password_action
         label: "{{ windows_manage_stig__2022_password_action.sid }}"
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - not ansible_check_mode
 
     - name: STIG 2022 | PASSWORD LIFECYCLE | Independently reread native state
@@ -319,7 +319,7 @@
         label: "{{ windows_manage_stig__2022_account_action.sid }}"
       register: windows_manage_stig__2022_lifecycle_local_apply
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - not windows_manage_stig__2022_lifecycle_before.result.domain_controller
 
     - name: STIG 2022 | LIFECYCLE | Reconcile only reviewed SID-bound domain identities on this DC
@@ -337,7 +337,7 @@
         label: "{{ windows_manage_stig__2022_account_action.sid }}"
       register: windows_manage_stig__2022_lifecycle_domain_apply
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - windows_manage_stig__2022_lifecycle_before.result.domain_controller
 
     - name: STIG 2022 | LIFECYCLE | Independently reread native enabled and expiration properties
@@ -398,7 +398,7 @@
       loop_control:
         loop_var: windows_manage_stig__2022_violating_account
         label: "{{ windows_manage_stig__2022_violating_account.sid }}"
-      when: not (windows_manage_stig_2022_audit_only | bool)
+      when: not (windows_manage_stig__2022_control_audit_only | bool)
       register: windows_manage_stig__2022_account_flag_apply
 
     - name: "STIG | ACCOUNTS | Independently read effective account flags after remediation{{ windows_manage_stig__2022_junit_suffix | default('') }}"
@@ -460,7 +460,7 @@
         state: present
         include_management_tools: true
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - not ansible_check_mode
         - not windows_manage_stig__2022_kerberos_gpo_before.result.compliant
         - not windows_manage_stig__2022_kerberos_gpo_before.result.group_policy_module_available
@@ -474,7 +474,7 @@
         depth: 6
       register: windows_manage_stig__2022_kerberos_gpo_apply
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - not windows_manage_stig__2022_kerberos_gpo_before.result.compliant
 
     - name: STIG 2022 | KERBEROS GPO | Independently reread GPO and effective policy
@@ -527,7 +527,7 @@
         - windows_manage_stig_2022_control.probe == 'guest'
         - not windows_manage_stig_2022_probe_before.result.domain_controller
         - not windows_manage_stig_2022_probe_before.result.compliant
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
 
     - name: STIG 2022 | GUEST | Disable only the domain RID-501 identity on a DC
       microsoft.ad.user:
@@ -539,7 +539,7 @@
         - windows_manage_stig_2022_control.probe == 'guest'
         - windows_manage_stig_2022_probe_before.result.domain_controller
         - not windows_manage_stig_2022_probe_before.result.compliant
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
 
     - name: STIG | CATALOG | Independently read actual system or account state
       ansible.windows.win_powershell:

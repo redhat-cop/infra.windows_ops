@@ -1,8 +1,0 @@
----
-# DISA V2R11 manual controls.
-# Source applicability and result recording are handled by rule.yml.
-
-- name: "STIG 2022 | Reject an unsupported manual_controls implementation{{ windows_manage_stig__2022_junit_suffix | default('') }}"
-  ansible.builtin.assert:
-    that:
-      - windows_manage_stig_2022_control.kind in []

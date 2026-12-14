@@ -1,10 +1,12 @@
 [CmdletBinding(SupportsShouldProcess)]
 param([ValidateSet('ReadSource',
+        'ApplySource',
         'ProbeSource',
         'ReadCollector',
         'ApplyCollector')][string]$Mode = 'ReadSource',
     [string]$OptionsJson = '{}',
-    [string]$SourceJson = '{}')
+    [string]$SourceJson = '{}',
+    [ValidateRange(0, 30)][int]$WaitSeconds = 0)
 $ErrorActionPreference = 'Stop'
 $Ansible.Changed = $false
 $options = ConvertFrom-Json -InputObject $OptionsJson
@@ -13,6 +15,7 @@ if ($options -isnot [PSCustomObject] -or
     @($options.PSObject.Properties |
             Where-Object Name -NotIn @('collector',
                 'collector_fqdn',
+                'collector_certificate_thumbprint',
                 'approval_reference',
                 'channels')).Count -or
     $options.collector_fqdn -notmatch '^(?=.{1,253}$)[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?$' -or
@@ -254,40 +257,47 @@ namespace InfraStig2022 {
 }
 '@
 }
-$runtimeHealthy = $false
-$heartbeat = ''
-if ($exists) {
-    try {
-        $active = [InfraStig2022.EventCollector]::Read($subscription, $source.fqdn, 0)
-        $lastError = [InfraStig2022.EventCollector]::Read($subscription, $source.fqdn, 1)
-        $lastHeartbeat = [DateTime]::FromFileTimeUtc([InfraStig2022.EventCollector]::Read($subscription, $source.fqdn, 6))
-        $heartbeat = $lastHeartbeat.ToString('o')
-        $age = ([DateTime]::UtcNow - $lastHeartbeat).TotalSeconds
-        $runtimeHealthy = $active -eq 2 -and $lastError -eq 0 -and $age -ge 0 -and $age -le 180
+# Bounded read-only observation allows the newly emitted probe to arrive.
+$deadline = [DateTime]::UtcNow.AddSeconds($WaitSeconds)
+do {
+    $runtimeHealthy = $false
+    $heartbeat = ''
+    if ($exists) {
+        try {
+            $active = [InfraStig2022.EventCollector]::Read($subscription, $source.fqdn, 0)
+            $lastError = [InfraStig2022.EventCollector]::Read($subscription, $source.fqdn, 1)
+            $lastHeartbeat = [DateTime]::FromFileTimeUtc([InfraStig2022.EventCollector]::Read($subscription, $source.fqdn, 6))
+            $heartbeat = $lastHeartbeat.ToString('o')
+            $age = ([DateTime]::UtcNow - $lastHeartbeat).TotalSeconds
+            $runtimeHealthy = $active -eq 2 -and $lastError -eq 0 -and $age -ge 0 -and $age -le 180
+        }
+        catch { $runtimeHealthy = $false }
     }
-    catch { $runtimeHealthy = $false }
-}
-$delivered = $false; $deliveryTime = ''
-if ($null -ne $source.probe) {
-    if ($source.probe.token -notmatch '^[A-Fa-f0-9]{32}$') { throw 'Invalid native probe token' }
-    $events = @()
-    try {
-        $events = @(Get-WinEvent -FilterHashtable @{
-                LogName = 'ForwardedEvents'
-                ProviderName = 'InfraWindowsOpsSTIG2022'
-                Id = 2022
-                StartTime = [DateTime]::Parse($source.probe.created_utc).AddSeconds(-5)
-            } -MaxEvents 256 -ErrorAction Stop)
+    $delivered = $false; $deliveryTime = ''
+    if ($null -ne $source.probe) {
+        if ($source.probe.token -notmatch '^[A-Fa-f0-9]{32}$') { throw 'Invalid native probe token' }
+        $events = @()
+        try {
+            $events = @(Get-WinEvent -FilterHashtable @{
+                    LogName = 'ForwardedEvents'
+                    ProviderName = 'InfraWindowsOpsSTIG2022'
+                    Id = 2022
+                    StartTime = [DateTime]::Parse($source.probe.created_utc).AddSeconds(-5)
+                } -MaxEvents 256 -ErrorAction Stop)
+        }
+        catch { if ($_.FullyQualifiedErrorId -notlike 'NoMatchingEventsFound,*') { throw } }
+        $match = @($events |
+                Where-Object {
+                    $_.MachineName -ieq $source.fqdn -and
+                    $_.Message -like ('*' + $source.probe.token + '*') } |
+                Select-Object -First 1)
+        $delivered = $match.Count -eq 1
+        if ($delivered) { $deliveryTime = $match[0].TimeCreated.ToUniversalTime().ToString('o') }
     }
-    catch { if ($_.FullyQualifiedErrorId -notlike 'NoMatchingEventsFound,*') { throw } }
-    $match = @($events |
-            Where-Object {
-                $_.MachineName -ieq $source.fqdn -and
-                $_.Message -like ('*' + $source.probe.token + '*') } |
-            Select-Object -First 1)
-    $delivered = $match.Count -eq 1
-    if ($delivered) { $deliveryTime = $match[0].TimeCreated.ToUniversalTime().ToString('o') }
-}
+    $waiting = $Mode -eq 'ReadCollector' -and $null -ne $source.probe -and
+    -not ($delivered -and $runtimeHealthy) -and [DateTime]::UtcNow -lt $deadline
+    if ($waiting) { Start-Sleep -Milliseconds 500 }
+} while ($waiting)
 $Ansible.Result = @{
     subscription_valid = $valid; runtime_healthy = $runtimeHealthy; heartbeat_utc = $heartbeat
     delivered = $delivered

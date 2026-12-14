@@ -28,7 +28,7 @@
         parameters:
           Action: Initialize
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - windows_manage_stig__2022_tpm_before.result.state.present
         - windows_manage_stig__2022_tpm_before.result.state.version == '2.0'
         - not windows_manage_stig__2022_tpm_before.result.state.ready
@@ -38,12 +38,11 @@
       ansible.windows.win_reboot:
         reboot_timeout: "{{ windows_manage_stig_2022_reboot_timeout }}"
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - not ansible_check_mode
         - windows_manage_stig_2022_reboot | bool
         - windows_manage_stig__2022_tpm_apply.result.restart_required | default(false)
         - not (windows_manage_stig__2022_tpm_apply.result.shutdown_required | default(false))
-      register: windows_manage_stig__2022_tpm_reboot
 
     - name: STIG | TPM | Independently read actual state after any initialization or reboot
       ansible.windows.win_powershell:
@@ -105,7 +104,7 @@
         reboot: false
       register: windows_manage_stig__2022_support_apply
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - windows_manage_stig__2022_options.get('install_updates', false)
 
     - name: STIG 2022 | SUPPORT | Independently reread native state
@@ -163,7 +162,7 @@
         state: present
         include_management_tools: true
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - windows_manage_stig_2022_antivirus_provider == 'defender'
         - not (windows_manage_stig__2022_antivirus_compliant | bool)
       register: windows_manage_stig__2022_defender_feature_apply
@@ -173,7 +172,7 @@
         name: WinDefend
         state: started
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - windows_manage_stig_2022_antivirus_provider == 'defender'
         - not windows_manage_stig__2022_antivirus_before.result.defender_running
         - not (windows_manage_stig__2022_defender_feature_apply.reboot_required | default(false))
@@ -182,7 +181,7 @@
 
     - name: STIG | ANTIVIRUS | Install an approved external provider only from a pinned artifact
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - windows_manage_stig_2022_antivirus_provider == 'external'
         - not (windows_manage_stig__2022_antivirus_compliant | bool)
         - windows_manage_stig_2022_antivirus_package_path | length > 0
@@ -221,7 +220,7 @@
         loop_var: windows_manage_stig__2022_engine
         label: "{{ windows_manage_stig__2022_engine.name }}"
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - windows_manage_stig_2022_antivirus_provider == 'external'
         - windows_manage_stig__2022_engine.installed
         - not windows_manage_stig__2022_engine.running
@@ -242,7 +241,7 @@
         name: Windows-Defender
         state: absent
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - windows_manage_stig_2022_antivirus_provider == 'external'
         - windows_manage_stig__2022_antivirus_external_ready.result.approved_engines | selectattr('running') | list | length > 0
         - windows_manage_stig__2022_antivirus_external_ready.result.defender_installed
@@ -252,11 +251,10 @@
       ansible.windows.win_reboot:
         reboot_timeout: "{{ windows_manage_stig_2022_reboot_timeout }}"
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - not ansible_check_mode
         - windows_manage_stig_2022_reboot | bool
         - windows_manage_stig__2022_defender_feature_apply.reboot_required | default(false) or windows_manage_stig__2022_antivirus_package_apply.reboot_required | default(false) or windows_manage_stig__2022_defender_remove.reboot_required | default(false)
-      register: windows_manage_stig__2022_antivirus_reboot
 
     - name: STIG | ANTIVIRUS | Independently read actual protection after any requested remediation
       ansible.windows.win_powershell:
@@ -336,7 +334,7 @@
       register: windows_manage_stig__2022_endpoint_package
       no_log: true # Installer arguments may contain vendor enrollment/license secrets.
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - windows_manage_stig__2022_endpoint_before.result.configured
         - not windows_manage_stig__2022_endpoint_before.result.compliant
         - windows_manage_stig__2022_options.get('package', {}).get('path', '') | length > 0
@@ -361,7 +359,7 @@
         loop_var: windows_manage_stig__2022_endpoint_service
         label: "{{ windows_manage_stig__2022_endpoint_service.name }}"
       register: windows_manage_stig__2022_endpoint_services
-      when: not (windows_manage_stig_2022_audit_only | bool)
+      when: not (windows_manage_stig__2022_control_audit_only | bool)
 
     - name: STIG 2022 | HIDS HIPS | Independently reread actual installed and running engine identities
       ansible.windows.win_powershell:
@@ -415,7 +413,7 @@
           Apply: true
         depth: 8
       register: windows_manage_stig__2022_volumes_2022_apply
-      when: not (windows_manage_stig_2022_audit_only | bool)
+      when: not (windows_manage_stig__2022_control_audit_only | bool)
 
     - name: STIG 2022 | VOLUMES | Independently reread native state
       ansible.windows.win_powershell:
@@ -477,7 +475,7 @@
 
     - name: STIG 2022 | FIM | Deploy and run the approved source monitoring process
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - not ansible_check_mode
         - not windows_manage_stig__2022_fim_before.result.compliant
         - windows_manage_stig__2022_options.get('baseline_src', '') | length > 0 or windows_manage_stig__2022_fim_before.result.configured
@@ -601,7 +599,7 @@
 
     - name: STIG 2022 | FEATURES | Document requirements and remove only unapproved installed features
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - windows_manage_stig__2022_features_before.result.configured
         - not ansible_check_mode
       block:
@@ -675,7 +673,7 @@
         name: MpsSvc
         state: started
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - not windows_manage_stig__2022_firewall_before.result.service_running
       register: windows_manage_stig__2022_firewall_service_apply
 
@@ -684,7 +682,7 @@
         state: enabled
         profiles: [Domain, Private, Public]
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - not (windows_manage_stig__2022_firewall_compliant | bool)
       register: windows_manage_stig__2022_firewall_profile_apply
 
@@ -700,7 +698,7 @@
         loop_var: windows_manage_stig__2022_firewall_policy
         label: "{{ windows_manage_stig__2022_firewall_policy.name }}"
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - not (windows_manage_stig__2022_firewall_compliant | bool)
         - windows_manage_stig__2022_firewall_policy.policy_exists
         - windows_manage_stig__2022_firewall_policy.policy_enabled is not sameas true
@@ -815,7 +813,7 @@
           register: windows_manage_stig_2022_feature_apply
           when:
             - windows_manage_stig_2022_feature_before.features[0].installed
-            - not (windows_manage_stig_2022_audit_only | bool)
+            - not (windows_manage_stig__2022_control_audit_only | bool)
 
         - name: STIG | CATALOG | Read actual feature state after remediation
           ansible.windows.win_feature_info:
@@ -873,7 +871,7 @@
         depth: 6
       register: windows_manage_stig__2022_ftp_apply
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - windows_manage_stig__2022_ftp_before.result.applicable
         - not windows_manage_stig__2022_ftp_before.result.compliant
 
@@ -947,7 +945,7 @@
         label: "{{ windows_manage_stig__2022_time_setting.name }}"
       register: windows_manage_stig__2022_time_apply
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - not ansible_check_mode
         - not windows_manage_stig__2022_time_before.result.compliant
         - windows_manage_stig__2022_time_before.result.pending_inputs | length == 0
@@ -1027,7 +1025,7 @@
     - name: STIG 2022 | FIRMWARE | Configure only the identity-matched approved Redfish system
       ansible.builtin.include_tasks: 2022/checks/firmware_redfish_2022.yml
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - not ansible_check_mode
         - windows_manage_stig__2022_options.get('redfish', {}) | length > 0
         - (windows_manage_stig_2022_control.stig_id == 'V-254283' and windows_manage_stig__2022_firmware_before.result.mode != 'Uefi') or (windows_manage_stig_2022_control.stig_id == 'V-254284' and not windows_manage_stig__2022_firmware_before.result.secure_boot)

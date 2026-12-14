@@ -43,17 +43,9 @@
     - windows_manage_stig_2022_control.kind != 'manual'
     - windows_manage_stig_2022_control.stig_id not in windows_manage_stig_2022_manual_review_rules
   block:
-    - name: "STIG 2022 | Validate the declared implementation before dispatch{{ windows_manage_stig__2022_junit_suffix | default('') }}"
-      ansible.builtin.assert:
-        that:
-          - windows_manage_stig_2022_control.kind in windows_manage_stig_2022_catalog | map(attribute='kind') | unique | list
-        fail_msg: The selected implementation must be a declared V2R11 control kind.
-
     - name: "STIG | CATALOG | Execute the declared control implementation{{ windows_manage_stig__2022_junit_suffix | default('') }}"
       ansible.builtin.include_tasks:
         file: "2022/{{ 'user_rights_assignment' if windows_manage_stig_2022_control.category == 'user_rights' else windows_manage_stig_2022_control.category }}.yml"
-      vars:
-        windows_manage_stig_2022_audit_only: "{{ windows_manage_stig__2022_control_audit_only }}"
   rescue:
     - name: "STIG | CATALOG | Retain assessment and remediation errors as errors{{ windows_manage_stig__2022_junit_suffix | default('') }}"
       ansible.builtin.set_fact:
@@ -99,7 +91,7 @@
          'automated_remediation_available': windows_manage_stig_2022_control.kind not in ['manual', 'type1_2022'],
          'manual_responsibilities_documented': true,
          'automation_path_available': windows_manage_stig_2022_control.kind != 'manual',
-         'manual_procedure': 'docs/compliance-2026-12-01/stig/windows-server-2022/validation/manual-configuration.md#' ~ windows_manage_stig_2022_control.stig_id | lower,
+         'manual_procedure': 'Follow check_content and fix_text in this finding; see roles/windows_manage_stig/README.md for required owner inputs.',
          'title': windows_manage_stig_2022_control.title,
          'severity': windows_manage_stig_2022_control.severity,
          'cci': windows_manage_stig_2022_control.cci,

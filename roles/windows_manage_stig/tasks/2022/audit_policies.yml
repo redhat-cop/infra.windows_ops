@@ -48,7 +48,7 @@
 
     - name: STIG 2022 | AUDIT ARCHIVE | Deploy and execute the approved weekly archive process
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - not ansible_check_mode
         - not windows_manage_stig__2022_archive_before.result.compliant
         - windows_manage_stig__2022_options.get('base_uri', '') | length > 0 or windows_manage_stig__2022_archive_before.result.configured
@@ -185,7 +185,7 @@
           {{ ((windows_manage_stig_2022_audit_before.current_audit_policy.values() | list | first)
               | regex_findall('success|failure') + [windows_manage_stig_2022_control.audit_type]) | unique | list }}
       register: windows_manage_stig_2022_audit_apply
-      when: not (windows_manage_stig_2022_audit_only | bool)
+      when: not (windows_manage_stig__2022_control_audit_only | bool)
 
     - name: STIG | CATALOG | Independently read actual audit flags after remediation
       ansible.windows.win_audit_policy_system:
@@ -228,7 +228,7 @@
         depth: 9
       register: windows_manage_stig__2022_directory_audit_apply
       when:
-        - not (windows_manage_stig_2022_audit_only | bool)
+        - not (windows_manage_stig__2022_control_audit_only | bool)
         - not windows_manage_stig__2022_directory_audit_before.result.compliant
 
     - name: STIG 2022 | DIRECTORY AUDIT | Independently reread every source object's audit rules
