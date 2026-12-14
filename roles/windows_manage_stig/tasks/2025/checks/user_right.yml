@@ -6,6 +6,7 @@
       Area: USER_RIGHTS
       Section: Privilege Rights
       Key: "{{ windows_manage_stig_2025_control.key }}"
+      AllowHyperVVirtualMachines: "{{ windows_manage_stig_2025_control.key == 'SeCreateSymbolicLinkPrivilege' }}"
       Principals: "{{ windows_manage_stig_2025_control.principals + (windows_manage_stig_2025_control.domain_principals | default([]) if windows_manage_stig_2025_domain_joined | bool else []) }}"
   register: windows_manage_stig_2025_right_before
   check_mode: false

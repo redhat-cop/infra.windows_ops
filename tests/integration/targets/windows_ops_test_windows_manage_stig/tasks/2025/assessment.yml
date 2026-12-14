@@ -15,13 +15,12 @@
       - windows_manage_stig_results | length == 14
       - windows_manage_stig_results | selectattr('changed') | list | length == 0
       - windows_manage_stig_results | selectattr('status', 'equalto', 'ERROR') | list | length == 0
-      - windows_manage_stig_results | selectattr('stig_id', 'equalto', 'V-285314') | map(attribute='status') | list | difference(['MANUAL', 'NOT_APPLICABLE']) | length == 0
 
 - name: Require complete OpenSSH configuration and ACL evidence for every subtype
   ansible.builtin.assert:
     that:
       - stig_ssh_configuration_findings | length == 10
-      - stig_ssh_configuration_findings | map(attribute='status') | difference(['MANUAL', 'NOT_APPLICABLE']) | length == 0
-      - stig_ssh_configuration_findings | selectattr('scored') | list | length == 0
+      - stig_ssh_configuration_findings | selectattr('scored') | map(attribute='status') | difference(['PASS', 'FAIL']) | length == 0
+      - stig_ssh_configuration_findings | rejectattr('scored') | map(attribute='status') | difference(['MANUAL', 'NOT_APPLICABLE']) | length == 0
   vars:
     stig_ssh_configuration_findings: "{{ windows_manage_stig_results | selectattr('rule_version', 'match', '^WN25-SH-') | rejectattr('rule_version', 'equalto', 'WN25-SH-000010') | list }}"

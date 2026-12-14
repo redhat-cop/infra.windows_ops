@@ -53,13 +53,13 @@
 - name: STIG 2025 | CATALOG | Preserve the documented direct-audit-server exception
   ansible.builtin.set_fact:
     windows_manage_stig_2025_result:
-      status: NOT_APPLICABLE
+      status: MANUAL
       scored: false
       current_value: "{{ windows_manage_stig_2025_forwarding_evidence }}"
       expected_value: Events written directly to an audit server as documented by the operator
       changed: false
-      manual_remediation: false
-      remediation_notes: Operator-supplied applicability evidence; local log capacity was not changed
+      manual_remediation: true
+      remediation_notes: Independently verify direct off-host writing against the source exception; supplied evidence alone cannot establish an applicability exclusion. Local log capacity was not changed.
   when:
     - windows_manage_stig_2025_control.stig_id in windows_manage_stig_2025_bindings.forwarding_controls
     - windows_manage_stig_2025_direct_audit_forwarding | bool
@@ -74,6 +74,48 @@
 - name: STIG 2025 | CATALOG | Verify hardware-dependent security actually runs
   when: windows_manage_stig_2025_control.runtime_check is defined
   block:
+    - name: STIG 2025 | Read running hardware security before any approved activation
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/read_device_guard.ps1"
+        parameters:
+          Check: "{{ windows_manage_stig_2025_control.runtime_check }}"
+      register: windows_manage_stig__2025_runtime_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | Validate approved hardware-security activation inputs
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig__2025_runtime_options is mapping
+          - windows_manage_stig__2025_runtime_options.keys() | difference(['activate', 'reboot', 'maintenance_reference']) | length == 0
+          - windows_manage_stig__2025_runtime_options.get('activate', false) is boolean
+          - windows_manage_stig__2025_runtime_options.get('reboot', false) is boolean
+          - not windows_manage_stig__2025_runtime_options.get('activate', false) or windows_manage_stig__2025_runtime_options.get('maintenance_reference', '') | trim | length > 0
+      vars:
+        windows_manage_stig__2025_runtime_options: "{{ windows_manage_stig_2025_rule_options.get(windows_manage_stig_2025_control.stig_id, {}) }}"
+
+    - name: STIG 2025 | Enable hypervisor launch only in an approved activation window
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/activate_device_guard_2025.ps1"
+      register: windows_manage_stig__2025_runtime_activate
+      when:
+        - not windows_manage_stig__2025_runtime_before.result.compliant
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - windows_manage_stig_2025_allow_disruptive | bool
+        - windows_manage_stig_2025_rule_options.get(windows_manage_stig_2025_control.stig_id, {}).get('activate', false)
+
+    - name: STIG 2025 | Reboot for explicitly approved hardware-security activation
+      ansible.windows.win_reboot:
+        reboot_timeout: "{{ windows_manage_stig_2025_reboot_timeout }}"
+      register: windows_manage_stig__2025_runtime_reboot
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - not ansible_check_mode
+        - windows_manage_stig_2025_allow_disruptive | bool
+        - windows_manage_stig_2025_rule_options.get(windows_manage_stig_2025_control.stig_id, {}).get('activate', false)
+        - windows_manage_stig_2025_rule_options.get(windows_manage_stig_2025_control.stig_id, {}).get('reboot', false)
+        - not windows_manage_stig__2025_runtime_before.result.compliant
+
     - name: STIG 2025 | CATALOG | Read Device Guard effective runtime evidence
       ansible.windows.win_powershell:
         path: "{{ role_path }}/files/2025/read_device_guard.ps1"
@@ -85,6 +127,15 @@
 
     - name: STIG 2025 | CATALOG | Combine verified configuration and runtime evidence
       ansible.builtin.include_tasks: 2025/checks/device_guard_evidence.yml
+
+    - name: STIG 2025 | Preserve actual activation and reboot changes in the source finding
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result: >-
+          {{ windows_manage_stig_2025_result | combine({
+             'changed': not ansible_check_mode and (windows_manage_stig_2025_result.changed or
+                        windows_manage_stig__2025_runtime_activate.changed | default(false) or
+                        windows_manage_stig__2025_runtime_reboot.changed | default(false)),
+             'reboot_or_platform_action_required': not windows_manage_stig_2025_device_guard.result.compliant}) }}
 
 - name: STIG 2025 | CATALOG | Require measured one-week retention capacity
   ansible.builtin.set_fact:

@@ -1,7 +1,1371 @@
 ---
-- name: STIG 2025 | security_options | Assess selected canonical rules
-  ansible.builtin.include_tasks: 2025/rule.yml
-  loop: '{{ windows_manage_stig_2025_selected_rules | selectattr("category", "equalto", "security_options") | list }}'
-  loop_control:
-    loop_var: windows_manage_stig_2025_control
-    label: '{{ windows_manage_stig_2025_control.stig_id }}'
+# DISA V1R4 category implementations; applicability is handled by rule.yml.
+
+- name: STIG 2025 | security_options | applocker_2025
+  when: windows_manage_stig_2025_control.kind == 'applocker_2025'
+  block:
+    - name: STIG 2025 | APPLICATION CONTROL | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | APPLICATION CONTROL | Read native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/applocker_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2025_applocker_2025_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | APPLICATION CONTROL | Reconcile only approved source-specific state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/applocker_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+          Apply: true
+        depth: 8
+      register: windows_manage_stig__2025_applocker_2025_apply
+      when: not (windows_manage_stig_2025_audit_only | bool)
+
+    - name: STIG 2025 | APPLICATION CONTROL | Start the policy enforcement service only for an approved deployment
+      ansible.windows.win_service:
+        name: AppIDSvc
+        start_mode: auto
+        state: started
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - windows_manage_stig__2025_options.get('policy_path', '') | length > 0
+
+    - name: STIG 2025 | APPLICATION CONTROL | Independently reread native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/applocker_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2025_applocker_2025_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | APPLICATION CONTROL | Record independently verified state and pending inputs
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: >-
+            {{ 'MANUAL' if not windows_manage_stig__2025_applocker_2025_after.result.assessment_complete else
+               'NOT_APPLICABLE' if not windows_manage_stig__2025_applocker_2025_after.result.applicable else
+               'PASS' if windows_manage_stig__2025_applocker_2025_after.result.compliant else 'FAIL' }}
+          scored: "{{ windows_manage_stig__2025_applocker_2025_after.result.assessment_complete and windows_manage_stig__2025_applocker_2025_after.result.applicable }}"
+          current_value: "{{ windows_manage_stig__2025_applocker_2025_after.result.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2025_control.title }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2025_applocker_2025_apply.changed | default(false)) and
+               windows_manage_stig__2025_applocker_2025_before.result.observed != windows_manage_stig__2025_applocker_2025_after.result.observed }}
+          manual_remediation: "{{ not windows_manage_stig__2025_applocker_2025_after.result.assessment_complete }}"
+          remediation_notes: >-
+            Deploy only a pinned approved policy after positive/negative decision preflight. Independently assess effective enforcement in all executable categories and Application Identity health. Organizational administrative-use policy issuance and usage review remain manual for V-277987; native deployment and process-execution qualification remain pending.
+
+- name: STIG 2025 | security_options | filesystem_acl_2025
+  when: windows_manage_stig_2025_control.kind == 'filesystem_acl_2025'
+  block:
+    - name: STIG 2025 | FILESYSTEM ACL | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | FILESYSTEM ACL | Discover source paths and assess SID/right/inheritance bounds
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/filesystem_acl_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2025_filesystem_acl_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | FILESYSTEM ACL | Restrict excessive rights while preserving narrower grants and deny entries
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/filesystem_acl_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+          Apply: true
+        depth: 8
+      register: windows_manage_stig__2025_filesystem_acl_apply
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - not windows_manage_stig__2025_filesystem_acl_before.result.compliant
+
+    - name: STIG 2025 | FILESYSTEM ACL | Disable the source's anonymous Everyone companion option
+      ansible.windows.win_regedit:
+        path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
+        name: EveryoneIncludesAnonymous
+        type: dword
+        data: 0
+        state: present
+      register: windows_manage_stig__2025_filesystem_acl_anonymous_apply
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - windows_manage_stig__2025_filesystem_acl_before.result.anonymous_fix_needed
+
+    - name: STIG 2025 | FILESYSTEM ACL | Independently reopen actual paths and read the anonymous option
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/filesystem_acl_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2025_filesystem_acl_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | FILESYSTEM ACL | Record source-specific path and permission evidence
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: >-
+            {{ 'MANUAL' if not windows_manage_stig__2025_filesystem_acl_after.result.assessment_complete else
+               'PASS' if windows_manage_stig__2025_filesystem_acl_after.result.compliant else 'FAIL' }}
+          scored: "{{ windows_manage_stig__2025_filesystem_acl_after.result.assessment_complete }}"
+          current_value: "{{ windows_manage_stig__2025_filesystem_acl_after.result.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2025_control.title }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2025_filesystem_acl_apply.changed | default(false) or
+               windows_manage_stig__2025_filesystem_acl_anonymous_apply.changed | default(false)) and
+               windows_manage_stig__2025_filesystem_acl_before.result.observed != windows_manage_stig__2025_filesystem_acl_after.result.observed }}
+          pending_identity_classification: "{{ windows_manage_stig__2025_filesystem_acl_after.result.unknown_identity_sids }}"
+          manual_remediation: "{{ not windows_manage_stig__2025_filesystem_acl_after.result.assessment_complete }}"
+          remediation_notes: >-
+            Source permissions are bounded separately for self, descendant directories and descendant files.
+            Preserve more restrictive grants, owner, SACL and deny entries; split excessive allow rights by scope.
+            Resolve human account types natively; disconnected/unknown domain identities remain pending review.
+            NTDS and SYSVOL locations are discovered from native configuration, not guessed defaults.
+            Root/program/Windows ACL rules include the required disabled anonymous-Everyone option.
+            Parent inheritance changes may propagate to children; full native transition/inheritance qualification remains pending.
+
+- name: STIG 2025 | security_options | registry_acl_2025
+  when: windows_manage_stig_2025_control.kind == 'registry_acl_2025'
+  block:
+    - name: STIG 2025 | REGISTRY ACL | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | REGISTRY ACL | Read actual source hive and approved sample descriptors
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/registry_acl_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 7
+      register: windows_manage_stig__2025_registry_acl_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | REGISTRY ACL | Restrict only excessive source permissions
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/registry_acl_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+          Apply: true
+        depth: 7
+      register: windows_manage_stig__2025_registry_acl_apply
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - not windows_manage_stig__2025_registry_acl_before.result.compliant
+
+    - name: STIG 2025 | REGISTRY ACL | Independently reopen each registry descriptor
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/registry_acl_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 7
+      register: windows_manage_stig__2025_registry_acl_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | REGISTRY ACL | Record actual default-permission bounds and approved sampling exceptions
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: "{{ 'PASS' if windows_manage_stig__2025_registry_acl_after.result.compliant else 'FAIL' }}"
+          scored: true
+          current_value: "{{ windows_manage_stig__2025_registry_acl_after.result.observed | to_json }}"
+          expected_value: Source-default SECURITY, SOFTWARE and SYSTEM permissions; source-permitted defaults for additional approved samples
+          changed: >-
+            {{ not ansible_check_mode and windows_manage_stig__2025_registry_acl_apply.changed | default(false) and
+               windows_manage_stig__2025_registry_acl_before.result.observed != windows_manage_stig__2025_registry_acl_after.result.observed }}
+          manual_remediation: false
+          remediation_notes: >-
+            SECURITY Administrators special rights are READ_CONTROL and WRITE_DAC, independently read from native 2025.
+            Nonprivileged top-level SOFTWARE/SYSTEM grants are bounded by ReadKey, including the source capability-SID exception.
+            Additional samples need exact key/default_sddl/baseline_reference records from the approved vendor/image authority;
+            legitimate unchanged vendor subkey defaults are not blindly reduced to top-level ReadKey.
+            Registry values, owner, SACL and deny entries are preserved. Native transitions and default-sample variants remain unqualified.
+
+- name: STIG 2025 | security_options | printers_2025
+  when: windows_manage_stig_2025_control.kind == 'printers_2025'
+  block:
+    - name: STIG 2025 | PRINTERS | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | PRINTERS | Require explicit maintenance approval before activating printing
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig__2025_options.get('start_spooler', false) is boolean
+          - not windows_manage_stig__2025_options.get('start_spooler', false) or windows_manage_stig__2025_options.get('maintenance_reference', '') | trim | length > 0
+
+    - name: STIG 2025 | PRINTERS | Inventory actual shared-printer security descriptors
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/printers_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 7
+      register: windows_manage_stig__2025_printers_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | PRINTERS | Activate the existing print service for expressly approved maintenance
+      ansible.windows.win_service:
+        name: Spooler
+        start_mode: "{{ 'manual' if windows_manage_stig__2025_printers_before.result.observed.spooler_start_type == 'Disabled' else omit }}"
+        state: started
+      register: windows_manage_stig__2025_printer_service_apply
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - windows_manage_stig__2025_options.get('start_spooler', false)
+        - not windows_manage_stig__2025_printers_before.result.assessment_complete
+
+    - name: STIG 2025 | PRINTERS | Reconcile only prohibited standard-user printer permissions
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/printers_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+          Apply: true
+        depth: 7
+      register: windows_manage_stig__2025_printers_apply
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - not windows_manage_stig__2025_printers_before.result.compliant
+
+    - name: STIG 2025 | PRINTERS | Independently reread shared-printer DACLs
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/printers_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 7
+      register: windows_manage_stig__2025_printers_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | PRINTERS | Record actual printer applicability and permission state
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: "{{ 'MANUAL' if not windows_manage_stig__2025_printers_after.result.assessment_complete else 'NOT_APPLICABLE' if not windows_manage_stig__2025_printers_after.result.applicable else 'PASS' if windows_manage_stig__2025_printers_after.result.compliant else 'FAIL' }}"
+          scored: "{{ windows_manage_stig__2025_printers_after.result.assessment_complete and windows_manage_stig__2025_printers_after.result.applicable }}"
+          current_value: "{{ windows_manage_stig__2025_printers_after.result.observed | to_json }}"
+          expected_value: Standard users have at most Print rights on shared printers
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2025_printers_apply.changed | default(false) or windows_manage_stig__2025_printer_service_apply.changed | default(false)) and
+               windows_manage_stig__2025_printers_before.result.observed != windows_manage_stig__2025_printers_after.result.observed }}
+          manual_remediation: "{{ not windows_manage_stig__2025_printers_after.result.assessment_complete }}"
+          remediation_notes: >-
+            Shared printers are enumerated natively. SYSTEM and Administrators are privileged;
+            Creator Owner and ALL APPLICATION PACKAGES retain the source exceptions.
+            Additional responsible printer administrators need exact privileged_sids and approval_reference.
+            No configured shared printers with stopped/absent Spooler, or an empty actual running-service query, is N/A. Offline configured queues remain MANUAL unless service activation is explicitly approved for maintenance. A missing, null or unreadable DACL is an error, never a pass.
+
+- name: STIG 2025 | security_options | shares_2025
+  when: windows_manage_stig_2025_control.kind == 'shares_2025'
+  block:
+    - name: STIG 2025 | SHARES | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | SHARES | Read native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/shares_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2025_shares_2025_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | SHARES | Reconcile only approved source-specific state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/shares_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+          Apply: true
+        depth: 8
+      register: windows_manage_stig__2025_shares_2025_apply
+      when: not (windows_manage_stig_2025_audit_only | bool)
+
+    - name: STIG 2025 | SHARES | Independently reread native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/shares_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2025_shares_2025_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | SHARES | Record independently verified state and pending inputs
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: >-
+            {{ 'MANUAL' if not windows_manage_stig__2025_shares_2025_after.result.assessment_complete else
+               'NOT_APPLICABLE' if not windows_manage_stig__2025_shares_2025_after.result.applicable else
+               'PASS' if windows_manage_stig__2025_shares_2025_after.result.compliant else 'FAIL' }}
+          scored: "{{ windows_manage_stig__2025_shares_2025_after.result.assessment_complete and windows_manage_stig__2025_shares_2025_after.result.applicable }}"
+          current_value: "{{ windows_manage_stig__2025_shares_2025_after.result.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2025_control.title }}"
+          pending_inputs: "{{ windows_manage_stig__2025_shares_2025_after.result.pending | default(windows_manage_stig__2025_shares_2025_after.result.unknown | default([])) }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2025_shares_2025_apply.changed | default(false)) and
+               windows_manage_stig__2025_shares_2025_before.result.observed != windows_manage_stig__2025_shares_2025_after.result.observed }}
+          manual_remediation: "{{ not windows_manage_stig__2025_shares_2025_after.result.assessment_complete }}"
+          remediation_notes: >-
+            Discover non-system SMB shares including hidden user shares. Data owners approve exact paths and SID/right bounds. Restrict excessive SMB and NTFS allow rights while preserving deny entries, owner and SACL. Parent inheritance changes can propagate; independent reread and mutation qualification remain required.
+
+- name: STIG 2025 | security_options | certificate_files_2025
+  when: windows_manage_stig_2025_control.kind == 'certificate_files_2025'
+  block:
+    - name: STIG 2025 | CERTIFICATE FILES | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | CERTIFICATE FILES | Read native state
+      become: true
+      become_method: ansible.builtin.runas
+      become_user: SYSTEM
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/certificate_files_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2025_certificate_files_2025_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | CERTIFICATE FILES | Reconcile only approved source-specific state
+      become: true
+      become_method: ansible.builtin.runas
+      become_user: SYSTEM
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/certificate_files_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+          Apply: true
+        depth: 8
+      register: windows_manage_stig__2025_certificate_files_2025_apply
+      when: not (windows_manage_stig_2025_audit_only | bool)
+
+    - name: STIG 2025 | CERTIFICATE FILES | Independently reread native state
+      become: true
+      become_method: ansible.builtin.runas
+      become_user: SYSTEM
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/certificate_files_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2025_certificate_files_2025_after
+      check_mode: false
+      changed_when: false
+      when: not (windows_manage_stig_2025_audit_only | bool)
+
+    - name: STIG 2025 | CERTIFICATE FILES | Preserve the complete single read-only scan when no mutation was requested
+      ansible.builtin.set_fact:
+        windows_manage_stig__2025_certificate_files_2025_after: "{{ windows_manage_stig__2025_certificate_files_2025_before }}"
+      when: windows_manage_stig_2025_audit_only | bool
+
+    - name: STIG 2025 | CERTIFICATE FILES | Record independently verified state and pending inputs
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: >-
+            {{ 'MANUAL' if not windows_manage_stig__2025_certificate_files_2025_after.result.assessment_complete else
+               'NOT_APPLICABLE' if not windows_manage_stig__2025_certificate_files_2025_after.result.applicable else
+               'PASS' if windows_manage_stig__2025_certificate_files_2025_after.result.compliant else 'FAIL' }}
+          scored: "{{ windows_manage_stig__2025_certificate_files_2025_after.result.assessment_complete and windows_manage_stig__2025_certificate_files_2025_after.result.applicable }}"
+          current_value: "{{ windows_manage_stig__2025_certificate_files_2025_after.result.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2025_control.title }}"
+          pending_inputs: "{{ windows_manage_stig__2025_certificate_files_2025_after.result.pending | default(windows_manage_stig__2025_certificate_files_2025_after.result.unknown | default([])) }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2025_certificate_files_2025_apply.changed | default(false)) and
+               windows_manage_stig__2025_certificate_files_2025_before.result.observed != windows_manage_stig__2025_certificate_files_2025_after.result.observed }}
+          manual_remediation: "{{ not windows_manage_stig__2025_certificate_files_2025_after.result.assessment_complete }}"
+          remediation_notes: >-
+            Search all filesystem drives; denied/unresolved paths cannot produce a clean result. Remove only reviewed path/hash identities. Required or noncertificate .p12 exceptions need an ISSO reason; .pfx is not exempted. Independent rescan and native qualification remain required.
+
+- name: STIG 2025 | security_options | bitlocker_2025
+  when: windows_manage_stig_2025_control.kind == 'bitlocker_2025'
+  block:
+    - name: STIG 2025 | DATA AT REST | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | DATA AT REST | Read native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/bitlocker_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | dict2items | rejectattr('key', 'equalto', 'recovery_passwords') | items2dict | to_json }}"
+          RecoverySecretsJson: "{{ windows_manage_stig__2025_options.get('recovery_passwords', {}) | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2025_bitlocker_2025_before
+      check_mode: false
+      changed_when: false
+      no_log: true
+
+    - name: STIG 2025 | DATA AT REST | Install native tooling only for approved encryption requirements
+      ansible.windows.win_feature:
+        name: BitLocker
+        state: present
+        include_management_tools: true
+      register: windows_manage_stig__2025_bitlocker_feature
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - windows_manage_stig__2025_options.get('install_feature', false)
+        - not windows_manage_stig__2025_bitlocker_2025_before.result.feature_available
+
+    - name: STIG 2025 | DATA AT REST | Enable protection only after off-host recovery verification
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/bitlocker_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | dict2items | rejectattr('key', 'equalto', 'recovery_passwords') | items2dict | to_json }}"
+          RecoverySecretsJson: "{{ windows_manage_stig__2025_options.get('recovery_passwords', {}) | to_json }}"
+          Apply: true
+        depth: 8
+      register: windows_manage_stig__2025_bitlocker_apply
+      no_log: true
+      when: not (windows_manage_stig_2025_audit_only | bool)
+
+    - name: STIG 2025 | DATA AT REST | Independently reread native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/bitlocker_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | dict2items | rejectattr('key', 'equalto', 'recovery_passwords') | items2dict | to_json }}"
+          RecoverySecretsJson: "{{ windows_manage_stig__2025_options.get('recovery_passwords', {}) | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2025_bitlocker_2025_after
+      check_mode: false
+      changed_when: false
+      no_log: true
+
+    - name: STIG 2025 | DATA AT REST | Record independently verified state and pending inputs
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: >-
+            {{ 'MANUAL' if not windows_manage_stig__2025_bitlocker_2025_after.result.assessment_complete else
+               'NOT_APPLICABLE' if not windows_manage_stig__2025_bitlocker_2025_after.result.applicable else
+               'PASS' if windows_manage_stig__2025_bitlocker_2025_after.result.compliant else 'FAIL' }}
+          scored: "{{ windows_manage_stig__2025_bitlocker_2025_after.result.assessment_complete and windows_manage_stig__2025_bitlocker_2025_after.result.applicable }}"
+          current_value: "{{ windows_manage_stig__2025_bitlocker_2025_after.result.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2025_control.title }}"
+          reboot_required: "{{ windows_manage_stig__2025_bitlocker_feature.reboot_required | default(false) }}"
+          pending_inputs: "{{ windows_manage_stig__2025_bitlocker_2025_after.result.pending | default(windows_manage_stig__2025_bitlocker_2025_after.result.unknown | default([])) }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2025_bitlocker_apply.changed | default(false)) and
+               windows_manage_stig__2025_bitlocker_2025_before.result.observed != windows_manage_stig__2025_bitlocker_2025_after.result.observed }}
+          manual_remediation: "{{ not windows_manage_stig__2025_bitlocker_2025_after.result.assessment_complete }}"
+          remediation_notes: >-
+            Data owners classify every data volume. Recovery material stays secret and must already exist in a matching off-host escrow with encrypted SMB access and approved reader SIDs before encryption begins. Only software XTS-AES256 is accepted by this backend. In-progress encryption, suspended protection, missing recovery inputs and pending hardware-test reboot cannot pass. Native encryption/recovery qualification and other volume/encryption backends remain pending.
+
+- name: STIG 2025 | security_options | transport_2025
+  when: windows_manage_stig_2025_control.kind == 'transport_2025'
+  block:
+    - name: STIG 2025 | TRANSPORT | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | TRANSPORT | Read native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/transport_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2025_transport_2025_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | TRANSPORT | Require encryption on approved SMB and exact IPsec data flows
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/transport_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+          Apply: true
+      register: windows_manage_stig__2025_transport_apply
+      when: not (windows_manage_stig_2025_audit_only | bool)
+
+    - name: STIG 2025 | TRANSPORT | Independently reread native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/transport_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2025_transport_2025_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | TRANSPORT | Record independently verified state and pending inputs
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: >-
+            {{ 'MANUAL' if not windows_manage_stig__2025_transport_2025_after.result.assessment_complete else
+               'NOT_APPLICABLE' if not windows_manage_stig__2025_transport_2025_after.result.applicable else
+               'PASS' if windows_manage_stig__2025_transport_2025_after.result.compliant else 'FAIL' }}
+          scored: "{{ windows_manage_stig__2025_transport_2025_after.result.assessment_complete and windows_manage_stig__2025_transport_2025_after.result.applicable }}"
+          current_value: "{{ windows_manage_stig__2025_transport_2025_after.result.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2025_control.title }}"
+          pending_inputs: "{{ windows_manage_stig__2025_transport_2025_after.result.pending | default(windows_manage_stig__2025_transport_2025_after.result.unknown | default([])) }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2025_transport_apply.changed | default(false)) and
+               windows_manage_stig__2025_transport_2025_before.result.observed != windows_manage_stig__2025_transport_2025_after.result.observed }}
+          manual_remediation: "{{ not windows_manage_stig__2025_transport_2025_after.result.assessment_complete }}"
+          remediation_notes: >-
+            The data owner decides strict transport requirements and attests complete flow coverage. The native SMB backend rejects unencrypted data-share access; policy state alone does not qualify actual protected data transfer. Non-SMB IP flows use exact-address/port Windows IPsec ESP AES-256 with machine Kerberos or pinned-CA certificate authentication; verify actual effective policies and encrypted security associations. Application owners exercise real transfers; protect every hop described in the approved flow inventory. External appliances require their owning platform configuration. No broad network or management policy is altered. Native encrypted-transfer qualification remains pending.
+
+- name: STIG 2025 | security_options | event_file_acl_2025
+  when: windows_manage_stig_2025_control.kind == 'event_file_acl_2025'
+  block:
+    - name: STIG 2025 | EVENT FILE ACL | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | EVENT FILE ACL | Reject alternate files and privilege exemptions
+      ansible.builtin.assert:
+        that: windows_manage_stig__2025_options | length == 0
+        fail_msg: The event channel configuration and source rule determine the file and allowed principals.
+
+    - name: STIG 2025 | EVENT FILE ACL | Inspect actual file permissions
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/event_file_acl_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+        depth: 6
+      register: windows_manage_stig__2025_event_acl_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | EVENT FILE ACL | Remove only source-prohibited allow permissions
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/event_file_acl_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          Apply: true
+        depth: 6
+      register: windows_manage_stig__2025_event_acl_apply
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - not windows_manage_stig__2025_event_acl_before.result.compliant
+
+    - name: STIG 2025 | EVENT FILE ACL | Independently reopen the actual DACL
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/event_file_acl_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+        depth: 6
+      register: windows_manage_stig__2025_event_acl_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | EVENT FILE ACL | Record source-specific permission evidence
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: "{{ 'PASS' if windows_manage_stig__2025_event_acl_after.result.compliant else 'FAIL' }}"
+          scored: true
+          current_value: "{{ windows_manage_stig__2025_event_acl_after.result.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig__2025_event_acl_after.result.expected }}"
+          changed: >-
+            {{ windows_manage_stig__2025_event_acl_apply.changed | default(false) and
+               windows_manage_stig__2025_event_acl_before.result.observed != windows_manage_stig__2025_event_acl_after.result.observed }}
+          manual_remediation: false
+          remediation_notes: Actual channel file location and SID-bound rights are read independently; owner, SACL, other files and existing deny ACEs are preserved.
+
+- name: STIG 2025 | security_options | transcription_2025
+  when: windows_manage_stig_2025_control.kind == 'transcription_2025'
+  block:
+    - name: STIG 2025 | TRANSCRIPTION_2025 | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | TRANSCRIPTION_2025 | Read actual native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/transcription_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 10
+      register: windows_manage_stig__2025_transcription_2025_before
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: STIG 2025 | TRANSCRIPTION_2025 | Reconcile explicitly approved configuration
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/transcription_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+          Apply: true
+        depth: 10
+      register: windows_manage_stig__2025_transcription_2025_apply
+      when: not (windows_manage_stig_2025_audit_only | bool)
+      no_log: true
+
+    - name: STIG 2025 | TRANSCRIPTION_2025 | Independently reread actual state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/transcription_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 10
+      register: windows_manage_stig__2025_transcription_2025_after
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: STIG 2025 | TRANSCRIPTION_2025 | Record native evidence and precise manual remainder
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: "{{ 'MANUAL' if not windows_manage_stig__2025_after.assessment_complete else 'NOT_APPLICABLE' if not windows_manage_stig__2025_after.applicable else 'PASS' if windows_manage_stig__2025_after.compliant else 'FAIL' }}"
+          scored: "{{ windows_manage_stig__2025_after.assessment_complete and windows_manage_stig__2025_after.applicable }}"
+          current_value: "{{ windows_manage_stig__2025_after.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2025_control.title }}"
+          pending_inputs: "{{ windows_manage_stig__2025_after.pending | default([]) }}"
+          manual_requirements: "{{ windows_manage_stig__2025_after.manual_requirements | default([]) }}"
+          manual_remediation: "{{ not windows_manage_stig__2025_after.assessment_complete or not windows_manage_stig__2025_after.compliant }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2025_transcription_2025_apply.changed | default(false)) and
+                windows_manage_stig__2025_transcription_2025_before.result.observed != windows_manage_stig__2025_after.observed }}
+          remediation_notes: "{{ windows_manage_stig__2025_after.notes | default('Actual native read-back; unresolved inputs or human/physical requirements remain explicit. Domain/context qualification requires matching fixtures.') }}"
+      vars:
+        windows_manage_stig__2025_after: "{{ windows_manage_stig__2025_transcription_2025_after.result }}"
+
+- name: STIG 2025 | security_options | administrators_2025
+  when: windows_manage_stig_2025_control.kind == 'administrators_2025'
+  block:
+    - name: STIG 2025 | ADMINISTRATORS | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | ADMINISTRATORS | Read SID-bound membership and responsibility requirements
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/read_administrators_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 6
+      register: windows_manage_stig__2025_administrators_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | ADMINISTRATORS | Add approved member-server administrators before removals
+      ansible.windows.win_group_membership:
+        name: "{{ windows_manage_stig__2025_administrators_before.result.group_name }}"
+        members: "{{ windows_manage_stig__2025_administrators_before.result.add | map(attribute='name') | list }}"
+        state: present
+      register: windows_manage_stig__2025_administrators_local_add
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - not windows_manage_stig__2025_administrators_before.result.domain_controller
+        - windows_manage_stig__2025_administrators_before.result.add | length > 0
+
+    - name: STIG 2025 | ADMINISTRATORS | Remove reviewed unauthorized local administrator memberships
+      ansible.windows.win_group_membership:
+        name: "{{ windows_manage_stig__2025_administrators_before.result.group_name }}"
+        members: "{{ windows_manage_stig__2025_administrators_before.result.remove | map(attribute='name') | list }}"
+        state: absent
+      register: windows_manage_stig__2025_administrators_local_remove
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - not windows_manage_stig__2025_administrators_before.result.domain_controller
+        - windows_manage_stig__2025_administrators_before.result.remove | length > 0
+
+    - name: STIG 2025 | ADMINISTRATORS | Reconcile the DC Builtin Administrators group by SID
+      microsoft.ad.group:
+        identity: S-1-5-32-544
+        domain_server: "{{ windows_manage_stig__2025_administrators_before.result.domain_server }}"
+        state: present
+        members:
+          add: "{{ windows_manage_stig__2025_administrators_before.result.add | map(attribute='sid') | list }}"
+          remove: "{{ windows_manage_stig__2025_administrators_before.result.remove | map(attribute='sid') | list }}"
+      register: windows_manage_stig__2025_administrators_domain_apply
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - windows_manage_stig__2025_administrators_before.result.domain_controller
+        - windows_manage_stig__2025_administrators_before.result.assessment_complete
+
+    - name: STIG 2025 | ADMINISTRATORS | Independently reread the actual membership
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/read_administrators_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 6
+      register: windows_manage_stig__2025_administrators_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | ADMINISTRATORS | Record actual scope and protected connection identities
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: >-
+            {{ 'MANUAL' if not windows_manage_stig__2025_administrators_after.result.assessment_complete else
+               'PASS' if windows_manage_stig__2025_administrators_after.result.compliant else 'FAIL' }}
+          scored: "{{ windows_manage_stig__2025_administrators_after.result.assessment_complete }}"
+          current_value: "{{ windows_manage_stig__2025_administrators_after.result.observed | to_json }}"
+          expected_value: Only approved responsible administrators; domain members replace Domain Admins with an approved member-server administrator group
+          changed: >-
+            {{ (windows_manage_stig__2025_administrators_local_add.changed | default(false) or
+                windows_manage_stig__2025_administrators_local_remove.changed | default(false) or
+                windows_manage_stig__2025_administrators_domain_apply.changed | default(false)) and
+               windows_manage_stig__2025_administrators_before.result.observed != windows_manage_stig__2025_administrators_after.result.observed }}
+          protected_connection_sids: "{{ windows_manage_stig__2025_administrators_after.result.protected_connection_sids }}"
+          manual_remediation: "{{ not windows_manage_stig__2025_administrators_after.result.assessment_complete }}"
+          remediation_notes: >-
+            The owner supplies exact approved_sids and a responsibility-review approval_reference.
+            The built-in SID-500 identity remains source-permitted. Domain Admins cannot be approved on a member server.
+            A membership used by the current connection is not removed; reconnect through an approved alternate before finishing that removal.
+
+- name: STIG 2025 | security_options | directory_acl_2025
+  when: windows_manage_stig_2025_control.kind == 'directory_acl_2025'
+  block:
+    - name: STIG 2025 | DIRECTORY ACL | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | DIRECTORY ACL | Enumerate every source GPO or OU and its exact directory rights
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/directory_acl_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2025_directory_acl_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | DIRECTORY ACL | Reconcile only non-exempt prohibited allow rights
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/directory_acl_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+          Apply: true
+        depth: 8
+      register: windows_manage_stig__2025_directory_acl_apply
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - not windows_manage_stig__2025_directory_acl_before.result.compliant
+
+    - name: STIG 2025 | DIRECTORY ACL | Independently reopen every target DACL
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/directory_acl_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2025_directory_acl_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | DIRECTORY ACL | Record source-specific delegation evidence
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: >-
+            {{ 'MANUAL' if not windows_manage_stig__2025_directory_acl_after.result.assessment_complete else
+               'NOT_APPLICABLE' if not windows_manage_stig__2025_directory_acl_after.result.applicable else
+               'PASS' if windows_manage_stig__2025_directory_acl_after.result.compliant else 'FAIL' }}
+          scored: "{{ windows_manage_stig__2025_directory_acl_after.result.assessment_complete and windows_manage_stig__2025_directory_acl_after.result.applicable }}"
+          current_value: "{{ windows_manage_stig__2025_directory_acl_after.result.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2025_control.title }}"
+          changed: >-
+            {{ not ansible_check_mode and windows_manage_stig__2025_directory_acl_apply.changed | default(false) and
+               windows_manage_stig__2025_directory_acl_before.result.observed != windows_manage_stig__2025_directory_acl_after.result.observed }}
+          pending_exchange_review: "{{ windows_manage_stig__2025_directory_acl_after.result.pending_exchange_review }}"
+          manual_remediation: "{{ not windows_manage_stig__2025_directory_acl_after.result.assessment_complete }}"
+          remediation_notes: >-
+            Enumerate all GPOs or applicable OUs; preserve source-default privileged principals, deny ACEs and read rights.
+            Delegations require exact DN/SID/right/object/inheritance scope and the source authority reference.
+            Exchange exceptions on the DC OU require a real Exchange organization and review before removing uncertain permissions.
+            No organization-created OUs is N/A only for V-278142. Domain native mutation, inheritance and exception variants remain unqualified.
+
+- name: STIG 2025 | security_options | dc_storage_2025
+  when: windows_manage_stig_2025_control.kind == 'dc_storage_2025'
+  block:
+    - name: STIG 2025 | DC_STORAGE_2025 | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | DC_STORAGE_2025 | Read actual native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/dc_storage_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 10
+      register: windows_manage_stig__2025_dc_storage_2025_before
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: STIG 2025 | DC_STORAGE_2025 | Reconcile explicitly approved configuration
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/dc_storage_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+          Apply: true
+        depth: 10
+      register: windows_manage_stig__2025_dc_storage_2025_apply
+      when: not (windows_manage_stig_2025_audit_only | bool)
+      no_log: true
+
+    - name: STIG 2025 | DC_STORAGE_2025 | Independently reread actual state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/dc_storage_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 10
+      register: windows_manage_stig__2025_dc_storage_2025_after
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: STIG 2025 | DC_STORAGE_2025 | Record native evidence and precise manual remainder
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: "{{ 'MANUAL' if not windows_manage_stig__2025_after.assessment_complete else 'NOT_APPLICABLE' if not windows_manage_stig__2025_after.applicable else 'PASS' if windows_manage_stig__2025_after.compliant else 'FAIL' }}"
+          scored: "{{ windows_manage_stig__2025_after.assessment_complete and windows_manage_stig__2025_after.applicable }}"
+          current_value: "{{ windows_manage_stig__2025_after.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2025_control.title }}"
+          pending_inputs: "{{ windows_manage_stig__2025_after.pending | default([]) }}"
+          manual_requirements: "{{ windows_manage_stig__2025_after.manual_requirements | default([]) }}"
+          manual_remediation: "{{ not windows_manage_stig__2025_after.assessment_complete or not windows_manage_stig__2025_after.compliant }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2025_dc_storage_2025_apply.changed | default(false)) and
+                windows_manage_stig__2025_dc_storage_2025_before.result.observed != windows_manage_stig__2025_after.observed }}
+          remediation_notes: "{{ windows_manage_stig__2025_after.notes | default('Actual native read-back; unresolved inputs or human/physical requirements remain explicit. Domain/context qualification requires matching fixtures.') }}"
+      vars:
+        windows_manage_stig__2025_after: "{{ windows_manage_stig__2025_dc_storage_2025_after.result }}"
+
+- name: STIG 2025 | security_options | dc_dedicated_2025
+  when: windows_manage_stig_2025_control.kind == 'dc_dedicated_2025'
+  block:
+    - name: STIG 2025 | DC_DEDICATED_2025 | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | DC_DEDICATED_2025 | Read actual native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/dc_dedicated_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 10
+      register: windows_manage_stig__2025_dc_dedicated_2025_before
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: STIG 2025 | DEDICATED DC | Remove expressly approved unnecessary roles
+      ansible.windows.win_feature:
+        name: "{{ windows_manage_stig__2025_dc_dedicated_2025_before.result.remove_roles }}"
+        state: absent
+      register: windows_manage_stig__2025_dc_roles_apply
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - windows_manage_stig__2025_dc_dedicated_2025_before.result.remove_roles | length > 0
+
+    - name: STIG 2025 | DEDICATED DC | Uninstall expressly approved unnecessary products
+      ansible.windows.win_package:
+        product_id: "{{ windows_manage_stig__2025_dc_product }}"
+        state: absent
+      loop: '{{ (windows_manage_stig__2025_dc_dedicated_2025_before.result.remove_products) if windows_manage_stig_2025_control.kind == ''dc_dedicated_2025'' else [] }}'
+      loop_control:
+        loop_var: windows_manage_stig__2025_dc_product
+      register: windows_manage_stig__2025_dc_products_apply
+      when: not (windows_manage_stig_2025_audit_only | bool)
+
+    - name: STIG 2025 | DC_DEDICATED_2025 | Independently reread actual state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/dc_dedicated_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 10
+      register: windows_manage_stig__2025_dc_dedicated_2025_after
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: STIG 2025 | DC_DEDICATED_2025 | Record native evidence and precise manual remainder
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: "{{ 'MANUAL' if not windows_manage_stig__2025_after.assessment_complete else 'NOT_APPLICABLE' if not windows_manage_stig__2025_after.applicable else 'PASS' if windows_manage_stig__2025_after.compliant else 'FAIL' }}"
+          scored: "{{ windows_manage_stig__2025_after.assessment_complete and windows_manage_stig__2025_after.applicable }}"
+          current_value: "{{ windows_manage_stig__2025_after.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2025_control.title }}"
+          reboot_required: "{{ windows_manage_stig__2025_dc_roles_apply.reboot_required | default(false) or windows_manage_stig__2025_dc_products_apply.reboot_required | default(false) }}"
+          pending_inputs: "{{ windows_manage_stig__2025_after.pending | default([]) }}"
+          manual_requirements: "{{ windows_manage_stig__2025_after.manual_requirements | default([]) }}"
+          manual_remediation: "{{ not windows_manage_stig__2025_after.assessment_complete or not windows_manage_stig__2025_after.compliant }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2025_dc_roles_apply.changed | default(false) or windows_manage_stig__2025_dc_products_apply.changed | default(false)) and
+                windows_manage_stig__2025_dc_dedicated_2025_before.result.observed != windows_manage_stig__2025_after.observed }}
+          remediation_notes: "{{ windows_manage_stig__2025_after.notes | default('Actual native read-back; unresolved inputs or human/physical requirements remain explicit. Domain/context qualification requires matching fixtures.') }}"
+      vars:
+        windows_manage_stig__2025_after: "{{ windows_manage_stig__2025_dc_dedicated_2025_after.result }}"
+
+- name: STIG 2025 | security_options | type1_2025
+  when: windows_manage_stig_2025_control.kind == 'type1_2025'
+  block:
+    - name: STIG 2025 | TYPE1_2025 | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | TYPE1_2025 | Read actual native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/type1_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 10
+      register: windows_manage_stig__2025_type1_2025_before
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: STIG 2025 | TYPE1_2025 | Independently reread actual state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/type1_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 10
+      register: windows_manage_stig__2025_type1_2025_after
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: STIG 2025 | TYPE1_2025 | Record native evidence and precise manual remainder
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: "{{ 'MANUAL' if not windows_manage_stig__2025_after.assessment_complete else 'NOT_APPLICABLE' if not windows_manage_stig__2025_after.applicable else 'PASS' if windows_manage_stig__2025_after.compliant else 'FAIL' }}"
+          scored: "{{ windows_manage_stig__2025_after.assessment_complete and windows_manage_stig__2025_after.applicable }}"
+          current_value: "{{ windows_manage_stig__2025_after.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2025_control.title }}"
+          pending_inputs: "{{ windows_manage_stig__2025_after.pending | default([]) }}"
+          manual_requirements: "{{ windows_manage_stig__2025_after.manual_requirements | default([]) }}"
+          manual_remediation: "{{ not windows_manage_stig__2025_after.assessment_complete or not windows_manage_stig__2025_after.compliant }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2025_type1_2025_apply.changed | default(false)) and
+                windows_manage_stig__2025_type1_2025_before.result.observed != windows_manage_stig__2025_after.observed }}
+          remediation_notes: "{{ windows_manage_stig__2025_after.notes | default('Actual native read-back; unresolved inputs or human/physical requirements remain explicit. Domain/context qualification requires matching fixtures.') }}"
+      vars:
+        windows_manage_stig__2025_after: "{{ windows_manage_stig__2025_type1_2025_after.result }}"
+
+- name: STIG 2025 | security_options | ldap_2025
+  when: windows_manage_stig_2025_control.kind == 'ldap_2025'
+  block:
+    - name: STIG 2025 | LDAP | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | LDAP | Reject arbitrary LDAP objects and changes
+      ansible.builtin.assert:
+        that: windows_manage_stig__2025_options | length == 0
+        fail_msg: LDAP targets are discovered from this domain controller; no user-supplied DN or arbitrary directory attributes are accepted.
+
+    - name: STIG 2025 | LDAP | Read effective query policy or perform a real anonymous bind and search
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/ldap_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+        depth: 5
+      register: windows_manage_stig__2025_ldap_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | LDAP | Reconcile only the selected source setting
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/ldap_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          Apply: true
+        depth: 5
+      register: windows_manage_stig__2025_ldap_apply
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - not windows_manage_stig__2025_ldap_before.result.compliant
+
+    - name: STIG 2025 | LDAP | Independently rebind and reread actual directory state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/ldap_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+        depth: 5
+      register: windows_manage_stig__2025_ldap_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | LDAP | Record live directory evidence
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: "{{ 'PASS' if windows_manage_stig__2025_ldap_after.result.compliant else 'FAIL' }}"
+          scored: true
+          current_value: "{{ windows_manage_stig__2025_ldap_after.result.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig__2025_ldap_after.result.expected }}"
+          changed: >-
+            {{ windows_manage_stig__2025_ldap_apply.changed | default(false) and
+               windows_manage_stig__2025_ldap_before.result.observed != windows_manage_stig__2025_ldap_after.result.observed }}
+          manual_remediation: "{{ not windows_manage_stig__2025_ldap_after.result.compliant }}"
+          remediation_notes: >-
+            Query policy precedence is DC, then site, then forest default; unrelated limits are preserved.
+            Anonymous access is tested with a separate anonymous LDAP connection, never inferred from a registry bit.
+            Forest policy changes may need replication before read-back succeeds; a remaining failure remains FAIL.
+
+- name: STIG 2025 | security_options | dc_certificate_2025
+  when: windows_manage_stig_2025_control.kind == 'dc_certificate_2025'
+  block:
+    - name: STIG 2025 | DC_CERTIFICATE_2025 | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | DC_CERTIFICATE_2025 | Read actual native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/dc_certificate_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 10
+      register: windows_manage_stig__2025_dc_certificate_2025_before
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: STIG 2025 | DC_CERTIFICATE_2025 | Reconcile explicitly approved configuration
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/dc_certificate_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+          Apply: true
+        depth: 10
+      register: windows_manage_stig__2025_dc_certificate_2025_apply
+      when: not (windows_manage_stig_2025_audit_only | bool)
+      no_log: true
+
+    - name: STIG 2025 | DC_CERTIFICATE_2025 | Independently reread actual state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/dc_certificate_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 10
+      register: windows_manage_stig__2025_dc_certificate_2025_after
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: STIG 2025 | DC_CERTIFICATE_2025 | Record native evidence and precise manual remainder
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: "{{ 'MANUAL' if not windows_manage_stig__2025_after.assessment_complete else 'NOT_APPLICABLE' if not windows_manage_stig__2025_after.applicable else 'PASS' if windows_manage_stig__2025_after.compliant else 'FAIL' }}"
+          scored: "{{ windows_manage_stig__2025_after.assessment_complete and windows_manage_stig__2025_after.applicable }}"
+          current_value: "{{ windows_manage_stig__2025_after.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2025_control.title }}"
+          pending_inputs: "{{ windows_manage_stig__2025_after.pending | default([]) }}"
+          manual_requirements: "{{ windows_manage_stig__2025_after.manual_requirements | default([]) }}"
+          manual_remediation: "{{ not windows_manage_stig__2025_after.assessment_complete or not windows_manage_stig__2025_after.compliant }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2025_dc_certificate_2025_apply.changed | default(false)) and
+                windows_manage_stig__2025_dc_certificate_2025_before.result.observed != windows_manage_stig__2025_after.observed }}
+          remediation_notes: "{{ windows_manage_stig__2025_after.notes | default('Actual native read-back; unresolved inputs or human/physical requirements remain explicit. Domain/context qualification requires matching fixtures.') }}"
+      vars:
+        windows_manage_stig__2025_after: "{{ windows_manage_stig__2025_dc_certificate_2025_after.result }}"
+
+- name: STIG 2025 | security_options | user_pki_2025
+  when: windows_manage_stig_2025_control.kind == 'user_pki_2025'
+  block:
+    - name: STIG 2025 | USER PKI | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | USER PKI | Read every enabled AD user's actual PKI mapping or smart-card flag
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/user_pki_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          Classification: "{{ windows_manage_stig_classification }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 6
+      register: windows_manage_stig__2025_user_pki_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | USER PKI | Set only the approved certificate-specific UPN on the existing SID
+      microsoft.ad.user:
+        identity: "{{ windows_manage_stig__2025_upn.sid }}"
+        upn: "{{ windows_manage_stig__2025_upn.upn }}"
+        domain_server: "{{ windows_manage_stig__2025_user_pki_before.result.domain_server }}"
+        state: present
+      loop: '{{ (windows_manage_stig__2025_user_pki_before.result.actions) if windows_manage_stig_2025_control.kind == ''user_pki_2025'' else [] }}'
+      loop_control:
+        loop_var: windows_manage_stig__2025_upn
+        label: "{{ windows_manage_stig__2025_upn.sid }}"
+      register: windows_manage_stig__2025_user_pki_upn_apply
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - windows_manage_stig_2025_control.stig_id == 'V-278161'
+
+    - name: STIG 2025 | USER PKI | Set only the source-required smart-card logon flag
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/user_pki_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          ApplySmartcard: true
+        depth: 6
+      register: windows_manage_stig__2025_user_pki_smartcard_apply
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - windows_manage_stig_2025_control.stig_id == 'V-278162'
+        - not windows_manage_stig__2025_user_pki_before.result.compliant
+
+    - name: STIG 2025 | USER PKI | Independently query every enabled identity again
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/user_pki_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          Classification: "{{ windows_manage_stig_classification }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 6
+      register: windows_manage_stig__2025_user_pki_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | USER PKI | Record identity-bound native state and missing identity-authority inputs
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: >-
+            {{ 'MANUAL' if not windows_manage_stig__2025_user_pki_after.result.assessment_complete else
+               'PASS' if windows_manage_stig__2025_user_pki_after.result.compliant else 'FAIL' }}
+          scored: "{{ windows_manage_stig__2025_user_pki_after.result.assessment_complete }}"
+          current_value: "{{ windows_manage_stig__2025_user_pki_after.result.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2025_control.title }}"
+          changed: >-
+            {{ (windows_manage_stig__2025_user_pki_upn_apply.changed | default(false) or windows_manage_stig__2025_user_pki_smartcard_apply.changed | default(false)) and
+               windows_manage_stig__2025_user_pki_before.result.observed != windows_manage_stig__2025_user_pki_after.result.observed }}
+          pending_identity_sids: "{{ windows_manage_stig__2025_user_pki_after.result.unknown_identity_sids }}"
+          protected_connection_sids: "{{ windows_manage_stig__2025_user_pki_after.result.protected_connection_sids }}"
+          manual_remediation: "{{ not windows_manage_stig__2025_user_pki_after.result.assessment_complete }}"
+          remediation_notes: >-
+            The PKI authority supplies exact SID-to-UPN identity mappings and approval_reference; EDI-PI, alternate-token identifiers
+            and domain suffixes are never derived from usernames. Disabled users and krbtgt are excluded only for V-278161.
+            V-278162 covers all enabled users. Reconnect with an approved certificate-capable management identity before changing its own logon flag.
+
+- name: STIG 2025 | security_options | krbtgt_2025
+  when: windows_manage_stig_2025_control.kind == 'krbtgt_2025'
+  block:
+    - name: STIG 2025 | KRBTGT_2025 | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | KRBTGT_2025 | Read actual native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/krbtgt_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 10
+      register: windows_manage_stig__2025_krbtgt_2025_before
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: STIG 2025 | KRBTGT | Protect the owned two-phase rotation evidence before a selected reset
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/prepare_artifact_directory_2025.ps1"
+        parameters:
+          Purpose: Krbtgt
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - not ansible_check_mode
+        - windows_manage_stig__2025_options.get('phase', 0) in [1, 2]
+
+    - name: STIG 2025 | KRBTGT_2025 | Reconcile explicitly approved configuration
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/krbtgt_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+          Apply: true
+        depth: 10
+      register: windows_manage_stig__2025_krbtgt_2025_apply
+      when: not (windows_manage_stig_2025_audit_only | bool)
+      no_log: true
+
+    - name: STIG 2025 | KRBTGT_2025 | Independently reread actual state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/krbtgt_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 10
+      register: windows_manage_stig__2025_krbtgt_2025_after
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: STIG 2025 | KRBTGT_2025 | Record native evidence and precise manual remainder
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: "{{ 'MANUAL' if not windows_manage_stig__2025_after.assessment_complete else 'NOT_APPLICABLE' if not windows_manage_stig__2025_after.applicable else 'PASS' if windows_manage_stig__2025_after.compliant else 'FAIL' }}"
+          scored: "{{ windows_manage_stig__2025_after.assessment_complete and windows_manage_stig__2025_after.applicable }}"
+          current_value: "{{ windows_manage_stig__2025_after.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2025_control.title }}"
+          pending_inputs: "{{ windows_manage_stig__2025_after.pending | default([]) }}"
+          manual_requirements: "{{ windows_manage_stig__2025_after.manual_requirements | default([]) }}"
+          manual_remediation: "{{ not windows_manage_stig__2025_after.assessment_complete or not windows_manage_stig__2025_after.compliant }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2025_krbtgt_2025_apply.changed | default(false)) and
+                windows_manage_stig__2025_krbtgt_2025_before.result.observed != windows_manage_stig__2025_after.observed }}
+          remediation_notes: "{{ windows_manage_stig__2025_after.notes | default('Actual native read-back; unresolved inputs or human/physical requirements remain explicit. Domain/context qualification requires matching fixtures.') }}"
+      vars:
+        windows_manage_stig__2025_after: "{{ windows_manage_stig__2025_krbtgt_2025_after.result }}"
+
+- name: STIG 2025 | security_options | certificates_2025
+  when: windows_manage_stig_2025_control.kind == 'certificates_2025'
+  block:
+    - name: STIG 2025 | CERTIFICATES | Load approved source-specific manifest
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | CERTIFICATES | Read actual certificate identities and validate public artifacts
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/certificates_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+          Classification: "{{ windows_manage_stig_classification }}"
+        depth: 8
+      register: windows_manage_stig__2025_certificates_before
+      check_mode: false
+      changed_when: false
+      no_log: true
+
+    - name: STIG 2025 | CERTIFICATES | Reconcile only approved pinned in-memory public artifacts
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/certificates_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+          Classification: "{{ windows_manage_stig_classification }}"
+          Apply: true
+      register: windows_manage_stig__2025_certificates_apply
+      when: not (windows_manage_stig_2025_audit_only | bool)
+      no_log: true
+
+    - name: STIG 2025 | CERTIFICATES | Independently reread approved machine-store identities
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/certificates_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+          Classification: "{{ windows_manage_stig_classification }}"
+        depth: 8
+      register: windows_manage_stig__2025_certificates_after
+      check_mode: false
+      changed_when: false
+      no_log: true
+
+    - name: STIG 2025 | CERTIFICATES | Record actual configuration and manual PKI approval portions
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: "{{ 'MANUAL' if not windows_manage_stig__2025_after.assessment_complete else 'PASS' if windows_manage_stig__2025_after.compliant else 'FAIL' }}"
+          scored: "{{ windows_manage_stig__2025_after.assessment_complete }}"
+          current_value: "{{ windows_manage_stig__2025_after.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig__2025_after.requirements | to_json }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2025_certificates_apply.changed | default(false)) and
+               windows_manage_stig__2025_certificates_before.result.observed != windows_manage_stig__2025_after.observed }}
+          pending_inputs: "{{ windows_manage_stig__2025_after.pending }}"
+          manual_requirements: "{{ windows_manage_stig__2025_after.manual_requirements }}"
+          manual_remediation: "{{ not windows_manage_stig__2025_after.compliant }}"
+          remediation_notes: "{{ windows_manage_stig__2025_after.notes }}"
+      vars:
+        windows_manage_stig__2025_after: "{{ windows_manage_stig__2025_certificates_after.result }}"
+
+    - name: STIG 2025 | CERTIFICATES | Complete the source-required FBCA tool workflow
+      ansible.builtin.include_tasks: 2025/checks/fbca_2025.yml
+      when: windows_manage_stig_2025_control.stig_id in ['V-278193', 'V-278194']
+
+- name: STIG 2025 | security_options | rename_2025
+  when: windows_manage_stig_2025_control.kind == 'rename_2025'
+  block:
+    - name: STIG 2025 | RENAME | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | RENAME | Validate approved account name
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig__2025_options.keys() | difference(['name']) | length == 0
+          - windows_manage_stig__2025_options.get('name', '') is string
+          - windows_manage_stig__2025_options.get('name', '') | length == 0 or windows_manage_stig__2025_options.name is match('^[A-Za-z_][A-Za-z0-9_.-]{0,19}$')
+          - windows_manage_stig__2025_options.get('name', '') | lower not in ['administrator', 'guest']
+        fail_msg: Supply an approved non-default account name (1–20 letters, digits, underscore, dot or hyphen); no identity is invented.
+
+    - name: STIG 2025 | RENAME | Read the actual SID-bound account before changing policy
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/read_rename_2025.ps1"
+        parameters:
+          Rid: "{{ 500 if windows_manage_stig_2025_control.stig_id == 'V-278197' else 501 }}"
+      register: windows_manage_stig__2025_rename_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | RENAME | Rename only the SID-bound local built-in identity
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/rename_builtin_2025.ps1"
+        parameters:
+          Sid: "{{ windows_manage_stig__2025_rename_before.result.sid }}"
+          Name: "{{ windows_manage_stig__2025_options.name }}"
+      register: windows_manage_stig__2025_rename_apply
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - not windows_manage_stig__2025_rename_before.result.domain_controller
+        - not windows_manage_stig__2025_rename_before.result.compliant
+        - not windows_manage_stig__2025_rename_before.result.current_connection_account
+        - windows_manage_stig__2025_options.get('name', '') | length > 0
+
+    - name: STIG 2025 | RENAME | Rename only the approved SID-bound domain built-in identity
+      microsoft.ad.user:
+        identity: "{{ windows_manage_stig__2025_rename_before.result.sid }}"
+        sam_account_name: "{{ windows_manage_stig__2025_options.name }}"
+        state: present
+      register: windows_manage_stig__2025_rename_domain_apply
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - windows_manage_stig__2025_rename_before.result.domain_controller
+        - not windows_manage_stig__2025_rename_before.result.compliant
+        - not windows_manage_stig__2025_rename_before.result.current_connection_account
+        - windows_manage_stig__2025_options.get('name', '') | length > 0
+
+    - name: STIG 2025 | RENAME | Independently resolve the unchanged built-in SID again
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/read_rename_2025.ps1"
+        parameters:
+          Rid: "{{ 500 if windows_manage_stig_2025_control.stig_id == 'V-278197' else 501 }}"
+      register: windows_manage_stig__2025_rename_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | RENAME | Record actual identity and remaining recovery requirements
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: "{{ 'PASS' if windows_manage_stig__2025_rename_after.result.compliant else 'FAIL' }}"
+          scored: true
+          current_value: "{{ windows_manage_stig__2025_rename_after.result | to_json }}"
+          expected_value: Built-in SID-500 or SID-501 account has a non-default name
+          changed: >-
+            {{ (windows_manage_stig__2025_rename_apply.changed | default(false) or windows_manage_stig__2025_rename_domain_apply.changed | default(false)) and
+               windows_manage_stig__2025_rename_after.result.name != windows_manage_stig__2025_rename_before.result.name and
+               windows_manage_stig__2025_rename_after.result.sid == windows_manage_stig__2025_rename_before.result.sid }}
+          manual_remediation: "{{ not windows_manage_stig__2025_rename_after.result.compliant }}"
+          remediation_notes: >-
+            The SID-bound native local or directory identity is renamed without reimporting unrelated security policy. The well-known RID is independently resolved. Domain transitions remain pending a fixture.
+            Supply name to remediate. When this is the current connection account, reconnect through a separate
+            approved administrator before renaming; the role preserves management access and reports the actual failure.
+
+- name: STIG 2025 | security_options | account_policy
+  when: windows_manage_stig_2025_control.kind == 'account_policy'
+  block:
+    - name: STIG 2025 | Execute source-specific account_policy configuration and evidence
+      ansible.builtin.include_tasks: 2025/checks/account_policy.yml
+
+- name: STIG 2025 | security_options | registry
+  when: windows_manage_stig_2025_control.kind == 'registry'
+  block:
+    - name: STIG 2025 | Execute source-specific registry configuration and evidence
+      ansible.builtin.include_tasks: 2025/checks/registry.yml

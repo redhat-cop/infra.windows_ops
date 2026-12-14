@@ -48,7 +48,7 @@ assert len(rules) == len(actual) == len(upstream) == 291
 assert set(actual) == set(upstream)
 assert "V-205728" not in actual
 assert actual["V-278103"]["settings"][0]["allowed"] == [0, 1]
-assert actual["V-278173"]["kind"] == "manual"
+assert actual["V-278173"]["kind"] == "strong_mapping_2025"
 assert actual["V-278173"]["applies_to"] == "dc"
 for vid, source in upstream.items():
     rule = actual[vid]
@@ -89,21 +89,17 @@ for vid, source in upstream.items():
     assert rule["fix_reference"] == [
         dict(f.attrib) for f in source.findall("x:fixtext", ns)
     ], vid
-    assert rule["kind"] in [
-        "registry",
-        "account_policy",
-        "audit_policy",
-        "user_right",
-        "feature",
-        "probe",
-        "manual",
-        "wifi",
-        "service_start_mode",
-        "openssh",
-    ], vid
-    if rule["kind"] != "manual":
-        handler = role / f'tasks/2025/checks/{rule["kind"]}.yml'
-        assert handler.is_file(), vid
+    category = (
+        "user_rights_assignment" if rule["category"] == "user_rights"
+        else rule["category"]
+    )
+    implementation = yaml.safe_load((
+        role / f"tasks/2025/{category}.yml"
+    ).read_text())
+    predicate = (
+        f"windows_manage_stig_2025_control.kind == '{rule['kind']}'"
+    )
+    assert any(t.get("when") == predicate for t in implementation), vid
     if rule["kind"] == "registry":
         for setting in rule["settings"]:
             assert setting["name"].lower() in rule["check"].lower(), vid
@@ -130,8 +126,8 @@ assert (
     == len(actual["V-278090"]["settings"])
     == 2
 )
-assert actual["V-278138"]["kind"] == "manual"
-assert actual["V-278240"]["kind"] == "manual"
+assert actual["V-278138"]["kind"] == "filesystem_acl_2025"
+assert actual["V-278240"]["kind"] == "zone_2025"
 assert (
     actual["V-278106"]["settings"][0]["data"]
     == "{{ windows_manage_stig_2025_security_log_size_kb | int }}"
@@ -149,7 +145,7 @@ assert (
     == "LDAPServerEnforceIntegrity"
 )
 assert actual["V-278163"]["settings"][0]["data"] == 1
-assert actual["V-278131"]["kind"] == "manual"
+assert actual["V-278131"]["kind"] == "transcription_2025"
 assert not actual["V-278230"]["sharepoint_exception"]
 assert actual["V-278055"]["audit_type"] == "success"
 assert actual["V-278069"]["subcategory"] == "Authorization Policy Change"

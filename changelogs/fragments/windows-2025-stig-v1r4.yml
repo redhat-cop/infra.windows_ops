@@ -1,11 +1,27 @@
+---
 minor_changes:
-  - windows_manage_stig - Update Windows Server 2025 to the independent DISA STIG V1R4 catalog of 291 canonical rules with exact source provenance and per-rule applicability (https://github.com/redhat-cop/infra.windows_ops/pull/122).
-  - windows_manage_stig - Add Windows Server 2025 audit-only execution, source-specific policy bounds, evidence-backed manual review and native assessment of wireless services and OpenSSH presence (https://github.com/redhat-cop/infra.windows_ops/pull/122).
+- windows_manage_stig - Update Windows Server 2025 to the independent DISA STIG V1R4 catalog of 291 canonical rules with exact source provenance
+  and per-rule applicability (https://github.com/redhat-cop/infra.windows_ops/pull/122).
+- windows_manage_stig - Add Windows Server 2025 audit-only execution, source-specific policy bounds, evidence-backed manual review and native
+  assessment of wireless services and OpenSSH presence (https://github.com/redhat-cop/infra.windows_ops/pull/122).
+- windows_manage_stig - implement the remaining Windows Server 2025 V1R4 account, directory, protection, certificate, firmware and OpenSSH controls;
+  retain source-specific owner/manual procedures and explicit platform qualification gaps for all 291 controls (https://github.com/redhat-cop/infra.windows_ops/pull/122).
 bugfixes:
-  - windows_manage_stig - Bound Windows Server 2025 account-policy updates to one selected entry so unrelated registry security options and quoted multiline notices are preserved (https://github.com/redhat-cop/infra.windows_ops/pull/122).
-  - windows_manage_stig - Correct 2025 rule associations, duplicate/custom IDs, selectors, actual-state reporting and unverified compound requirements; remove unrelated advanced hardening from the canonical STIG workflow (https://github.com/redhat-cop/infra.windows_ops/pull/122).
-  - windows_manage_stig - Honor 2025 telemetry and Delivery Optimization alternatives, native PNRP and removed PowerShell 2.0 absence and updated LDAP metadata; retain complete transcription ACL and OpenSSH configuration requirements as unresolved manual checks (https://github.com/redhat-cop/infra.windows_ops/pull/122).
-  - windows_manage_stig - Validate the Windows Server 2025 product type and build, rejecting client Windows and other build families before remediation (https://github.com/redhat-cop/infra.windows_ops/pull/122).
-  - windows_manage_stig - Preserve both source-permitted administrator UAC prompt values and reject non-array Wi-Fi absence evidence; add independent registry/audit semantics, actual-catalog classifications and runtime producer regressions (https://github.com/redhat-cop/infra.windows_ops/pull/122).
-  - windows_manage_stig - Require coherent Device Guard runtime evidence together with verified configuration before reporting VBS or Credential Guard as compliant (https://github.com/redhat-cop/infra.windows_ops/pull/122).
-  - windows_manage_stig - Isolate Windows Server 2025 catalog execution, native readers and regression fixtures from the 2019 and 2022 implementations (https://github.com/redhat-cop/infra.windows_ops/pull/122).
+- windows_manage_stig - Bound Windows Server 2025 account-policy updates to one selected entry so unrelated registry security options and quoted
+  multiline notices are preserved (https://github.com/redhat-cop/infra.windows_ops/pull/122).
+- windows_manage_stig - Correct 2025 rule associations, duplicate/custom IDs, selectors, actual-state reporting and unverified compound requirements;
+  remove unrelated advanced hardening from the canonical STIG workflow (https://github.com/redhat-cop/infra.windows_ops/pull/122).
+- windows_manage_stig - Honor 2025 telemetry and Delivery Optimization alternatives, native PNRP and removed PowerShell 2.0 absence and updated
+  LDAP metadata; reconcile complete transcription ACL and OpenSSH configuration requirements with independent readback (https://github.com/redhat-cop/infra.windows_ops/pull/122).
+- windows_manage_stig - Validate the Windows Server 2025 product type and build, rejecting client Windows and other build families before remediation
+  (https://github.com/redhat-cop/infra.windows_ops/pull/122).
+- windows_manage_stig - Preserve both source-permitted administrator UAC prompt values and reject non-array Wi-Fi absence evidence; add independent
+  registry/audit semantics, actual-catalog classifications and runtime producer regressions (https://github.com/redhat-cop/infra.windows_ops/pull/122).
+- windows_manage_stig - Require coherent Device Guard runtime evidence together with verified configuration before reporting VBS or Credential
+  Guard as compliant (https://github.com/redhat-cop/infra.windows_ops/pull/122).
+- windows_manage_stig - Isolate Windows Server 2025 catalog execution, native readers and regression fixtures from the 2019 and 2022 implementations
+  (https://github.com/redhat-cop/infra.windows_ops/pull/122).
+- windows_manage_stig - execute applicable Windows Server 2025 domain-controller controls, use domain password-policy and Guest backends on DCs,
+  and enforce the complete strong certificate-mapping tuple requirement (https://github.com/redhat-cop/infra.windows_ops/pull/122).
+- windows_manage_stig - include removable local volumes in Windows Server 2025 filesystem assessment and prevent unverified audit-forwarding evidence
+  from establishing an applicability exclusion (https://github.com/redhat-cop/infra.windows_ops/pull/122).

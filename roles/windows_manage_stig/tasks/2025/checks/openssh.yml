@@ -12,5 +12,77 @@
     name: sshd
   register: windows_manage_stig_2025_openssh_service
 
-- name: STIG 2025 | CATALOG | Record OpenSSH applicability and verification limits
+- name: STIG 2025 | CATALOG | Record source-defined OpenSSH applicability
   ansible.builtin.include_tasks: 2025/checks/openssh_evidence.yml
+
+- name: STIG 2025 | OpenSSH | Configure applicable controls with native readback
+  when: windows_manage_stig_2025_result.status != 'NOT_APPLICABLE'
+  block:
+    - name: STIG 2025 | OpenSSH | Install the missing server capability for the applicable service control
+      ansible.windows.win_capability:
+        name: [OpenSSH.Server~~~~0.0.1.0]
+        state: present
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - windows_manage_stig_2025_control.stig_id == 'V-285313'
+        - not windows_manage_stig_2025_openssh_service.exists
+
+    - name: STIG 2025 | OpenSSH | Read actual source-specific configuration before remediation
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/openssh_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          BannerText: "{{ windows_manage_stig_2025_legal_notice_text }}"
+        depth: 7
+      register: windows_manage_stig__2025_ssh_before
+      changed_when: false
+      check_mode: false
+
+    - name: STIG 2025 | OpenSSH | Reconcile only the selected directive or file permissions
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/openssh_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          BannerText: "{{ windows_manage_stig_2025_legal_notice_text }}"
+          Apply: true
+        depth: 7
+      register: windows_manage_stig__2025_ssh_apply
+      when: not (windows_manage_stig_2025_audit_only | bool)
+
+    - name: STIG 2025 | OpenSSH | Start or reload only the applicable hardened service
+      ansible.windows.win_service:
+        name: sshd
+        state: "{{ 'restarted' if windows_manage_stig__2025_ssh_apply.changed | default(false) else 'started' }}"
+        start_mode: auto
+      register: windows_manage_stig__2025_ssh_service_apply
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - not ansible_check_mode
+        - windows_manage_stig__2025_ssh_before.result.assessment_complete
+        - (windows_manage_stig_2025_control.stig_id == 'V-285313' and not windows_manage_stig__2025_ssh_before.result.compliant) or windows_manage_stig__2025_ssh_apply.changed | default(false)
+
+    - name: STIG 2025 | OpenSSH | Independently reread actual source-specific configuration
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/openssh_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          BannerText: "{{ windows_manage_stig_2025_legal_notice_text }}"
+        depth: 7
+      register: windows_manage_stig__2025_ssh_after
+      changed_when: false
+      check_mode: false
+
+    - name: STIG 2025 | Record independently verified ssh
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: '{{ ''MANUAL'' if not windows_manage_stig__2025_ssh_after.result.assessment_complete else ''NOT_APPLICABLE'' if not windows_manage_stig__2025_ssh_after.result.applicable
+            else ''PASS'' if windows_manage_stig__2025_ssh_after.result.compliant else ''FAIL'' }}'
+          scored: '{{ windows_manage_stig__2025_ssh_after.result.assessment_complete and windows_manage_stig__2025_ssh_after.result.applicable }}'
+          current_value: '{{ windows_manage_stig__2025_ssh_after.result.observed | to_json }}'
+          expected_value: '{{ windows_manage_stig_2025_control.title }}'
+          changed: '{{ not ansible_check_mode and (windows_manage_stig__2025_ssh_apply.changed | default(false) or windows_manage_stig__2025_ssh_service_apply.changed | default(false)) and windows_manage_stig__2025_ssh_before.result.observed
+            != windows_manage_stig__2025_ssh_after.result.observed }}'
+          manual_remediation: '{{ not windows_manage_stig__2025_ssh_after.result.assessment_complete or windows_manage_stig__2025_ssh_after.result.pending | length >
+            0 }}'
+          remediation_notes: Native file/directive/ACL readback after syntax-validated remediation. Custom service arguments/Includes need the documented adapter review.
+            Verify the emitted banner and approved alternate MFA with a real connection; these human acceptance actions are not inferred from operator evidence.

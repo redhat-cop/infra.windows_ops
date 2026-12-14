@@ -93,3 +93,6 @@
       - windows_manage_stig_2025_legal_notice_text | regex_replace('\s+', ' ') | trim == windows_manage_stig_2025_legal_notice_default | regex_replace('\s+', ' ') | trim
     fail_msg: LegalNoticeText must contain the complete source-prescribed USG warning. Organization-defined banner captions require manual review.
   when: windows_manage_stig_2025_selected_rules | selectattr('stig_id', 'equalto', windows_manage_stig_2025_bindings.banner_text) | list | length > 0
+
+- name: STIG 2025 | Prepare source-bound automation inputs
+  ansible.builtin.include_tasks: 2025/prepare_2025_automation.yml

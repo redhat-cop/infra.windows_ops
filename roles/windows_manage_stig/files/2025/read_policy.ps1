@@ -3,10 +3,38 @@ param(
     [ValidateSet('SECURITYPOLICY', 'USER_RIGHTS')][string]$Area,
     [string]$Section,
     [string]$Key,
-    [string[]]$Principals = @()
+    [string[]]$Principals = @(),
+    [bool]$AllowHyperVVirtualMachines = $false
 )
 $ErrorActionPreference = 'Stop'
 $Ansible.Changed = $false
+$domainPasswordKeys = @{
+    PasswordHistorySize = 'PasswordHistoryCount'
+    MaximumPasswordAge = 'MaxPasswordAge'
+    MinimumPasswordAge = 'MinPasswordAge'
+    PasswordComplexity = 'ComplexityEnabled'
+    ClearTextPassword = 'ReversibleEncryptionEnabled'
+    LockoutBadCount = 'LockoutThreshold'
+    ResetLockoutCount = 'LockoutObservationWindow'
+    LockoutDuration = 'LockoutDuration'
+}
+function Read-DomainPolicyValue($Policy) {
+    $current = $Policy.($domainPasswordKeys[$Key])
+    if ($Key -in @('MaximumPasswordAge', 'MinimumPasswordAge')) { return [int][Math]::Abs($current.TotalDays) }
+    if ($Key -in @('ResetLockoutCount', 'LockoutDuration')) {
+        if ($Key -eq 'LockoutDuration' -and $current.TotalMinutes -eq 0) { return -1 }
+        return [int][Math]::Abs($current.TotalMinutes)
+    }
+    return [int]$current
+}
+$system = Get-CimInstance -ClassName Win32_ComputerSystem
+if ($system.DomainRole -in @(4, 5) -and $Area -eq 'SECURITYPOLICY' -and $Section -eq 'System Access' -and $domainPasswordKeys.ContainsKey($Key)) {
+    Import-Module ActiveDirectory
+    $domain = Get-ADDomain -Server $env:COMPUTERNAME
+    $policy = Get-ADDefaultDomainPasswordPolicy -Identity $domain.DistinguishedName -Server $env:COMPUTERNAME
+    $Ansible.Result = @{ exists = $true; value = [string](Read-DomainPolicyValue $policy); policy_scope = 'domain_default_password_policy' }
+    return
+}
 $tempFile = [System.IO.Path]::GetTempFileName()
 try {
     # An existing cfg needs a UTF-16 BOM; otherwise secedit can export ANSI.
@@ -54,8 +82,26 @@ try {
             }
             else { $sids += $principal }
         }
+        $hyperv = $false
+        if ($AllowHyperVVirtualMachines) {
+            if ($Key -ne 'SeCreateSymbolicLinkPrivilege') { throw 'The Hyper-V source exception applies only to Create symbolic links' }
+            $feature = @(Get-WindowsFeature -Name Hyper-V -ErrorAction Stop)
+            if ($feature.Count -ne 1 -or
+                $feature[0].Installed -isnot [bool]) {
+                throw 'Hyper-V role applicability is not unambiguous native evidence'
+            }
+            $hyperv = $feature[0].Installed
+            if ($hyperv) { $sids += 'S-1-5-83-0' }
+        }
         $names = @($sids | ForEach-Object { ([Security.Principal.SecurityIdentifier]$_).Translate([Security.Principal.NTAccount]).Value })
-        $Ansible.Result = @{ exists = $true; value = $actual; expected_sids = $sids; expected_names = $names; policy_scope = $policyScope }
+        $Ansible.Result = @{
+            exists = $true
+            value = $actual
+            expected_sids = $sids
+            expected_names = $names
+            policy_scope = $policyScope
+            hyperv_installed = $hyperv
+        }
     }
     else {
         $Ansible.Result = @{ exists = $null -ne $value; value = $value; policy_scope = $policyScope }

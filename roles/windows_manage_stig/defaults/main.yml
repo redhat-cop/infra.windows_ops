@@ -295,3 +295,16 @@ windows_manage_stig_2022_antivirus_evidence: ''
 windows_manage_stig_2022_antivirus_package_path: ''
 windows_manage_stig_2022_antivirus_package_sha256: ''
 windows_manage_stig_2022_antivirus_package_arguments: []
+
+# Windows Server 2025 source-bound owner inputs. See the role README.
+windows_manage_stig_2025_rule_options: {}
+windows_manage_stig_2025_application_account_sids: []
+windows_manage_stig_2025_application_account_evidence: ''
+windows_manage_stig_2025_reboot: false
+windows_manage_stig_2025_reboot_timeout: 900
+windows_manage_stig_2025_antivirus_provider: auto
+windows_manage_stig_2025_antivirus_services: []
+windows_manage_stig_2025_antivirus_evidence: ''
+windows_manage_stig_2025_antivirus_package_path: ''
+windows_manage_stig_2025_antivirus_package_sha256: ''
+windows_manage_stig_2025_antivirus_package_arguments: []

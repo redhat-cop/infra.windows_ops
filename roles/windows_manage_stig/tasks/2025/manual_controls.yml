@@ -1,7 +1,7 @@
 ---
-- name: STIG 2025 | manual_controls | Assess selected canonical rules
-  ansible.builtin.include_tasks: 2025/rule.yml
-  loop: '{{ windows_manage_stig_2025_selected_rules | selectattr("category", "equalto", "manual_controls") | list }}'
-  loop_control:
-    loop_var: windows_manage_stig_2025_control
-    label: '{{ windows_manage_stig_2025_control.stig_id }}'
+- name: STIG 2025 | manual_controls | manual
+  when: windows_manage_stig_2025_control.kind == 'manual'
+  block:
+    - name: STIG 2025 | Retain source-prescribed manual action without declaring compliance
+      ansible.builtin.debug:
+        msg: Follow check_content and fix_text in the finding and the Windows 2025 procedures in the role README.

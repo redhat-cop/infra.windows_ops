@@ -1,0 +1,236 @@
+---
+- name: Exercise enabled, disabled, missing, application and krbtgt account flags
+  ansible.builtin.include_tasks: coverage_account_case.yml
+  loop:
+  - flag: password_required
+    enabled: true
+    required: false
+    expires: true
+    exempt: false
+    krbtgt: false
+    violation: true
+  - flag: password_required
+    enabled: false
+    required: false
+    expires: false
+    exempt: false
+    krbtgt: false
+    violation: false
+  - flag: password_required
+    enabled: true
+    required: true
+    expires: false
+    exempt: false
+    krbtgt: false
+    violation: false
+  - flag: password_required
+    enabled: true
+    required: false
+    expires: false
+    exempt: true
+    krbtgt: false
+    violation: true
+  - flag: password_required
+    enabled: true
+    required: false
+    expires: false
+    exempt: false
+    krbtgt: true
+    violation: true
+  - flag: password_required
+    enabled: true
+    required: null
+    expires: true
+    exempt: false
+    krbtgt: false
+    violation: true
+  - flag: password_expires
+    enabled: true
+    required: true
+    expires: false
+    exempt: false
+    krbtgt: false
+    violation: true
+  - flag: password_expires
+    enabled: true
+    required: true
+    expires: false
+    exempt: true
+    krbtgt: false
+    violation: false
+  - flag: password_expires
+    enabled: true
+    required: true
+    expires: false
+    exempt: false
+    krbtgt: true
+    violation: false
+  - flag: password_expires
+    enabled: false
+    required: true
+    expires: false
+    exempt: false
+    krbtgt: false
+    violation: false
+  - flag: password_expires
+    enabled: true
+    required: true
+    expires: true
+    exempt: false
+    krbtgt: false
+    violation: false
+  - flag: password_expires
+    enabled: true
+    required: true
+    expires: null
+    exempt: false
+    krbtgt: false
+    violation: true
+  loop_control:
+    loop_var: stig_coverage_case
+- name: Exercise exact effective firewall profile and service states
+  ansible.builtin.include_tasks: coverage_firewall_case.yml
+  loop:
+  - service: true
+    domain: true
+    private: true
+    public: true
+    compliant: true
+  - service: false
+    domain: true
+    private: true
+    public: true
+    compliant: false
+  - service: true
+    domain: false
+    private: true
+    public: true
+    compliant: false
+  - service: true
+    domain: true
+    private: false
+    public: true
+    compliant: false
+  - service: true
+    domain: true
+    private: true
+    public: false
+    compliant: false
+  loop_control:
+    loop_var: stig_coverage_firewall
+- name: Exercise TPM absence, readiness, firmware and source-version alternatives
+  ansible.builtin.include_tasks: coverage_tpm_case.yml
+  loop:
+  - present: false
+    ready: false
+    enabled: false
+    activated: false
+    version: null
+    compliant: false
+  - present: true
+    ready: false
+    enabled: true
+    activated: true
+    version: '2.0'
+    compliant: false
+  - present: true
+    ready: true
+    enabled: true
+    activated: true
+    version: '1.2'
+    compliant: false
+  - present: true
+    ready: true
+    enabled: true
+    activated: true
+    version: '2.0'
+    compliant: true
+  - present: true
+    ready: true
+    enabled: false
+    activated: true
+    version: '2.0'
+    compliant: false
+  - present: true
+    ready: true
+    enabled: true
+    activated: false
+    version: '2.0'
+    compliant: false
+  loop_control:
+    loop_var: stig_coverage_tpm
+- name: Exercise native Defender and approved external antivirus alternatives
+  ansible.builtin.include_tasks: coverage_antivirus_case.yml
+  loop:
+  - provider: auto
+    installed: true
+    running: true
+    enabled: true
+    error: false
+    external: false
+    status: PASS
+  - provider: defender
+    installed: true
+    running: true
+    enabled: false
+    error: false
+    external: false
+    status: FAIL
+  - provider: defender
+    installed: true
+    running: false
+    enabled: false
+    error: false
+    external: false
+    status: FAIL
+  - provider: defender
+    installed: false
+    running: false
+    enabled: false
+    error: false
+    external: false
+    status: FAIL
+  - provider: auto
+    installed: true
+    running: true
+    enabled: false
+    error: true
+    external: false
+    status: ERROR
+  - provider: defender
+    installed: true
+    running: true
+    enabled: false
+    error: true
+    external: false
+    status: ERROR
+  - provider: external
+    installed: false
+    running: false
+    enabled: false
+    error: false
+    external: true
+    status: PASS
+  - provider: external
+    installed: true
+    running: true
+    enabled: true
+    error: false
+    external: false
+    status: FAIL
+  - provider: auto
+    installed: true
+    running: true
+    enabled: false
+    error: true
+    external: true
+    status: PASS
+  - provider: auto
+    installed: false
+    running: false
+    enabled: false
+    error: false
+    external: false
+    status: MANUAL
+  loop_control:
+    loop_var: stig_coverage_antivirus

@@ -20,6 +20,7 @@
     path: "{{ role_path }}/files/2025/write_account_policy.ps1"
     parameters:
       Key: "{{ windows_manage_stig_2025_control.key }}"
+      DomainWriteApproved: "{{ windows_manage_stig_2025_allow_disruptive | bool }}"
       # Only LockoutDuration translates UI zero to the Windows INF sentinel.
       Value: "{{ -1 if windows_manage_stig_2025_control.key == 'LockoutDuration' and windows_manage_stig_2025_control.value | int == 0 else windows_manage_stig_2025_control.value }}"
   register: windows_manage_stig_2025_policy_apply

@@ -6,10 +6,10 @@
 - name: Classify native fixtures using each actual source descriptor
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_stig
-    tasks_from: 2025/rule.yml
+    tasks_from: "2025/checks/{{ stig_catalog_evidence.kind }}_evidence.yml"
   vars:
     # Replace only the query step; retain all source identity and policy fields.
-    windows_manage_stig_2025_control: "{{ (windows_manage_stig_2025_catalog | selectattr('stig_id', 'equalto', stig_catalog_evidence.id) | first) | combine({'kind': stig_catalog_evidence.kind ~ '_evidence'}) }}"
+    windows_manage_stig_2025_control: "{{ (windows_manage_stig_2025_catalog | selectattr('stig_id', 'equalto', stig_catalog_evidence.id) | first) }}"
     windows_manage_stig_2025_openssh_capabilities:
       capabilities:
         - {name: 'OpenSSH.Client~~~~0.0.1.0', state: "{{ 'Installed' if stig_catalog_evidence.present | default(false) else 'NotPresent' }}"}
@@ -24,8 +24,5 @@
 - name: Reject automatic compliance inferred from an unrelated source subtype
   ansible.builtin.assert:
     that:
-      - windows_manage_stig_results | length == 1
-      - windows_manage_stig_results[0].stig_id == stig_catalog_evidence.id
-      - windows_manage_stig_results[0].status == stig_catalog_evidence.expected
-      - not windows_manage_stig_results[0].changed
-      - windows_manage_stig_results[0].check_content == (windows_manage_stig_2025_catalog | selectattr('stig_id', 'equalto', stig_catalog_evidence.id) | first).check
+      - windows_manage_stig_2025_result.status == stig_catalog_evidence.expected
+      - not windows_manage_stig_2025_result.changed

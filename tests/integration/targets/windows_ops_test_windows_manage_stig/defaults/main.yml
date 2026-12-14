@@ -39,3 +39,12 @@ stig_2019_wef_fixture: false
 # Credentials are generated only for the owned disposable Windows Server 2022 fixtures.
 stig_2022_standalone_test_user_prefix: stig22_
 stig_2022_standalone_test_password: "Q7!a{{ lookup('ansible.builtin.password', '/dev/null', length=32, chars=['ascii_letters', 'digits']) }}aA9"
+
+# Credentials are generated only for uniquely owned disposable 2025 fixture users.
+stig_2025_standalone_test_user_prefix: stig25_
+stig_2025_standalone_test_password: "Q7!a{{ lookup('ansible.builtin.password', '/dev/null', length=32, chars=['ascii_letters', 'digits']) }}aA9"
+
+# Optional full per-rule qualification on supplied disposable environments.
+# Each entry needs fixture_reference, rule_options and restore_tasks.
+# The restore task list must restore AND independently verify its fixture.
+stig_2025_live_qualification_cases: {}

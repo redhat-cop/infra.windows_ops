@@ -1,0 +1,107 @@
+---
+- name: Select the explicit disposable fixture recipe for this source control
+  ansible.builtin.set_fact:
+    _stig_2025_qualification_case: "{{ stig_2025_live_qualification_cases.get(stig_2025_qualification_control.stig_id, {}) }}"
+    _stig_2025_qualification_applicable: >-
+      {{ (stig_2025_qualification_control.applies_to != 'dc' or _stig_2025_host_context.result.DomainRole | int in [4, 5])
+         and (stig_2025_qualification_control.applies_to != 'member' or _stig_2025_host_context.result.DomainRole | int not in [4, 5])
+         and (not stig_2025_qualification_control.domain_only or _stig_2025_host_context.result.DomainRole | int in [3, 4, 5])
+         and (not stig_2025_qualification_control.exclude_core or 'core' not in (_stig_2025_host_context.result.InstallationType | lower))
+         and (not stig_2025_qualification_control.unclassified_only or windows_manage_stig_classification | upper == 'UNCLASSIFIED') }}
+  no_log: true
+
+- name: Validate a supplied fixture recipe before any supplemental security mutation
+  ansible.builtin.assert:
+    that:
+      - _stig_2025_qualification_case is mapping
+      - _stig_2025_qualification_case.keys() | difference(['fixture_reference', 'rule_options', 'restore_tasks']) | length == 0
+      - _stig_2025_qualification_case.get('fixture_reference', '') | trim | length > 0
+      - _stig_2025_qualification_case.get('rule_options', {}) is mapping
+      - _stig_2025_qualification_case.get('restore_tasks', '') is string
+      - _stig_2025_qualification_case.get('restore_tasks', '') | length > 0
+  when: _stig_2025_qualification_case | length > 0
+  no_log: true
+
+- name: Exercise apply and independent audit with guaranteed fixture restoration
+  when:
+    - _stig_2025_qualification_case | length > 0
+    - _stig_2025_qualification_applicable | bool
+    - stig_2025_qualification_control.kind not in ['type1_2025', 'support_2025']
+  block:
+    - name: Apply only the source control on its explicitly approved disposable fixture
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+      vars:
+        windows_manage_stig_only_rules: "{{ [stig_2025_qualification_control.stig_id] }}"
+        windows_manage_stig_skip_rules: []
+        windows_manage_stig_categories: "{{ [stig_2025_qualification_control.category] }}"
+        windows_manage_stig_generate_report: false
+        windows_manage_stig_2025_audit_only: false
+        windows_manage_stig_2025_allow_disruptive: true
+        windows_manage_stig_2025_rule_options: "{{ {stig_2025_qualification_control.stig_id: _stig_2025_qualification_case.get('rule_options', {})} if stig_2025_qualification_control.stig_id in windows_manage_stig__2025_automation_ids else {} }}"
+
+    - name: Require an actual resolved source finding after fixture remediation
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig_results | length == 1
+          - windows_manage_stig_results[0].stig_id == stig_2025_qualification_control.stig_id
+          - windows_manage_stig_results[0].status == 'PASS'
+
+    - name: Repeat the exact source control to qualify idempotence
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+      vars:
+        windows_manage_stig_only_rules: "{{ [stig_2025_qualification_control.stig_id] }}"
+        windows_manage_stig_skip_rules: []
+        windows_manage_stig_categories: "{{ [stig_2025_qualification_control.category] }}"
+        windows_manage_stig_generate_report: false
+        windows_manage_stig_2025_audit_only: false
+        windows_manage_stig_2025_allow_disruptive: true
+        windows_manage_stig_2025_rule_options: "{{ {stig_2025_qualification_control.stig_id: _stig_2025_qualification_case.get('rule_options', {})} if stig_2025_qualification_control.stig_id in windows_manage_stig__2025_automation_ids else {} }}"
+
+    - name: Require an independently read compliant no-op
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig_results[0].status == 'PASS'
+          - not windows_manage_stig_results[0].changed
+
+    - name: Independently audit the source control after the apply sequence
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+      vars:
+        windows_manage_stig_only_rules: "{{ [stig_2025_qualification_control.stig_id] }}"
+        windows_manage_stig_skip_rules: []
+        windows_manage_stig_categories: "{{ [stig_2025_qualification_control.category] }}"
+        windows_manage_stig_generate_report: false
+        windows_manage_stig_2025_audit_only: true
+        windows_manage_stig_2025_rule_options: "{{ {stig_2025_qualification_control.stig_id: _stig_2025_qualification_case.get('rule_options', {})} if stig_2025_qualification_control.stig_id in windows_manage_stig__2025_automation_ids else {} }}"
+
+    - name: Require unchanged actual compliance from the independent audit
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig_results[0].status == 'PASS'
+          - not windows_manage_stig_results[0].changed
+
+    - name: Record successful supplemental qualification only after every assertion
+      no_log: true
+      ansible.builtin.set_fact:
+        _stig_2025_qualification_receipts: "{{ _stig_2025_qualification_receipts + [{'stig_id': stig_2025_qualification_control.stig_id, 'status': 'PASS', 'fixture': _stig_2025_qualification_case.fixture_reference}] }}"
+  always:
+    - name: Restore and verify the explicit fixture using its approved test task list
+      ansible.builtin.include_tasks: "{{ _stig_2025_qualification_case.restore_tasks }}"
+
+- name: Record unavailable supplemental qualification as skipped
+  no_log: true
+  ansible.builtin.set_fact:
+    _stig_2025_qualification_receipts: >-
+      {{ _stig_2025_qualification_receipts + [{
+         'stig_id': stig_2025_qualification_control.stig_id,
+         'status': 'SKIPPED',
+         'implementation': stig_2025_qualification_control.kind,
+         'reason': 'Matching domain/member/DC fixture is unavailable' if not (_stig_2025_qualification_applicable | bool) else
+                   'Physical Type 1 assurance or OS migration requires the documented manual workflow' if stig_2025_qualification_control.kind in ['type1_2025', 'support_2025'] else
+                   'Approved environment inputs and a restorable disposable fixture recipe were not supplied; focused owned-resource cases are reported separately'}] }}
+  when: >-
+    _stig_2025_qualification_case | length == 0 or
+    not (_stig_2025_qualification_applicable | bool) or
+    stig_2025_qualification_control.kind in ['type1_2025', 'support_2025']

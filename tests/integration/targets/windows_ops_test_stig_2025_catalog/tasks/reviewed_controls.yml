@@ -36,6 +36,9 @@
     tasks_from: 2025/rule.yml
   vars:
     windows_manage_stig_2025_control: "{{ windows_manage_stig_2025_catalog | selectattr('stig_id', 'equalto', 'V-278131') | first }}"
+    windows_manage_stig_2025_manual_review_rules: [V-278131]
+    windows_manage_stig_2025_manual_evidence:
+      V-278131: {reference: Explicit owner override exercises source-complete manual reporting}
 
 - name: Require unresolved ACL review and retain every source instruction
   ansible.builtin.assert:

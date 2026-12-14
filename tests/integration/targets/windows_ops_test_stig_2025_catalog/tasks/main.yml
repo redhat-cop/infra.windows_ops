@@ -9,7 +9,7 @@
     windows_manage_stig_system_info:
       DomainRole: 3
       InstallationType: Server
-    windows_manage_stig_categories: [account_policies, registry_settings, manual_controls]
+    windows_manage_stig_categories: [account_policies, registry_settings, system_services]
     windows_manage_stig_only_rules: [V-278036, V-278080, V-289259]
     windows_manage_stig_skip_rules: [V-278036]
 
@@ -169,14 +169,16 @@
 - name: Exercise truthful manual, DC and Server Core applicability without Windows calls
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_stig
-    tasks_from: "2025/{{ stig_outcome_category }}.yml"
+    tasks_from: 2025/rule.yml
   vars:
     windows_manage_stig_2025_manual_evidence:
       V-289259:
         reference: Administrator servicing evidence awaiting review
-  loop: [manual_controls, registry_settings]
+    windows_manage_stig_2025_control: "{{ stig_outcome_control }}"
+    windows_manage_stig_2025_manual_review_rules: [V-289259]
+  loop: "{{ windows_manage_stig_2025_selected_rules }}"
   loop_control:
-    loop_var: stig_outcome_category
+    loop_var: stig_outcome_control
 
 - name: Verify one canonical manual or not-applicable result per rule
   ansible.builtin.assert:
@@ -363,3 +365,30 @@
   loop_control:
     loop_var: stig_runtime_case
     label: "{{ stig_runtime_case.name }}"
+
+- name: Exercise expanded account, firewall, TPM and antivirus evidence
+  ansible.builtin.include_tasks: expanded_evidence.yml
+
+- name: Verify complete source-specific implementation and manual responsibility coverage
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - "{{ role_path }}/files/validate_coverage.py"
+      - "{{ windows_manage_stig_2025_role_path }}/../.."
+  changed_when: false
+
+- name: Prepare the real supplemental qualification task paths without a Windows fixture
+  ansible.builtin.set_fact:
+    _stig_2025_target_path: "{{ windows_manage_stig_2025_role_path }}/../../tests/integration/targets/windows_ops_test_windows_manage_stig"
+    _stig_2025_host_context:
+      result: {DomainRole: 2, InstallationType: Server}
+    stig_2025_live_qualification_cases: {}
+
+- name: Exercise the actual supplemental fixture skip path for every canonical control
+  ansible.builtin.include_tasks: "{{ _stig_2025_target_path }}/tasks/2025/qualification.yml"
+
+- name: Require missing infrastructure to remain explicitly skipped
+  ansible.builtin.assert:
+    that:
+      - _stig_2025_qualification_receipts | length == 291
+      - _stig_2025_qualification_receipts | selectattr('status', 'equalto', 'SKIPPED') | list | length == 291
