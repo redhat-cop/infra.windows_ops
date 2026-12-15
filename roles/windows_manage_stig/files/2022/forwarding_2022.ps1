@@ -40,6 +40,27 @@ function New-ForwardingQuery {
     }
     return $query
 }
+function Get-ForwardedProbeResult {
+    param([object]$Source)
+    if ($Source.probe.token -notmatch '^[A-Fa-f0-9]{32}$') { throw 'Invalid native probe token' }
+    $since = [DateTime]::Parse($Source.probe.created_utc).AddSeconds(-5).ToUniversalTime().ToString('o', [Globalization.CultureInfo]::InvariantCulture)
+    # A forwarded provider need not be registered on the collector. Query the
+    # stored event XML without FilterHashtable's local provider/log validation.
+    $filter = "*[System[Provider[@Name='InfraWindowsOpsSTIG2022'] and EventID=2022 and TimeCreated[@SystemTime >= '$since']]]"
+    $events = @()
+    try {
+        $events = @(Get-WinEvent -LogName ForwardedEvents -FilterXPath $filter -MaxEvents 256 -ErrorAction Stop)
+    }
+    catch { if ($_.FullyQualifiedErrorId -notlike 'NoMatchingEventsFound,*') { throw } }
+    $match = @($events |
+            Where-Object {
+                $_.MachineName -ieq $Source.fqdn -and
+                $_.Message -like ('*' + $Source.probe.token + '*') } |
+            Select-Object -First 1)
+    $deliveryTime = ''
+    if ($match.Count -eq 1) { $deliveryTime = $match[0].TimeCreated.ToUniversalTime().ToString('o') }
+    return @{ delivered = $match.Count -eq 1; event_created_utc = $deliveryTime }
+}
 $options = ConvertFrom-Json -InputObject $OptionsJson
 $source = ConvertFrom-Json -InputObject $SourceJson
 if ($options -isnot [PSCustomObject] -or
@@ -85,14 +106,14 @@ if ($Mode -in @('ReadSource', 'ApplySource', 'ProbeSource')) {
                 Where-Object {
                     $_.AceQualifier -eq 'AccessAllowed' -and
                     $_.SecurityIdentifier.Value -eq 'S-1-5-20' -and
- ($_.AccessMask -band 1) -eq 1 }).Count -gt 0
+                    ($_.AccessMask -band 1) -eq 1 }).Count -gt 0
         $readDenied = @($security.DiscretionaryAcl |
                 Where-Object {
                     $_.AceQualifier -eq 'AccessDenied' -and
                     $_.SecurityIdentifier.Value -in @('S-1-5-20',
                         'S-1-1-0',
                         'S-1-5-11') -and
- ($_.AccessMask -band 1) -eq 1 }).Count -gt 0
+                    ($_.AccessMask -band 1) -eq 1 }).Count -gt 0
         if ($Mode -eq 'ApplySource' -and -not $readAllowed -and -not $readDenied) {
             $Ansible.Changed = $true
             if (-not $Ansible.CheckMode -and
@@ -128,7 +149,7 @@ if ($Mode -in @('ReadSource', 'ApplySource', 'ProbeSource')) {
                             $_.AccessControlType -eq 'Allow' -and
                             $_.IdentityReference.Value -notin @('S-1-5-18',
                                 'S-1-5-32-544') -and
- ([int]$_.FileSystemRights -band 0x500D0156) }).Count) {
+                            ([int]$_.FileSystemRights -band 0x500D0156) }).Count) {
                 throw 'Untrusted forwarding receipt permissions'
             }
         }
@@ -300,24 +321,9 @@ do {
     }
     $delivered = $false; $deliveryTime = ''
     if ($null -ne $source.probe) {
-        if ($source.probe.token -notmatch '^[A-Fa-f0-9]{32}$') { throw 'Invalid native probe token' }
-        $events = @()
-        try {
-            $events = @(Get-WinEvent -FilterHashtable @{
-                    LogName = 'ForwardedEvents'
-                    ProviderName = 'InfraWindowsOpsSTIG2022'
-                    Id = 2022
-                    StartTime = [DateTime]::Parse($source.probe.created_utc).AddSeconds(-5)
-                } -MaxEvents 256 -ErrorAction Stop)
-        }
-        catch { if ($_.FullyQualifiedErrorId -notlike 'NoMatchingEventsFound,*') { throw } }
-        $match = @($events |
-                Where-Object {
-                    $_.MachineName -ieq $source.fqdn -and
-                    $_.Message -like ('*' + $source.probe.token + '*') } |
-                Select-Object -First 1)
-        $delivered = $match.Count -eq 1
-        if ($delivered) { $deliveryTime = $match[0].TimeCreated.ToUniversalTime().ToString('o') }
+        $probeResult = Get-ForwardedProbeResult -Source $source
+        $delivered = $probeResult.delivered
+        $deliveryTime = $probeResult.event_created_utc
     }
     $waiting = $Mode -eq 'ReadCollector' -and $null -ne $source.probe -and
     -not ($delivered -and $runtimeHealthy) -and [DateTime]::UtcNow -lt $deadline

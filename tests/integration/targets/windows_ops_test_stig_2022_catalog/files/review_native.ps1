@@ -14,6 +14,8 @@
     Scope = 'Function', Target = 'Get-ADReplicationPartnerMetadata', Justification = 'Match the actual ActiveDirectory cmdlet name for this provider double.')]
 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSupportsShouldProcess', '',
     Scope = 'Function', Target = 'Remove-ADObject', Justification = 'Match the native Confirm parameter; the fixture only clears an in-memory lock.')]
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidOverwritingBuiltInCmdlets', '',
+    Scope = 'Function', Target = 'Get-WinEvent', Justification = 'Isolated collector double rejects provider-dependent queries; no real logs are read.')]
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$RolePath)
 $ErrorActionPreference = 'Stop'
@@ -40,7 +42,7 @@ try {
         foreach ($definition in $ast.FindAll({
                     param($node)
                     $node -is [Management.Automation.Language.FunctionDefinitionAst] -and
-                    $node.Name -in @('Get-ForwardingManagerState', 'New-ForwardingQuery', 'Get-LapsPolicySetting')
+                    $node.Name -in @('Get-ForwardingManagerState', 'New-ForwardingQuery', 'Get-ForwardedProbeResult', 'Get-LapsPolicySetting')
                 }, $true)) {
             . ([ScriptBlock]::Create($definition.Extent.Text))
         }
@@ -69,6 +71,60 @@ try {
         }
         Assert-Fixture (@($query.SelectNodes("//Select[@Path='Security']")).Count -eq 1) 'Approved Security channel duplicated or omitted'
     }
+    # No provider registration exists on this simulated collector. Its event
+    # reader accepts only a direct log/XPath query, never FilterHashtable.
+    $fixture.probeReads = 0; $fixture.probeError = ''; $fixture.probeEvents = @()
+    $probeSource = [PSCustomObject]@{
+        fqdn = 'source.example.test'
+        probe = [PSCustomObject]@{ token = ('a' * 32); created_utc = '2026-12-15T12:00:00.0000000Z' }
+    }
+    function Get-WinEvent {
+        [CmdletBinding()]
+        param([string]$LogName, [string]$FilterXPath, [int]$MaxEvents)
+        $fixture.probeReads++
+        Assert-Fixture ($LogName -ceq 'ForwardedEvents' -and $MaxEvents -eq 256) 'Probe query lost its destination or bound'
+        $expected = "*[System[Provider[@Name='InfraWindowsOpsSTIG2022'] and EventID=2022 and TimeCreated[@SystemTime >= '2026-12-15T11:59:55.0000000Z']]]"
+        Assert-Fixture ($FilterXPath -ceq $expected) 'Probe query lost provider, ID or UTC time bounds'
+        if ($fixture.probeError) {
+            $record = New-Object Management.Automation.ErrorRecord(
+                (New-Object InvalidOperationException('fixture collector error')),
+                $fixture.probeError, [Management.Automation.ErrorCategory]::ReadError, $null)
+            $PSCmdlet.ThrowTerminatingError($record)
+        }
+        return $fixture.probeEvents
+    }
+    $matchingProbe = [PSCustomObject]@{
+        MachineName = 'SOURCE.example.test'; Message = 'STIG2022 forwarding verification ' + $probeSource.probe.token
+        TimeCreated = [DateTime]::Parse('2026-12-15T12:00:01Z')
+    }
+    $fixture.probeEvents = @($matchingProbe)
+    foreach ($attempt in 1..2) {
+        $actual = Get-ForwardedProbeResult -Source $probeSource
+        Assert-Fixture ($actual.delivered -and $actual.event_created_utc -eq '2026-12-15T12:00:01.0000000Z') `
+            'A delivered probe required local provider registration or failed on repeat'
+    }
+    foreach ($unrelated in @(
+            [PSCustomObject]@{ MachineName = 'other.example.test'; Message = $matchingProbe.Message },
+            [PSCustomObject]@{ MachineName = $matchingProbe.MachineName; Message = 'another token' })) {
+        $fixture.probeEvents = @($unrelated)
+        $actual = Get-ForwardedProbeResult -Source $probeSource
+        Assert-Fixture (-not $actual.delivered -and $actual.event_created_utc -eq '') 'An unrelated event proved delivery'
+    }
+    $fixture.probeEvents = @()
+    $actual = Get-ForwardedProbeResult -Source $probeSource
+    Assert-Fixture (-not $actual.delivered) 'Empty collector result proved delivery'
+    $fixture.probeError = 'NoMatchingEventsFound'
+    $actual = Get-ForwardedProbeResult -Source $probeSource
+    Assert-Fixture (-not $actual.delivered) 'No-match error proved delivery'
+    $fixture.probeError = 'UnauthorizedAccess'; $caught = ''
+    try { Get-ForwardedProbeResult -Source $probeSource | Out-Null }
+    catch { $caught = $_.FullyQualifiedErrorId }
+    Assert-Fixture ($caught -like 'UnauthorizedAccess,*') 'Collector permission failure was swallowed'
+    $probeSource.probe.token = 'invalid'; $caught = ''; $reads = $fixture.probeReads
+    try { Get-ForwardedProbeResult -Source $probeSource | Out-Null }
+    catch { $caught = $_.Exception.Message }
+    Assert-Fixture ($caught -eq 'Invalid native probe token' -and $fixture.probeReads -eq $reads) 'Invalid token reached the event reader'
+
     $lapsCases = @(
         @{ policy = $null; invalid = @('AdministratorAccountName', 'BackupDirectory', 'PasswordAgeDays', 'PasswordComplexity', 'PasswordLength') }
         @{ policy = @{ BackupDirectory = 1; PasswordAgeDays = 30; PasswordLength = 20; PasswordComplexity = 4 }; invalid = @('BackupDirectory') }
@@ -375,7 +431,8 @@ try {
     try { & $bitlocker -OptionsJson $encryptionOptions }
     catch { $caught = $_.Exception.Message }
     Assert-Fixture ($caught -like '*unlettered-volume encryption assessment failed*') 'Failed protector inventory was treated as complete'
-    Write-Output '{"forwarding_contracts":19,"laps_policy_cases":7,"krbtgt_domain_state":8,"bitlocker_states":15,"native_security_writes":0}'
+    Write-Output ('{"forwarding_contracts":19,"collector_probe_cases":8,"laps_policy_cases":7,' +
+        '"krbtgt_domain_state":8,"bitlocker_states":15,"native_security_writes":0}')
 }
 finally {
     $env:ProgramData = $originalProgramData
