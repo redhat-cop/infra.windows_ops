@@ -3701,11 +3701,17 @@ windows_manage_cis__catalog:
     registry_type: dword
     comparator: equal
     value: 1
+    accepted_registry_types:
+    - dword
+    - string
   - path: HKLM:\SOFTWARE\Wow6432Node\Microsoft\Cryptography\Wintrust\Config
     name: EnableCertPaddingCheck
     registry_type: dword
     comparator: equal
     value: 1
+    accepted_registry_types:
+    - dword
+    - string
   requires_disruption_approval: true
 - rule_id: 18.4.5
   title: Ensure 'Enable Structured Exception Handling Overwrite Protection (SEHOP)' is set to 'Enabled'
@@ -4251,12 +4257,12 @@ windows_manage_cis__catalog:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\NetworkProvider\HardenedPaths
     name: \\*\NETLOGON
     registry_type: string
-    comparator: equal
+    comparator: hardened_unc
     value: RequireMutualAuthentication=1, RequireIntegrity=1, RequirePrivacy=1
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\NetworkProvider\HardenedPaths
     name: \\*\SYSVOL
     registry_type: string
-    comparator: equal
+    comparator: hardened_unc
     value: RequireMutualAuthentication=1, RequireIntegrity=1, RequirePrivacy=1
   requires_disruption_approval: true
 - rule_id: 18.6.19.2.1

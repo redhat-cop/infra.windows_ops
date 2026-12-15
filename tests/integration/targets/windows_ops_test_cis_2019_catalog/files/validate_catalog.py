@@ -54,7 +54,8 @@ for control in actual:
             assert setting['name'] and ' ' not in setting['name']
             assert setting['registry_type'] in ['dword', 'string']
             assert setting['comparator'] in [
-                'equal', 'allowed', 'minimum', 'maximum', 'range']
+                'equal', 'allowed', 'minimum', 'maximum', 'range',
+                'hardened_unc']
         assert control['requires_disruption_approval']
         assert control['assessment'] == 'Automated'
     else:
@@ -116,3 +117,7 @@ for control in actual:
         assert set(control['profiles']) & {
             'Level 1 - Member Server', 'Level 2 - Member Server'}
 print(json.dumps({'registry_controls': 255, 'documented_source_ids': 400}))
+
+assert controls['18.4.4']['settings'][0]['accepted_registry_types'] == [
+    'dword', 'string']
+assert controls['18.6.14.1']['settings'][0]['comparator'] == 'hardened_unc'

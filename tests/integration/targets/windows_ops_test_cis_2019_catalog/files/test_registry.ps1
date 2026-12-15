@@ -24,6 +24,14 @@ $cases = @(
     @{ s = @{ registry_type = 'string'; comparator = 'maximum'; value = '4'; minimum = 0 }; o = @{ exists = $true; type = 'String'; value = '3' }; expected = $true },
     @{ s = @{ registry_type = 'dword'; comparator = 'range'; value = 14; minimum = 5 }; o = @{ exists = $true; type = 'DWord'; value = 4 }; expected = $false }
 )
+$cases += @(
+    @{ s = @{ registry_type = 'dword'; accepted_registry_types = @('dword', 'string'); comparator = 'equal'; value = 1 }; o = @{ exists = $true; type = 'String'; value = '1' }; expected = $true },
+    @{ s = @{ registry_type = 'dword'; accepted_registry_types = @('dword', 'string'); comparator = 'equal'; value = 1 }; o = @{ exists = $true; type = 'String'; value = '0' }; expected = $false },
+    @{ s = @{ registry_type = 'string'; comparator = 'hardened_unc' }; o = @{ exists = $true; type = 'String'; value = 'requireprivacy = 1, RequireIntegrity=1, RequireMutualAuthentication=1' }; expected = $true },
+    @{ s = @{ registry_type = 'string'; comparator = 'hardened_unc' }; o = @{ exists = $true; type = 'String'; value = 'RequireIntegrity=1, RequireMutualAuthentication=1' }; expected = $false },
+    @{ s = @{ registry_type = 'string'; comparator = 'hardened_unc' }; o = @{ exists = $true; type = 'String'; value = 'RequirePrivacy=1, RequirePrivacy=1, RequireIntegrity=1, RequireMutualAuthentication=1' }; expected = $false },
+    @{ s = @{ registry_type = 'string'; comparator = 'hardened_unc' }; o = @{ exists = $true; type = 'String'; value = 'RequirePrivacy=0, RequireIntegrity=1, RequireMutualAuthentication=1' }; expected = $false }
+)
 foreach ($case in $cases) {
     $actual = Test-CisRegistrySetting -Setting $case.s -Observed $case.o
     if ($actual -ne $case.expected) { throw "Comparison mismatch: $($case | ConvertTo-Json -Depth 6 -Compress)" }

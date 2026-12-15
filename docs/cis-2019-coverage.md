@@ -2673,8 +2673,8 @@ Source: physical PDF page **468**; publisher assessment **Automated**. Profiles:
 
 **Disposition: automated configuration assessment/remediation.** Handler: `roles/windows_manage_cis/tasks/2019/registry.yml`.
 
-- `HKLM:\SOFTWARE\Microsoft\Cryptography\Wintrust\Config` → `EnableCertPaddingCheck` (`dword`): equal 1.
-- `HKLM:\SOFTWARE\Wow6432Node\Microsoft\Cryptography\Wintrust\Config` → `EnableCertPaddingCheck` (`dword`): equal 1.
+- `HKLM:\SOFTWARE\Microsoft\Cryptography\Wintrust\Config` → `EnableCertPaddingCheck` (`dword` or `string`): equal 1.
+- `HKLM:\SOFTWARE\Wow6432Node\Microsoft\Cryptography\Wintrust\Config` → `EnableCertPaddingCheck` (`dword` or `string`): equal 1.
 
 **Evidence:** native registry value and type before/after; configuration result, audit/check mode and actual changed state. Validate workload behavior and governing GPO after refresh before accepting host compliance.
 
@@ -3044,10 +3044,12 @@ Source: physical PDF page **532**; publisher assessment **Automated**. Profiles:
 
 **Disposition: automated configuration assessment/remediation.** Handler: `roles/windows_manage_cis/tasks/2019/registry.yml`.
 
-- `HKLM:\SOFTWARE\Policies\Microsoft\Windows\NetworkProvider\HardenedPaths` → `\\*\NETLOGON` (`string`): equal RequireMutualAuthentication=1, RequireIntegrity=1, RequirePrivacy=1.
-- `HKLM:\SOFTWARE\Policies\Microsoft\Windows\NetworkProvider\HardenedPaths` → `\\*\SYSVOL` (`string`): equal RequireMutualAuthentication=1, RequireIntegrity=1, RequirePrivacy=1.
+- `HKLM:\SOFTWARE\Policies\Microsoft\Windows\NetworkProvider\HardenedPaths` → `\\*\NETLOGON` (`string`): hardened_unc RequireMutualAuthentication=1, RequireIntegrity=1, RequirePrivacy=1.
+- `HKLM:\SOFTWARE\Policies\Microsoft\Windows\NetworkProvider\HardenedPaths` → `\\*\SYSVOL` (`string`): hardened_unc RequireMutualAuthentication=1, RequireIntegrity=1, RequirePrivacy=1.
 
 **Evidence:** native registry value and type before/after; configuration result, audit/check mode and actual changed state. Validate workload behavior and governing GPO after refresh before accepting host compliance.
+
+The three UNC flags are compared by name, independent of order, case and surrounding spaces. Missing, disabled and duplicate flags fail assessment.
 
 <a id="control-18-6-19-2-1"></a>
 ### 18.6.19.2.1

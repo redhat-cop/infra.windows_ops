@@ -7,8 +7,19 @@ $Ansible.Changed = $false
 function Test-CisRegistrySetting {
     param([object]$Setting, [object]$Observed)
     if (-not $Observed.exists) { return $false }
-    $expectedType = if ($Setting.registry_type -eq 'dword') { 'DWord' } else { 'String' }
-    if ($Observed.type -cne $expectedType) { return $false }
+    $typeNames = @{ dword = 'DWord'; string = 'String' }
+    $accepted = if ($Setting.accepted_registry_types) { @($Setting.accepted_registry_types) } else { @($Setting.registry_type) }
+    if ($Observed.type -cnotin @($accepted | ForEach-Object { $typeNames[$_] })) { return $false }
+    if ($Setting.comparator -eq 'hardened_unc') {
+        $flags = @{}
+        foreach ($entry in ([string]$Observed.value).Split(',')) {
+            $pair = $entry.Split('=', 2)
+            if ($pair.Count -ne 2 -or $flags.ContainsKey($pair[0].Trim()) -or $pair[1].Trim() -cne '1') { return $false }
+            $flags[$pair[0].Trim()] = $pair[1].Trim()
+        }
+        return $flags.Count -eq 3 -and $flags.ContainsKey('RequireMutualAuthentication') -and
+            $flags.ContainsKey('RequireIntegrity') -and $flags.ContainsKey('RequirePrivacy')
+    }
     if ($Setting.comparator -eq 'equal') {
         return [string]$Observed.value -ceq [string]$Setting.value
     }
