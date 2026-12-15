@@ -3,6 +3,11 @@
   ansible.builtin.setup:
   tags: always
 
+- name: Verify native Server 2025 readers before mutation fixtures
+  ansible.builtin.include_tasks: benchmark/native_readers.yml
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.26100(?:\\.|$)')"
+  tags: cis_2025_extended
+
 - name: Verify Windows Server 2025 CIS password safety and restoration
   ansible.builtin.include_tasks:
     file: benchmark/password_policies.yml

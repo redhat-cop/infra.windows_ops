@@ -367,5 +367,5 @@
 - name: Require exact empty-right, SID, failure and cleanup contracts
   ansible.builtin.assert:
     that:
-      - (cis_right_reader_contract.stdout | from_json).count == 7
+      - (cis_right_reader_contract.stdout | from_json).count == 8
       - (cis_right_reader_contract.stdout | from_json).cases | rejectattr('passed') | list | length == 0

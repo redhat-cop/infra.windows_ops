@@ -18,7 +18,11 @@ $expected = @($Principals | ForEach-Object {
 $path = [System.IO.Path]::GetTempFileName()
 try {
     Set-Content -LiteralPath $path -Value '' -Encoding Unicode
-    & secedit.exe /export /mergedpolicy /cfg $path /areas USER_RIGHTS /quiet | Out-Null
+    $domainJoined = (Get-CimInstance Win32_ComputerSystem -ErrorAction Stop).PartOfDomain
+    $arguments = @('/export', '/cfg', $path, '/areas', 'USER_RIGHTS', '/quiet')
+    # A standalone /mergedpolicy export can succeed with only template headers.
+    if ($domainJoined) { $arguments += '/mergedpolicy' }
+    & secedit.exe @arguments | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "secedit export failed: $LASTEXITCODE" }
     $text = Get-Content -LiteralPath $path -Raw -Encoding Unicode -ErrorAction Stop
     if ($text -notmatch '(?m)^\[Privilege Rights\]\s*$') { throw 'Missing Privilege Rights section' }
@@ -32,6 +36,11 @@ try {
                 else { ([System.Security.Principal.NTAccount]::new($principal)).Translate([System.Security.Principal.SecurityIdentifier]).Value }
             })
     }
-    $Ansible.Result = @{ right = $Right; actual = @($actual | Sort-Object -Unique); expected = @($expected | Sort-Object -Unique) }
+    $Ansible.Result = @{
+        right = $Right
+        actual = @($actual | Sort-Object -Unique)
+        expected = @($expected | Sort-Object -Unique)
+        policy_scope = $(if ($domainJoined) { 'merged_domain_and_local' } else { 'standalone_local' })
+    }
 }
 finally { Remove-Item -LiteralPath $path -Force -ErrorAction Stop }

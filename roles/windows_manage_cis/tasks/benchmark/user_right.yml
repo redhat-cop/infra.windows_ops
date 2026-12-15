@@ -54,5 +54,6 @@
          'changed': windows_manage_cis__right_apply.changed | default(false) and
                     windows_manage_cis__right_before.result.actual != windows_manage_cis__right_after.result.actual,
          'manual_remediation': false,
+         'policy_scope': windows_manage_cis__right_after.result.policy_scope,
          'assessment_scope': 'effective_host_user_rights',
          'scope_note': 'GPO persistence and workload-specific exceptions require independent review.'})] }}

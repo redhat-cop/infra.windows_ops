@@ -26,6 +26,10 @@ $cases = @(
         Name = 'UTF16 export without BOM'; Expected = @(); Exit = 0; NoBom = $true
         Lines = @('[Privilege Rights]', 'SeTrustedCredManAccessPrivilege = ')
     },
+    @{
+        Name = 'merged domain scope'; Domain = $true; Expected = @(); Exit = 0
+        Lines = @('[Privilege Rights]', 'SeTrustedCredManAccessPrivilege = ')
+    },
     @{ Name = 'failed export'; Lines = @(); Failure = 'secedit export failed'; Exit = 1 }
 )
 $results = foreach ($case in $cases) {
@@ -33,13 +37,25 @@ $results = foreach ($case in $cases) {
         param($Fixture, $ScriptPath)
         $Ansible = @{ Changed = $null }
         $capture = @{ Path = $null; Merged = $false }
+        function Get-CimInstance {
+            [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidOverwritingBuiltInCmdlets', '',
+                Justification = 'Nested test-only CIM mock validates production scope selection.')]
+            [CmdletBinding()]
+            param([string]$ClassName)
+            if ($ClassName -ne 'Win32_ComputerSystem') { throw 'Unexpected CIM query' }
+            [PSCustomObject]@{ PartOfDomain = [bool]$Fixture.Domain }
+        }
         function secedit.exe {
             param([Parameter(ValueFromRemainingArguments = $true)][object[]]$Arguments)
             $index = [Array]::IndexOf($Arguments, '/cfg')
             if ($index -lt 0) { throw 'Missing export path' }
             $capture.Path = [string]$Arguments[$index + 1]
             $capture.Merged = '/mergedpolicy' -in $Arguments
-            if ($Fixture.NoBom) {
+            if ($capture.Merged -and -not $Fixture.Domain) {
+                # Match native standalone behavior: success with no privilege data.
+                Set-Content -LiteralPath $capture.Path -Value @('[Unicode]', 'Unicode=yes', '[Version]') -Encoding Unicode
+            }
+            elseif ($Fixture.NoBom) {
                 [System.IO.File]::WriteAllBytes($capture.Path, [System.Text.Encoding]::Unicode.GetBytes(($Fixture.Lines -join "`r`n")))
             }
             else { Set-Content -LiteralPath $capture.Path -Value $Fixture.Lines -Encoding Unicode }
@@ -57,8 +73,10 @@ $results = foreach ($case in $cases) {
             if ($failure) { throw "$($Fixture.Name): $failure" }
             if (($Fixture.Expected -join ',') -cne ($Ansible.Result.actual -join ',')) { throw 'Incorrect actual SID set' }
             if ($Ansible.Result.expected.Count -ne 0) { throw 'Incorrect expected SID set' }
+            $scope = if ($Fixture.Domain) { 'merged_domain_and_local' } else { 'standalone_local' }
+            if ($Ansible.Result.policy_scope -ne $scope) { throw 'Incorrect policy evidence scope' }
         }
-        if ($Ansible.Changed -ne $false -or -not $capture.Merged) { throw 'Incorrect read-only export contract' }
+        if ($Ansible.Changed -ne $false -or $capture.Merged -ne [bool]$Fixture.Domain) { throw 'Incorrect read-only export contract' }
         if (-not $capture.Path -or (Test-Path -LiteralPath $capture.Path)) { throw 'Export file was not removed' }
         @{ name = $Fixture.Name; passed = $true }
     } $case $SourceScript
