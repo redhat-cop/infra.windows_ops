@@ -1,12 +1,19 @@
 ---
-- name: CIS 2022 | Read the selected native host policy once without policy writes
+- name: CIS 2022 | Read selected native host policy in bounded read-only batches
   ansible.windows.win_powershell:
     path: "{{ role_path }}/files/2022/assess_host.ps1"
     depth: 10
     parameters:
-      DescriptorsJson: "{{ windows_manage_cis__host_descriptors | selectattr('rule_id', 'in', windows_manage_cis__host_controls | map(attribute='rule_id') | list) | list | to_json }}"
+      DescriptorsJson: "{{ windows_manage_cis__host_batch | to_json }}"
   register: windows_manage_cis__host_observed
   changed_when: false
+  loop: "{{ windows_manage_cis__host_descriptors | selectattr('rule_id', 'in', windows_manage_cis__host_controls | map(attribute='rule_id') | list) | list | batch(32) | list }}"
+  loop_control:
+    loop_var: windows_manage_cis__host_batch
+    label: "{{ windows_manage_cis__host_batch | map(attribute='rule_id') | join(', ') }}"
+
+- name: CIS 2022 | Combine the complete native assessment batches
+  ansible.builtin.include_tasks: 2022/host_merge.yml
 
 - name: CIS 2022 | Require exact independently observed recommendation identities
   ansible.builtin.assert:

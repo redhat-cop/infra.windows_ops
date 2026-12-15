@@ -9,6 +9,14 @@
       - ansible_facts['os_product_type'] == 'server'
   tags: always
 
+- name: Verify all Windows Server 2022 read-only source configuration assessments
+  ansible.builtin.include_tasks:
+    file: 2022/assessments.yml
+    apply:
+      tags: cis_2022_assessments
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.20348(?:\\.|$)')"
+  tags: cis_2022_assessments
+
 - name: Verify Windows Server 2022 CIS password safety and restoration
   ansible.builtin.include_tasks:
     file: benchmark/password_policies.yml
@@ -52,11 +60,6 @@
       tags: cis_2022_registry
   when: "ansible_facts['distribution_version'] is match('^10\\.0\\.20348(?:\\.|$)')"
   tags: cis_2022_registry
-
-- name: Verify all Windows Server 2022 read-only source configuration assessments
-  ansible.builtin.include_tasks: 2022/assessments.yml
-  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.20348(?:\\.|$)')"
-  tags: cis_2022_assessments
 
 - name: Retain report assessment for the remaining legacy OS implementation
   ansible.builtin.include_tasks: legacy.yml

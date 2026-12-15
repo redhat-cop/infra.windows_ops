@@ -157,3 +157,12 @@ for label in ['Level 1 - Member Server', 'Level 2 - Member Server']:
     assert sum(c['kind'] == 'manual' for c in selected) == expected_manual
     assert all(c['automation_status'] != 'automation_pending'
                for c in selected)
+
+# Keep each native parameter below Windows PowerShell event-log entry limits.
+for offset in range(0, len(descriptors), 32):
+    payload = json.dumps(descriptors[offset:offset + 32])
+    assert len(payload) < 24000
+
+# Any exact-rule/category subset must also fit, not only the default ordering.
+largest = sorted(descriptors, key=lambda d: len(json.dumps(d)), reverse=True)
+assert len(json.dumps(largest[:32])) < 24000

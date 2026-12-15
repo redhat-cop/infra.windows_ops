@@ -14,15 +14,52 @@
   ansible.builtin.set_fact:
     cis_host_assessment_ids: "{{ windows_manage_cis__host_controls | map(attribute='rule_id') | list }}"
     cis_host_assessment_script: "{{ windows_manage_cis__role_path }}/files/2022/assess_host.ps1"
-    cis_host_assessment_descriptors: "{{ windows_manage_cis__host_descriptors | to_json }}"
+    cis_host_assessment_batches: "{{ windows_manage_cis__host_descriptors | batch(32) | list }}"
 
 - name: Independently snapshot all new source configuration observations
   ansible.windows.win_powershell:
     path: "{{ cis_host_assessment_script }}"
     depth: 10
     parameters:
-      DescriptorsJson: "{{ cis_host_assessment_descriptors }}"
+      DescriptorsJson: "{{ cis_host_snapshot_batch | to_json }}"
   register: cis_host_assessment_before
+  loop: "{{ cis_host_assessment_batches }}"
+  loop_control:
+    loop_var: cis_host_snapshot_batch
+    label: "{{ cis_host_snapshot_batch | map(attribute='rule_id') | join(', ') }}"
+
+- name: Retain complete original observations from every native batch
+  ansible.builtin.set_fact:
+    cis_host_before_findings: "{{ cis_host_assessment_before.results | map(attribute='result.findings') | list | combine }}"
+
+- name: Independently probe representative real source values through the registry module
+  ansible.windows.win_reg_stat:
+    path: "{{ cis_host_probe.path }}"
+    name: "{{ cis_host_probe.name }}"
+  loop:
+    - {rule_id: '2.3.1.2', path: 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa', name: LimitBlankPasswordUse}
+    - {rule_id: '2.3.17.6', path: 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System', name: EnableLUA}
+    - {rule_id: '18.5.1', path: 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon', name: AutoAdminLogon}
+  loop_control:
+    loop_var: cis_host_probe
+  register: cis_host_probes
+
+- name: Require the native registry API to agree with independent typed module evidence
+  ansible.builtin.assert:
+    that:
+      - cis_host_before_findings | length == 314
+      - cis_host_before_findings[cis_host_probe_result.cis_host_probe.rule_id].observations[0].observed.exists == cis_host_probe_result.exists
+      - cis_host_before_findings[cis_host_probe_result.cis_host_probe.rule_id].observations[0].observed.type == cis_host_probe_result.type | default(none)
+      - cis_host_before_findings[cis_host_probe_result.cis_host_probe.rule_id].observations[0].observed.value == cis_host_probe_result.value | default(none)
+  loop: "{{ cis_host_probes.results }}"
+  loop_control:
+    loop_var: cis_host_probe_result
+    label: "{{ cis_host_probe_result.cis_host_probe.rule_id }}"
+
+- name: Require a real present registry value to prevent vacuous read agreement
+  ansible.builtin.assert:
+    that:
+      - cis_host_probes.results | selectattr('exists') | list | length > 0
 
 - name: Assess every new control through the role in apply mode without policy writes
   ansible.builtin.include_role:
@@ -65,8 +102,12 @@
     path: "{{ cis_host_assessment_script }}"
     depth: 10
     parameters:
-      DescriptorsJson: "{{ cis_host_assessment_descriptors }}"
+      DescriptorsJson: "{{ cis_host_snapshot_batch | to_json }}"
   register: cis_host_assessment_after
+  loop: "{{ cis_host_assessment_batches }}"
+  loop_control:
+    loop_var: cis_host_snapshot_batch
+    label: "{{ cis_host_snapshot_batch | map(attribute='rule_id') | join(', ') }}"
 
 - name: Require actual check-mode execution and complete policy preservation
   ansible.builtin.assert:
@@ -74,6 +115,6 @@
       - windows_manage_cis__check_mode
       - windows_manage_cis_results | length == 314
       - windows_manage_cis_results | selectattr('changed') | list | length == 0
-      - cis_host_assessment_before.result == cis_host_assessment_after.result
+      - cis_host_before_findings == (cis_host_assessment_after.results | map(attribute='result.findings') | list | combine)
       - not cis_host_assessment_before.changed
       - not cis_host_assessment_after.changed

@@ -21,6 +21,10 @@ function Test-RegistryFixture {
     $s = $Spec | ConvertTo-Json -Depth 10 | ConvertFrom-Json
     Assert-Case $Name ((Test-CisRegistryValue $s $Observed) -eq $Expected)
 }
+$rejected = $false
+try { $null = Get-CisRegistryValue ([pscustomobject]@{ path = 'HKCU:\Software'; name = 'test' }) }
+catch { $rejected = $_.Exception.Message -eq 'Only explicit HKLM paths are supported.' }
+Assert-Case 'non-machine hive rejected before native registry access' $rejected
 $equal = @{ type = 'REG_DWORD'; comparison = 'equal'; value = 1 }
 Test-RegistryFixture `
     -Name 'absent is not a numeric zero/default' `
@@ -209,12 +213,15 @@ function secedit.exe {
     $global:LASTEXITCODE = 0
     switch ($script:exportMode) {
         'valid' {
-            Set-Content -LiteralPath $script:exportPath -Value @(
+            Set-Content -LiteralPath $script:exportPath -WhatIf:$false -Value @(
                 '[System Access]', 'EnableGuestAccount = 0', 'LSAAnonymousNameLookup = 0',
                 '[Privilege Rights]', 'SeNetworkLogonRight = *S-1-5-32-544,*S-1-5-11')
         }
-        'missing' { Set-Content -LiteralPath $script:exportPath -Value '[System Access]' }
-        'duplicate' { Set-Content -LiteralPath $script:exportPath -Value "[System Access]`nEnableGuestAccount=0`nEnableGuestAccount=1`n[Privilege Rights]" }
+        'missing' { Set-Content -LiteralPath $script:exportPath -WhatIf:$false -Value '[System Access]' }
+        'duplicate' {
+            Set-Content -LiteralPath $script:exportPath -WhatIf:$false -Value @(
+                '[System Access]', 'EnableGuestAccount=0', 'EnableGuestAccount=1', '[Privilege Rights]')
+        }
         'failed' { $global:LASTEXITCODE = 5 }
     }
 }
@@ -228,6 +235,12 @@ foreach ($mode in @('missing', 'duplicate', 'failed')) {
     Assert-Case "bad export rejected: $mode" $rejected
     Assert-Case "native export temp file removed after $mode" (-not (Test-Path -LiteralPath $script:exportPath))
 }
+$script:exportMode = 'valid'
+$WhatIfPreference = $true
+try { $security = Get-CisSecurityExport }
+finally { $WhatIfPreference = $false }
+Assert-Case 'effective export still reads under caller WhatIf' ($security['System Access']['EnableGuestAccount'] -eq '0')
+Assert-Case 'owned export cleanup runs under caller WhatIf' (-not (Test-Path -LiteralPath $script:exportPath))
 # Invoke the source's real main statements with observed values supplied independently.
 function Get-CisRegistryValue {
     param($Spec)
@@ -285,6 +298,22 @@ Assert-Case 'multi-value control requires every constituent value' (-not $Ansibl
 Assert-Case 'main assesses exact effective rights' $Ansible.Result.findings.rights.compliant
 Assert-Case 'main assesses effective security policy' $Ansible.Result.findings.security.compliant
 Assert-Case 'assessment never reports a policy mutation' (-not $Ansible.Changed -and -not $Ansible.Result.findings.multi.changed)
+# Reproduce Windows PowerShell 5.1's non-enumerating JSON pipeline behavior.
+$validDescriptorsJson = $DescriptorsJson
+function ConvertFrom-Json {
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidOverwritingBuiltInCmdlets', '',
+        Justification = 'Test-only JSON mock reproduces the Windows PowerShell 5.1 array pipeline contract.')]
+    [CmdletBinding()]
+    param([Parameter(ValueFromPipeline = $true)][string]$InputObject)
+    process {
+        Microsoft.PowerShell.Utility\ConvertFrom-Json -InputObject $InputObject -NoEnumerate
+    }
+}
+$DescriptorsJson = $validDescriptorsJson
+. ([scriptblock]::Create($main))
+Assert-Case 'legacy JSON arrays retain all individual identities' ($Ansible.Result.count -eq 3)
+Assert-Case 'legacy JSON arrays preserve complete multi-value comparison' (-not $Ansible.Result.findings.multi.compliant)
+Remove-Item -LiteralPath function:ConvertFrom-Json
 $DescriptorsJson = @'
 [
     {

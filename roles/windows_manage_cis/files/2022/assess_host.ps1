@@ -8,12 +8,13 @@ $Ansible.Changed = $false
 
 function Get-CisRegistryValue {
     param($Spec)
-    if ($Spec.path -notmatch '^HKLM:\\(.+)$') { throw 'Only explicit HKLM paths are supported.' }
+    $pathMatch = [regex]::Match([string]$Spec.path, '^HKLM:\\(.+)$')
+    if (-not $pathMatch.Success) { throw 'Only explicit HKLM paths are supported.' }
     $base = [Microsoft.Win32.RegistryKey]::OpenBaseKey(
         [Microsoft.Win32.RegistryHive]::LocalMachine, [Microsoft.Win32.RegistryView]::Registry64)
     $key = $null
     try {
-        $key = $base.OpenSubKey($Matches[1], $false)
+        $key = $base.OpenSubKey($pathMatch.Groups[1].Value, $false)
         if ($null -eq $key -or $Spec.name -notin $key.GetValueNames()) {
             return @{ exists = $false; type = $null; value = $null }
         }
@@ -129,7 +130,10 @@ function Get-CisSecurityExport {
         }
         return $sections
     }
-    finally { Remove-Item -LiteralPath $file -Force -ErrorAction Stop }
+    finally {
+        # Remove only our owned export, including when the caller requests WhatIf.
+        Remove-Item -LiteralPath $file -Force -ErrorAction Stop -WhatIf:$false
+    }
 }
 
 function ConvertTo-CisSid {
@@ -140,7 +144,9 @@ function ConvertTo-CisSid {
     return $account.Translate([System.Security.Principal.SecurityIdentifier]).Value
 }
 
-$descriptors = @($DescriptorsJson | ConvertFrom-Json)
+# Windows PowerShell 5.1 emits a JSON array as one pipeline object.
+# Assignment unwraps that object before foreach iterates individual descriptors.
+$descriptors = ConvertFrom-Json -InputObject $DescriptorsJson
 $findings = @{}
 $security = $null
 if (@($descriptors | Where-Object { $_.mechanism -in @('user_right', 'security_policy') }).Count -gt 0) {

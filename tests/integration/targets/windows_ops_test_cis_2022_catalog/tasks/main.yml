@@ -354,7 +354,7 @@
 - name: Require every typed comparison and native export contract to pass
   ansible.builtin.assert:
     that:
-      - (cis_host_assessment_contract.stdout | from_json).count == 57
+      - (cis_host_assessment_contract.stdout | from_json).count == 62
       - (cis_host_assessment_contract.stdout | from_json).cases | rejectattr('passed') | list | length == 0
 
 - name: Verify read-only findings stay distinct from compliance and mutation
@@ -362,3 +362,27 @@
   loop: [true, false]
   loop_control:
     loop_var: cis_host_compliant
+
+- name: Supply independently observed native batches with distinct source identities
+  ansible.builtin.set_fact:
+    windows_manage_cis__host_observed:
+      results:
+        - result:
+            count: 2
+            findings: {'2.3.1.2': {compliant: true}, '2.3.2.1': {compliant: false}}
+        - result:
+            count: 1
+            findings: {'2.2.3': {compliant: true}}
+
+- name: Combine native observations through the production aggregation path
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2022/host_merge.yml
+
+- name: Require exact complete batch identities and independently observed outcomes
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis__host_observed.result.count | int == 3
+      - windows_manage_cis__host_observed.result.findings.keys() | sort == ['2.2.3', '2.3.1.2', '2.3.2.1']
+      - windows_manage_cis__host_observed.result.findings['2.3.1.2'].compliant
+      - not windows_manage_cis__host_observed.result.findings['2.3.2.1'].compliant
