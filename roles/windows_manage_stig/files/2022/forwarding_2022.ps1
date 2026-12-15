@@ -9,6 +9,37 @@ param([ValidateSet('ReadSource',
     [ValidateRange(0, 30)][int]$WaitSeconds = 0)
 $ErrorActionPreference = 'Stop'
 $Ansible.Changed = $false
+function Get-ForwardingManagerState {
+    param([object]$Policy, [string]$Manager)
+    $entries = if ($null -ne $Policy) { @($Policy.PSObject.Properties | Where-Object Name -Match '^[1-9][0-9]*$') } else { @() }
+    $matchingEntries = @($entries | Where-Object { $_.Value -is [string] -and $_.Value -ceq $Manager } | Sort-Object Name)
+    $name = '1'
+    if ($matchingEntries.Count) { $name = $matchingEntries[0].Name }
+    else {
+        $index = 1
+        while ([string]$index -in @($entries.Name)) { $index++ }
+        $name = [string]$index
+    }
+    return @{ policy_valid = $matchingEntries.Count -gt 0; manager_value_name = $name }
+}
+function New-ForwardingQuery {
+    param([string[]]$Channels)
+    $query = New-Object Xml.XmlDocument
+    $query.LoadXml('<QueryList><Query Id="0"/></QueryList>')
+    foreach ($channel in @($Channels) | Sort-Object -Unique) {
+        $element = $query.CreateElement('Select')
+        $element.SetAttribute('Path', $channel)
+        $element.InnerText = '*'
+        $null = $query.QueryList.Query.AppendChild($element)
+    }
+    if ('Application' -notin $Channels) {
+        $element = $query.CreateElement('Select')
+        $element.SetAttribute('Path', 'Application')
+        $element.InnerText = "*[System[Provider[@Name='InfraWindowsOpsSTIG2022'] and EventID=2022]]"
+        $null = $query.QueryList.Query.AppendChild($element)
+    }
+    return $query
+}
 $options = ConvertFrom-Json -InputObject $OptionsJson
 $source = ConvertFrom-Json -InputObject $SourceJson
 if ($options -isnot [PSCustomObject] -or
@@ -126,12 +157,13 @@ if ($Mode -in @('ReadSource', 'ApplySource', 'ProbeSource')) {
     }
     $subscriptionPolicy = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\EventForwarding\SubscriptionManager'
     $policy = Get-ItemProperty -LiteralPath $subscriptionPolicy -ErrorAction SilentlyContinue
+    $managerState = Get-ForwardingManagerState -Policy $policy -Manager $manager
     $Ansible.Result = @{
         fqdn = $fqdn
         computer_sid = $sid
         manager = $manager
-        policy_valid = $null -ne $policy -and
-        $policy.'1' -ceq $manager
+        policy_valid = $managerState.policy_valid
+        manager_value_name = $managerState.manager_value_name
         probe = $probe
         security_channel_readable = $readAllowed -and -not $readDenied; service_running = (Get-Service WinRM).Status -eq 'Running'
     }
@@ -196,14 +228,7 @@ $xml.LoadXml(('<Subscription xmlns="http://schemas.microsoft.com/2006/03/windows
         'e Language="en-US"/><LogFile>ForwardedEvents</LogFile><AllowedSourceDomainComputers/></Subscription>'))
 $xml.DocumentElement.SubscriptionId = $subscription
 $xml.DocumentElement.AllowedSourceDomainComputers = 'O:NSG:NSD:(A;;GA;;;' + $source.computer_sid + ')'
-$query = New-Object Xml.XmlDocument
-$query.LoadXml('<QueryList><Query Id="0"/></QueryList>')
-foreach ($channel in @($options.channels) + @('Application') | Sort-Object -Unique) {
-    $element = $query.CreateElement('Select')
-    $element.SetAttribute('Path', $channel)
-    $element.InnerText = '*'
-    $null = $query.QueryList.Query.AppendChild($element)
-}
+$query = New-ForwardingQuery -Channels $options.channels
 $xml.DocumentElement.Query = $query.OuterXml
 $currentText = @(& "$env:SystemRoot\System32\wecutil.exe" gs $subscription /f:xml 2>$null)
 $exists = $LASTEXITCODE -eq 0

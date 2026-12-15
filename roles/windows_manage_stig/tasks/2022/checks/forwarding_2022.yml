@@ -59,12 +59,14 @@
 - name: STIG 2022 | FORWARDING | Configure the explicit HTTPS subscription manager on the source
   ansible.windows.win_regedit:
     path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\EventForwarding\SubscriptionManager
-    name: '1'
+    name: "{{ windows_manage_stig__2022_forward_source_before.result.manager_value_name }}"
     type: string
     data: "{{ windows_manage_stig__2022_forward_source_before.result.manager }}"
     state: present
   register: windows_manage_stig__2022_forward_policy_apply
-  when: not (windows_manage_stig__2022_control_audit_only | bool)
+  when:
+    - not (windows_manage_stig__2022_control_audit_only | bool)
+    - not windows_manage_stig__2022_forward_source_before.result.policy_valid
 
 - name: STIG 2022 | FORWARDING | Check whether existing proof is still delivered on the approved collector
   ansible.windows.win_powershell:

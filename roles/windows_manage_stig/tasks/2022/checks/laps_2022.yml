@@ -29,19 +29,14 @@
     type: "{{ windows_manage_stig__2022_laps_setting.type }}"
     data: "{{ windows_manage_stig__2022_laps_setting.value }}"
     state: present
-  loop:
-    - {name: BackupDirectory, type: dword, value: 2}
-    - {name: PasswordAgeDays, type: dword, value: 180}
-    - {name: PasswordLength, type: dword, value: 14}
-    - {name: PasswordComplexity, type: dword, value: 4}
-    - {name: AdministratorAccountName, type: string, value: ''}
+  loop: "{{ windows_manage_stig__2022_laps_before.result.settings | default([]) }}"
   loop_control:
     loop_var: windows_manage_stig__2022_laps_setting
   register: windows_manage_stig__2022_laps_policy_apply
   when:
     - not (windows_manage_stig__2022_control_audit_only | bool)
     - windows_manage_stig__2022_laps_before.result.applicable
-    - not windows_manage_stig__2022_laps_before.result.policy_valid
+    - not windows_manage_stig__2022_laps_setting.compliant
     - windows_manage_stig__2022_laps_options | length > 0
 
 - name: STIG 2022 | LAPS | Process approved policy without resetting the connection identity

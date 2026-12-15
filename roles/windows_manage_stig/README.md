@@ -204,6 +204,22 @@ Expanded configuration lives under `windows_manage_stig_2022_rule_options`, keye
 | V-254490 zone information | No profile exclusions or arbitrary hive inputs | Loaded/unloaded/default-profile discovery, private audit hive copies and source-violating value removal | Investigate inaccessible profile evidence |
 | V-271427 KDC certificate mapping | Actual DC; no arbitrary registry override | Apply Enabled=1 for `UseStrongNameMatches`, independently bound to Microsoft's ADMX fixture and official named policy | Matching DC/GPO fixture qualification |
 
+Windows Server 2022 recovery-escrow verification requires an unused drive letter
+between D and Z. The role opens an owned, nonpersistent SMB mapping with
+[`RequirePrivacy`](https://learn.microsoft.com/en-us/powershell/module/smbshare/new-smbmapping?view=windowsserver2022-ps#-requireprivacy),
+checks actual SMB encryption and approved file permissions before reading the
+recovery file, and removes only that mapping in `finally`. Existing mappings are
+preserved. Check mode creates no mapping and reads no recovery file; escrow
+verification remains pending until apply mode. Reports contain protector IDs and
+types, never recovery passwords, including for unlettered data volumes.
+
+The Windows Server 2022 forwarding adapter preserves other subscription-manager
+entries and reuses an existing match. When `Application` is absent from the
+approved `channels`, its subscription selects only the owned verification
+provider and event ID, rather than all Application events. Review and remove
+obsolete collector entries separately. Windows LAPS repairs only failed settings;
+already compliant longer passwords and shorter password ages are preserved.
+
 V-254437 has a discrepancy in the pinned [official DISA V2R11 source](https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_MS_Windows_Server_2022_V2R11_STIG.zip):
 its title prohibits additional service-logon deny entries, while check C-57922r890546
 and fix F-57873r849126 require the inclusion of Domain Admins and Enterprise Admins

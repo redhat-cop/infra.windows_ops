@@ -465,11 +465,15 @@
           reboot_required: "{{ windows_manage_stig__2022_bitlocker_feature.reboot_required | default(false) }}"
           pending_inputs: "{{ windows_manage_stig__2022_bitlocker_2022_after.result.pending | default(windows_manage_stig__2022_bitlocker_2022_after.result.unknown | default([])) }}"
           changed: >-
-            {{ not ansible_check_mode and (windows_manage_stig__2022_bitlocker_apply.changed | default(false)) and
-               windows_manage_stig__2022_bitlocker_2022_before.result.observed != windows_manage_stig__2022_bitlocker_2022_after.result.observed }}
+            {{ not ansible_check_mode and
+               ((windows_manage_stig__2022_bitlocker_apply.changed | default(false) and
+                 windows_manage_stig__2022_bitlocker_2022_before.result.observed != windows_manage_stig__2022_bitlocker_2022_after.result.observed) or
+                (windows_manage_stig__2022_bitlocker_feature.changed | default(false) and
+                 not windows_manage_stig__2022_bitlocker_2022_before.result.feature_available and
+                 windows_manage_stig__2022_bitlocker_2022_after.result.feature_available)) }}
           manual_remediation: "{{ not windows_manage_stig__2022_bitlocker_2022_after.result.assessment_complete }}"
           remediation_notes: >-
-            Data owners classify every data volume. Recovery material stays secret and must already exist in a matching off-host escrow with encrypted SMB access and approved reader SIDs before encryption begins. Only software XTS-AES256 is accepted by this backend. In-progress encryption, suspended protection, missing recovery inputs and pending hardware-test reboot cannot pass. Native encryption/recovery qualification and other volume/encryption backends remain pending.
+            Data owners classify every data volume. Recovery material stays secret and must already exist in a matching off-host escrow with encrypted SMB access and approved reader SIDs before encryption begins. New encryption uses software XTS-AES256; existing approved AES/XTS-AES 128/256 encryption is preserved. In-progress encryption, suspended protection, missing recovery inputs and pending hardware-test reboot cannot pass. Native encryption/recovery qualification and other volume/encryption backends remain pending.
 
 - name: STIG 2022 | security_options | transport_2022
   when: windows_manage_stig_2022_control.kind == 'transport_2022'

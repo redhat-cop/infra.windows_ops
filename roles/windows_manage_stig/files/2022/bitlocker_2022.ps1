@@ -69,9 +69,12 @@ foreach ($volume in $volumes) {
         $conversion = Invoke-CimMethod -InputObject $native[0] -MethodName GetConversionStatus
         $protection = Invoke-CimMethod -InputObject $native[0] -MethodName GetProtectionStatus
         $method = Invoke-CimMethod -InputObject $native[0] -MethodName GetEncryptionMethod
+        $protectorIds = Invoke-CimMethod -InputObject $native[0] -MethodName GetKeyProtectors -Arguments @{ KeyProtectorType = 0 }
+        $notActivated = $protectorIds.ReturnValue -eq [uint32]2150694920 -and $conversion.ConversionStatus -eq 0 -and
+        $protection.ProtectionStatus -eq 0 -and $method.EncryptionMethod -eq 0
         if ($conversion.ReturnValue -ne 0 -or
             $protection.ReturnValue -ne 0 -or
-            $method.ReturnValue -ne 0) {
+            $method.ReturnValue -ne 0 -or ($protectorIds.ReturnValue -ne 0 -and -not $notActivated)) {
             throw 'Native unlettered-volume encryption assessment failed'
         }
         $states = @{
@@ -92,6 +95,11 @@ foreach ($volume in $volumes) {
             6 = 'XtsAes128'
             7 = 'XtsAes256'
         }
+        $protectors = @(foreach ($id in $(if ($notActivated) { @() } else { $protectorIds.VolumeKeyProtectorID })) {
+                $type = Invoke-CimMethod -InputObject $native[0] -MethodName GetKeyProtectorType -Arguments @{ VolumeKeyProtectorID = $id }
+                if ($type.ReturnValue -ne 0) { throw 'Native key-protector metadata assessment failed' }
+                [PSCustomObject]@{ KeyProtectorId = $id; KeyProtectorType = [string]$type.KeyProtectorType }
+            })
         $state = [PSCustomObject]@{
             VolumeStatus = $states[[int]$conversion.ConversionStatus]
             ProtectionStatus = if ($protection.ProtectionStatus -eq 1) {
@@ -102,7 +110,7 @@ foreach ($volume in $volumes) {
             }
             EncryptionMethod = $methods[[int]$method.EncryptionMethod]
             EncryptionPercentage = $conversion.EncryptionPercentage
-            KeyProtector = @()
+            KeyProtector = $protectors
         }
     }
     $approvedMethod = $state.EncryptionMethod -in @('Aes128', 'Aes256', 'XtsAes128', 'XtsAes256')
@@ -121,6 +129,10 @@ foreach ($volume in $volumes) {
             throw ('Encryption needs a valid recovery password, remote escrow path, permitted recovery SIDs and ' +
                 'recovery/maintenance approvals')
         }
+        if ($Ansible.CheckMode) {
+            $pending += 'Apply mode must verify recovery escrow through a temporary SMB mapping that requires encryption'
+            continue
+        }
         $server = $record.escrow_path.Split('\')[2]
         $share = $record.escrow_path.Split('\')[3]
         $localAddresses = @(Get-NetIPAddress | ForEach-Object IPAddress)
@@ -133,25 +145,44 @@ foreach ($volume in $volumes) {
                         [Net.IPAddress]::IsLoopback($_) }).Count) {
             throw 'Recovery escrow must be off this computer'
         }
-        if ((Get-Content -LiteralPath $record.escrow_path -Raw).Trim() -cne $password) {
-            throw 'The remote escrow does not contain the selected recovery secret'
+        # Use an owned devicename so an unrelated mapping is never altered and
+        # RequirePrivacy continues to prohibit plaintext after reconnects.
+        $sharePath = '\\' + $server + '\' + $share
+        $used = @((Get-PSDrive -PSProvider FileSystem).Name) + @(Get-SmbMapping | ForEach-Object {
+                if ($_.LocalPath) { $_.LocalPath.TrimEnd(':') }
+            })
+        $drive = $null
+        foreach ($code in 90..68) {
+            if ([string][char]$code -notin $used) { $drive = [string][char]$code + ':'; break }
         }
-        $connections = @(Get-SmbConnection | Where-Object { $_.ServerName -ieq $server -and $_.ShareName -ieq $share })
-        if ($connections.Count -eq 0 -or
-            @($connections |
-                    Where-Object {
-                        -not $_.Encrypted }).Count -gt 0) {
-            throw 'Remote recovery escrow access must use SMB encryption'
-        }
-        $acl = Get-Acl -LiteralPath $record.escrow_path
-        if ($acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -notin $record.recovery_sids) {
-            throw 'The recovery escrow owner is not approved'
-        }
-        foreach ($ace in $acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])) {
-            if ($ace.AccessControlType -eq 'Allow' -and
-                $ace.IdentityReference.Value -notin $record.recovery_sids) {
-                throw 'The recovery escrow permits an unapproved reader'
+        if (-not $drive) { throw 'Recovery verification needs an unused temporary SMB drive letter' }
+        $mapped = $false
+        try {
+            if (-not $PSCmdlet.ShouldProcess($sharePath, 'Open a temporary SMB mapping requiring encryption')) {
+                $pending += 'Recovery escrow was not verified'; continue
             }
+            $null = New-SmbMapping -LocalPath $drive -RemotePath $sharePath -Persistent $false -RequirePrivacy $true
+            $mapped = $true
+            $connections = @(Get-SmbConnection | Where-Object { $_.ServerName -ieq $server -and $_.ShareName -ieq $share })
+            if ($connections.Count -eq 0 -or @($connections | Where-Object { -not $_.Encrypted }).Count) {
+                throw 'Remote recovery escrow access must use SMB encryption'
+            }
+            $escrowFile = $drive + $record.escrow_path.Substring($sharePath.Length)
+            $acl = Get-Acl -LiteralPath $escrowFile
+            if ($acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -notin $record.recovery_sids) {
+                throw 'The recovery escrow owner is not approved'
+            }
+            foreach ($ace in $acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])) {
+                if ($ace.AccessControlType -eq 'Allow' -and $ace.IdentityReference.Value -notin $record.recovery_sids) {
+                    throw 'The recovery escrow permits an unapproved reader'
+                }
+            }
+            if ((Get-Content -LiteralPath $escrowFile -Raw).Trim() -cne $password) {
+                throw 'The remote escrow does not contain the selected recovery secret'
+            }
+        }
+        finally {
+            if ($mapped) { Remove-SmbMapping -LocalPath $drive -Force -Confirm:$false | Out-Null }
         }
         if ($state.VolumeStatus -ne 'FullyDecrypted' -and
             -not $approvedMethod) {
@@ -215,13 +246,7 @@ foreach ($volume in $volumes) {
                     $Ansible.Changed = $true
                 }
             }
-            elseif ($Ansible.CheckMode) {
-                $recovery = @($state.KeyProtector | Where-Object {
-                        $_.KeyProtectorType -eq 'RecoveryPassword' -and $_.RecoveryPassword -ceq $password })
-                $Ansible.Changed = $Ansible.Changed -or $recovery.Count -eq 0 -or
-                $state.VolumeStatus -eq 'FullyDecrypted' -or
-                ($state.VolumeStatus -eq 'FullyEncrypted' -and $state.ProtectionStatus -eq 'Off')
-            }
+
         }
         finally {
             if ($null -ne $temporaryAccess) { $null = $temporaryAccess | Remove-PartitionAccessPath -AccessPath ($mount + '') }
@@ -234,6 +259,9 @@ foreach ($volume in $volumes) {
         protection = [string]$state.ProtectionStatus
         method = [string]$state.EncryptionMethod
         percentage = $state.EncryptionPercentage
+        key_protectors = @($state.KeyProtector | Where-Object { $null -ne $_ } | ForEach-Object {
+                @{ id = [string]$_.KeyProtectorId; type = [string]$_.KeyProtectorType }
+            } | Sort-Object { $_.id }, { $_.type })
         compliant = $ok
     }
 }

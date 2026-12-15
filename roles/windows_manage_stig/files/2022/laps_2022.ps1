@@ -2,6 +2,20 @@
 param([string]$OptionsJson = '{}', [switch]$Apply)
 $ErrorActionPreference = 'Stop'
 $Ansible.Changed = $false
+function Get-LapsPolicySetting {
+    param([object]$Policy)
+    return @(
+        @{ name = 'BackupDirectory'; type = 'dword'; value = 2; compliant = $null -ne $policy -and $policy.BackupDirectory -eq 2 }
+        @{ name = 'PasswordAgeDays'; type = 'dword'; value = 180
+            compliant = $null -ne $policy -and $policy.PasswordAgeDays -ge 1 -and $policy.PasswordAgeDays -le 180
+        }
+        @{ name = 'PasswordLength'; type = 'dword'; value = 14; compliant = $null -ne $policy -and $policy.PasswordLength -ge 14 }
+        @{ name = 'PasswordComplexity'; type = 'dword'; value = 4; compliant = $null -ne $policy -and $policy.PasswordComplexity -eq 4 }
+        @{ name = 'AdministratorAccountName'; type = 'string'; value = ''
+            compliant = $null -ne $policy -and [string]::IsNullOrWhiteSpace($policy.AdministratorAccountName)
+        }
+    )
+}
 $options = ConvertFrom-Json -InputObject $OptionsJson
 if ($options -isnot [PSCustomObject] -or
     @($options.PSObject.Properties |
@@ -26,11 +40,11 @@ $configured = -not [string]::IsNullOrWhiteSpace($options.approval_reference) -an
 -not [string]::IsNullOrWhiteSpace($options.domain_preparation_reference)
 $available = $null -ne (Get-Command Invoke-LapsPolicyProcessing -ErrorAction SilentlyContinue)
 $policy = Get-ItemProperty -LiteralPath 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Policies\LAPS' -ErrorAction SilentlyContinue
-$policyOk = $null -ne $policy -and $policy.BackupDirectory -eq 2 -and $policy.PasswordAgeDays -ge 1 -and $policy.PasswordAgeDays -le 180 -and
-$policy.PasswordLength -ge 14 -and $policy.PasswordComplexity -eq 4 -and [string]::IsNullOrWhiteSpace($policy.AdministratorAccountName)
+$settings = @(Get-LapsPolicySetting -Policy $policy)
+$policyOk = @($settings | Where-Object { -not $_.compliant }).Count -eq 0
 $pending = @()
-$connection = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 if ($Apply -and $configured -and $available -and $policyOk) {
+    $connection = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
     if ($connection -eq $users[0].SID.Value) {
         $pending += 'Use an alternate administrator before processing a policy that can rotate the active connection credential'
     }
@@ -75,6 +89,7 @@ if (-not $configured) {
 if (-not $available) { $pending += 'Install supported Windows Server 2022 cumulative updates that include Windows LAPS' }
 $Ansible.Result = @{
     assessment_complete = $available -and $pending.Count -eq 0; policy_valid = $policyOk; applicable = $true; compliant = $policyOk -and $operational
+    settings = $settings
     pending = $pending
     observed = @{
         policy_valid = $policyOk

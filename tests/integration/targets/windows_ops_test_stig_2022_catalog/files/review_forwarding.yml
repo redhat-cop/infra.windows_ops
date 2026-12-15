@@ -8,7 +8,7 @@
         name: infra.windows_ops.windows_manage_stig
         tasks_from: 2022/checks/forwarding_2022.yml
       vars:
-        windows_manage_stig__2022_control_audit_only: false
+        windows_manage_stig__2022_control_audit_only: "{{ fixture_audit | default(false) }}"
         windows_manage_stig__2022_options:
           realtime:
             collector: collector
@@ -19,4 +19,4 @@
     - name: Require actual renewed delivery evidence
       ansible.builtin.assert:
         that:
-          - windows_manage_stig_2022_result.status == 'PASS'
+          - windows_manage_stig_2022_result.status == fixture_status | default('PASS')
