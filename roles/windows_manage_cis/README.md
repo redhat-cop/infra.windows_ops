@@ -45,6 +45,8 @@ Success. The audit-policy dependency currently requires English subcategory name
 and output; missing or unrecognized evidence fails closed. Changes affect effective
 system audit policy; local/domain GPO persistence is not verified.
 
+2019 registry targets are pinned to the source catalog. The legacy registry, firewall and administrative-template policy variables are used by the existing other-OS implementation; they do not override the 2019 descriptors. The documented account-policy variables remain supported within the source bounds. Use exact rule selection or an operator workflow for environment-specific policy decisions.
+
 Registry results describe configured machine policy in the native 64-bit view and require independent workload and governing-GPO verification after refresh. Compliant source ranges and alternatives are preserved. Hardware, directory-backend, native-service and per-user requirements retain operator workflows.
 
 Domain-joined account/audit results describe effective host policy. They do not verify
@@ -76,7 +78,7 @@ Role Variables
 
 ### Execution Controls
 
-* **windows_manage_cis_audit_only**: Assess without security policy writes. Default: **false** (the role retains its explicit hardening mode).
+* **windows_manage_cis_audit_only**: Assess 2019 controls without security policy writes. Default: **false** (the role retains its explicit hardening mode).
 * **windows_manage_cis_allow_disruptive**: Approve 2019 lockout and registry changes. Default: **false**.
 
 * **windows_manage_cis_generate_report**: Enable/disable compliance report generation. Default: **true**

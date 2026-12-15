@@ -45,6 +45,7 @@
     windows_manage_cis_detected_version: '2019'
     windows_manage_cis_benchmark_name: "{{ windows_manage_cis__benchmark.benchmark }}"
     windows_manage_cis_benchmark_version: "v{{ windows_manage_cis__benchmark.version }}"
+    windows_manage_cis_benchmark_date: "{{ windows_manage_cis__benchmark.benchmark_date }}"
     windows_manage_cis_execution_start: "{{ ansible_facts['date_time']['iso8601'] }}"
     windows_manage_cis_execution_id: "{{ ansible_facts['date_time']['epoch'] }}"
 

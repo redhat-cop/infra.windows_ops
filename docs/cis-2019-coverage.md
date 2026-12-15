@@ -17,6 +17,8 @@ Coverage means every source ID has a reviewed disposition and a way to complete 
 
 Start with `windows_manage_cis_audit_only: true`. Use exact IDs, categories and skip rules. Registry writes additionally require `windows_manage_cis_allow_disruptive: true`, since authentication, networking, firewall and remote-shell policies can remove access. Verify a recovery path and stage those changes in a maintenance window. Check mode always prevents policy writes. No automatic reboot is performed.
 
+Registry target values are pinned to this source catalog. Existing legacy registry/firewall/template variables do not override the 2019 descriptors; account-policy overrides remain supported within source bounds.
+
 The registry handler checks the native 64-bit machine hive, including every value of multi-value recommendations, validates types and source bounds, preserves compliant stricter values, and reads back after application. A missing value fails assessment even if an OS default may be equivalent. Registry PASS means configured policy matches: it does not establish service state, feature availability, active protections, GPO persistence or certification. Hardware, directory and per-user requirements use operator workflows for those reasons.
 
 For a domain member, apply persistent changes in the winning GPO and collect resultant policy after a refresh. Local values can be overwritten by domain policy. Account-policy evidence from a member does not verify domain-user password policy or PSOs. Standalone results remain unscored configuration evidence.
