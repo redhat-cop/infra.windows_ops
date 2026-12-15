@@ -1,0 +1,49 @@
+---
+- name: CIS 2025 | Read actual selected service configuration
+  ansible.windows.win_service_info:
+    name: "{{ windows_manage_cis__control.service_name }}"
+  register: windows_manage_cis__service_before
+  check_mode: false
+  changed_when: false
+
+- name: CIS 2025 | Require the selected native service to exist
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis__service_before.services | length == 1
+    fail_msg: Missing service evidence cannot establish this recommendation.
+
+- name: CIS 2025 | Configure only the approved selected service startup
+  ansible.windows.win_service:
+    name: "{{ windows_manage_cis__control.service_name }}"
+    start_mode: "{{ windows_manage_cis__control.start_mode }}"
+  register: windows_manage_cis__service_apply
+  when:
+    - not windows_manage_cis__check_mode
+    - not (windows_manage_cis_audit_only | bool)
+    - windows_manage_cis_allow_disruptive | bool
+    - windows_manage_cis__service_before.services[0].start_mode != windows_manage_cis__control.start_mode
+
+- name: CIS 2025 | Independently read the configured service startup
+  ansible.windows.win_service_info:
+    name: "{{ windows_manage_cis__control.service_name }}"
+  register: windows_manage_cis__service_after
+  check_mode: false
+  changed_when: false
+
+- name: CIS 2025 | Require complete service read-back
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis__service_after.services | length == 1
+
+- name: CIS 2025 | Preserve the actual selected service result
+  no_log: true
+  ansible.builtin.set_fact:
+    windows_manage_cis_results: >-
+      {{ windows_manage_cis_results + [windows_manage_cis__control | combine({
+         'status': ('PASS' if windows_manage_cis__service_after.services[0].start_mode == windows_manage_cis__control.start_mode else 'FAIL') if windows_manage_cis__member_server else 'AUDITED',
+         'configuration_status': 'PASS' if windows_manage_cis__service_after.services[0].start_mode == windows_manage_cis__control.start_mode else 'FAIL',
+         'scored': windows_manage_cis__member_server,
+         'current_value': windows_manage_cis__service_after.services[0].start_mode,
+         'changed': windows_manage_cis__service_apply.changed | default(false) and windows_manage_cis__service_before.services[0].start_mode != windows_manage_cis__service_after.services[0].start_mode,
+         'manual_remediation': false, 'assessment_scope': 'service_startup_configuration',
+         'scope_note': 'Startup mode only. Stop the running service in the approved maintenance window and verify GPO persistence.'})] }}

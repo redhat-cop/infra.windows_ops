@@ -1,0 +1,28 @@
+---
+- name: "CIS 2025 | Require valid typed registry policy evidence{{ windows_manage_cis__junit_suffix | default('') }}"
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis__setting_observed is mapping
+      - windows_manage_cis__setting_observed.exists is boolean
+      - not windows_manage_cis__setting_observed.exists or (windows_manage_cis__setting_observed.type is defined and windows_manage_cis__setting_observed.value is defined)
+      - not windows_manage_cis__setting_observed.exists or windows_manage_cis__setting_observed.type not in ['REG_DWORD', 'REG_QWORD'] or (windows_manage_cis__setting_observed.value is integer and windows_manage_cis__setting_observed.value is not boolean)
+    fail_msg: Missing or malformed registry evidence cannot establish policy compliance.
+
+- name: CIS 2025 | Compare type and the exact source predicate
+  ansible.builtin.set_fact:
+    windows_manage_cis__setting_compliant: >-
+      {{ (not windows_manage_cis__o.exists) if windows_manage_cis__s.comparator == 'absent' else
+         false if not windows_manage_cis__o.exists else
+         ((windows_manage_cis__o.type == 'REG_DWORD' and windows_manage_cis__o.value == 1) or
+          (windows_manage_cis__o.type == 'REG_SZ' and windows_manage_cis__o.value == '1')) if windows_manage_cis__s.comparator == 'certificate_padding' else
+         false if windows_manage_cis__o.type != windows_manage_cis__s.expected_type else
+         (windows_manage_cis__o.value >= windows_manage_cis__s.minimum and windows_manage_cis__o.value <= windows_manage_cis__s.maximum) if windows_manage_cis__s.comparator == 'range' else
+         (windows_manage_cis__o.value is string and windows_manage_cis__o.value is match('^[0-9]+$') and
+          windows_manage_cis__o.value | int >= windows_manage_cis__s.minimum and windows_manage_cis__o.value | int <= windows_manage_cis__s.maximum) if windows_manage_cis__s.comparator == 'numeric_range' else
+         (windows_manage_cis__o.value in windows_manage_cis__s.accepted_values) if windows_manage_cis__s.comparator == 'one_of' else
+         (windows_manage_cis__o.value is string and windows_manage_cis__o.value.split(',') | map('trim') | map('lower') | sort == windows_manage_cis__s.value.split(',') | map('trim') | map('lower') | sort) if windows_manage_cis__s.comparator == 'unc_flags' else
+         (windows_manage_cis__o.value is sequence and windows_manage_cis__o.value is not string and windows_manage_cis__o.value | map('lower') | sort == windows_manage_cis__s.value | map('lower') | sort) if windows_manage_cis__s.comparator == 'set_equal' else
+         (windows_manage_cis__o.value == windows_manage_cis__s.value) }}
+  vars:
+    windows_manage_cis__o: "{{ windows_manage_cis__setting_observed }}"
+    windows_manage_cis__s: "{{ windows_manage_cis__setting }}"

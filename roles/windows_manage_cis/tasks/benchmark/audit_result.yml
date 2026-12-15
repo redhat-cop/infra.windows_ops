@@ -1,0 +1,26 @@
+---
+- name: CIS | Validate independently read audit-policy after-state
+  ansible.builtin.include_tasks: benchmark/audit_evidence.yml
+  vars:
+    windows_manage_cis__audit_observed: "{{ windows_manage_cis__audit_after.current_audit_policy }}"
+
+- name: CIS | Append one source-identified actual audit outcome
+  no_log: true # Reports retain evidence without repeating the growing array.
+  ansible.builtin.set_fact:
+    windows_manage_cis_results: >-
+      {{ windows_manage_cis_results + [windows_manage_cis__control | combine({
+         'rule_title': windows_manage_cis__control.title,
+         'rule_section': windows_manage_cis__control.category,
+         'status': ('PASS' if windows_manage_cis__audit_compliant else 'FAIL') if windows_manage_cis__member_server else 'AUDITED',
+         'configuration_status': 'PASS' if windows_manage_cis__audit_compliant else 'FAIL',
+         'scored': windows_manage_cis__member_server,
+         'benchmark_version': windows_manage_cis__benchmark.version,
+         'publisher_profile': windows_manage_cis__benchmark.profile_names[windows_manage_cis_profile],
+         'current_value': windows_manage_cis__audit_flags,
+         'expected_value': windows_manage_cis__control.required_flags,
+         'policy_scope': 'effective_system_audit_policy',
+         'assessment_scope': 'effective_host_policy' if windows_manage_cis__member_server else 'standalone_configuration_only',
+         'changed': windows_manage_cis__audit_apply.changed | default(false) and
+                    windows_manage_cis__audit_flags | sort != windows_manage_cis__audit_before_flags | sort,
+         'manual_remediation': false,
+         'scope_note': 'Effective host audit flags; local or domain GPO persistence is not verified. The dependency currently requires English audit-policy names/output.'})] }}

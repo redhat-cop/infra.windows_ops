@@ -1,0 +1,25 @@
+---
+- name: CIS 2025 | Initialize one multi-value policy finding
+  ansible.builtin.set_fact:
+    windows_manage_cis__policy_findings: []
+
+- name: CIS 2025 | Reconcile every value required by the selected recommendation
+  ansible.builtin.include_tasks: benchmark/policy_setting.yml
+  loop: "{{ windows_manage_cis__control.settings }}"
+  loop_control:
+    loop_var: windows_manage_cis__setting
+    label: "{{ windows_manage_cis__setting.path }}:{{ windows_manage_cis__setting.name }}"
+
+- name: CIS 2025 | Retain one independently verified registry policy outcome
+  no_log: true
+  ansible.builtin.set_fact:
+    windows_manage_cis_results: >-
+      {{ windows_manage_cis_results + [windows_manage_cis__control | combine({
+         'status': ('PASS' if windows_manage_cis__policy_findings | rejectattr('compliant') | list | length == 0 else 'FAIL') if windows_manage_cis__member_server else 'AUDITED',
+         'configuration_status': 'PASS' if windows_manage_cis__policy_findings | rejectattr('compliant') | list | length == 0 else 'FAIL',
+         'scored': windows_manage_cis__member_server,
+         'changed': windows_manage_cis__policy_findings | selectattr('changed') | list | length > 0,
+         'current_value': windows_manage_cis__policy_findings,
+         'manual_remediation': false,
+         'assessment_scope': 'configured_machine_registry',
+         'scope_note': 'Configured policy values only. GPO persistence, reboot-dependent activation and operational enforcement require the documented independent checks.'})] }}

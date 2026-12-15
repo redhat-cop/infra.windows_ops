@@ -1,67 +1,63 @@
 ---
-- name: Test CIS role application and validation
-  block:
-    - name: Create test output directory
-      ansible.windows.win_file:
-        path: "{{ test_cis_output_dir }}"
-        state: directory
+- name: Gather native OS facts before selecting CIS fixtures
+  ansible.builtin.setup:
+  tags: always
 
-    - name: Apply CIS Level 1 hardening in check mode
-      ansible.builtin.include_role:
-        name: infra.windows_ops.windows_manage_cis
-        apply:
-          check_mode: true
-      vars:
-        windows_manage_cis_profile: Level 1
-        windows_manage_cis_report_path: "{{ test_cis_output_dir }}"
+- name: Verify Windows Server 2025 CIS password safety and restoration
+  ansible.builtin.include_tasks:
+    file: benchmark/password_policies.yml
+    apply:
+      tags: cis_2025_password
+  vars:
+    cis_native_year: '2025'
+    cis_native_version: '2.1.1'
+    cis_native_profile_total: 312
+    cis_native_report_ids: ['1.1.1', '1.1.6', '17.8.1', '1.2.3']
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.26100(?:\\.|$)')"
+  tags: cis_2025_password
 
-    - name: Find CIS compliance report files
-      ansible.windows.win_find:
-        paths: "{{ test_cis_output_dir }}"
-        patterns: "*_cis_compliance.json"
-      register: _cis_report_files
+- name: Verify Windows Server 2025 CIS audit safety and restoration
+  ansible.builtin.include_tasks:
+    file: benchmark/audit_policies.yml
+    apply:
+      tags: cis_2025_audit
+  vars:
+    cis_native_year: '2025'
+    cis_native_version: '2.1.1'
+    cis_native_profile_total: 312
+    cis_native_report_ids: ['1.1.1', '1.1.6', '17.8.1', '1.2.3']
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.26100(?:\\.|$)')"
+  tags: cis_2025_audit
 
-    - name: Assert CIS compliance report was created
-      ansible.builtin.assert:
-        that:
-          - _cis_report_files.files | length > 0
-          - _cis_report_files.files[0].size > 0
-        fail_msg: "CIS compliance report not found in {{ test_cis_output_dir }}"
+- name: Verify Windows Server 2025 CIS reports safety and restoration
+  ansible.builtin.include_tasks:
+    file: benchmark/reports.yml
+    apply:
+      tags: cis_2025_reports
+  vars:
+    cis_native_year: '2025'
+    cis_native_version: '2.1.1'
+    cis_native_profile_total: 312
+    cis_native_report_ids: ['1.1.1', '1.1.6', '17.8.1', '1.2.3']
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.26100(?:\\.|$)')"
+  tags: cis_2025_reports
 
-    - name: Require every Windows-native report format to exist
-      ansible.windows.win_stat:
-        path: "{{ test_cis_output_dir }}\\{{ inventory_hostname }}_{{ item }}"
-      loop:
-        - cis_compliance.html
-        - cis_compliance.md
-        - cis_compliance.env
-        - cis_remediation_guide.md
-      register: cis_report_artifacts
+- name: Verify Windows Server 2025 relaxed password-length registry policy and restoration
+  ansible.builtin.include_tasks:
+    file: benchmark/registry.yml
+    apply:
+      tags: cis_2025_registry
+  vars:
+    cis_native_year: '2025'
+    cis_native_version: '2.1.1'
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.26100(?:\\.|$)')"
+  tags: cis_2025_registry
 
-    - name: Verify all expected report files have content
-      ansible.builtin.assert:
-        that:
-          - cis_report_artifacts.results | rejectattr('stat.exists') | list | length == 0
-          - cis_report_artifacts.results | selectattr('stat.size', 'equalto', 0) | list | length == 0
+- name: Preserve the existing integration tests on other Windows versions
+  ansible.builtin.include_tasks: legacy.yml
+  when: "ansible_facts['distribution_version'] is not match('^10\\.0\\.26100(?:\\.|$)')"
 
-    - name: Display test completion message
-      ansible.builtin.debug:
-        msg: "CIS baseline test completed successfully"
-
-  rescue:
-    - name: Cleanup on test failure
-      ansible.windows.win_file:
-        path: "{{ test_cis_output_dir }}"
-        state: absent
-      failed_when: false
-
-    - name: Fail the test
-      ansible.builtin.fail:
-        msg: "CIS role integration test failed"
-
-  always:
-    - name: Cleanup test directory
-      ansible.windows.win_file:
-        path: "{{ test_cis_output_dir }}"
-        state: absent
-      failed_when: false
+- name: Verify extended Server 2025 handlers and exact fixture restoration
+  ansible.builtin.include_tasks: benchmark/extended.yml
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.26100(?:\\.|$)')"
+  tags: cis_2025_extended

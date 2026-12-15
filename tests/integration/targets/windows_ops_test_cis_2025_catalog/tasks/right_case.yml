@@ -1,0 +1,17 @@
+---
+- name: Exercise the production exact and inclusive SID comparison
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: benchmark/user_right_compare.yml
+  vars:
+    windows_manage_cis__control: {comparator: "{{ cis_right_case.comparator }}"}
+    windows_manage_cis__right_after:
+      result:
+        actual: "{{ cis_right_case.actual }}"
+        expected: "{{ cis_right_case.expected }}"
+
+- name: Verify the independently specified SID decision
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis__right_compliant is boolean
+      - windows_manage_cis__right_compliant == cis_right_case.compliant

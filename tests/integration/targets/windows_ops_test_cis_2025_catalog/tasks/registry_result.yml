@@ -1,0 +1,27 @@
+---
+- name: Supply independent native registry before and after evidence
+  ansible.builtin.set_fact:
+    windows_manage_cis_results: []
+    windows_manage_cis__registry_before_state: "{{ cis_registry_result.before }}"
+    windows_manage_cis__registry_after: "{{ cis_registry_result.after }}"
+    windows_manage_cis__registry_apply:
+      changed: "{{ cis_registry_result.predicted }}"
+    windows_manage_cis__member_server: "{{ cis_registry_result.member }}"
+
+- name: Record the actual source registry finding through the production result path
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: benchmark/registry_result.yml
+  vars:
+    windows_manage_cis__control: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', '1.1.6') | first }}"
+
+- name: Require source identity and actual registry state to determine the finding
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis_results | length == 1
+      - windows_manage_cis_results[0].rule_id == '1.1.6'
+      - windows_manage_cis_results[0].name == 'RelaxMinimumPasswordLengthLimits'
+      - windows_manage_cis_results[0].status == cis_registry_result.status
+      - windows_manage_cis_results[0].configuration_status == cis_registry_result.configuration
+      - windows_manage_cis_results[0].changed == cis_registry_result.changed
+      - windows_manage_cis_results[0].scored == cis_registry_result.member

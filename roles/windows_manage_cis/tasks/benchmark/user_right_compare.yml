@@ -1,0 +1,7 @@
+---
+- name: CIS 2025 | Compare the independent rights read-back
+  ansible.builtin.set_fact:
+    windows_manage_cis__right_compliant: >-
+      {{ (windows_manage_cis__right_after.result.expected | difference(windows_manage_cis__right_after.result.actual) | length == 0)
+         if windows_manage_cis__control.comparator == 'includes' else
+         (windows_manage_cis__right_after.result.actual | sort == windows_manage_cis__right_after.result.expected | sort) }}

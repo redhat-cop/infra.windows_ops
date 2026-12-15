@@ -1,0 +1,36 @@
+[CmdletBinding(SupportsShouldProcess)]
+param([Parameter(Mandatory)][string]$Right, [string[]]$Principals = @())
+$ErrorActionPreference = 'Stop'
+$Ansible.Changed = $false
+if ($Right -notmatch '^Se[A-Za-z]+(?:Right|Privilege)$') { throw 'Invalid privilege identifier' }
+# CIS 2.2.18 requires Virtual Machines only when Hyper-V is installed.
+if ($Right -eq 'SeCreateSymbolicLinkPrivilege') {
+    $hyperv = Get-WindowsFeature -Name Hyper-V -ErrorAction Stop
+    if ($null -eq $hyperv) { throw 'Cannot establish Hyper-V applicability' }
+    if (-not $hyperv.Installed) {
+        $Principals = @($Principals | Where-Object { $_ -ne 'NT VIRTUAL MACHINE\Virtual Machines' })
+    }
+}
+$expected = @($Principals | ForEach-Object {
+    if ($_ -match '^S-1-') { $_ }
+    else { ([System.Security.Principal.NTAccount]::new($_)).Translate([System.Security.Principal.SecurityIdentifier]).Value }
+})
+$path = [System.IO.Path]::GetTempFileName()
+try {
+    & secedit.exe /export /mergedpolicy /cfg $path /areas USER_RIGHTS /quiet | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "secedit export failed: $LASTEXITCODE" }
+    $text = Get-Content -LiteralPath $path -Raw -ErrorAction Stop
+    if ($text -notmatch '(?m)^\[Privilege Rights\]\s*$') { throw 'Missing Privilege Rights section' }
+    $matchesForRight = @([regex]::Matches($text, '(?m)^' + [regex]::Escape($Right) + '\s*=\s*([^\r\n]*)'))
+    if ($matchesForRight.Count -gt 1) { throw 'Ambiguous privilege export' }
+    $actual = @()
+    if ($matchesForRight.Count -eq 1 -and $matchesForRight[0].Groups[1].Value.Trim()) {
+        $actual = @($matchesForRight[0].Groups[1].Value.Split(',') | ForEach-Object {
+            $principal = $_.Trim().TrimStart('*')
+            if ($principal -match '^S-1-') { $principal }
+            else { ([System.Security.Principal.NTAccount]::new($principal)).Translate([System.Security.Principal.SecurityIdentifier]).Value }
+        })
+    }
+    $Ansible.Result = @{ right = $Right; actual = @($actual | Sort-Object -Unique); expected = @($expected | Sort-Object -Unique) }
+}
+finally { Remove-Item -LiteralPath $path -Force -ErrorAction Stop }

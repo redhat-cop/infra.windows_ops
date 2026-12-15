@@ -1,0 +1,58 @@
+---
+- name: CIS 2025 | Read effective native rights and resolve source principals to SIDs
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/read_2025_user_right.ps1"
+    parameters:
+      Right: "{{ windows_manage_cis__control.right }}"
+      Principals: "{{ windows_manage_cis__control.principals }}"
+  register: windows_manage_cis__right_before
+  check_mode: false
+  changed_when: false
+
+- name: CIS 2025 | Determine whether the actual SID set satisfies the source
+  ansible.builtin.set_fact:
+    windows_manage_cis__right_before_compliant: >-
+      {{ (windows_manage_cis__right_before.result.expected | difference(windows_manage_cis__right_before.result.actual) | length == 0)
+         if windows_manage_cis__control.comparator == 'includes' else
+         (windows_manage_cis__right_before.result.actual | sort == windows_manage_cis__right_before.result.expected | sort) }}
+
+- name: CIS 2025 | Reconcile only the selected approved user right
+  ansible.windows.win_user_right:
+    name: "{{ windows_manage_cis__control.right }}"
+    users: "{{ windows_manage_cis__right_before.result.expected }}"
+    action: "{{ 'add' if windows_manage_cis__control.comparator == 'includes' else 'set' }}"
+  register: windows_manage_cis__right_apply
+  when:
+    - not windows_manage_cis__check_mode
+    - not (windows_manage_cis_audit_only | bool)
+    - windows_manage_cis_allow_disruptive | bool
+    - not windows_manage_cis__right_before_compliant
+
+- name: CIS 2025 | Independently read the actual effective rights after execution
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/read_2025_user_right.ps1"
+    parameters:
+      Right: "{{ windows_manage_cis__control.right }}"
+      Principals: "{{ windows_manage_cis__control.principals }}"
+  register: windows_manage_cis__right_after
+  check_mode: false
+  changed_when: false
+
+- name: CIS 2025 | Compare the independent rights read-back
+  ansible.builtin.include_tasks: benchmark/user_right_compare.yml
+
+- name: CIS 2025 | Retain one effective SID-based outcome
+  no_log: true
+  ansible.builtin.set_fact:
+    windows_manage_cis_results: >-
+      {{ windows_manage_cis_results + [windows_manage_cis__control | combine({
+         'status': ('PASS' if windows_manage_cis__right_compliant else 'FAIL') if windows_manage_cis__member_server else 'AUDITED',
+         'configuration_status': 'PASS' if windows_manage_cis__right_compliant else 'FAIL',
+         'scored': windows_manage_cis__member_server,
+         'current_value': windows_manage_cis__right_after.result.actual,
+         'expected_value': windows_manage_cis__right_after.result.expected,
+         'changed': windows_manage_cis__right_apply.changed | default(false) and
+                    windows_manage_cis__right_before.result.actual != windows_manage_cis__right_after.result.actual,
+         'manual_remediation': false,
+         'assessment_scope': 'effective_host_user_rights',
+         'scope_note': 'GPO persistence and workload-specific exceptions require independent review.'})] }}

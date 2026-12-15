@@ -1,0 +1,30 @@
+---
+- name: Execute the selected source registry policy in the requested mode
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    apply:
+      check_mode: "{{ cis_extended_case.check }}"
+  vars:
+    windows_manage_cis_only_rules: ['18.1.1.1']
+    windows_manage_cis_skip_rules: "{{ cis_extended_case.skip }}"
+    windows_manage_cis_categories: [administrative_templates]
+    windows_manage_cis_audit_only: "{{ cis_extended_case.audit }}"
+    windows_manage_cis_allow_disruptive: "{{ cis_extended_case.approved }}"
+    windows_manage_cis_generate_report: false
+    windows_manage_cis_fail_on_non_compliance: false
+
+- name: Independently read the actual registry policy after the role
+  ansible.windows.win_reg_stat:
+    path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Personalization
+    name: NoLockScreenCamera
+  register: cis_extended_observed
+
+- name: Verify selection, effective value and actual change reporting
+  ansible.builtin.assert:
+    that:
+      - cis_extended_observed.type == 'REG_DWORD'
+      - cis_extended_observed.value == cis_extended_case.value
+      - windows_manage_cis_results | length == (0 if cis_extended_case.skip else 1)
+      - windows_manage_cis_results | selectattr('changed') | list | length == (1 if cis_extended_case.changed else 0)
+      - windows_manage_cis__check_mode == cis_extended_case.check
+      - not windows_manage_cis_results or windows_manage_cis_results[0].configuration_status == ('PASS' if cis_extended_case.value == 1 else 'FAIL')

@@ -1,0 +1,198 @@
+---
+- setting: &id001
+    path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Personalization
+    name: NoLockScreenCamera
+    registry_type: dword
+    expected_type: REG_DWORD
+    value: 1
+    comparator: equal
+  observed:
+    exists: true
+    type: REG_DWORD
+    value: 1
+  compliant: true
+- setting: *id001
+  observed:
+    exists: true
+    type: REG_DWORD
+    value: 0
+  compliant: false
+- setting: *id001
+  observed:
+    exists: false
+  compliant: false
+- setting: &id002
+    path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services
+    name: MaxIdleTime
+    registry_type: dword
+    expected_type: REG_DWORD
+    value: 900000
+    comparator: range
+    minimum: 1
+    maximum: 900000
+  observed:
+    exists: true
+    type: REG_DWORD
+    value: 1
+  compliant: true
+- setting: *id002
+  observed:
+    exists: true
+    type: REG_DWORD
+    value: 0
+  compliant: false
+- setting: *id002
+  observed:
+    exists: false
+  compliant: false
+- setting: &id003
+    path: HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon
+    name: CachedLogonsCount
+    registry_type: string
+    expected_type: REG_SZ
+    value: '4'
+    comparator: numeric_range
+    minimum: 0
+    maximum: 4
+  observed:
+    exists: true
+    type: REG_SZ
+    value: '3'
+  compliant: true
+- setting: *id003
+  observed:
+    exists: true
+    type: REG_SZ
+    value: '5'
+  compliant: false
+- setting: *id003
+  observed:
+    exists: false
+  compliant: false
+- setting: &id004
+    path: HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon
+    name: ScRemoveOption
+    registry_type: string
+    expected_type: REG_SZ
+    value: '1'
+    comparator: one_of
+    accepted_values:
+    - '1'
+    - '2'
+    - '3'
+  observed:
+    exists: true
+    type: REG_SZ
+    value: '3'
+  compliant: true
+- setting: *id004
+  observed:
+    exists: true
+    type: REG_SZ
+    value: '4'
+  compliant: false
+- setting: *id004
+  observed:
+    exists: false
+  compliant: false
+- setting: &id005
+    path: HKLM:\SYSTEM\CurrentControlSet\Services\LanManServer\Parameters
+    name: NullSessionPipes
+    registry_type: multistring
+    expected_type: REG_MULTI_SZ
+    value: []
+    comparator: set_equal
+  observed:
+    exists: true
+    type: REG_MULTI_SZ
+    value: []
+  compliant: true
+- setting: *id005
+  observed:
+    exists: true
+    type: REG_MULTI_SZ
+    value:
+    - bad
+  compliant: false
+- setting: *id005
+  observed:
+    exists: false
+  compliant: false
+- setting: &id006
+    path: HKLM:\SOFTWARE\Microsoft\Cryptography\Wintrust\Config
+    name: EnableCertPaddingCheck
+    registry_type: dword
+    expected_type: REG_DWORD
+    value: 1
+    comparator: certificate_padding
+  observed:
+    exists: true
+    type: REG_SZ
+    value: '1'
+  compliant: true
+- setting: *id006
+  observed:
+    exists: true
+    type: REG_SZ
+    value: '0'
+  compliant: false
+- setting: *id006
+  observed:
+    exists: false
+  compliant: false
+- setting: &id007
+    path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\NetworkProvider\HardenedPaths
+    name: \\*\NETLOGON
+    registry_type: string
+    expected_type: REG_SZ
+    value: RequireMutualAuthentication=1, RequireIntegrity=1, RequirePrivacy=1
+    comparator: unc_flags
+  observed:
+    exists: true
+    type: REG_SZ
+    value: requireprivacy=1,RequireIntegrity=1,RequireMutualAuthentication=1
+  compliant: true
+- setting: *id007
+  observed:
+    exists: true
+    type: REG_SZ
+    value: RequireIntegrity=1
+  compliant: false
+- setting: *id007
+  observed:
+    exists: false
+  compliant: false
+- setting: &id008
+    path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+    name: DisableBkGndGroupPolicy
+    registry_type: dword
+    expected_type: REG_DWORD
+    value: 0
+    comparator: absent
+  observed:
+    exists: false
+  compliant: true
+- setting: *id008
+  observed:
+    exists: true
+    type: REG_DWORD
+    value: 0
+  compliant: false
+- setting: *id001
+  observed:
+    exists: true
+    type: REG_SZ
+    value: '1'
+  compliant: false
+- setting: *id002
+  observed:
+    exists: true
+    type: REG_DWORD
+    value: 900001
+  compliant: false
+- setting: *id002
+  observed:
+    exists: true
+    type: REG_DWORD
+    value: 900000
+  compliant: true

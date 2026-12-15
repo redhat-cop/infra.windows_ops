@@ -1,0 +1,4 @@
+---
+minor_changes:
+  - windows_manage_cis - pinned Server 2025 to CIS v2.1.1 and reconciled all 428 recommendations with source profiles and per-control automation or manual procedures.
+  - windows_manage_cis - added Server 2025 registry, user-right, security-option and service handlers with independent read-back, exact selection and guarded remediation.

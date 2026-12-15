@@ -182,3 +182,35 @@ Author Information
 ------------------
 
 - Ansible Ecosystem Engineering team (@eco-ansible-content)
+
+
+Server 2025 source-pinned coverage
+---------------------------------
+
+Server 2025 build 26100 uses **CIS v2.1.1**, with all **428** source
+recommendations accounted for in the [per-control coverage and manual procedures](../../docs/compliance/cis-windows-server-2025.md).
+Member Server selection contains **312 L1 / 390 cumulative L2** recommendations;
+**287 L1 / 361 L2** have configuration handlers, and **25 L1 / 29 L2** require
+the documented manual workflow. DC-only and optional NG controls are documented
+outside the supported Member Server profile. Complete accounting does not establish
+complete automation or certification.
+
+Set `windows_manage_cis_audit_only: true` for assessment. New registry-policy,
+user-right, security-option and service writes additionally require
+`windows_manage_cis_allow_disruptive: true`; inherited check mode also prevents
+security writes. Independent read-back drives the reported outcomes. Registry
+results describe configured values; verify GPO persistence and activation separately.
+Standalone evidence is unscored. Human review does not automatically become PASS.
+
+Use exact IDs in `windows_manage_cis_only_rules` and `windows_manage_cis_skip_rules`;
+skips win and Level 2 includes L1. Source `1.2.3` is manual administrator lockout;
+reset lockout time is `1.2.4`. Reports preserve source identity and manual findings.
+Set `windows_manage_cis_report_in_check_mode: false` to suppress report writes in
+audit/check mode, and choose a Windows path with `windows_manage_cis_report_output_dir`.
+The 2025 path bypasses legacy feature tasks. Other OS implementations retain their
+existing behavior.
+
+Run `ansible-test integration windows_ops_test_cis_2025_catalog --docker default --requirements`
+for controller contracts. The native CIS target dispatches the 2025 fixtures by
+native build and independently restores owned state. Passing these fixtures does
+not qualify every recommendation, domain GPO, Server Core or transport combination.
