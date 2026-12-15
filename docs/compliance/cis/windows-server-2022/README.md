@@ -10,7 +10,9 @@ The role currently implements **37** recommendations (nine account policies,
 27 audit policies, one registry policy). The other **371** source recommendations
 have runbooks: **2 publisher-manual**, **369 publisher-automated**. Of those,
 **334 L2 Member Server recommendations** (including L1) remain manual or pending.
-The latter includes genuine environment-dependent decisions and missing handlers.
+That is **260 automation-pending + 2 publisher-manual** L1 recommendations, or
+**332 automation-pending + 2 publisher-manual** L2 recommendations. These include
+genuine environment-dependent decisions and missing handlers.
 Missing handlers are recorded as `automation_pending`, never as impossible to automate.
 This PR must not be represented as complete benchmark automation.
 
