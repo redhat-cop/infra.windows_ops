@@ -13,9 +13,11 @@ role = root / "roles/windows_manage_stig"
 
 
 def run_play(play, env, extra=None):
-    executable = Path(sys.executable).with_name("ansible-playbook")
+    executable = shutil.which("ansible-playbook", path=env.get("PATH"))
+    if executable is None:
+        raise RuntimeError("ansible-playbook was not found on PATH")
     inventory = Path(env["STIG_REVIEW_STATE"]).with_name("inventory")
-    command = [str(executable), "-i", str(inventory), str(play)]
+    command = [executable, "-i", str(inventory), str(play)]
     if extra:
         command += ["--extra-vars", json.dumps(extra)]
     result = subprocess.run(command, env=env, cwd=play.parent,
