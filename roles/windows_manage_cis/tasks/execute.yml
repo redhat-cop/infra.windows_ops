@@ -36,7 +36,7 @@
       - "Version: {{ windows_manage_cis_benchmark_version }}"
       - "Profile: {{ windows_manage_cis_profile }}"
       - "Target System: {{ inventory_hostname }}"
-      - "Execution Mode: {{ 'CHECK ONLY' if ansible_check_mode or (windows_manage_cis_audit_only | bool) else 'APPLY CHANGES' }}"
+      - "Execution Mode: {{ 'CHECK ONLY' if ansible_check_mode else 'APPLY CHANGES' }}"
       - "Execution ID: {{ windows_manage_cis_execution_id }}"
       - ==========================================
   tags: always
@@ -228,7 +228,7 @@
       - "Benchmark: {{ windows_manage_cis_benchmark_name }} {{ windows_manage_cis_benchmark_version }}"
       - >-
         Execution Mode:
-        {{ 'CHECK ONLY (No Changes Applied)' if ansible_check_mode or (windows_manage_cis_audit_only | bool) else 'APPLY MODE (Changes Applied)' }}
+        {{ 'CHECK ONLY (No Changes Applied)' if ansible_check_mode else 'APPLY MODE (Changes Applied)' }}
       - "Total Controls Evaluated: {{ windows_manage_cis_total_controls }}"
       - "Controls Passed: {{ windows_manage_cis_passed_controls }}"
       - "Controls Failed: {{ windows_manage_cis_failed_controls_count }}"

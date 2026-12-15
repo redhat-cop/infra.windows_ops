@@ -1,4 +1,7 @@
 ---
+- name: CIS 2019 | Validate 2019 execution options
+  ansible.builtin.include_tasks: validate_options.yml
+
 - name: CIS 2019 | Require native Windows Server product identity before policy execution
   ansible.builtin.assert:
     that:
@@ -56,7 +59,11 @@
     loop_var: windows_manage_cis__control
     label: "{{ windows_manage_cis__control.rule_id }}"
 
-- name: CIS 2019 | Preserve unimplemented and source-manual requirements honestly
+- name: CIS 2019 | Assess and selectively reconcile reviewed machine registry policies
+  ansible.builtin.include_tasks: 2019/registry.yml
+  when: windows_manage_cis__registry_controls | length > 0
+
+- name: CIS 2019 | Preserve operator workflows as unresolved recommendations
   ansible.builtin.include_tasks: 2019/manual.yml
   loop: "{{ windows_manage_cis__manual_controls }}"
   loop_control:

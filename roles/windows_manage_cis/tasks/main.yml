@@ -1,8 +1,4 @@
 ---
-- name: CIS | Validate execution inputs before contacting Windows
-  ansible.builtin.include_tasks: validate_options.yml
-  tags: always
-
 - name: CIS | Gather native product and build facts
   ansible.builtin.setup:
   tags: always
@@ -15,10 +11,7 @@
   when: "ansible_facts['distribution_version'] is match('^10\\.0\\.17763(?:\\.|$)')"
   tags: always
 
-- name: CIS | Execute other OS implementations pending their source migration
-  ansible.builtin.include_tasks:
-    file: execute.yml
-    apply:
-      check_mode: "{{ ansible_check_mode or (windows_manage_cis_audit_only | bool) }}"
+- name: CIS | Retain the existing execution path for other operating systems
+  ansible.builtin.include_tasks: execute.yml
   when: "ansible_facts['distribution_version'] is not match('^10\\.0\\.17763(?:\\.|$)')"
   tags: always

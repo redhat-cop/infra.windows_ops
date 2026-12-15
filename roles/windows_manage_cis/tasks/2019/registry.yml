@@ -1,0 +1,38 @@
+---
+- name: CIS 2019 | Read every selected machine registry setting in the native view
+  ansible.windows.win_powershell:
+    path: "{{ windows_manage_cis__role_path }}/files/2019/read_registry.ps1"
+    parameters:
+      Controls: "{{ windows_manage_cis__registry_controls }}"
+  register: windows_manage_cis__registry_before
+  changed_when: false
+
+- name: CIS 2019 | Reconcile only noncompliant selected values after disruption approval
+  ansible.windows.win_regedit:
+    path: "{{ item.path }}"
+    name: "{{ item.name }}"
+    type: "{{ item.registry_type }}"
+    data: "{{ item.value }}"
+    state: present
+  loop: "{{ windows_manage_cis__registry_before.result.remediation }}"
+  loop_control:
+    label: "{{ item.path }}\\{{ item.name }}"
+  when:
+    - not (windows_manage_cis_audit_only | bool)
+    - windows_manage_cis_allow_disruptive | bool
+    - not windows_manage_cis__check_mode
+
+- name: CIS 2019 | Independently read registry values after actual or predicted execution
+  ansible.windows.win_powershell:
+    path: "{{ windows_manage_cis__role_path }}/files/2019/read_registry.ps1"
+    parameters:
+      Controls: "{{ windows_manage_cis__registry_controls }}"
+  register: windows_manage_cis__registry_after
+  changed_when: false
+
+- name: CIS 2019 | Record configured policy outcomes from read-back
+  ansible.builtin.include_tasks: 2019/registry_result.yml
+  loop: "{{ windows_manage_cis__registry_controls }}"
+  loop_control:
+    loop_var: windows_manage_cis__control
+    label: "{{ windows_manage_cis__control.rule_id }}"

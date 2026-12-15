@@ -3,6 +3,9 @@ name: Integration (PR)
 
 on:
   pull_request:
+    branches:
+      - main
+      - stable-*
 
 permissions:
   contents: read

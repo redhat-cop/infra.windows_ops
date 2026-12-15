@@ -1,0 +1,44 @@
+---
+- name: Initialize native registry findings and execution context
+  ansible.builtin.set_fact:
+    windows_manage_cis_results: []
+    windows_manage_cis__member_server: false
+    windows_manage_cis__check_mode: "{{ cis_registry_native_case.check }}"
+
+- name: Execute the actual 2019 registry handler with caller task check mode
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2019/registry.yml
+    apply:
+      check_mode: "{{ cis_registry_native_case.check }}"
+  vars:
+    windows_manage_cis_audit_only: "{{ cis_registry_native_case.audit }}"
+    windows_manage_cis_allow_disruptive: "{{ cis_registry_native_case.approved }}"
+
+- name: Read the fixture independently through the native provider
+  ansible.windows.win_powershell:
+    script: |
+      param([string]$Path)
+      $ErrorActionPreference = 'Stop'
+      $Ansible.Changed = $false
+      $state = Get-ItemProperty -LiteralPath $Path -ErrorAction Stop
+      $Ansible.Result = @{
+          value = $state.DeferQualityUpdates
+          delay = $state.DeferQualityUpdatesPeriodInDays
+          sentinel = $state.UnselectedSentinel
+      }
+    parameters:
+      Path: "{{ cis_registry_fixture_root }}"
+  register: cis_registry_native_observed
+
+- name: Require actual state outcome and unrelated-value preservation
+  ansible.builtin.assert:
+    that:
+      - cis_registry_native_observed.result.value == cis_registry_native_case.value
+      - cis_registry_native_observed.result.delay == cis_registry_native_case.delay
+      - cis_registry_native_observed.result.sentinel == 71
+      - windows_manage_cis_results | length == 1
+      - windows_manage_cis_results[0].rule_id == '18.10.94.4.2'
+      - windows_manage_cis_results[0].status == 'AUDITED'
+      - windows_manage_cis_results[0].configuration_status == cis_registry_native_case.configuration
+      - windows_manage_cis_results[0].changed == cis_registry_native_case.changed

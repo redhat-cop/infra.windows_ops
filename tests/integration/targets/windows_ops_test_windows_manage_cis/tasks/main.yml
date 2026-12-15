@@ -33,6 +33,14 @@
   when: "ansible_facts['distribution_version'] is match('^10\\.0\\.17763(?:\\.|$)')"
   tags: cis_2019_reports
 
+- name: Verify Windows Server 2019 registry execution in an owned subtree
+  ansible.builtin.include_tasks:
+    file: 2019/registry.yml
+    apply:
+      tags: cis_2019_registry
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.17763(?:\\.|$)')"
+  tags: cis_2019_registry
+
 - name: Retain report assessment for other OS implementations in actual check mode
   ansible.builtin.include_tasks: legacy.yml
   when: "ansible_facts['distribution_version'] is not match('^10\\.0\\.17763(?:\\.|$)')"

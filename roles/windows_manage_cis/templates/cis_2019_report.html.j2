@@ -21,7 +21,17 @@ th { background: #eef2f3; }
 <thead><tr><th>ID</th><th>Recommendation</th><th>Outcome</th><th>Configuration</th><th>Changed</th><th>PDF page</th></tr></thead>
 <tbody>
 {% for result in windows_manage_cis_results %}
-<tr><td>{{ result.rule_id | e }}</td><td>{{ result.title | e }}</td><td>{{ result.status | e }}</td><td>{{ result.configuration_status | default('Not assessed') | e }}</td><td>{{ result.changed }}</td><td>{{ result.source_pdf_page }}</td></tr>
+<tr><td>{{ result.rule_id | e }}</td><td>{{ result.title | e }}
+{% if result.manual_reason is defined %}
+<details><summary>Operator workflow</summary>
+<p>{{ result.manual_reason | e }}</p>
+<p>Policy: {{ result.policy_path | default(result.title, true) | e }}</p>
+{% if result.required_value is defined %}<p>Required: {{ result.required_value | e }}</p>{% endif %}
+<p>{{ result.manual_procedure | e }}</p>
+<p>{{ result.manual_evidence | e }}</p>
+</details>
+{% endif %}
+</td><td>{{ result.status | e }}</td><td>{{ result.configuration_status | default('Not assessed') | e }}</td><td>{{ result.changed }}</td><td>{{ result.source_pdf_page }}</td></tr>
 {% endfor %}
 </tbody>
 </table>

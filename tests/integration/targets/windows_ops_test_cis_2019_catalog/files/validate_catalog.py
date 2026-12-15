@@ -30,7 +30,8 @@ for control in actual:
         assert control[field] == proof[field], control['rule_id']
     assert control['source_pdf_page'] == proof['pdf_page']
     assert control['benchmark_mapping_verified']
-    assert control['kind'] in ['manual', 'account_policy', 'audit_policy']
+    assert control['kind'] in ['manual', 'account_policy', 'audit_policy',
+                               'registry_policy']
     if control['kind'] == 'account_policy':
         reviewed = source['reviewed_account_settings'][control['rule_id']]
         assert control['key'] == reviewed['key']
@@ -44,10 +45,25 @@ for control in actual:
             assert control[field] == reviewed[field], control['rule_id']
         assert control['assessment'] == 'Automated'
         assert 'Level 1 - Member Server' in control['profiles']
+    elif control['kind'] == 'registry_policy':
+        assert control['settings'] == source['reviewed_registry_settings'][
+            control['rule_id']]
+        assert control['settings']
+        for setting in control['settings']:
+            assert setting['path'].startswith('HKLM:' + chr(92))
+            assert setting['name'] and ' ' not in setting['name']
+            assert setting['registry_type'] in ['dword', 'string']
+            assert setting['comparator'] in [
+                'equal', 'allowed', 'minimum', 'maximum', 'range']
+        assert control['requires_disruption_approval']
+        assert control['assessment'] == 'Automated'
     else:
         assert control['manual_reason']
-        if control['assessment'] == 'Automated':
-            assert 'implementation is pending' in control['manual_reason']
+        assert control['manual_procedure'] and control['manual_evidence']
+    assert control['documentation'].startswith(
+        'docs/cis-2019-coverage.md#control-')
+    document, anchor = control['documentation'].split('#')
+    assert ('id="' + anchor + '"') in (repo / document).read_text()
 for label, expected in source['member_profiles'].items():
     profiles = {label}
     if label == 'Level 2 - Member Server':
@@ -74,3 +90,29 @@ assert controls['17.7.4']['subcategory_guid'] == (
 print(json.dumps({'source_rules': 400, 'l1_member': 297, 'l2_member': 366,
                   'implemented_account_controls': 9,
                   'implemented_audit_controls': 27}))
+
+assert metadata['os_version'] == '2019' and metadata['os_build'] == '17763'
+assert metadata['implemented_registry_rules'] == 255
+assert len(source['reviewed_registry_settings']) == 255
+assert metadata['documentation_recommendations'] == 400
+assert sum(r['kind'] == 'registry_policy' for r in actual) == 255
+# Independent regression anchors for PDF wrapping and nontrivial bounds.
+assert controls['2.3.4.1']['settings'][0]['path'].endswith(
+    r'LanMan Print Services\Servers')
+assert controls['18.7.1']['settings'][0]['path'].endswith(
+    r'Windows NT\Printers')
+assert controls['18.10.57.3.9.5']['settings'][0]['path'].endswith(
+    r'Windows NT\Terminal Services')
+assert controls['2.3.7.3']['settings'][0]['minimum'] == 1
+assert controls['2.3.17.2']['settings'][0]['allowed'] == [1, 2]
+assert controls['18.10.26.2.2']['settings'][0]['comparator'] == 'minimum'
+assert controls['18.10.26.2.2']['settings'][0]['value'] == 196608
+assert controls['18.4.4']['settings'][1]['path'].startswith(
+    r'HKLM:\SOFTWARE\Wow6432Node')
+assert len(controls['18.6.9.1']['settings']) == 4
+assert len(controls['18.6.20.1']['settings']) == 5
+for control in actual:
+    if control['kind'] == 'registry_policy':
+        assert set(control['profiles']) & {
+            'Level 1 - Member Server', 'Level 2 - Member Server'}
+print(json.dumps({'registry_controls': 255, 'documented_source_ids': 400}))

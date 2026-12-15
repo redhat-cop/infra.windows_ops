@@ -1,0 +1,33 @@
+---
+- name: Provide independent registry before and after observations
+  ansible.builtin.set_fact:
+    windows_manage_cis_results: []
+    windows_manage_cis__member_server: "{{ cis_registry_case.member }}"
+    windows_manage_cis__check_mode: false
+    windows_manage_cis__registry_before:
+      result:
+        findings:
+          - rule_id: 18.1.1.1
+            observations: [{value: "{{ cis_registry_case.before }}"}]
+    windows_manage_cis__registry_after:
+      result:
+        findings:
+          - rule_id: 18.1.1.1
+            compliant: "{{ cis_registry_case.compliant }}"
+            observations: [{value: "{{ cis_registry_case.after }}"}]
+
+- name: Exercise the actual registry result path
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2019/registry_result.yml
+  vars:
+    windows_manage_cis__control: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', '18.1.1.1') | first }}"
+    windows_manage_cis_allow_disruptive: true
+
+- name: Require read-back to determine compliance and actual changed state
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis_results | length == 1
+      - windows_manage_cis_results[0].status == cis_registry_case.status
+      - windows_manage_cis_results[0].changed == cis_registry_case.changed
+      - windows_manage_cis_results[0].assessment_scope == 'configured_machine_registry'
