@@ -9,6 +9,11 @@
 # ROLE EXECUTION CONTROLS
 # =============================================================================
 
+# Audit without changing 2022 security policy.
+windows_manage_cis_audit_only: false
+# Lockout changes require explicit disruption approval.
+windows_manage_cis_allow_disruptive: false
+
 # Report generation settings
 windows_manage_cis_generate_report: true
 windows_manage_cis_report_in_check_mode: true
@@ -36,7 +41,7 @@ windows_manage_cis_supported_versions:
 # Benchmark version mapping (auto-loaded based on detected OS)
 windows_manage_cis_benchmark_versions:
   "2019": "v3.0.0"
-  "2022": "v3.0.0"
+  "2022": "v5.1.0"
   "2025": "v1.0.0"
 
 # Version-specific feature flags (overridden by var files)
@@ -111,7 +116,7 @@ windows_manage_cis_account_lockout_duration: 15
 # Recommendation: 5 or fewer invalid attempts (0 = disabled)
 windows_manage_cis_account_lockout_threshold: 5
 
-# CIS 1.2.3 - Reset account lockout counter
+# CIS 1.2.4 in the 2022 v5.1.0 source - Reset account lockout counter
 # Recommendation: 15 or more minutes
 windows_manage_cis_reset_account_lockout_counter: 15
 

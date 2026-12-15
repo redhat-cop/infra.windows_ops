@@ -1,7 +1,7 @@
 windows_manage_cis
 ==================
 
-A role to enforce CIS Microsoft Windows Server Benchmark compliance controls with automated hardening, drift detection, and comprehensive audit reporting. Supports Windows Server 2019, 2022, and 2025 with version-specific feature detection.
+A role for CIS Windows Server assessment, selected remediation and reporting. Windows Server 2022 uses the source-pinned implementation described below; automation is partial.
 
 Requirements
 ------------
@@ -13,8 +13,49 @@ Requirements
 
 **Supported CIS Benchmarks:**
 * Windows Server 2019: v3.0.0 (Level 1: 165 controls, Level 2: 45 controls)
-* Windows Server 2022: v3.0.0 (Level 1: 165 controls, Level 2: 45 controls)
+* Windows Server 2022: **v5.1.0**, 299 L1 Member Server recommendations and 371 L2 including L1. **37 implemented**; all 408 source recommendations have audit/remediation runbooks. See the [2022 coverage matrix](../../docs/compliance/cis/windows-server-2022/README.md) for exact scope and remaining automation gaps.
 * Windows Server 2025: v1.0.0 (Level 1: 165 controls, Level 2: 45 controls)
+
+Windows Server 2022 execution
+-----------------------------
+
+Use exact source IDs with `windows_manage_cis_only_rules` and
+`windows_manage_cis_skip_rules`. Level 2 includes Level 1. Unknown, partial,
+DC-only and Next Generation IDs are rejected for the selected Member Server profile.
+The executor requires native build 20348 and a server/member domain role;
+standalone fixtures produce unscored `AUDITED` evidence.
+
+Set `windows_manage_cis_audit_only: true` to assess without policy changes.
+Actual caller check mode also prevents policy writes. Lockout changes require
+`windows_manage_cis_allow_disruptive: true`; all other implemented controls can
+remediate in apply mode. Independent before/after reads establish changes.
+GPO persistence and domain-account policy placement are not certified by these reads.
+The source `1.1.6` is password-length relaxation; reversible encryption is `1.1.7`.
+Minimum lengths above 14 require effective DWORD relaxation before an account write.
+
+The 2022 implementation always writes JSON and HTML reports when enabled, using
+`windows_manage_cis_report_output_dir` (defaults to `windows_manage_cis_report_path`).
+Set a Windows directory, for example `C:\CISReports`. To suppress report writes
+in audit/check mode, set `windows_manage_cis_report_in_check_mode: false`.
+Unassessed/manual findings remain unresolved and in the compliance denominator.
+Each finding retains its source page, documentation anchor and automation status.
+The runbooks distinguish publisher-manual controls, organization-dependent decisions
+and missing handlers; a missing handler does not mean a control cannot be automated.
+
+The legacy version-specific features and tag interface described later do not run
+in the 2022 source-pinned path. For 2022 use rule-ID selectors, not CIS rule tags.
+Other OS execution is preserved; this change introduces only 2022 CIS controls.
+
+Controller validation:
+
+```console
+ansible-test integration windows_ops_test_cis_2022_catalog --docker default --requirements
+```
+
+The Windows target `windows_ops_test_windows_manage_cis` selects 2022 fixtures by
+native build. They exercise audit, caller check mode, apply, repeat, skip, report
+serialization, policy preservation and independently verified original-state restoration.
+Native qualification remains limited to the environments actually tested in CI.
 
 Role Variables
 --------------
@@ -58,7 +99,7 @@ Role Variables
   - windows_firewall (CIS 9.x)
   - registry_settings (CIS Various)
 
-### Version-Specific Features (Windows Server 2025)
+### Legacy version-specific features (outside the 2022 source-pinned path)
 
 The role automatically detects the Windows Server version and applies appropriate controls. Windows Server 2025 introduces additional Level 2 controls:
 
@@ -66,14 +107,14 @@ The role automatically detects the Windows Server version and applies appropriat
 * **Zero Trust Network Access** (CIS 19.7.1): Zero Trust network policies
 * **AD 32k Page Support** (CIS 18.10.90.1): Enhanced Active Directory performance and security
 
-**Windows Server 2022+ Features:**
+**Legacy feature declarations (not executed for the source-pinned 2022 benchmark):**
 * **DNS-over-HTTPS** (CIS 18.10.DNS.1): Encrypted DNS queries
 * **TLS 1.3**: Default encryption protocol (automatically verified)
 
 **Note:** Version-specific features are automatically detected and applied. No manual configuration required.
 
-Tags
-----
+Legacy tags (other OS execution)
+-------------------------------
 
 This role supports granular execution control through Ansible tags:
 

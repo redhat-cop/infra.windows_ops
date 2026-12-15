@@ -1,0 +1,28 @@
+- profile: Level 3
+  guard: options
+- only: 1.1.1
+  guard: options
+- only:
+    rule: 1.1.1
+  guard: options
+- only:
+  - 1
+  guard: options
+- categories:
+  - unknown
+  guard: options
+- audit: invalid
+  guard: options
+- only:
+  - 1.1.99
+  guard: source
+- only:
+  - 2.2.2
+  guard: source
+- only:
+  - 2.3.7.1
+  guard: source
+- age: 0
+  guard: bounds
+- threshold: 0
+  guard: bounds

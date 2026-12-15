@@ -1,0 +1,25 @@
+---
+- name: Initialize an actual-control remediation plan fixture
+  ansible.builtin.set_fact:
+    windows_manage_cis__account_plan: []
+
+- name: Exercise production planning with independent current values
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: benchmark/account_plan.yml
+  vars:
+    windows_manage_cis_allow_disruptive: "{{ cis_plan_case.approved }}"
+    windows_manage_cis__control: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', cis_plan_case.rule) | first }}"
+    windows_manage_cis__account_before:
+      result:
+        policies: {PasswordHistorySize: 23, MaximumPasswordAge: 30, MinimumPasswordAge: 1, MinimumPasswordLength: 14, PasswordComplexity: 1, ClearTextPassword: 0, LockoutDuration: "{{ cis_plan_case.actual if cis_plan_case.key == 'LockoutDuration' else 30 }}", LockoutBadCount: 5, ResetLockoutCount: "{{ cis_plan_case.actual if cis_plan_case.key == 'ResetLockoutCount' else (cis_plan_case.reset | default(15)) }}"}
+
+- name: Require actual boolean gates and preserve permitted stronger settings
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis__account_plan | length == 1
+      - windows_manage_cis__account_plan[0].before_compliant is boolean
+      - windows_manage_cis__account_plan[0].write_allowed is boolean
+      - windows_manage_cis__account_plan[0].before_compliant == cis_plan_case.compliant
+      - windows_manage_cis__account_plan[0].write_allowed == cis_plan_case.allowed
+      - windows_manage_cis__account_plan[0].apply_value | int == cis_plan_case.target

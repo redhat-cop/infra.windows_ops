@@ -1,0 +1,27 @@
+---
+- name: CIS | Validate actual registry read-back
+  ansible.builtin.include_tasks: benchmark/registry_compare.yml
+  vars:
+    windows_manage_cis__registry_observed: "{{ windows_manage_cis__registry_after }}"
+
+- name: CIS | Append one source-identified registry outcome
+  no_log: true # Reports preserve the finding without repeating the growing array.
+  ansible.builtin.set_fact:
+    windows_manage_cis_results: >-
+      {{ windows_manage_cis_results + [windows_manage_cis__control | combine({
+         'rule_title': windows_manage_cis__control.title,
+         'rule_section': windows_manage_cis__control.category,
+         'status': ('PASS' if windows_manage_cis__registry_compliant else 'FAIL') if windows_manage_cis__member_server else 'AUDITED',
+         'configuration_status': 'PASS' if windows_manage_cis__registry_compliant else 'FAIL',
+         'scored': windows_manage_cis__member_server,
+         'benchmark_version': windows_manage_cis__benchmark.version,
+         'publisher_profile': windows_manage_cis__benchmark.profile_names[windows_manage_cis_profile],
+         'current_value': windows_manage_cis__registry_state.value,
+         'current_type': windows_manage_cis__registry_state.type,
+         'expected_value': windows_manage_cis__control.value,
+         'policy_scope': 'effective_registry',
+         'assessment_scope': 'effective_host_policy' if windows_manage_cis__member_server else 'standalone_configuration_only',
+         'changed': windows_manage_cis__registry_apply.changed | default(false) and
+                    windows_manage_cis__registry_before_state != windows_manage_cis__registry_state,
+         'manual_remediation': false,
+         'scope_note': 'Effective host registry configuration; local or domain GPO persistence is not verified.'})] }}
