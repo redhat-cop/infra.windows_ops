@@ -11,7 +11,7 @@
          'changed': false,
          'benchmark_version': windows_manage_cis__benchmark.version,
          'publisher_profile': windows_manage_cis__benchmark.profile_names[windows_manage_cis_profile],
-         'implementation_status': windows_manage_cis__control.automation_status,
+         'implementation_status': 'manual_assessment_required' if windows_manage_cis__control.assessment == 'Manual' else windows_manage_cis__control.automation_status,
          'current_value': 'Not assessed',
          'expected_value': windows_manage_cis__control.title,
          'manual_remediation': true})] }}

@@ -18,8 +18,15 @@ function Get-CisRegistryValue {
             return @{ exists = $false; type = $null; value = $null }
         }
         $kind = $key.GetValueKind($Spec.name).ToString()
-        $types = @{ DWord = 'REG_DWORD'; QWord = 'REG_QWORD'; String = 'REG_SZ';
-            ExpandString = 'REG_EXPAND_SZ'; MultiString = 'REG_MULTI_SZ'; Binary = 'REG_BINARY'; None = 'REG_NONE' }
+        $types = @{
+            DWord = 'REG_DWORD'
+            QWord = 'REG_QWORD'
+            String = 'REG_SZ'
+            ExpandString = 'REG_EXPAND_SZ'
+            MultiString = 'REG_MULTI_SZ'
+            Binary = 'REG_BINARY'
+            None = 'REG_NONE'
+        }
         if (-not $types.ContainsKey($kind)) { throw "Unrecognized registry kind: $kind" }
         $value = $key.GetValue($Spec.name, $null, [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
         if ($kind -eq 'DWord') { $value = [long]$value -band 0xffffffffL }
@@ -45,12 +52,14 @@ function Test-CisRegistryValue {
     if ($Spec.comparison -eq 'absent') { return -not $Observed.exists }
     if (-not $Observed.exists) { return $false }
     if ($Spec.comparison -eq 'dword_or_string') {
-        return ($Observed.type -eq 'REG_DWORD' -and ($Observed.value -is [int] -or $Observed.value -is [long] -or $Observed.value -is [uint32] -or $Observed.value -is [uint64]) -and $Observed.value -eq 1) -or
-            ($Observed.type -eq 'REG_SZ' -and $Observed.value -is [string] -and $Observed.value -ceq '1')
+        return ($Observed.type -eq 'REG_DWORD' -and ($Observed.value -is [int] -or $Observed.value -is [long] -or
+                $Observed.value -is [uint32] -or $Observed.value -is [uint64]) -and $Observed.value -eq 1) -or
+        ($Observed.type -eq 'REG_SZ' -and $Observed.value -is [string] -and $Observed.value -ceq '1')
     }
     if ($Observed.type -ne $Spec.type) { return $false }
     if ($Spec.type -eq 'REG_DWORD' -and
-        ($Observed.value -isnot [int] -and $Observed.value -isnot [long] -and $Observed.value -isnot [uint32] -and $Observed.value -isnot [uint64])) { throw 'Malformed DWORD evidence.' }
+        ($Observed.value -isnot [int] -and $Observed.value -isnot [long] -and
+        $Observed.value -isnot [uint32] -and $Observed.value -isnot [uint64])) { throw 'Malformed DWORD evidence.' }
     if ($Spec.type -eq 'REG_SZ' -and $Observed.value -isnot [string]) { throw 'Malformed string evidence.' }
     if ($Spec.type -eq 'REG_MULTI_SZ' -and $Observed.value -isnot [array]) { throw 'Malformed multi-string evidence.' }
     switch ($Spec.comparison) {
@@ -75,7 +84,7 @@ function Test-CisRegistryValue {
             if (@($Observed.value).Count -eq 0) { return $true }
             $browser = Get-Service -Name Browser -ErrorAction SilentlyContinue
             return $null -ne $browser -and $browser.StartType -ne 'Disabled' -and
-                (Test-CisSet @($Observed.value) @('BROWSER'))
+            (Test-CisSet @($Observed.value) @('BROWSER'))
         }
         'hardened_unc' {
             $pairs = @{}
@@ -166,7 +175,7 @@ foreach ($descriptor in $descriptors) {
                 if ($feature.Installed) { $expected += $condition.sid }
                 else { $expected = @($expected | Where-Object { $_ -ne $condition.sid }) }
             }
-            $compliant = Test-CisSet $actual $expected ($descriptor.comparison -eq 'includes')
+            $compliant = Test-CisSet -Actual $actual -Expected $expected -Includes ($descriptor.comparison -eq 'includes')
             $observations += @{ key = $descriptor.key; observed = $actual; expected = $expected; compliant = $compliant }
         }
         'security_policy' {
