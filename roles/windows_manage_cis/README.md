@@ -1,7 +1,7 @@
 windows_manage_cis
 ==================
 
-A role to enforce CIS Microsoft Windows Server Benchmark compliance controls with automated hardening, drift detection, and comprehensive audit reporting. Supports Windows Server 2019, 2022, and 2025 with version-specific feature detection.
+A role for Windows Server CIS assessment, selected remediation and reporting. Supports Windows Server 2019, 2022, and 2025; the source-pinned Server 2025 Member Server coverage and manual boundaries are described below.
 
 Requirements
 ------------
@@ -14,7 +14,7 @@ Requirements
 **Supported CIS Benchmarks:**
 * Windows Server 2019: v3.0.0 (Level 1: 165 controls, Level 2: 45 controls)
 * Windows Server 2022: v3.0.0 (Level 1: 165 controls, Level 2: 45 controls)
-* Windows Server 2025: v1.0.0 (Level 1: 165 controls, Level 2: 45 controls)
+* Windows Server 2025: source-pinned v2.1.1 (312 L1 / 390 cumulative L2 Member Server recommendations; 287 / 361 configuration handlers). See the Server 2025 coverage section below for manual procedures and qualification limits.
 
 Role Variables
 --------------
@@ -22,13 +22,13 @@ Role Variables
 ### Execution Controls
 
 * **windows_manage_cis_generate_report**: Enable/disable compliance report generation. Default: **true**
-* **windows_manage_cis_report_format**: Report output format. Valid values: **json**, **html**, **yaml**. Default: **json**
+* **windows_manage_cis_report_format**: Legacy report format, default **json**. Server 2025 always writes matching JSON and HTML source-identified reports.
 * **windows_manage_cis_report_path**: Directory path for report output. Default: **/tmp/cis_compliance_report**
 * **windows_manage_cis_fail_on_non_compliance**: Fail playbook if compliance threshold not met. Default: **false**
 
 ### Benchmark Configuration
 
-* **windows_manage_cis_benchmark_version**: CIS Benchmark version. Default: **v1.0.0**
+* **windows_manage_cis_benchmark_version**: Runtime benchmark identity; Server 2025 is pinned to **v2.1.1**.
 * **windows_manage_cis_profile**: CIS compliance profile. Valid values: **Level 1**, **Level 2**. Default: **Level 1**
 * **windows_manage_cis_skip_rules**: List of CIS rule IDs to skip. Default: **[]**
 * **windows_manage_cis_only_rules**: List of specific CIS rule IDs to run (empty = run all). Default: **[]**
@@ -39,10 +39,14 @@ Role Variables
 * **windows_manage_cis_maximum_password_age**: Maximum password age in days. Default: **365**
 * **windows_manage_cis_minimum_password_age**: Minimum password age in days. Default: **1**
 * **windows_manage_cis_minimum_password_length**: Minimum password length. Default: **14**
-* **windows_manage_cis_password_complexity**: Require complex passwords. Default: **true**
+* **windows_manage_cis_password_complexity_enabled**: Require complex passwords. Default: **true**
 * **windows_manage_cis_account_lockout_threshold**: Failed login attempts before lockout. Default: **5**
 * **windows_manage_cis_account_lockout_duration**: Account lockout duration in minutes. Default: **15**
 * **windows_manage_cis_windows_firewall_domain_firewall_state**: Domain profile firewall state. Default: **On**
+
+Server 2025 uses the account-policy overrides above. Its other machine policy targets
+come from the pinned source descriptors; legacy firewall and feature variables do not
+override those descriptors.
 
 ### Category Controls
 
@@ -52,30 +56,32 @@ Role Variables
   - user_rights_assignment (CIS 2.2.x)
   - security_options (CIS 2.3.x)
   - system_services (CIS 5.x)
-  - audit_policies (CIS 17.x)
-  - advanced_audit_policies (CIS 18.x)
+  - advanced_audit_policies (CIS 17.x)
+  - event_log (CIS 18.10.26.x)
   - administrative_templates (CIS 18.x)
   - windows_firewall (CIS 9.x)
-  - registry_settings (CIS Various)
+  - additional_registry (CIS 19.x)
 
 ### Version-Specific Features (Windows Server 2025)
 
-The role automatically detects the Windows Server version and applies appropriate controls. Windows Server 2025 introduces additional Level 2 controls:
+Server 2025 build 26100 uses only the source-pinned v2.1.1 catalog. Legacy Azure Arc,
+zero-trust and AD 32k feature tasks are bypassed and are not CIS evidence. Review the
+[per-control coverage document](../../docs/compliance/cis-windows-server-2025.md)
+and use the [Server 2025 assessment example](../../docs/examples/windows_2025_cis_level2.yml).
 
-* **Azure Arc Integration** (CIS 18.10.89.1): Centralized security baseline management
-* **Zero Trust Network Access** (CIS 19.7.1): Zero Trust network policies
-* **AD 32k Page Support** (CIS 18.10.90.1): Enhanced Active Directory performance and security
-
-**Windows Server 2022+ Features:**
+**Legacy Windows Server 2022 features:**
 * **DNS-over-HTTPS** (CIS 18.10.DNS.1): Encrypted DNS queries
 * **TLS 1.3**: Default encryption protocol (automatically verified)
 
-**Note:** Version-specific features are automatically detected and applied. No manual configuration required.
+**Server 2025:** The legacy feature list above does not apply to its source-pinned execution. Deployment prerequisites and manual review remain explicit.
 
 Tags
 ----
 
-This role supports granular execution control through Ansible tags:
+For Server 2025, select exact source IDs with `windows_manage_cis_only_rules` /
+`windows_manage_cis_skip_rules` and categories with `windows_manage_cis_categories`.
+The tag examples below describe the legacy implementations; they are not a verified
+Server 2025 source-rule selection interface.
 
 ### Category Tags
 

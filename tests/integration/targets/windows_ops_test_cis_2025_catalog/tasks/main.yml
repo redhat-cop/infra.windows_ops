@@ -350,3 +350,22 @@
     - {comparator: includes, actual: [], expected: [S-1-5-19], compliant: false}
   loop_control:
     loop_var: cis_right_case
+
+- name: Exercise the production native user-right export reader
+  ansible.builtin.command:
+    argv:
+      - pwsh
+      - -NoProfile
+      - -NonInteractive
+      - -File
+      - "{{ role_path }}/files/test_read_user_right.ps1"
+      - -SourceScript
+      - "{{ windows_manage_cis__role_path }}/files/read_2025_user_right.ps1"
+  register: cis_right_reader_contract
+  changed_when: false
+
+- name: Require exact empty-right, SID, failure and cleanup contracts
+  ansible.builtin.assert:
+    that:
+      - (cis_right_reader_contract.stdout | from_json).count == 7
+      - (cis_right_reader_contract.stdout | from_json).cases | rejectattr('passed') | list | length == 0

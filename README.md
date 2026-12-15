@@ -96,14 +96,14 @@ The `windows_manage_cis` role supports the following Windows Server versions:
 
 - **Windows Server 2019** - CIS Benchmark v3.0.0
 - **Windows Server 2022** - CIS Benchmark v3.0.0
-- **Windows Server 2025** - CIS Benchmark v1.0.0
+- **Windows Server 2025** - CIS Benchmark v2.1.1; [complete recommendation accounting and manual procedures](docs/compliance/cis-windows-server-2025.md)
 
 ### Key Features
 
 *   **Multi-Version Support:** Single role supports Windows Server 2019, 2022, and 2025 with automatic version detection.
 *   **Drift Detection:** Run in check mode to generate compliance reports without applying changes.
 *   **Comprehensive Reporting:** Generates detailed JSON/HTML reports showing pass/fail status for every control.
-*   **Windows 2025 Features:** Includes support for new 2025 security baselines like Azure Arc integration, Zero Trust Network Access, and AD 32k page support.
+*   **Windows 2025 CIS Scope:** Source-pinned Member Server v2.1.1 selection, independent configuration evidence and explicit manual dispositions. Legacy feature flags do not establish recommendation coverage.
 
 ### DISA STIG Compliance
 

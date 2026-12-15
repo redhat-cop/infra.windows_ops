@@ -1133,7 +1133,23 @@ Policy location: `Computer Configuration\Policies\Windows Settings\Security Sett
 
 Audit: inspect this exact policy for the stated profile and compare it with the recommendation in the heading. Retain its resultant-policy value and applicability evidence. Remediation: have the designated owner configure that policy to the stated target, then independently inspect the effective value and retain the evidence described above.
 
-Start from the source baseline paths and add `System\CurrentControlSet\Services\CertSvc` only for Certification Authority servers and `System\CurrentControlSet\Services\WINS` only where WINS is installed. Remove unjustified entries only after management workload review. Compare the complete REG_MULTI_SZ `Machine` value under `HKLM:\SYSTEM\CurrentControlSet\Control\SecurePipeServers\Winreg\AllowedPaths`; retain installed-role and owner-approval evidence.
+Use this baseline for the REG_MULTI_SZ path list:
+
+```text
+System\CurrentControlSet\Control\Print\Printers
+System\CurrentControlSet\Services\Eventlog
+Software\Microsoft\OLAP Server
+Software\Microsoft\Windows NT\CurrentVersion\Print
+Software\Microsoft\Windows NT\CurrentVersion\Windows
+System\CurrentControlSet\Control\ContentIndex
+System\CurrentControlSet\Control\Terminal Server
+System\CurrentControlSet\Control\Terminal Server\UserConfig
+System\CurrentControlSet\Control\Terminal Server\DefaultUserConfiguration
+Software\Microsoft\Windows NT\CurrentVersion\Perflib
+System\CurrentControlSet\Services\SysmonLog
+```
+
+Add `System\CurrentControlSet\Services\CertSvc` only for Certification Authority servers and `System\CurrentControlSet\Services\WINS` only where WINS is installed. Remove unjustified entries only after management workload review. Compare the complete REG_MULTI_SZ `Machine` value under `HKLM:\SYSTEM\CurrentControlSet\Control\SecurePipeServers\Winreg\AllowedPaths`; retain installed-role and owner-approval evidence.
 
 <a id="control-2-3-10-10"></a>
 ### 2.3.10.10 - Ensure 'Network access: Restrict anonymous access to Named Pipes and Shares' is set to 'Enabled'
