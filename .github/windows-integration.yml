@@ -1,0 +1,85 @@
+# Every discovered Windows target must declare its supported Windows Server versions.
+# Entries describe compatibility, not whether the test currently passes.
+# Shared dispatchers execute only the implementation for their selected OS.
+schema: 1
+targets:
+  windows_ops_test_windows_manage_accounts: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_audit: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_boot: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_capabilities: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_cis: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_description: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_disk_cleanup: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_dns_client: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_dotnet: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_dsc: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_dsc3: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_environment: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_features: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_file_acl: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_file_copy: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_file_create: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_file_fetch: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_file_get: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_file_remove: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_firewall: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_hostname: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_hosts_file: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_iis: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_init: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_locale: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_network: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_optional_features: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_packages: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_performance: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_rdp: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_reboot: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_recovery: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_registry: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_scheduled_tasks: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_service: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_sshd: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_stig: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_time: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_updates: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_user_experience: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_user_settings: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_winrm: ['2019', '2022', '2025']
+  windows_ops_test_windows_manage_wsl: ['2019', '2022', '2025']
+
+path_rules:
+  - paths:
+      - 'roles/*/tasks/2019/*'
+      - 'roles/*/files/2019/*'
+      - 'roles/*/vars/*_2019_*.yml'
+      - 'roles/*/vars/*_2019_*.yaml'
+      - 'tests/integration/targets/*/tasks/2019/*'
+      - 'tests/integration/targets/*/files/2019/*'
+    versions: ['2019']
+  - paths:
+      - 'roles/*/tasks/2022/*'
+      - 'roles/*/files/2022/*'
+      - 'roles/*/vars/*_2022_*.yml'
+      - 'roles/*/vars/*_2022_*.yaml'
+      - 'tests/integration/targets/*/tasks/2022/*'
+      - 'tests/integration/targets/*/files/2022/*'
+    versions: ['2022']
+  - paths:
+      - 'roles/*/tasks/2025/*'
+      - 'roles/*/files/2025/*'
+      - 'roles/*/vars/*_2025_*.yml'
+      - 'roles/*/vars/*_2025_*.yaml'
+      - 'tests/integration/targets/*/tasks/2025/*'
+      - 'tests/integration/targets/*/files/2025/*'
+    versions: ['2025']
+  # These handlers are shared by the canonical 2019 and 2022 STIG implementations.
+  - paths:
+      - 'roles/windows_manage_stig/tasks/canonical/*'
+      - 'roles/windows_manage_stig/files/canonical/*'
+    versions: ['2019', '2022']
+  - paths:
+      - 'roles/windows_manage_cis/tasks/windows_2022_plus_features.yml'
+    versions: ['2022', '2025']
+  - paths:
+      - 'roles/windows_manage_cis/tasks/windows_2025_features.yml'
+    versions: ['2025']

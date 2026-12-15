@@ -10,6 +10,7 @@ import yaml
 NAME = re.compile(r'[A-Za-z0-9_][A-Za-z0-9_-]*')
 REVISION = re.compile(r'[0-9a-f]{40,64}')
 CI_PATHS = ('.github/scripts/', '.azure-pipelines/',
+            '.github/windows-integration.yml',
             '.github/workflows/integration',
             '.github/workflows/windows-integration-target.yml')
 

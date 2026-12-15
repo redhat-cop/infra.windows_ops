@@ -1,5 +1,5 @@
 ---
-- name: Ensure WinRM is not being disabled over WinRM
+- name: "Ensure WinRM is not being disabled over WinRM{{ windows_manage_winrm__junit_suffix | default('') }}"
   ansible.builtin.assert:
     that:
       - ansible_connection not in ['winrm', 'psrp']

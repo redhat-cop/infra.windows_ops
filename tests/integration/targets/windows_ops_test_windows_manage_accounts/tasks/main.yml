@@ -96,6 +96,10 @@
         windows_manage_accounts_groups_delete:
           - "{{ windows_manage_accounts_test_group }}"
 
+    - name: Require no create plan retained from the prior role invocation
+      ansible.builtin.assert:
+        that: windows_manage_accounts__create_users | length == 0
+
     - name: Verify test user is absent (check mode reports no change)
       ansible.windows.win_user:
         name: "{{ windows_manage_accounts_test_user }}"

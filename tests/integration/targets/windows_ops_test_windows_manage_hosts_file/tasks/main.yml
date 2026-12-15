@@ -101,6 +101,7 @@
         name: infra.windows_ops.windows_manage_hosts_file
       vars:
         windows_manage_hosts_file_self_add: true
+        windows_manage_hosts_file_self_domain: hosts-ci.example.test
         windows_manage_hosts_file_entries: []
 
     - name: Read hosts file after self_add
@@ -112,10 +113,9 @@
     - name: Assert self entry contains hostname
       ansible.builtin.assert:
         that:
-          - ansible_facts.hostname in windows_manage_hosts_file_self_add_result.stdout
+          - ansible_facts.hostname.split('.')[0] ~ '.hosts-ci.example.test' in windows_manage_hosts_file_self_add_result.stdout
         fail_msg: >-
           Hosts file does not contain self entry for {{ ansible_facts.hostname }}
-      when: ansible_facts.domain | default('') | length > 0
 
     # -- omit_entries test --
     - name: Configure hosts file with mixed entries (no filter)
