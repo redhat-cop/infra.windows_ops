@@ -9,11 +9,9 @@ Physical PDF pages below include the cover; printed page numbers are one lower. 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **456**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -43,11 +41,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **458**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -78,11 +74,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **462**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -119,11 +113,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **464**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -154,11 +146,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **467**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -188,11 +178,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **469**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -221,11 +209,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **472**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -254,11 +240,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **475**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -294,11 +278,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **477**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -330,11 +312,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Member Server, Level 1 - Domain Controller. Source assessment: **Automated**. Physical PDF page: **479**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -369,11 +349,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **483**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -403,11 +381,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **485**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -438,11 +414,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **487**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -473,11 +447,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **489**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -507,11 +479,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **491**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -542,11 +512,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **493**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -577,11 +545,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **495**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -613,11 +579,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **497**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -647,11 +611,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **499**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -683,11 +645,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **501**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -719,11 +679,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **503**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -755,11 +713,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **506**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -789,11 +745,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **508**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -823,11 +777,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **510**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -858,11 +810,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Member Server, Level 1 - Domain Controller. Source assessment: **Automated**. Physical PDF page: **512**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -892,11 +842,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **515**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -926,11 +874,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **519**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -960,11 +906,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **522**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -995,11 +939,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **524**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -1029,11 +971,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **527**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -1069,11 +1009,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **529**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -1109,11 +1047,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **532**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -1144,11 +1080,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **536**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -1180,11 +1114,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **538**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -1216,11 +1148,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **540**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -1251,11 +1181,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **544**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -1293,11 +1221,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **550**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -1331,11 +1257,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **554**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -1374,11 +1298,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **556**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -1408,11 +1330,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **559**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -1445,11 +1365,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **561**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -1480,11 +1398,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **564**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -1515,11 +1431,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **566**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -1549,11 +1463,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **568**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -1584,11 +1496,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **570**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -1618,11 +1528,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **572**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -1654,11 +1562,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **574**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -1689,11 +1595,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **576**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -1723,11 +1627,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **578**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -1757,11 +1659,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **580**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -1792,11 +1692,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **582**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -1826,11 +1724,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Member Server, Level 1 - Domain Controller. Source assessment: **Automated**. Physical PDF page: **584**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -1861,11 +1757,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Member Server, Level 1 - Domain Controller. Source assessment: **Automated**. Physical PDF page: **587**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -1896,11 +1790,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **591**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -1931,11 +1823,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **594**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -1966,11 +1856,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **597**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -2001,11 +1889,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **599**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -2036,7 +1922,7 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Next Generation Windows Security - Domain Controller, Next Generation Windows Security - Member Server. Source assessment: **Automated**. Physical PDF page: **602**.
 
-Implementation: **automation_pending**.
+Implementation: **outside_supported_profile**.
 
 Automation boundary: Next Generation recommendation; the 2022 Member Server executor rejects this profile. Assess and remediate through the owning domain or platform team.
 
@@ -2071,7 +1957,7 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Next Generation Windows Security - Domain Controller, Next Generation Windows Security - Member Server. Source assessment: **Automated**. Physical PDF page: **604**.
 
-Implementation: **automation_pending**.
+Implementation: **outside_supported_profile**.
 
 Automation boundary: Next Generation recommendation; the 2022 Member Server executor rejects this profile. Assess and remediate through the owning domain or platform team.
 
@@ -2106,7 +1992,7 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Next Generation Windows Security - Domain Controller, Next Generation Windows Security - Member Server. Source assessment: **Automated**. Physical PDF page: **606**.
 
-Implementation: **automation_pending**.
+Implementation: **outside_supported_profile**.
 
 Automation boundary: Next Generation recommendation; the 2022 Member Server executor rejects this profile. Assess and remediate through the owning domain or platform team.
 
@@ -2142,7 +2028,7 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Next Generation Windows Security - Domain Controller, Next Generation Windows Security - Member Server. Source assessment: **Automated**. Physical PDF page: **608**.
 
-Implementation: **automation_pending**.
+Implementation: **outside_supported_profile**.
 
 Automation boundary: Next Generation recommendation; the 2022 Member Server executor rejects this profile. Assess and remediate through the owning domain or platform team.
 
@@ -2176,7 +2062,7 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Next Generation Windows Security - Member Server. Source assessment: **Automated**. Physical PDF page: **610**.
 
-Implementation: **automation_pending**.
+Implementation: **outside_supported_profile**.
 
 Automation boundary: Next Generation recommendation; the 2022 Member Server executor rejects this profile. Assess and remediate through the owning domain or platform team.
 
@@ -2210,7 +2096,7 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Next Generation Windows Security - Domain Controller. Source assessment: **Automated**. Physical PDF page: **613**.
 
-Implementation: **automation_pending**.
+Implementation: **outside_supported_profile**.
 
 Automation boundary: Next Generation recommendation; the 2022 Member Server executor rejects this profile. Assess and remediate through the owning domain or platform team.
 
@@ -2244,7 +2130,7 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Next Generation Windows Security - Domain Controller, Next Generation Windows Security - Member Server. Source assessment: **Automated**. Physical PDF page: **615**.
 
-Implementation: **automation_pending**.
+Implementation: **outside_supported_profile**.
 
 Automation boundary: Next Generation recommendation; the 2022 Member Server executor rejects this profile. Assess and remediate through the owning domain or platform team.
 
@@ -2279,11 +2165,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **619**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -2321,11 +2205,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **623**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Platform/domain prerequisites and policy ownership require administrator qualification. A verified handler for this recommendation is not implemented; use the documented platform and GPO procedure.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -2356,11 +2238,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **627**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -2390,11 +2270,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **631**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -2426,11 +2304,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **633**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -2462,11 +2338,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **635**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -2496,11 +2370,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **637**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -2531,11 +2403,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **641**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -2565,11 +2435,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **643**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -2601,11 +2469,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **645**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -2637,11 +2503,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **647**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -2672,11 +2536,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **649**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -2707,11 +2569,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **651**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -2741,11 +2601,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **653**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -2776,11 +2634,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **655**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -2810,11 +2666,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **657**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -2845,11 +2699,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **659**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -2880,11 +2732,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **661**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -2914,11 +2764,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **663**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -2948,11 +2796,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **665**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -2985,11 +2831,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **669**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -3022,11 +2866,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **672**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -3058,11 +2900,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **676**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -3092,11 +2932,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **678**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -3132,11 +2970,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **680**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -3167,11 +3003,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **682**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -3202,11 +3036,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **685**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -3236,11 +3068,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **688**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -3270,11 +3100,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **690**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -3305,11 +3133,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **692**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -3342,7 +3168,7 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller. Source assessment: **Automated**. Physical PDF page: **696**.
 
-Implementation: **automation_pending**.
+Implementation: **outside_supported_profile**.
 
 Automation boundary: Domain Controller only recommendation; the 2022 Member Server executor rejects this profile. Assess and remediate through the owning domain or platform team.
 
@@ -3376,7 +3202,7 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Next Generation Windows Security - Domain Controller, Next Generation Windows Security - Member Server. Source assessment: **Automated**. Physical PDF page: **698**.
 
-Implementation: **automation_pending**.
+Implementation: **outside_supported_profile**.
 
 Automation boundary: Next Generation recommendation; the 2022 Member Server executor rejects this profile. Assess and remediate through the owning domain or platform team.
 
@@ -3430,11 +3256,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **702**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -3466,11 +3290,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **705**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -3501,11 +3323,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **707**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -3535,11 +3355,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **709**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -3569,11 +3387,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **711**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -3603,11 +3419,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **713**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -3638,11 +3452,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **715**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -3676,11 +3488,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Member Server, Level 2 - Domain Controller. Source assessment: **Automated**. Physical PDF page: **719**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -3710,11 +3520,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **721**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -3744,11 +3552,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **726**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -3780,11 +3586,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **728**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -3816,11 +3620,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **730**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -3852,11 +3654,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **732**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -3888,11 +3688,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **736**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -3923,11 +3721,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **738**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -3957,11 +3753,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **741**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -3991,11 +3785,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **743**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -4025,7 +3817,7 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller. Source assessment: **Automated**. Physical PDF page: **747**.
 
-Implementation: **automation_pending**.
+Implementation: **outside_supported_profile**.
 
 Automation boundary: Domain Controller only recommendation; the 2022 Member Server executor rejects this profile. Assess and remediate through the owning domain or platform team.
 
@@ -4061,11 +3853,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **754**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -4098,11 +3888,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **758**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -4134,11 +3922,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **762**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -4169,11 +3955,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **766**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -4203,11 +3987,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **768**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -4237,11 +4019,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **771**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -4273,11 +4053,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **774**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -4307,11 +4085,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **777**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -4341,11 +4117,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **779**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -4375,11 +4149,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **781**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -4410,11 +4182,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **784**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -4449,11 +4219,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **787**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -4483,11 +4251,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **790**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -4518,11 +4284,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **792**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -4553,11 +4317,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **795**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -4590,11 +4352,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **798**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -4625,11 +4385,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **800**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -4661,11 +4419,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **803**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -4699,11 +4455,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **806**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -4735,11 +4489,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **808**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -4771,11 +4523,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **810**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -4806,11 +4556,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **812**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -4841,11 +4589,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **814**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -4875,11 +4621,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **817**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -4909,11 +4653,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **819**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -4944,11 +4686,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **821**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -4978,11 +4718,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **823**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5014,11 +4752,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **825**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5050,11 +4786,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **827**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5086,11 +4820,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **829**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5122,11 +4854,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **853**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5158,11 +4888,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **855**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5192,11 +4920,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **857**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5227,11 +4953,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **859**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5262,11 +4986,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **863**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5296,11 +5018,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **866**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5330,11 +5050,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **869**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5365,11 +5083,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **875**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5399,11 +5115,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **878**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5435,11 +5149,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **881**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5475,11 +5187,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **884**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5511,11 +5221,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **886**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5546,11 +5254,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **888**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5581,11 +5287,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **890**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5617,11 +5321,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **892**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5652,11 +5354,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **894**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5688,11 +5388,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **896**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5724,11 +5422,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **900**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5763,11 +5459,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **902**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5799,11 +5493,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **904**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5835,11 +5527,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **906**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5876,11 +5566,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **908**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5912,11 +5600,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **911**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5951,11 +5637,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **914**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -5990,11 +5674,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **916**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6026,11 +5708,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **919**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6064,11 +5744,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **921**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6099,11 +5777,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **924**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6133,11 +5809,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **926**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6168,11 +5842,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **928**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6203,11 +5875,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **931**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6239,11 +5909,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **937**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6281,11 +5949,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **940**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6317,11 +5983,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **942**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6351,11 +6015,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **945**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6388,11 +6050,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **947**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6421,11 +6081,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **949**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6458,11 +6116,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **952**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6496,11 +6152,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **954**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6535,11 +6189,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **957**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6570,11 +6222,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **959**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6605,11 +6255,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **962**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6640,11 +6288,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **964**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6675,11 +6321,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **966**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6710,11 +6354,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **969**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6745,11 +6387,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **971**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6783,11 +6423,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **973**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6819,11 +6457,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **975**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6854,11 +6490,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **978**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6889,11 +6523,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **981**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6925,11 +6557,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **984**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6964,11 +6594,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **987**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -6999,11 +6627,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **990**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -7034,11 +6660,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **993**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -7070,11 +6694,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **995**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -7109,11 +6731,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **999**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 
@@ -7145,11 +6765,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **1001**.
 
-Implementation: **automation_pending**.
+Implementation: **implemented_assessment**.
 
-Automation boundary: Automatable source recommendation; the role has no verified handler for this exact setting and source semantics. Apply the documented policy procedure and collect effective-state evidence; this remains an automation gap.
-
-Owner: Windows/domain policy administrator; obtain application-owner approval for access, network or service changes. Record the operator, target, benchmark version, timestamp, effective policy, exception/approval reference and independent post-change result. A procedure alone is not evidence that the control passes.
+Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
 
 Audit (pinned source):
 

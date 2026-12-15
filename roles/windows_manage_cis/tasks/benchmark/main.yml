@@ -58,6 +58,10 @@
     loop_var: windows_manage_cis__control
     label: "{{ windows_manage_cis__control.rule_id }}"
 
+- name: CIS 2022 | Assess selected host policy without changing it
+  ansible.builtin.include_tasks: 2022/host_assessment.yml
+  when: windows_manage_cis__host_controls | length > 0
+
 - name: CIS | Preserve unimplemented and source-manual requirements honestly
   ansible.builtin.include_tasks: benchmark/manual.yml
   loop: "{{ windows_manage_cis__manual_controls }}"

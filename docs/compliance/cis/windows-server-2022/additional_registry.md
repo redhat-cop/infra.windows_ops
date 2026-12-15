@@ -9,7 +9,7 @@ Physical PDF pages below include the cover; printed page numbers are one lower. 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **1007**.
 
-Implementation: **automation_pending**.
+Implementation: **manual_decision**.
 
 Automation boundary: User Configuration requires the intended user population and user GPO scope; changing the WinRM service account HKCU cannot enforce policy for those users.
 
@@ -45,7 +45,7 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **1011**.
 
-Implementation: **automation_pending**.
+Implementation: **manual_decision**.
 
 Automation boundary: User Configuration requires the intended user population and user GPO scope; changing the WinRM service account HKCU cannot enforce policy for those users.
 
@@ -81,7 +81,7 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **1015**.
 
-Implementation: **automation_pending**.
+Implementation: **manual_decision**.
 
 Automation boundary: User Configuration requires the intended user population and user GPO scope; changing the WinRM service account HKCU cannot enforce policy for those users.
 
@@ -118,7 +118,7 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **1017**.
 
-Implementation: **automation_pending**.
+Implementation: **manual_decision**.
 
 Automation boundary: User Configuration requires the intended user population and user GPO scope; changing the WinRM service account HKCU cannot enforce policy for those users.
 
@@ -155,7 +155,7 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **1020**.
 
-Implementation: **automation_pending**.
+Implementation: **manual_decision**.
 
 Automation boundary: User Configuration requires the intended user population and user GPO scope; changing the WinRM service account HKCU cannot enforce policy for those users.
 
@@ -191,7 +191,7 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **1022**.
 
-Implementation: **automation_pending**.
+Implementation: **manual_decision**.
 
 Automation boundary: User Configuration requires the intended user population and user GPO scope; changing the WinRM service account HKCU cannot enforce policy for those users.
 
@@ -227,7 +227,7 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **1024**.
 
-Implementation: **automation_pending**.
+Implementation: **manual_decision**.
 
 Automation boundary: User Configuration requires the intended user population and user GPO scope; changing the WinRM service account HKCU cannot enforce policy for those users.
 
@@ -263,7 +263,7 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **1026**.
 
-Implementation: **automation_pending**.
+Implementation: **manual_decision**.
 
 Automation boundary: User Configuration requires the intended user population and user GPO scope; changing the WinRM service account HKCU cannot enforce policy for those users.
 
@@ -299,7 +299,7 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **1028**.
 
-Implementation: **automation_pending**.
+Implementation: **manual_decision**.
 
 Automation boundary: User Configuration requires the intended user population and user GPO scope; changing the WinRM service account HKCU cannot enforce policy for those users.
 
@@ -334,7 +334,7 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **1034**.
 
-Implementation: **automation_pending**.
+Implementation: **manual_decision**.
 
 Automation boundary: User Configuration requires the intended user population and user GPO scope; changing the WinRM service account HKCU cannot enforce policy for those users.
 
@@ -371,7 +371,7 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **1041**.
 
-Implementation: **automation_pending**.
+Implementation: **manual_decision**.
 
 Automation boundary: User Configuration requires the intended user population and user GPO scope; changing the WinRM service account HKCU cannot enforce policy for those users.
 

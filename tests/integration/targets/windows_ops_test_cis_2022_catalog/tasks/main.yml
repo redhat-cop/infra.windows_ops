@@ -140,7 +140,7 @@
 
 - name: Build a full-profile metric fixture with every unimplemented rule retained
   ansible.builtin.set_fact:
-    windows_manage_cis_results: "{{ (windows_manage_cis__account_controls | map('combine', {'status': 'PASS', 'changed': false}) | list) + (windows_manage_cis__audit_controls | map('combine', {'status': 'PASS', 'changed': false}) | list) + (windows_manage_cis__registry_controls | map('combine', {'status': 'PASS', 'changed': false}) | list) + (windows_manage_cis__manual_controls | map('combine', {'status': 'MANUAL', 'changed': false}) | list) }}"
+    windows_manage_cis_results: "{{ (windows_manage_cis__account_controls | map('combine', {'status': 'PASS', 'changed': false}) | list) + (windows_manage_cis__audit_controls | map('combine', {'status': 'PASS', 'changed': false}) | list) + (windows_manage_cis__registry_controls | map('combine', {'status': 'PASS', 'changed': false}) | list) + (windows_manage_cis__host_controls | map('combine', {'status': 'AUDITED', 'changed': false}) | list) + (windows_manage_cis__manual_controls | map('combine', {'status': 'MANUAL', 'changed': false}) | list) }}"
     windows_manage_cis__member_server: true
 
 - name: Exercise the actual coverage and metric calculations
@@ -157,7 +157,7 @@
       - windows_manage_cis_passed_controls | int == 37
       - windows_manage_cis_compliance_score | float == 12.37
       - not windows_manage_cis__coverage.full_benchmark_automation_qualified
-      - windows_manage_cis__coverage.manual_or_unimplemented | int == 262
+      - windows_manage_cis__coverage.manual_or_unimplemented | int == 16
 
 - name: Supply report metadata without Windows access
   ansible.builtin.set_fact:
@@ -178,7 +178,7 @@
       - windows_manage_cis__report.report_metadata.profile == 'Level 1 - Member Server'
       - windows_manage_cis__report.report_metadata.target_build == '20348'
       - windows_manage_cis__report.control_results | length == 299
-      - windows_manage_cis__report.control_results | selectattr('status', 'equalto', 'MANUAL') | list | length == 262
+      - windows_manage_cis__report.control_results | selectattr('status', 'equalto', 'MANUAL') | list | length == 16
       - (windows_manage_cis__report | to_json | from_json).control_results | length == 299
 
 - name: Render the actual report template with unresolved findings
@@ -191,7 +191,7 @@
       - "'5.1.0' in cis_report_html"
       - "'Level 1 - Member Server' in cis_report_html"
       - "'MANUAL' in cis_report_html"
-      - "'automation_pending' in cis_report_html"
+      - "'implemented_assessment' in cis_report_html"
       - "'docs/compliance/cis/windows-server-2022' in cis_report_html"
       - "'standalone' in cis_report_html | lower"
 
@@ -337,3 +337,28 @@
     - {observed: {Build: '20348', ProductType: 3, DomainRole: 2, CheckMode: 'true'}, allowed: false}
   loop_control:
     loop_var: cis_context_case
+
+- name: Exercise read-only host assessment semantics and failure cleanup
+  ansible.builtin.command:
+    argv:
+      - pwsh
+      - -NoProfile
+      - -NonInteractive
+      - -File
+      - "{{ role_path }}/files/test_assess_host.ps1"
+      - -SourceScript
+      - "{{ windows_manage_cis__role_path }}/files/2022/assess_host.ps1"
+  register: cis_host_assessment_contract
+  changed_when: false
+
+- name: Require every typed comparison and native export contract to pass
+  ansible.builtin.assert:
+    that:
+      - (cis_host_assessment_contract.stdout | from_json).count == 57
+      - (cis_host_assessment_contract.stdout | from_json).cases | rejectattr('passed') | list | length == 0
+
+- name: Verify read-only findings stay distinct from compliance and mutation
+  ansible.builtin.include_tasks: host_result.yml
+  loop: [true, false]
+  loop_control:
+    loop_var: cis_host_compliant

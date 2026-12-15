@@ -41,7 +41,7 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller. Source assessment: **Automated**. Physical PDF page: **377**.
 
-Implementation: **automation_pending**.
+Implementation: **outside_supported_profile**.
 
 Automation boundary: Domain Controller only recommendation; the 2022 Member Server executor rejects this profile. Assess and remediate through the owning domain or platform team.
 
@@ -75,7 +75,7 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller. Source assessment: **Automated**. Physical PDF page: **379**.
 
-Implementation: **automation_pending**.
+Implementation: **outside_supported_profile**.
 
 Automation boundary: Domain Controller only recommendation; the 2022 Member Server executor rejects this profile. Assess and remediate through the owning domain or platform team.
 
@@ -141,7 +141,7 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller. Source assessment: **Automated**. Physical PDF page: **384**.
 
-Implementation: **automation_pending**.
+Implementation: **outside_supported_profile**.
 
 Automation boundary: Domain Controller only recommendation; the 2022 Member Server executor rejects this profile. Assess and remediate through the owning domain or platform team.
 
@@ -175,7 +175,7 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller. Source assessment: **Automated**. Physical PDF page: **386**.
 
-Implementation: **automation_pending**.
+Implementation: **outside_supported_profile**.
 
 Automation boundary: Domain Controller only recommendation; the 2022 Member Server executor rejects this profile. Assess and remediate through the owning domain or platform team.
 
@@ -209,7 +209,7 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller. Source assessment: **Automated**. Physical PDF page: **388**.
 
-Implementation: **automation_pending**.
+Implementation: **outside_supported_profile**.
 
 Automation boundary: Domain Controller only recommendation; the 2022 Member Server executor rejects this profile. Assess and remediate through the owning domain or platform team.
 
@@ -371,7 +371,7 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller. Source assessment: **Automated**. Physical PDF page: **401**.
 
-Implementation: **automation_pending**.
+Implementation: **outside_supported_profile**.
 
 Automation boundary: Domain Controller only recommendation; the 2022 Member Server executor rejects this profile. Assess and remediate through the owning domain or platform team.
 
@@ -405,7 +405,7 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller. Source assessment: **Automated**. Physical PDF page: **403**.
 
-Implementation: **automation_pending**.
+Implementation: **outside_supported_profile**.
 
 Automation boundary: Domain Controller only recommendation; the 2022 Member Server executor rejects this profile. Assess and remediate through the owning domain or platform team.
 

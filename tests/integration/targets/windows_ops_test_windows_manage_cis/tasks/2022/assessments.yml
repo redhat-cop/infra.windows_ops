@@ -1,0 +1,79 @@
+---
+- name: Load all exact source assessment descriptors without policy execution
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2022/prepare.yml
+    public: true
+  vars:
+    windows_manage_cis_profile: Level 2
+    windows_manage_cis_categories: [password_policies, account_lockout, user_rights_assignment, security_options, system_services, advanced_audit_policies, event_log, administrative_templates, windows_firewall, additional_registry]
+    windows_manage_cis_only_rules: []
+    windows_manage_cis_skip_rules: []
+
+- name: Preserve the complete read-only selection and script path
+  ansible.builtin.set_fact:
+    cis_host_assessment_ids: "{{ windows_manage_cis__host_controls | map(attribute='rule_id') | list }}"
+    cis_host_assessment_script: "{{ windows_manage_cis__role_path }}/files/2022/assess_host.ps1"
+    cis_host_assessment_descriptors: "{{ windows_manage_cis__host_descriptors | to_json }}"
+
+- name: Independently snapshot all new source configuration observations
+  ansible.windows.win_powershell:
+    path: "{{ cis_host_assessment_script }}"
+    depth: 10
+    parameters:
+      DescriptorsJson: "{{ cis_host_assessment_descriptors }}"
+  register: cis_host_assessment_before
+
+- name: Assess every new control through the role in apply mode without policy writes
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+  vars:
+    windows_manage_cis_profile: Level 2
+    windows_manage_cis_only_rules: "{{ cis_host_assessment_ids }}"
+    windows_manage_cis_skip_rules: []
+    windows_manage_cis_generate_report: false
+    windows_manage_cis_audit_only: false
+    windows_manage_cis_fail_on_non_compliance: false
+
+- name: Require every selected native assessment without compliance or mutation credit
+  ansible.builtin.assert:
+    that:
+      - cis_host_assessment_ids | length == 314
+      - windows_manage_cis_results | length == 314
+      - windows_manage_cis_results | map(attribute='rule_id') | sort == cis_host_assessment_ids | sort
+      - windows_manage_cis_results | rejectattr('status', 'equalto', 'AUDITED') | list | length == 0
+      - windows_manage_cis_results | selectattr('changed') | list | length == 0
+      - windows_manage_cis_results | selectattr('scored') | list | length == 0
+      - windows_manage_cis__coverage.automated_read_only_assessments | int == 314
+      - windows_manage_cis__coverage.manual_or_unimplemented | int == 0
+
+- name: Assess every new control in actual caller check mode
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    apply:
+      check_mode: true
+  vars:
+    windows_manage_cis_profile: Level 2
+    windows_manage_cis_only_rules: "{{ cis_host_assessment_ids }}"
+    windows_manage_cis_skip_rules: []
+    windows_manage_cis_generate_report: false
+    windows_manage_cis_audit_only: false
+    windows_manage_cis_fail_on_non_compliance: false
+
+- name: Independently read back all native policy observations
+  ansible.windows.win_powershell:
+    path: "{{ cis_host_assessment_script }}"
+    depth: 10
+    parameters:
+      DescriptorsJson: "{{ cis_host_assessment_descriptors }}"
+  register: cis_host_assessment_after
+
+- name: Require actual check-mode execution and complete policy preservation
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis__check_mode
+      - windows_manage_cis_results | length == 314
+      - windows_manage_cis_results | selectattr('changed') | list | length == 0
+      - cis_host_assessment_before.result == cis_host_assessment_after.result
+      - not cis_host_assessment_before.changed
+      - not cis_host_assessment_after.changed

@@ -13,7 +13,7 @@ Requirements
 
 **Supported CIS Benchmarks:**
 * Windows Server 2019: v3.0.0 (Level 1: 165 controls, Level 2: 45 controls)
-* Windows Server 2022: **v5.1.0**, 299 L1 Member Server recommendations and 371 L2 including L1. **37 implemented**; all 408 source recommendations have audit/remediation runbooks. See the [2022 coverage matrix](../../docs/compliance/cis/windows-server-2022/README.md) for exact scope and remaining automation gaps.
+* Windows Server 2022: **v5.1.0**, 299 L1 Member Server recommendations and 371 L2 including L1. **37 remediation handlers**, **314 additional read-only L2 assessments** and **20 documented manual controls**; all 408 source recommendations have audit/remediation runbooks. See the [2022 coverage matrix](../../docs/compliance/cis/windows-server-2022/README.md) for exact assessment and qualification scope.
 * Windows Server 2025: v1.0.0 (Level 1: 165 controls, Level 2: 45 controls)
 
 Windows Server 2022 execution
@@ -39,8 +39,13 @@ Set a Windows directory, for example `C:\CISReports`. To suppress report writes
 in audit/check mode, set `windows_manage_cis_report_in_check_mode: false`.
 Unassessed/manual findings remain unresolved and in the compliance denominator.
 Each finding retains its source page, documentation anchor and automation status.
-The runbooks distinguish publisher-manual controls, organization-dependent decisions
-and missing handlers; a missing handler does not mean a control cannot be automated.
+The runbooks distinguish remediation handlers, read-only assessments and documented
+manual boundaries. Read-only assessments perform no policy writes in any mode and
+remain unscored `AUDITED` findings with separate configuration PASS/FAIL evidence.
+Their remediation, policy persistence, restart/application requirements and domain
+backend prerequisites require the approved policy owner. All selected Member Server
+controls have an assessment or a specific manual boundary; full remediation and
+benchmark qualification remain partial.
 
 The legacy version-specific features and tag interface described later do not run
 in the 2022 source-pinned path. For 2022 use rule-ID selectors, not CIS rule tags.

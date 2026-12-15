@@ -31,7 +31,7 @@ for control in actual:
     assert control['source_pdf_page'] == proof['pdf_page']
     assert control['benchmark_mapping_verified']
     assert control['kind'] in ['manual', 'account_policy', 'audit_policy',
-                               'registry']
+                               'registry', 'host_assessment']
     if control['kind'] == 'account_policy':
         reviewed = source['reviewed_account_settings'][control['rule_id']]
         assert control['key'] == reviewed['key']
@@ -51,10 +51,13 @@ for control in actual:
                       'value']:
             assert control[field] == reviewed[field], control['rule_id']
         assert control['assessment'] == 'Automated'
+    elif control['kind'] == 'host_assessment':
+        assert control['automation_status'] == 'implemented_assessment'
+        assert control['rule_id'] in source['reviewed_host_assessments']
     else:
         assert control['manual_reason']
-        if control['assessment'] == 'Automated':
-            assert control['automation_status'] == 'automation_pending'
+        assert control['automation_status'] in [
+            'source_manual', 'manual_decision', 'outside_supported_profile']
 for label, expected in source['member_profiles'].items():
     profiles = {label}
     if label == 'Level 2 - Member Server':
@@ -100,9 +103,13 @@ for entry in entries:
     assert entry['profiles'] == control['profiles']
     assert entry['source_pdf_page'] == control['source_pdf_page']
     assert entry['assessment'] == control['assessment']
-    expected = ('implemented' if control['kind'] != 'manual' else
+    expected = ('implemented_assessment'
+                if control['kind'] == 'host_assessment' else
+                'implemented' if control['kind'] != 'manual' else
                 'source_manual' if control['assessment'] == 'Manual' else
-                'automation_pending')
+                'manual_decision' if any(p in control['profiles'] for p in [
+                    'Level 1 - Member Server', 'Level 2 - Member Server']) else
+                'outside_supported_profile')
     assert entry['implementation'] == control['automation_status'] == expected
     assert entry['documentation'] == control['documentation']
     relative, anchor = entry['documentation'].split('#')
@@ -123,3 +130,30 @@ for entry in entries:
 print(json.dumps({'documented_source_rules': len(entries),
                   'documented_l1_member': 299,
                   'documented_l2_member': 371}))
+
+# The descriptors are reviewed source mappings, not executable catalog text.
+host_data = yaml.safe_load((repo / 'roles/windows_manage_cis/vars'
+                           / 'assessment_2022.yml').read_text())
+descriptors = host_data['windows_manage_cis__host_descriptors']
+assert len(descriptors) == len({d['rule_id'] for d in descriptors}) == 314
+for descriptor in descriptors:
+    reviewed = dict(descriptor)
+    identity = reviewed.pop('rule_id')
+    assert reviewed == source['reviewed_host_assessments'][identity], identity
+    assert controls[identity]['kind'] == 'host_assessment'
+    if descriptor['mechanism'] == 'registry':
+        assert descriptor['settings']
+        for setting in descriptor['settings']:
+            assert setting['path'].startswith('HKLM:\\')
+            assert setting['name']
+assert sum(c['automation_status'] == 'manual_decision'
+           for c in actual) == 18
+assert sum(c['automation_status'] == 'outside_supported_profile'
+           for c in actual) == 37
+for label in ['Level 1 - Member Server', 'Level 2 - Member Server']:
+    profiles = {label, 'Level 1 - Member Server'}
+    selected = [c for c in actual if set(c['profiles']) & profiles]
+    expected_manual = 16 if label.startswith('Level 1') else 20
+    assert sum(c['kind'] == 'manual' for c in selected) == expected_manual
+    assert all(c['automation_status'] != 'automation_pending'
+               for c in selected)

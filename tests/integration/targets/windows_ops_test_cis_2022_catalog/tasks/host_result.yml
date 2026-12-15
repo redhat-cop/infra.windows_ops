@@ -1,0 +1,30 @@
+---
+- name: Supply an independently observed host configuration finding
+  ansible.builtin.set_fact:
+    windows_manage_cis_results: []
+    windows_manage_cis__host_observed:
+      result:
+        findings:
+          '2.3.1.2':
+            compliant: "{{ cis_host_compliant }}"
+            changed: false
+            observations: [{path: 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa', name: LimitBlankPasswordUse, observed: {exists: true, type: REG_DWORD, value: 1}}]
+
+- name: Retain the actual host configuration finding through production reporting
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2022/host_result.yml
+  vars:
+    windows_manage_cis__control: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', '2.3.1.2') | first }}"
+
+- name: Require actual evidence without invented mutation or compliance credit
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis_results | length == 1
+      - windows_manage_cis_results[0].rule_id == '2.3.1.2'
+      - windows_manage_cis_results[0].status == 'AUDITED'
+      - windows_manage_cis_results[0].configuration_status == ('PASS' if cis_host_compliant else 'FAIL')
+      - not windows_manage_cis_results[0].scored
+      - not windows_manage_cis_results[0].changed
+      - windows_manage_cis_results[0].manual_remediation == (not cis_host_compliant)
+      - windows_manage_cis_results[0].documentation is defined

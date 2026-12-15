@@ -2,5 +2,8 @@
 - name: CIS 2022 | Load the source-pinned recommendation catalog
   ansible.builtin.include_vars: "{{ role_path }}/vars/cis_2022_v5_1_0.yml"
 
+- name: CIS 2022 | Load the reviewed read-only host assessments
+  ansible.builtin.include_vars: "{{ role_path }}/vars/assessment_2022.yml"
+
 - name: CIS 2022 | Prepare exact source selection and execution descriptors
   ansible.builtin.include_tasks: benchmark/prepare.yml
