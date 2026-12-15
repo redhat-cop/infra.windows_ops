@@ -17,8 +17,10 @@ function Test-CisRegistrySetting {
             if ($pair.Count -ne 2 -or $flags.ContainsKey($pair[0].Trim()) -or $pair[1].Trim() -cne '1') { return $false }
             $flags[$pair[0].Trim()] = $pair[1].Trim()
         }
-        return $flags.Count -eq 3 -and $flags.ContainsKey('RequireMutualAuthentication') -and
+        return (
+            $flags.Count -eq 3 -and $flags.ContainsKey('RequireMutualAuthentication') -and
             $flags.ContainsKey('RequireIntegrity') -and $flags.ContainsKey('RequirePrivacy')
+        )
     }
     if ($Setting.comparator -eq 'equal') {
         return [string]$Observed.value -ceq [string]$Setting.value
