@@ -4,6 +4,7 @@
     windows_manage_cis_results: []
     windows_manage_cis__member_server: "{{ cis_registry_case.member }}"
     windows_manage_cis__check_mode: false
+    windows_manage_cis__registry_changed_settings: "{{ (windows_manage_cis__catalog | selectattr('rule_id', 'equalto', '18.1.1.1') | first).settings if cis_registry_case.applied | default(cis_registry_case.changed) else [] }}"
     windows_manage_cis__registry_before:
       result:
         findings:

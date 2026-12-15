@@ -13,8 +13,8 @@
          'publisher_profile': windows_manage_cis__benchmark.profile_names[windows_manage_cis_profile],
          'current_value': after.observations,
          'expected_value': windows_manage_cis__control.settings,
-         'changed': before.observations != after.observations and not windows_manage_cis__check_mode and
-                    not (windows_manage_cis_audit_only | bool) and windows_manage_cis_allow_disruptive | bool,
+         'changed': before.observations != after.observations and
+                    windows_manage_cis__control.settings | intersect(windows_manage_cis__registry_changed_settings) | length > 0,
          'assessment_scope': 'configured_machine_registry',
          'domain_account_policy_verified': false,
          'manual_remediation': not after.compliant and not (windows_manage_cis_allow_disruptive | bool),

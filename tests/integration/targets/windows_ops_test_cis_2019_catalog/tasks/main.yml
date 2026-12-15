@@ -302,5 +302,15 @@
     - {before: 0, after: 1, compliant: true, member: true, status: PASS, changed: true}
     - {before: 1, after: 1, compliant: true, member: true, status: PASS, changed: false}
     - {before: 0, after: 1, compliant: true, member: false, status: AUDITED, changed: true}
+    - {before: 0, after: 1, compliant: true, member: true, status: PASS, applied: false, changed: false}
   loop_control:
     loop_var: cis_registry_case
+
+- name: Reject native registry serialization loss before remediation
+  ansible.builtin.include_tasks: registry_evidence.yml
+  loop:
+    - {observations: [{exists: true, type: DWord, value: 1}], rejected: false}
+    - {observations: System.Collections.Hashtable, rejected: true}
+    - {observations: [], rejected: true}
+  loop_control:
+    loop_var: cis_registry_evidence_case
