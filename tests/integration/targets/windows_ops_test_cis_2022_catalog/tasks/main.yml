@@ -192,7 +192,7 @@
       - "'Level 1 - Member Server' in cis_report_html"
       - "'MANUAL' in cis_report_html"
       - "'implemented_assessment' in cis_report_html"
-      - "'docs/compliance/cis/windows-server-2022' in cis_report_html"
+      - "'roles/windows_manage_cis/docs/windows-server-2022' in cis_report_html"
       - "'standalone' in cis_report_html | lower"
 
 - name: Exercise the actual effective-policy reader with controlled exports
@@ -386,3 +386,34 @@
       - windows_manage_cis__host_observed.result.findings.keys() | sort == ['2.2.3', '2.3.1.2', '2.3.2.1']
       - windows_manage_cis__host_observed.result.findings['2.3.1.2'].compliant
       - not windows_manage_cis__host_observed.result.findings['2.3.2.1'].compliant
+
+- name: Verify configured compliance thresholds without unassessed compliance credit
+  ansible.builtin.include_tasks: enforcement.yml
+  loop:
+    - {name: threshold_boundary, results: [{rule_id: '1.1.1', status: PASS}, {rule_id: '1.1.2', status: FAIL}], score: 50, threshold: 50, allowed: true}
+    - {name: threshold_below, results: [{rule_id: '1.1.1', status: PASS}, {rule_id: '1.1.2', status: FAIL}], score: 50, threshold: 49, allowed: true}
+    - {name: threshold_above, results: [{rule_id: '1.1.1', status: PASS}, {rule_id: '1.1.2', status: FAIL}], score: 50, threshold: 51, allowed: false}
+    - {name: default_threshold, results: [{rule_id: '1.1.1', status: PASS}, {rule_id: '1.1.2', status: FAIL}], score: 50, threshold: 100, allowed: false}
+    - {name: all_assessed_pass, results: [{rule_id: '1.1.1', status: PASS}], score: 100, threshold: 100, allowed: true}
+    - {name: zero_threshold, results: [{rule_id: '1.1.1', status: FAIL}], score: 0, threshold: 0, allowed: true}
+    - {name: manual_unresolved, results: [{rule_id: '1.2.3', status: MANUAL}], score: 0, threshold: 0, allowed: false}
+    - {name: read_only_unscored, results: [{rule_id: '2.3.1.2', status: AUDITED}], score: 0, threshold: 0, allowed: false}
+    - {name: empty_selection, results: [], score: 0, threshold: 0, allowed: false}
+  loop_control:
+    loop_var: cis_enforcement_case
+    label: "{{ cis_enforcement_case.name }}"
+
+- name: Build the distributable collection and verify all referenced 2022 runbooks
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - "{{ role_path }}/files/validate_package.py"
+      - "{{ windows_manage_cis__role_path }}/../.."
+  register: cis_packaged_runbooks
+  changed_when: false
+
+- name: Require every source recommendation and document in the actual package
+  ansible.builtin.assert:
+    that:
+      - (cis_packaged_runbooks.stdout | from_json).documented_source_rules == 408
+      - (cis_packaged_runbooks.stdout | from_json).packaged_documents == 12

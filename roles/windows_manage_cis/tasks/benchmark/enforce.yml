@@ -1,0 +1,8 @@
+---
+- name: "CIS | Require assessed outcomes and the configured compliance threshold{{ windows_manage_cis__junit_suffix | default('') }}"
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis_total_controls | int > 0
+      - windows_manage_cis_results | rejectattr('status', 'in', ['PASS', 'FAIL']) | list | length == 0
+      - windows_manage_cis_compliance_score | float >= windows_manage_cis_compliance_threshold | float
+    fail_msg: Selected CIS recommendations are below the configured compliance threshold or include unassessed findings; manual or unscored evidence cannot satisfy enforcement.

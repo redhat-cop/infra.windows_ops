@@ -48,6 +48,10 @@ they are not silently counted as implemented or compliant.
 - Full benchmark automation/qualification remains false. Coverage means each source
   requirement is addressed, not that all hosts pass or all remediations are automated.
 
+The runbooks and coverage mapping ship with the collection under
+`roles/windows_manage_cis/docs/windows-server-2022/` on the controller. Report
+documentation references are relative to that collection root.
+
 ## Coverage artifacts
 
 [Machine-readable mapping](coverage.json) records each source ID, exact profile,

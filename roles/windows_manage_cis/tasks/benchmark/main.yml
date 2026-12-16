@@ -85,11 +85,6 @@
     - windows_manage_cis_generate_report | bool
     - not (windows_manage_cis__check_mode or windows_manage_cis_audit_only | bool) or windows_manage_cis_report_in_check_mode | bool
 
-- name: CIS | Require assessed passing outcomes when failure enforcement is enabled
-  ansible.builtin.assert:
-    that:
-      - windows_manage_cis_total_controls | int > 0
-      - windows_manage_cis_results | rejectattr('status', 'equalto', 'PASS') | list | length == 0
-      - windows_manage_cis_compliance_score | float >= windows_manage_cis_compliance_threshold | float
-    fail_msg: Selected CIS recommendations include failed or unassessed findings; unimplemented or standalone-only evidence cannot certify this profile.
+- name: CIS | Enforce the configured compliance threshold when requested
+  ansible.builtin.include_tasks: benchmark/enforce.yml
   when: windows_manage_cis_fail_on_non_compliance | bool

@@ -13,7 +13,7 @@ Requirements
 
 **Supported CIS Benchmarks:**
 * Windows Server 2019: v3.0.0 (Level 1: 165 controls, Level 2: 45 controls)
-* Windows Server 2022: **v5.1.0**, 299 L1 Member Server recommendations and 371 L2 including L1. **37 remediation handlers**, **314 additional read-only L2 assessments** and **20 documented manual controls**; all 408 source recommendations have audit/remediation runbooks. See the [2022 coverage matrix](../../docs/compliance/cis/windows-server-2022/README.md) for exact assessment and qualification scope.
+* Windows Server 2022: **v5.1.0**, 299 L1 Member Server recommendations and 371 L2 including L1. **37 remediation handlers**, **314 additional read-only L2 assessments** and **20 documented manual controls**; all 408 source recommendations have audit/remediation runbooks. See the [2022 coverage matrix](docs/windows-server-2022/README.md) for exact assessment and qualification scope.
 * Windows Server 2025: v1.0.0 (Level 1: 165 controls, Level 2: 45 controls)
 
 Windows Server 2022 execution
@@ -38,7 +38,14 @@ The 2022 implementation always writes JSON and HTML reports when enabled, using
 Set a Windows directory, for example `C:\CISReports`. To suppress report writes
 in audit/check mode, set `windows_manage_cis_report_in_check_mode: false`.
 Unassessed/manual findings remain unresolved and in the compliance denominator.
+When failure enforcement is enabled, every selected finding must be assessed
+(`PASS` or `FAIL`) and the score must meet `windows_manage_cis_compliance_threshold`.
+A lower threshold permits assessed failures; manual and unscored findings still fail
+enforcement. The default threshold remains 100%.
 Each finding retains its source page, documentation anchor and automation status.
+The 2022 runbooks ship in the installed collection under
+`roles/windows_manage_cis/docs/windows-server-2022/`; report documentation paths
+are relative to the collection root on the controller.
 The runbooks distinguish remediation handlers, read-only assessments and documented
 manual boundaries. Read-only assessments perform no policy writes in any mode and
 remain unscored `AUDITED` findings with separate configuration PASS/FAIL evidence.

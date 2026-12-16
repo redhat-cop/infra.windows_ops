@@ -91,7 +91,7 @@ assert controls['1.1.7']['key'] == 'ClearTextPassword'
 assert sum(r['kind'] == 'registry' for r in actual) == 1
 
 # Procedures cover the pinned source, rather than merely counting headings.
-coverage_root = repo / 'docs/compliance/cis/windows-server-2022'
+coverage_root = repo / 'roles/windows_manage_cis/docs/windows-server-2022'
 coverage = json.loads((coverage_root / 'coverage.json').read_text())
 assert coverage['version'] == metadata['version']
 assert coverage['pdf_sha256'] == source['pdf_sha256']
