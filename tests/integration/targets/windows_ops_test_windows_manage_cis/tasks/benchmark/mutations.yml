@@ -1,0 +1,104 @@
+---
+- name: Read independent original native state before mutation fixtures
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/read_2025_mutation_fixture.ps1"
+  register: cis_mutation_original
+  changed_when: false
+
+- name: Snapshot exact service startup for restoration including delayed automatic
+  ansible.windows.win_service_info:
+    name: Spooler
+  register: cis_mutation_service_original
+
+- name: Check that the owned empty-group fixture does not already exist
+  ansible.windows.win_powershell:
+    script: |
+      $Ansible.Changed = $false
+      $Ansible.Result = $null -ne (Get-LocalGroup -Name 'AnsibleCis2025Pr125Fixture' -ErrorAction SilentlyContinue)
+  register: cis_mutation_group_exists
+  changed_when: false
+
+- name: Refuse to adopt a preexisting fixture group
+  ansible.builtin.assert:
+    that:
+      - not cis_mutation_group_exists.result
+
+- name: Exercise selected native handlers with exact restoration
+  block:
+    - name: Create an owned group without members for unauthorized SID removal
+      ansible.windows.win_group:
+        name: AnsibleCis2025Pr125Fixture
+        state: present
+
+    - name: Read the owned empty group SID
+      ansible.windows.win_powershell:
+        script: |
+          $Ansible.Changed = $false
+          $Ansible.Result = (Get-LocalGroup -Name 'AnsibleCis2025Pr125Fixture' -ErrorAction Stop).SID.Value
+      register: cis_mutation_group
+      changed_when: false
+
+    - name: Establish an already compliant stricter RDP whitelist
+      ansible.windows.win_user_right:
+        name: SeRemoteInteractiveLogonRight
+        users: [S-1-5-32-544]
+        action: set
+
+    - name: Preserve administrator-only RDP access without adding Remote Desktop Users
+      ansible.builtin.include_tasks: benchmark/mutation_case.yml
+      vars:
+        cis_mutation_fixture: {rule: '2.2.10', key: right, target: [S-1-5-32-544]}
+        cis_mutation_case: {audit: false, check: false, approved: true, skip: false, applied: true, changed: false}
+        cis_mutation_baseline: "{{ cis_mutation_original.result | combine({'right': ['S-1-5-32-544']}) }}"
+
+    - name: Exercise each native mutation implementation and nonmutation modes
+      ansible.builtin.include_tasks: benchmark/mutation_fixture.yml
+      loop:
+        - {rule: '2.2.10', key: right, seed: "{{ ['S-1-5-32-544', cis_mutation_group.result] | sort }}", target: [S-1-5-32-544]}
+        - {rule: '2.3.10.1', key: option, seed: 1, target: 0}
+        - {rule: '5.2', key: start_mode, seed: manual, target: disabled}
+      loop_control:
+        loop_var: cis_mutation_fixture
+
+  always:
+    - name: Restore the exact original RDP SID set
+      ansible.windows.win_user_right:
+        name: SeRemoteInteractiveLogonRight
+        users: "{{ cis_mutation_original.result.right }}"
+        action: set
+
+    - name: Restore the original anonymous lookup policy
+      community.windows.win_security_policy:
+        section: System Access
+        key: LSAAnonymousNameLookup
+        value: "{{ cis_mutation_original.result.option }}"
+
+    - name: Restore the exact original service startup without changing running state
+      ansible.windows.win_service:
+        name: Spooler
+        start_mode: "{{ cis_mutation_service_original.services[0].start_mode }}"
+
+    - name: Remove only the owned empty group
+      ansible.windows.win_group:
+        name: AnsibleCis2025Pr125Fixture
+        state: absent
+
+    - name: Independently read all original fixture state after cleanup
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/read_2025_mutation_fixture.ps1"
+      register: cis_mutation_restored
+      changed_when: false
+
+    - name: Independently verify removal of the owned empty group
+      ansible.windows.win_powershell:
+        script: |
+          $Ansible.Changed = $false
+          $Ansible.Result = $null -ne (Get-LocalGroup -Name 'AnsibleCis2025Pr125Fixture' -ErrorAction SilentlyContinue)
+      register: cis_mutation_group_restored
+      changed_when: false
+
+    - name: Require exact restoration of selected and unrelated native state
+      ansible.builtin.assert:
+        that:
+          - cis_mutation_restored.result == cis_mutation_original.result
+          - not cis_mutation_group_restored.result

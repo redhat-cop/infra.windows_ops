@@ -348,6 +348,10 @@
     - {comparator: equal, actual: [S-1-5-19, S-1-5-20], expected: [S-1-5-20, S-1-5-19], compliant: true}
     - {comparator: includes, actual: [S-1-5-19, S-1-5-20], expected: [S-1-5-19], compliant: true}
     - {comparator: includes, actual: [], expected: [S-1-5-19], compliant: false}
+    - {comparator: whitelist, actual: [], expected: [S-1-5-32-544, S-1-5-32-555], compliant: true}
+    - {comparator: whitelist, actual: [S-1-5-32-544], expected: [S-1-5-32-544, S-1-5-32-555], compliant: true}
+    - {comparator: whitelist, actual: [S-1-5-32-544, S-1-5-32-555], expected: [S-1-5-32-544, S-1-5-32-555], compliant: true}
+    - {comparator: whitelist, actual: [S-1-5-32-544, S-1-5-21-100], expected: [S-1-5-32-544, S-1-5-32-555], compliant: false}
   loop_control:
     loop_var: cis_right_case
 
@@ -367,5 +371,29 @@
 - name: Require exact empty-right, SID, failure and cleanup contracts
   ansible.builtin.assert:
     that:
-      - (cis_right_reader_contract.stdout | from_json).count == 8
+      - (cis_right_reader_contract.stdout | from_json).count == 18
       - (cis_right_reader_contract.stdout | from_json).cases | rejectattr('passed') | list | length == 0
+
+- name: Verify whitelist removal plans and every mutation guard
+  ansible.builtin.include_tasks: right_plan.yml
+  loop:
+    - {actual: [S-1-5-32-544], target: [S-1-5-32-544], compliant: true, allowed: false}
+    - {actual: [S-1-5-32-544, S-1-5-21-100], target: [S-1-5-32-544], compliant: false, allowed: true}
+    - {actual: [S-1-5-21-100], target: [], compliant: false, allowed: true}
+    - {actual: [S-1-5-21-100], target: [], compliant: false, review: true, allowed: false}
+    - {actual: [S-1-5-21-100], target: [], compliant: false, check: true, allowed: false}
+    - {actual: [S-1-5-21-100], target: [], compliant: false, audit: true, allowed: false}
+    - {actual: [S-1-5-21-100], target: [], compliant: false, approved: false, allowed: false}
+  loop_control:
+    loop_var: cis_right_plan
+
+- name: Verify real findings preserve unresolved workload reviews and actual changes
+  ansible.builtin.include_tasks: right_result.yml
+  loop:
+    - {review: true, member: true, compliant: true, status: MANUAL, configuration: UNASSESSED}
+    - {review: true, member: false, compliant: true, status: MANUAL, configuration: UNASSESSED}
+    - {review: false, member: true, compliant: true, status: PASS, configuration: PASS}
+    - {review: false, member: true, compliant: false, status: FAIL, configuration: FAIL}
+    - {review: false, member: false, compliant: true, status: AUDITED, configuration: PASS}
+  loop_control:
+    loop_var: cis_right_result

@@ -1,0 +1,32 @@
+---
+- name: Supply independent read-back and an unchanged module prediction
+  ansible.builtin.set_fact:
+    windows_manage_cis_results: []
+    windows_manage_cis__right_before: {result: {actual: [S-1-5-32-544]}}
+    windows_manage_cis__right_apply: {changed: true}
+    windows_manage_cis__right_after:
+      result:
+        actual: [S-1-5-32-544]
+        expected: [S-1-5-32-544]
+        review_required: "{{ cis_right_result.review }}"
+        workloads: "{{ ['iis'] if cis_right_result.review else [] }}"
+        policy_scope: standalone_local
+    windows_manage_cis__right_compliant: "{{ cis_right_result.compliant }}"
+    windows_manage_cis__member_server: "{{ cis_right_result.member }}"
+
+- name: Exercise actual user-right evidence reporting
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: benchmark/user_right_result.yml
+  vars:
+    windows_manage_cis__control: {rule_id: '2.2.30'}
+
+- name: Require unresolved workload evidence to remain unscored on every host
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis_results | length == 1
+      - windows_manage_cis_results[0].status == cis_right_result.status
+      - windows_manage_cis_results[0].configuration_status == cis_right_result.configuration
+      - windows_manage_cis_results[0].scored == (cis_right_result.member and not cis_right_result.review)
+      - windows_manage_cis_results[0].manual_remediation == cis_right_result.review
+      - not windows_manage_cis_results[0].changed

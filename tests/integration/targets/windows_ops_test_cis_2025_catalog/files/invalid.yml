@@ -26,3 +26,13 @@
   guard: bounds
 - threshold: 0
   guard: bounds
+- exceptions: []
+  guard: options
+- exceptions: {'2.2.1': []}
+  guard: exception_identity
+- exceptions: {'2.2.30': wrong}
+  guard: exception_value
+- exceptions: {'2.2.30': [42]}
+  guard: exception_value
+- exceptions: {'2.2.30': ['  ']}
+  guard: exception_value

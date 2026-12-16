@@ -7,7 +7,7 @@
     apply:
       check_mode: "{{ _stig_feature_case.check_mode }}"
   vars:
-    windows_manage_stig_2019_audit_only: true
+    windows_manage_stig__2019_control_audit_only: true
     windows_manage_stig_2019_control:
       stig_id: FEATURE-INFO-FIXTURE
       feature: "{{ (_stig_feature_snapshot_before.features | selectattr('installed', 'equalto', _stig_feature_case.installed) | first).name }}"

@@ -14,8 +14,8 @@
       source_recommendations: "{{ windows_manage_cis__catalog | length }}"
       profile_recommendations: "{{ windows_manage_cis__profile_catalog | length }}"
       selected_recommendations: "{{ windows_manage_cis__selected | length }}"
-      configuration_assessed: "{{ (windows_manage_cis__account_controls | length) + (windows_manage_cis__audit_controls | length) + (windows_manage_cis__registry_controls | length) + (windows_manage_cis__policy_controls | default([]) | length) + (windows_manage_cis__right_controls | default([]) | length) + (windows_manage_cis__option_controls | default([]) | length) + (windows_manage_cis__service_controls | default([]) | length) }}"
-      manual_or_unimplemented: "{{ windows_manage_cis__manual_controls | length }}"
+      configuration_assessed: "{{ windows_manage_cis_results | rejectattr('status', 'equalto', 'MANUAL') | list | length }}"
+      manual_or_unimplemented: "{{ windows_manage_cis_results | selectattr('status', 'equalto', 'MANUAL') | list | length }}"
       member_server: "{{ windows_manage_cis__member_server }}"
       complete_profile_selected: "{{ windows_manage_cis__selected | length == windows_manage_cis__profile_catalog | length }}"
       full_benchmark_automation_qualified: false

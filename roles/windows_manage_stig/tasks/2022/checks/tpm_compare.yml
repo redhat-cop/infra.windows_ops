@@ -1,0 +1,19 @@
+---
+- name: STIG | TPM | Require typed native presence and readiness evidence
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig__2022_tpm_read.result.state.present is boolean
+      - windows_manage_stig__2022_tpm_read.result.state.ready is boolean
+      - windows_manage_stig__2022_tpm_read.result.state.enabled is boolean
+      - windows_manage_stig__2022_tpm_read.result.state.activated is boolean
+      - windows_manage_stig__2022_tpm_read.result.state.owned is boolean
+      - not windows_manage_stig__2022_tpm_read.result.state.present or windows_manage_stig__2022_tpm_read.result.state.version is string
+
+- name: STIG | TPM | Compare the complete source-required version and ready state
+  ansible.builtin.set_fact:
+    windows_manage_stig__2022_tpm_compliant: >-
+      {{ windows_manage_stig__2022_tpm_read.result.state.present and
+         windows_manage_stig__2022_tpm_read.result.state.ready and
+         windows_manage_stig__2022_tpm_read.result.state.enabled and
+         windows_manage_stig__2022_tpm_read.result.state.activated and
+         windows_manage_stig__2022_tpm_read.result.state.version == '2.0' }}

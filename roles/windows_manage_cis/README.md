@@ -1,7 +1,7 @@
 windows_manage_cis
 ==================
 
-A role for Windows Server CIS assessment, selected remediation and reporting. Supports Windows Server 2019, 2022, and 2025; the source-pinned Server 2025 Member Server coverage and manual boundaries are described below.
+A role to enforce CIS Microsoft Windows Server Benchmark compliance controls with automated hardening, drift detection, and comprehensive audit reporting. Supports Windows Server 2019, 2022, and 2025 with version-specific feature detection.
 
 Requirements
 ------------
@@ -11,24 +11,109 @@ Requirements
 * Administrative privileges on target systems
 * Collection dependencies (see `galaxy.yml` and `meta/runtime.yml` for version requirements)
 
-**Supported CIS Benchmarks:**
-* Windows Server 2019: v3.0.0 (Level 1: 165 controls, Level 2: 45 controls)
-* Windows Server 2022: v3.0.0 (Level 1: 165 controls, Level 2: 45 controls)
-* Windows Server 2025: source-pinned v2.1.1 (312 L1 / 390 cumulative L2 Member Server recommendations; 287 / 361 configuration handlers). See the Server 2025 coverage section below for manual procedures and qualification limits.
+**Source and implementation scope:**
+* Windows Server 2019: source-pinned CIS **v5.0.1**, with **297 Level 1 - Member Server** recommendations and **366 Level 2 - Member Server** recommendations including L1. Nine account-policy controls, all 27 Member Server advanced-audit controls and 255 registry recommendations have configuration handlers. L1 selects 227 automated configuration recommendations and 70 operator workflows; L2 selects 291 and 75 respectively. The [2019 coverage register](../../docs/cis-2019-coverage.md) accounts for all 400 source recommendations, including the separate DC/Next Generation dispositions. Every operator workflow has a reason, policy location, procedure and evidence requirements. Documentation coverage does not establish host compliance or full native qualification.
+* Windows Server 2022: existing implementations remain subject to separate source migration and qualification; old version labels and declaration counts do not establish current benchmark coverage.
+
+The 2019 source index was checked against all 400 recommendation headings and the
+complete table of contents. DC-only and optional Next Generation profiles are
+excluded from Member Server selection. Full source PDFs are acquired separately;
+the role records the pinned source hash and physical PDF page references.
+
+### Windows Server 2019 execution
+
+Use `windows_manage_cis_profile: Level 1` or `Level 2`; unknown, out-of-profile and
+partial rule IDs are rejected. Categories and skips filter the exact selected set.
+Level 2 inherits L1 rather than selecting only the additional L2 recommendations.
+The current `1.2.3` is manual administrator account lockout; reset-counter
+configuration is `1.2.4`.
+
+Set `windows_manage_cis_audit_only: true` for assessment. Actual Ansible check mode
+also prevents security policy writes. Reports may still be written when enabled;
+set `windows_manage_cis_report_in_check_mode: false` to suppress them in audit or
+check mode. Supported controls read effective policy before/after execution and
+preserve values satisfying the source bounds, including stricter valid values.
+Requested overrides must remain within the source limits. Unselected policies
+are not rewritten. Lockout changes additionally require
+`windows_manage_cis_allow_disruptive: true`; all registry changes require the same approval. Dependency conflicts fail before
+policy writes. There is no automatic reboot.
+
+The advanced-audit implementation follows the exact source IDs and GUID metadata.
+Recommendations saying 'include' preserve the other enabled flag; exact-state
+recommendations enforce the source flag set. In v5.0.1, `17.8.1` requires exactly
+Success. The audit-policy dependency currently requires English subcategory names
+and output; missing or unrecognized evidence fails closed. Changes affect effective
+system audit policy; local/domain GPO persistence is not verified.
+
+2019 registry source bounds are pinned to the catalog. Existing public inputs below are honored for the selected recommendation, including stricter targets. Values outside the publisher bounds and malformed values fail before any policy write. Only selected recommendations validate their mapped registry inputs. A request for a 65,536 KB application log therefore requires at least 65,536 KB, while preserving an already larger compliant value.
+
+| Source ID | Supported existing registry input |
+| --- | --- |
+| 18.6.19.2.1 | `windows_manage_cis_ipv6_disabled_components` |
+| 18.5.1 | `windows_manage_cis_mss_autoadminlogon` |
+| 18.5.3 | `windows_manage_cis_mss_disableipsourcerouting` |
+| 18.5.4 | `windows_manage_cis_mss_enableicmpredirect` |
+| 18.5.5 | `windows_manage_cis_mss_keepalivetime` |
+| 18.5.7 | `windows_manage_cis_mss_performrouterdiscovery` |
+| 18.5.8 | `windows_manage_cis_mss_safedllsearchmode` |
+| 18.5.10 | `windows_manage_cis_mss_tcpmaxdataretransmissions` |
+| 18.5.11 | `windows_manage_cis_mss_warningleveltcp` |
+| 18.10.26.1.2 | `windows_manage_cis_application_log_maximum_size` |
+| 18.10.26.2.2 | `windows_manage_cis_security_log_maximum_size` |
+| 18.10.26.4.2 | `windows_manage_cis_system_log_maximum_size` |
+| 18.10.26.1.1 | `windows_manage_cis_application_log_retention_method` |
+| 18.10.26.2.1 | `windows_manage_cis_security_log_retention_method` |
+| 18.10.26.4.1 | `windows_manage_cis_system_log_retention_method` |
+| 18.10.81.2 | `windows_manage_cis_allow_windows_ink_workspace` |
+| 18.6.8.1 | `windows_manage_cis_insecure_logons_to_smb_servers` |
+| 9.1.3 | `windows_manage_cis_windows_firewall_domain_settings_display_notification` |
+
+Legacy inputs whose recommendations moved to operator workflows are deprecated for 2019; use the per-control procedure and verify the result independently. Legacy feature inputs absent from v5.0.1, including `windows_manage_cis_winrm_allow_auto_config`, do not override this benchmark. To retain an approved non-CIS exception, put the exact v5.0.1 ID in `windows_manage_cis_skip_rules` and configure that exception in a separate task or governing GPO. Existing non-2019 input behavior is retained. Numeric ID and task-tag mappings from the older source must migrate to the exact selectors documented above.
+
+Registry results describe configured machine policy in the native 64-bit view and require independent workload and governing-GPO verification after refresh. Compliant source ranges and alternatives are preserved. Hardware, directory-backend, native-service and per-user requirements retain operator workflows.
+
+Domain-joined account/audit results describe effective host policy. They do not verify
+Default Domain Policy placement or domain-user Password Settings Objects.
+Standalone hosts expose configuration evidence as unscored `AUDITED`, rather
+than claiming Member Server compliance. Domain-controller and client execution
+are rejected by the 2019 entry point. Full Member/Core/transport qualification
+remains pending.
+
+2019 JSON and HTML reports retain source/profile identity, all selected outcomes
+and configuration/operator-workflow coverage. An unresolved recommendation never becomes
+PASS, and selecting no recommendations never produces a 100% score.
+
+Run controller regressions with:
+
+```console
+ansible-test integration windows_ops_test_cis_2019_catalog --docker default --python 3.13 --requirements
+```
+
+The Windows target `windows_ops_test_windows_manage_cis` dispatches 2019 fixtures
+from native build facts. Its selected history-policy and exact/inclusive audit tests cover audit, actual
+check mode, apply, repeat no-op, skip precedence, unrelated-policy preservation
+and independently verified restoration. Audit fixtures query all 27 source GUIDs separately via auditpol, verify native names, and prove unselected subcategories remain unchanged. These tests require an approved
+disposable Server 2019 fixture; their existence is not evidence of a passing
+native run. Other OS fixtures use actual audit/check mode pending their migration.
 
 Role Variables
 --------------
 
 ### Execution Controls
 
+* **windows_manage_cis_audit_only**: Assess 2019 controls without security policy writes. Default: **false** (the role retains its explicit hardening mode).
+* **windows_manage_cis_allow_disruptive**: Approve 2019 lockout and registry changes. Default: **false**.
+
 * **windows_manage_cis_generate_report**: Enable/disable compliance report generation. Default: **true**
-* **windows_manage_cis_report_format**: Legacy report format, default **json**. Server 2025 always writes matching JSON and HTML source-identified reports.
+* **windows_manage_cis_report_format**: Legacy 2022/2025 format selector. The 2019 implementation always writes matching JSON and HTML files.
 * **windows_manage_cis_report_path**: Directory path for report output. Default: **/tmp/cis_compliance_report**
+* **windows_manage_cis_report_output_dir**: Target Windows report directory; defaults to `windows_manage_cis_report_path`. Set an appropriate Windows path for the target.
+* **windows_manage_cis_report_in_check_mode**: Write reports during audit/check mode. Default: **true**.
 * **windows_manage_cis_fail_on_non_compliance**: Fail playbook if compliance threshold not met. Default: **false**
 
 ### Benchmark Configuration
 
-* **windows_manage_cis_benchmark_version**: Runtime benchmark identity; Server 2025 is pinned to **v2.1.1**.
+* **windows_manage_cis_benchmark_version**: Detected source version; the 2019 implementation uses **v5.0.1**.
 * **windows_manage_cis_profile**: CIS compliance profile. Valid values: **Level 1**, **Level 2**. Default: **Level 1**
 * **windows_manage_cis_skip_rules**: List of CIS rule IDs to skip. Default: **[]**
 * **windows_manage_cis_only_rules**: List of specific CIS rule IDs to run (empty = run all). Default: **[]**
@@ -44,10 +129,6 @@ Role Variables
 * **windows_manage_cis_account_lockout_duration**: Account lockout duration in minutes. Default: **15**
 * **windows_manage_cis_windows_firewall_domain_firewall_state**: Domain profile firewall state. Default: **On**
 
-Server 2025 uses the account-policy overrides above. Its other machine policy targets
-come from the pinned source descriptors; legacy firewall and feature variables do not
-override those descriptors.
-
 ### Category Controls
 
 * **windows_manage_cis_categories**: List of CIS control categories to execute. Default includes:
@@ -57,94 +138,53 @@ override those descriptors.
   - security_options (CIS 2.3.x)
   - system_services (CIS 5.x)
   - advanced_audit_policies (CIS 17.x)
-  - event_log (CIS 18.10.26.x)
+  - event_log (CIS 18.10.26.x in the 2019 source)
   - administrative_templates (CIS 18.x)
   - windows_firewall (CIS 9.x)
   - additional_registry (CIS 19.x)
 
-### Version-Specific Features (Windows Server 2025)
+### Legacy version-specific features
 
-Server 2025 build 26100 uses only the source-pinned v2.1.1 catalog. Legacy Azure Arc,
-zero-trust and AD 32k feature tasks are bypassed and are not CIS evidence. Review the
-[per-control coverage document](../../docs/compliance/cis-windows-server-2025.md)
-and use the [Server 2025 assessment example](../../docs/examples/windows_2025_cis_level2.yml).
+The 2022/2025 execution paths include collection-specific Azure Arc, zero-trust,
+AD 32k-page, DNS-over-HTTPS and TLS feature logic. Their older labels have not
+been reconciled with the received publisher benchmarks. They are outside the
+2019 catalog and do not establish CIS L1/L2 recommendation coverage.
 
-**Legacy Windows Server 2022 features:**
-* **DNS-over-HTTPS** (CIS 18.10.DNS.1): Encrypted DNS queries
-* **TLS 1.3**: Default encryption protocol (automatically verified)
+Selection and execution modes
+-----------------------------
 
-**Server 2025:** The legacy feature list above does not apply to its source-pinned execution. Deployment prerequisites and manual review remain explicit.
+For 2019, use exact source IDs in `windows_manage_cis_only_rules` and
+`windows_manage_cis_skip_rules`, with categories in `windows_manage_cis_categories`.
+Set `windows_manage_cis_audit_only: true` for assessment, or use actual Ansible
+check mode. Skips take precedence. See the profile restrictions above.
 
-Tags
-----
-
-For Server 2025, select exact source IDs with `windows_manage_cis_only_rules` /
-`windows_manage_cis_skip_rules` and categories with `windows_manage_cis_categories`.
-The tag examples below describe the legacy implementations; they are not a verified
-Server 2025 source-rule selection interface.
-
-### Category Tags
-
-* **password_policies**: Password policy controls (CIS 1.1.x)
-* **account_lockout**: Account lockout policy (CIS 1.2.x)
-* **user_rights_assignment**: User rights assignment (CIS 2.2.x)
-* **security_options**: Security option settings (CIS 2.3.x)
-* **system_services**: Windows service configuration (CIS 5.x)
-* **audit_policies**: Audit policy configuration (CIS 17.x)
-* **advanced_audit_policies**: Advanced audit policies (CIS 18.x)
-* **administrative_templates**: Administrative template settings (CIS 18.x)
-* **windows_firewall**: Windows Firewall configuration (CIS 9.x)
-* **registry_settings**: Registry-based controls
-
-### Execution Control Tags
-
-* **setup**: Variable and configuration initialization
-* **audit**: Audit-only tasks (no changes)
-* **hardened**: Apply hardening changes
-* **scored**: Scored CIS controls only
-* **compliance**: Compliance validation tasks
-
-### CIS Rule ID Tags
-
-Individual controls can be targeted using tags like **cis_1.1.1**, **cis_2.2.5**, etc.
-
-### Example Tag Usage
-
-Run only password policies:
-```bash
-ansible-playbook playbook.yml --tags password_policies
+```console
+ansible-playbook playbook.yml -e '{"windows_manage_cis_only_rules":["1.1.1"],"windows_manage_cis_audit_only":true}'
 ```
 
-Skip Windows Firewall configuration:
-```bash
-ansible-playbook playbook.yml --skip-tags windows_firewall
-```
-
-Run specific CIS control:
-```bash
-ansible-playbook playbook.yml --tags cis_1.1.1
-```
+Per-rule/job tag adapters still need implementation and qualification; existing
+task tags are not a verified source-ID selection interface.
 
 Dependencies
 ------------
 
-- NA
+Use the collection dependencies declared in `galaxy.yml`.
 
 Example Playbook
 ----------------
 
-### Basic CIS Level 1 Hardening
+### Apply implemented CIS Level 1 controls
 
 ```yaml
 - hosts: windows_servers
   tasks:
-    - name: Apply CIS Level 1 hardening
+    - name: Apply implemented CIS Level 1 controls
       ansible.builtin.include_role:
         name: infra.windows_ops.windows_manage_cis
       vars:
         windows_manage_cis_profile: "Level 1"
         windows_manage_cis_generate_report: true
-        windows_manage_cis_report_format: "html"
+        windows_manage_cis_report_output_dir: 'C:\CISReports'
 ```
 
 ### Drift Detection (Check Mode)
@@ -155,10 +195,11 @@ Example Playbook
     - name: Detect CIS compliance drift
       ansible.builtin.include_role:
         name: infra.windows_ops.windows_manage_cis
+        apply:
+          check_mode: true
       vars:
         windows_manage_cis_generate_report: true
-        windows_manage_cis_report_format: "json"
-      check_mode: true
+        windows_manage_cis_report_output_dir: 'C:\CISReports'
 ```
 
 ### Selective Control Application
@@ -194,7 +235,7 @@ Server 2025 source-pinned coverage
 ---------------------------------
 
 Server 2025 build 26100 uses **CIS v2.1.1**, with all **428** source
-recommendations accounted for in the [per-control coverage and manual procedures](../../docs/compliance/cis-windows-server-2025.md).
+recommendations accounted for in the [per-control coverage and manual procedures](CIS_2025_COVERAGE.md).
 Member Server selection contains **312 L1 / 390 cumulative L2** recommendations;
 **287 L1 / 361 L2** have configuration handlers, and **25 L1 / 29 L2** require
 the documented manual workflow. DC-only and optional NG controls are documented
@@ -220,3 +261,9 @@ Run `ansible-test integration windows_ops_test_cis_2025_catalog --docker default
 for controller contracts. The native CIS target dispatches the 2025 fixtures by
 native build and independently restores owned state. Passing these fixtures does
 not qualify every recommendation, domain GPO, Server Core or transport combination.
+
+Server 2025 workload exceptions use `windows_manage_cis_user_right_exceptions`,
+a mapping of exact rule IDs to reviewed additional service-principal names/SIDs.
+Detected workloads requiring review remain MANUAL and unchanged until their entry
+is supplied (including an explicit empty list when no extras are required).
+See [the coverage register](CIS_2025_COVERAGE.md#workload-dependent-user-rights).

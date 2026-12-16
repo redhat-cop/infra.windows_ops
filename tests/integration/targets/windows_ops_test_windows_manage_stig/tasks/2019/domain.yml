@@ -1,0 +1,246 @@
+---
+- name: Require an explicitly designated disposable Windows 2019 test domain
+  ansible.builtin.assert:
+    that:
+      - stig_2019_domain_fixture | default(false) | bool
+      - stig_2019_domain_fixture_dns_name | default('') | length > 0
+    fail_msg: Set stig_2019_domain_fixture=true and the exact disposable test-domain DNS name; this target never joins or promotes a shared server.
+
+- name: Read native domain identity and the unchanged built-in password timestamps
+  ansible.windows.win_powershell:
+    script: |
+      $ErrorActionPreference = 'Stop'
+      $Ansible.Changed = $false
+      $computer = Get-CimInstance Win32_ComputerSystem
+      if ($computer.DomainRole -notin @(4, 5)) { throw 'An existing disposable writable test DC is required' }
+      Import-Module ActiveDirectory
+      $domain = Get-ADDomain -Server $env:COMPUTERNAME
+      if ((Get-ADDomainController -Identity $env:COMPUTERNAME).IsReadOnly) { throw 'Use a writable test DC' }
+      $users = @(Get-ADUser -Filter * -Server $env:COMPUTERNAME -Properties PasswordLastSet)
+      $Ansible.Result = @{
+          DomainRole = [int]$computer.DomainRole; InstallationType = (Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').InstallationType
+          build = (Get-CimInstance Win32_OperatingSystem).BuildNumber
+          dns_name = $domain.DNSRoot; base_dn = $domain.DistinguishedName; server = $env:COMPUTERNAME
+          run_id = 'stig19_' + [guid]::NewGuid().ToString('N').Substring(0, 10)
+          unknown_users = @($users | Where-Object { $_.SID.Value -notmatch '-50[0-3]$' }).Count
+          accounts = @($users | ForEach-Object { @{ sid = $_.SID.Value; kind = 'ordinary' } })
+          builtins = @($users | Sort-Object { $_.SID.Value } | ForEach-Object {
+              @{ sid = $_.SID.Value; last_set = if ($_.PasswordLastSet) { $_.PasswordLastSet.ToUniversalTime().ToString('o') } else { '' } }
+          })
+          receipt_base_existed = Test-Path -LiteralPath (Join-Path $env:ProgramData 'InfraWindowsOpsSTIG2019')
+          receipt_leaf_existed = Test-Path -LiteralPath (Join-Path $env:ProgramData 'InfraWindowsOpsSTIG2019\PasswordReceipts')
+      }
+  register: stig_2019_domain_context
+  changed_when: false
+
+- name: Reject the wrong OS, domain or a populated shared domain before creating fixtures
+  ansible.builtin.assert:
+    that:
+      - stig_2019_domain_context.result.build == '17763'
+      - stig_2019_domain_context.result.dns_name | lower == stig_2019_domain_fixture_dns_name | lower
+      - stig_2019_domain_context.result.unknown_users | int == 0
+    fail_msg: This owned-account test requires a dedicated fresh test domain; existing nonbuiltin users are not silently classified or modified.
+
+- name: Freeze owned names and protected test credentials once
+  ansible.builtin.set_fact:
+    stig_2019_domain_ou_dn: "OU={{ stig_2019_domain_context.result.run_id }},{{ stig_2019_domain_context.result.base_dn }}"
+    stig_2019_domain_owner: "infra.windows_ops.stig2019-test:{{ stig_2019_domain_context.result.run_id }}"
+    stig_2019_domain_initial_password: "Aa9!{{ lookup('ansible.builtin.password', '/dev/null', length=32, chars=['ascii_letters', 'digits']) }}"
+    stig_2019_domain_rotated_password: "Bb8!{{ lookup('ansible.builtin.password', '/dev/null', length=32, chars=['ascii_letters', 'digits']) }}"
+  no_log: true
+
+- name: Exercise and independently restore only owned domain resources
+  block:
+    - name: Verify the unique OU and user do not already exist
+      ansible.windows.win_powershell:
+        script: |
+          param([string]$Name, [string]$Base)
+          $Ansible.Changed = $false
+          if (@(Get-ADObject -LDAPFilter ('(|(ou=' + $Name + ')(sAMAccountName=' + $Name + '))') -SearchBase $Base -Server $env:COMPUTERNAME).Count) {
+              throw 'An existing directory object occupies the owned fixture identity'
+          }
+        parameters:
+          Name: "{{ stig_2019_domain_context.result.run_id }}"
+          Base: "{{ stig_2019_domain_context.result.base_dn }}"
+      changed_when: false
+
+    - name: Create the uniquely owned test OU
+      microsoft.ad.ou:
+        domain_server: "{{ stig_2019_domain_context.result.server }}"
+        name: "{{ stig_2019_domain_context.result.run_id }}"
+        path: "{{ stig_2019_domain_context.result.base_dn }}"
+        description: "{{ stig_2019_domain_owner }}"
+        protect_from_deletion: false
+        state: present
+
+    - name: Create only the owned nonprivileged application account
+      microsoft.ad.user:
+        domain_server: "{{ stig_2019_domain_context.result.server }}"
+        name: "{{ stig_2019_domain_context.result.run_id }}"
+        sam_account_name: "{{ stig_2019_domain_context.result.run_id }}"
+        path: "{{ stig_2019_domain_ou_dn }}"
+        description: "{{ stig_2019_domain_owner }}"
+        password: "{{ stig_2019_domain_initial_password }}"
+        enabled: true
+        state: present
+      no_log: true
+
+    - name: Capture the actual owned account SID and original native password timestamp
+      ansible.windows.win_powershell:
+        script: |
+          param([string]$Name, [string]$Owner)
+          $Ansible.Changed = $false
+          $user = Get-ADUser -Identity $Name -Server $env:COMPUTERNAME -Properties Description, PasswordLastSet
+          if ($user.Description -cne $Owner) { throw 'Fixture account ownership does not match' }
+          $Ansible.Result = @{ sid = $user.SID.Value; last_set = $user.PasswordLastSet.ToUniversalTime().ToString('o') }
+        parameters:
+          Name: "{{ stig_2019_domain_context.result.run_id }}"
+          Owner: "{{ stig_2019_domain_owner }}"
+      register: stig_2019_domain_identity
+      changed_when: false
+
+    - name: Freeze complete test-domain classification without guessing unknown accounts
+      ansible.builtin.set_fact:
+        stig_2019_domain_inventory: >-
+          {{ stig_2019_domain_context.result.accounts +
+             [{'sid': stig_2019_domain_identity.result.sid, 'kind': 'application', 'services': [],
+               'dependency_review_reference': stig_2019_domain_owner}] }}
+
+    - name: Exercise native domain password check mode, apply and idempotence
+      ansible.builtin.include_tasks: 2019/domain_password_run.yml
+      loop:
+        - {check_mode: true, status: FAIL, changed: false}
+        - {check_mode: false, status: PASS, changed: true}
+        - {check_mode: false, status: PASS, changed: false}
+      loop_control:
+        loop_var: stig_2019_domain_case
+
+    - name: Independently authenticate with the new owned credential
+      ansible.windows.win_powershell:
+        script: |
+          param([string]$Name, [string]$Password)
+          $ErrorActionPreference = 'Stop'
+          $Ansible.Changed = $false
+          Add-Type -AssemblyName System.DirectoryServices.AccountManagement
+          $context = New-Object DirectoryServices.AccountManagement.PrincipalContext('Domain', $env:COMPUTERNAME)
+          try {
+              $flags = [DirectoryServices.AccountManagement.ContextOptions]::Negotiate -bor
+                  [DirectoryServices.AccountManagement.ContextOptions]::Signing -bor [DirectoryServices.AccountManagement.ContextOptions]::Sealing
+              if (-not $context.ValidateCredentials($Name, $Password, $flags)) { throw 'Independent owned-account authentication failed' }
+          }
+          finally { $context.Dispose() }
+        parameters:
+          Name: "{{ stig_2019_domain_context.result.run_id }}"
+          Password: "{{ stig_2019_domain_rotated_password }}"
+      changed_when: false
+      no_log: true
+  always:
+    - name: Recheck exact ownership before deleting any directory fixture
+      ansible.windows.win_powershell:
+        script: |
+          param([string]$Name, [string]$Base, [string]$Owner)
+          $ErrorActionPreference = 'Stop'
+          $Ansible.Changed = $false
+          $objects = @(Get-ADObject -LDAPFilter ('(|(description=' + $Owner + ')(ou=' + $Name + ')(sAMAccountName=' + $Name + '))') -SearchBase $Base -Server $env:COMPUTERNAME -Properties Description, objectSid)
+          if (@($objects | Where-Object { $_.Description -cne $Owner }).Count) { throw 'Do not remove a directory object with different ownership' }
+          $Ansible.Result = @{
+              user_dn = @($objects | Where-Object objectClass -EQ user | ForEach-Object DistinguishedName)
+              ou_dn = @($objects | Where-Object objectClass -EQ organizationalUnit | ForEach-Object DistinguishedName)
+          }
+        parameters:
+          Name: "{{ stig_2019_domain_context.result.run_id }}"
+          Base: "{{ stig_2019_domain_context.result.base_dn }}"
+          Owner: "{{ stig_2019_domain_owner }}"
+      register: stig_2019_domain_cleanup_owned
+      failed_when: false
+      changed_when: false
+
+    - name: Remove the owned application account while continuing other cleanup attempts
+      microsoft.ad.user:
+        domain_server: "{{ stig_2019_domain_context.result.server }}"
+        identity: "{{ item }}"
+        state: absent
+      loop: "{{ stig_2019_domain_cleanup_owned.result.user_dn | default([]) }}"
+      failed_when: false
+
+    - name: Remove the owned test OU while continuing receipt cleanup
+      microsoft.ad.ou:
+        domain_server: "{{ stig_2019_domain_context.result.server }}"
+        identity: "{{ item }}"
+        state: absent
+      loop: "{{ stig_2019_domain_cleanup_owned.result.ou_dn | default([]) }}"
+      failed_when: false
+
+    - name: Remove only the owned SID receipt and newly created empty receipt directories
+      ansible.windows.win_powershell:
+        script: |
+          param([string]$Sid, [string]$Owner, [bool]$BaseExisted, [bool]$LeafExisted)
+          $ErrorActionPreference = 'Stop'
+          $Ansible.Changed = $false
+          if ($Sid -notmatch '^S-1-5-21-(\d+-){3}\d+$') { return }
+          $base = Join-Path $env:ProgramData 'InfraWindowsOpsSTIG2019'
+          $leaf = Join-Path $base 'PasswordReceipts'
+          $receipt = Join-Path $leaf ($Sid + '.json')
+          foreach ($directory in @($base, $leaf)) {
+              if (Test-Path -LiteralPath $directory) {
+                  $item = Get-Item -LiteralPath $directory -Force
+                  if (-not $item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Do not follow a redirected receipt directory during cleanup' }
+                  $acl = Get-Acl -LiteralPath $directory
+                  if ($acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -notin @('S-1-5-18', 'S-1-5-32-544')) { throw 'Untrusted receipt directory owner' }
+              }
+          }
+          if (Test-Path -LiteralPath $receipt) {
+              $proof = Get-Content -LiteralPath $receipt -Raw | ConvertFrom-Json
+              if ($proof.sid -cne $Sid -or $proof.approval_reference -cne $Owner) { throw 'Do not delete a receipt with different ownership' }
+              Remove-Item -LiteralPath $receipt -Force
+              $Ansible.Changed = $true
+          }
+          foreach ($entry in @(@{ path = $leaf; existed = $LeafExisted }, @{ path = $base; existed = $BaseExisted })) {
+              if (-not $entry.existed -and (Test-Path -LiteralPath $entry.path) -and @(Get-ChildItem -LiteralPath $entry.path -Force).Count -eq 0) {
+                  Remove-Item -LiteralPath $entry.path -Force
+                  $Ansible.Changed = $true
+              }
+          }
+          if (Test-Path -LiteralPath $receipt) { throw 'Owned password receipt remains' }
+        parameters:
+          Sid: "{{ stig_2019_domain_identity.result.sid | default('NOT_CREATED') }}"
+          Owner: "{{ stig_2019_domain_owner }}"
+          BaseExisted: "{{ stig_2019_domain_context.result.receipt_base_existed }}"
+          LeafExisted: "{{ stig_2019_domain_context.result.receipt_leaf_existed }}"
+      failed_when: false
+
+    - name: Independently verify domain fixture removal and unchanged built-in passwords
+      ansible.windows.win_powershell:
+        script: |
+          param([string]$Name, [string]$Base, [string]$Sid, [string]$Owner, [bool]$BaseExisted, [bool]$LeafExisted)
+          $ErrorActionPreference = 'Stop'
+          $Ansible.Changed = $false
+          $objects = @(Get-ADObject -LDAPFilter ('(|(description=' + $Owner + ')(ou=' + $Name + ')(sAMAccountName=' + $Name + '))') -SearchBase $Base -Server $env:COMPUTERNAME)
+          $users = @(Get-ADUser -Filter * -Server $env:COMPUTERNAME -Properties PasswordLastSet)
+          $receipt = Join-Path $env:ProgramData ('InfraWindowsOpsSTIG2019\PasswordReceipts\' + $Sid + '.json')
+          $Ansible.Result = @{
+              directory_absent = $objects.Count -eq 0
+              receipt_absent = -not (Test-Path -LiteralPath $receipt)
+              directories_restored = ($BaseExisted -or -not (Test-Path -LiteralPath (Join-Path $env:ProgramData 'InfraWindowsOpsSTIG2019'))) -and
+                  ($LeafExisted -or -not (Test-Path -LiteralPath (Join-Path $env:ProgramData 'InfraWindowsOpsSTIG2019\PasswordReceipts')))
+              builtins = @($users | Where-Object { $_.SID.Value -match '-50[0-3]$' } | Sort-Object { $_.SID.Value } | ForEach-Object {
+                  @{ sid = $_.SID.Value; last_set = if ($_.PasswordLastSet) { $_.PasswordLastSet.ToUniversalTime().ToString('o') } else { '' } }
+              })
+          }
+        parameters:
+          Name: "{{ stig_2019_domain_context.result.run_id }}"
+          Base: "{{ stig_2019_domain_context.result.base_dn }}"
+          Sid: "{{ stig_2019_domain_identity.result.sid | default('NOT_CREATED') }}"
+          Owner: "{{ stig_2019_domain_owner }}"
+          BaseExisted: "{{ stig_2019_domain_context.result.receipt_base_existed }}"
+          LeafExisted: "{{ stig_2019_domain_context.result.receipt_leaf_existed }}"
+      register: stig_2019_domain_cleanup_verified
+      changed_when: false
+
+    - name: Require complete owned cleanup and no built-in password changes
+      ansible.builtin.assert:
+        that:
+          - stig_2019_domain_cleanup_verified.result.directory_absent
+          - stig_2019_domain_cleanup_verified.result.receipt_absent
+          - stig_2019_domain_cleanup_verified.result.directories_restored
+          - stig_2019_domain_cleanup_verified.result.builtins == stig_2019_domain_context.result.builtins

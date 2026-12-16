@@ -40,7 +40,7 @@ windows_manage_cis__catalog:
   minimum: 0
   value: '{{ windows_manage_cis_password_history_size | int }}'
   requires_disruption_approval: false
-  documentation: docs/compliance/cis-windows-server-2025.md#control-1-1-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-1-1-1
 - rule_id: 1.1.2
   title: Ensure 'Maximum password age' is set to '365 or fewer days, but not 0'
   profiles:
@@ -58,7 +58,7 @@ windows_manage_cis__catalog:
   minimum: 1
   value: '{{ windows_manage_cis_maximum_password_age | int }}'
   requires_disruption_approval: false
-  documentation: docs/compliance/cis-windows-server-2025.md#control-1-1-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-1-1-2
 - rule_id: 1.1.3
   title: Ensure 'Minimum password age' is set to '1 or more day(s)'
   profiles:
@@ -76,7 +76,7 @@ windows_manage_cis__catalog:
   minimum: 0
   value: '{{ windows_manage_cis_minimum_password_age | int }}'
   requires_disruption_approval: false
-  documentation: docs/compliance/cis-windows-server-2025.md#control-1-1-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-1-1-3
 - rule_id: 1.1.4
   title: Ensure 'Minimum password length' is set to '14 or more character(s)'
   profiles:
@@ -94,7 +94,7 @@ windows_manage_cis__catalog:
   minimum: 0
   value: '{{ windows_manage_cis_minimum_password_length | int }}'
   requires_disruption_approval: false
-  documentation: docs/compliance/cis-windows-server-2025.md#control-1-1-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-1-1-4
 - rule_id: 1.1.5
   title: Ensure 'Password must meet complexity requirements' is set to 'Enabled'
   profiles:
@@ -112,7 +112,7 @@ windows_manage_cis__catalog:
   minimum: 0
   value: '{{ windows_manage_cis_password_complexity_enabled | bool | int }}'
   requires_disruption_approval: false
-  documentation: docs/compliance/cis-windows-server-2025.md#control-1-1-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-1-1-5
 - rule_id: 1.1.6
   title: Ensure 'Relax minimum password length limits' is set to 'Enabled'
   profiles:
@@ -127,7 +127,7 @@ windows_manage_cis__catalog:
   registry_type: dword
   expected_type: REG_DWORD
   value: 1
-  documentation: docs/compliance/cis-windows-server-2025.md#control-1-1-6
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-1-1-6
 - rule_id: 1.1.7
   title: Ensure 'Store passwords using reversible encryption' is set to 'Disabled'
   profiles:
@@ -145,7 +145,7 @@ windows_manage_cis__catalog:
   minimum: 0
   value: '{{ windows_manage_cis_password_reversible_encryption | bool | int }}'
   requires_disruption_approval: false
-  documentation: docs/compliance/cis-windows-server-2025.md#control-1-1-7
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-1-1-7
 - rule_id: 1.2.1
   title: Ensure 'Account lockout duration' is set to '15 or more minute(s)'
   profiles:
@@ -163,7 +163,7 @@ windows_manage_cis__catalog:
   minimum: 0
   value: '{{ windows_manage_cis_account_lockout_duration | int }}'
   requires_disruption_approval: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-1-2-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-1-2-1
 - rule_id: 1.2.2
   title: Ensure 'Account lockout threshold' is set to '5 or fewer invalid logon attempt(s), but not 0'
   profiles:
@@ -181,7 +181,7 @@ windows_manage_cis__catalog:
   minimum: 1
   value: '{{ windows_manage_cis_account_lockout_threshold | int }}'
   requires_disruption_approval: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-1-2-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-1-2-2
 - rule_id: 1.2.3
   title: Ensure 'Allow Administrator account lockout' is set to 'Enabled' (MS only)
   profiles:
@@ -193,7 +193,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: CIS marks this recommendation Manual. An operator must verify the documented policy and applicability; the
     role cannot infer the required human assessment from a registry value.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-1-2-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-1-2-3
   manual_reason_code: publisher_manual
 - rule_id: 1.2.4
   title: Ensure 'Reset account lockout counter after' is set to '15 or more minute(s)'
@@ -212,7 +212,7 @@ windows_manage_cis__catalog:
   minimum: 0
   value: '{{ windows_manage_cis_reset_account_lockout_counter | int }}'
   requires_disruption_approval: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-1-2-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-1-2-4
 - rule_id: 2.2.1
   title: Ensure 'Access Credential Manager as a trusted caller' is set to 'No One'
   profiles:
@@ -223,7 +223,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 61
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-1
   right: SeTrustedCredManAccessPrivilege
   principals: []
   comparator: equal
@@ -240,7 +240,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-2
   manual_reason_code: outside_member_profile
 - rule_id: 2.2.3
   title: Ensure 'Access this computer from the network' is set to 'Administrators, Authenticated Users' (MS only)
@@ -251,13 +251,15 @@ windows_manage_cis__catalog:
   source_pdf_page: 65
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-3
   right: SeNetworkLogonRight
   principals:
   - S-1-5-32-544
   - S-1-5-11
   comparator: equal
   requires_disruption_approval: true
+  review_workloads:
+  - iis
 - rule_id: 2.2.4
   title: Ensure 'Act as part of the operating system' is set to 'No One'
   profiles:
@@ -268,7 +270,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 67
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-4
   right: SeTcbPrivilege
   principals: []
   comparator: equal
@@ -284,7 +286,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-5
   manual_reason_code: outside_member_profile
 - rule_id: 2.2.6
   title: Ensure 'Adjust memory quotas for a process' is set to 'Administrators, LOCAL SERVICE, NETWORK SERVICE'
@@ -296,7 +298,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 71
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-6
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-6
   right: SeIncreaseQuotaPrivilege
   principals:
   - S-1-5-32-544
@@ -304,6 +306,9 @@ windows_manage_cis__catalog:
   - S-1-5-20
   comparator: equal
   requires_disruption_approval: true
+  review_workloads:
+  - iis
+  - sql
 - rule_id: 2.2.7
   title: Ensure 'Allow log on locally' is set to 'Administrators, ENTERPRISE DOMAIN CONTROLLERS' (DC only)
   profiles:
@@ -315,7 +320,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-7
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-7
   manual_reason_code: outside_member_profile
 - rule_id: 2.2.8
   title: Ensure 'Allow log on locally' is set to 'Administrators' (MS only)
@@ -326,7 +331,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 75
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-8
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-8
   right: SeInteractiveLogonRight
   principals:
   - S-1-5-32-544
@@ -343,7 +348,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-9
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-9
   manual_reason_code: outside_member_profile
 - rule_id: 2.2.10
   title: Ensure 'Allow log on through Remote Desktop Services' is set to 'Administrators, Remote Desktop Users' (MS only)
@@ -354,12 +359,12 @@ windows_manage_cis__catalog:
   source_pdf_page: 79
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-10
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-10
   right: SeRemoteInteractiveLogonRight
   principals:
   - S-1-5-32-544
   - S-1-5-32-555
-  comparator: equal
+  comparator: whitelist
   requires_disruption_approval: true
 - rule_id: 2.2.11
   title: Ensure 'Back up files and directories' is set to 'Administrators'
@@ -371,7 +376,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 81
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-11
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-11
   right: SeBackupPrivilege
   principals:
   - S-1-5-32-544
@@ -387,7 +392,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 83
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-12
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-12
   right: SeSystemtimePrivilege
   principals:
   - S-1-5-32-544
@@ -404,7 +409,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 86
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-13
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-13
   right: SeCreatePagefilePrivilege
   principals:
   - S-1-5-32-544
@@ -420,7 +425,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 88
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-14
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-14
   right: SeCreateTokenPrivilege
   principals: []
   comparator: equal
@@ -435,7 +440,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 90
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-15
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-15
   right: SeCreateGlobalPrivilege
   principals:
   - S-1-5-32-544
@@ -444,6 +449,8 @@ windows_manage_cis__catalog:
   - S-1-5-6
   comparator: equal
   requires_disruption_approval: true
+  review_workloads:
+  - sql_integration
 - rule_id: 2.2.16
   title: Ensure 'Create permanent shared objects' is set to 'No One'
   profiles:
@@ -454,7 +461,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 92
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-16
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-16
   right: SeCreatePermanentPrivilege
   principals: []
   comparator: equal
@@ -470,7 +477,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-17
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-17
   manual_reason_code: outside_member_profile
 - rule_id: 2.2.18
   title: Ensure 'Create symbolic links' is set to 'Administrators, NT VIRTUAL MACHINE\Virtual Machines' (MS only)
@@ -481,7 +488,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 96
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-18
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-18
   right: SeCreateSymbolicLinkPrivilege
   principals:
   - S-1-5-32-544
@@ -498,7 +505,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 98
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-19
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-19
   right: SeDebugPrivilege
   principals:
   - S-1-5-32-544
@@ -515,7 +522,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-20
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-20
   manual_reason_code: outside_member_profile
 - rule_id: 2.2.21
   title: Ensure 'Deny access to this computer from the network' to include 'Guests, Local account and member of Administrators
@@ -527,7 +534,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 102
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-21
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-21
   right: SeDenyNetworkLogonRight
   principals:
   - S-1-5-32-546
@@ -544,7 +551,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 104
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-22
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-22
   right: SeDenyBatchLogonRight
   principals:
   - S-1-5-32-546
@@ -560,7 +567,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 106
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-23
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-23
   right: SeDenyServiceLogonRight
   principals:
   - S-1-5-32-546
@@ -576,7 +583,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 108
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-24
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-24
   right: SeDenyInteractiveLogonRight
   principals:
   - S-1-5-32-546
@@ -593,7 +600,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-25
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-25
   manual_reason_code: outside_member_profile
 - rule_id: 2.2.26
   title: Ensure 'Deny log on through Remote Desktop Services' is set to 'Guests, Local account' (MS only)
@@ -604,7 +611,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 112
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-26
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-26
   right: SeDenyRemoteInteractiveLogonRight
   principals:
   - S-1-5-32-546
@@ -622,7 +629,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-27
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-27
   manual_reason_code: outside_member_profile
 - rule_id: 2.2.28
   title: Ensure 'Enable computer and user accounts to be trusted for delegation' is set to 'No One' (MS only)
@@ -633,7 +640,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 116
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-28
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-28
   right: SeEnableDelegationPrivilege
   principals: []
   comparator: equal
@@ -648,7 +655,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 118
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-29
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-29
   right: SeRemoteShutdownPrivilege
   principals:
   - S-1-5-32-544
@@ -664,7 +671,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 120
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-30
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-30
   right: SeAuditPrivilege
   principals:
   - S-1-5-19
@@ -672,6 +679,9 @@ windows_manage_cis__catalog:
   - RESTRICTED SERVICES\PrintSpoolerService
   comparator: equal
   requires_disruption_approval: true
+  review_workloads:
+  - iis
+  - adfs
 - rule_id: 2.2.31
   title: Ensure 'Impersonate a client after authentication' is set to 'Administrators, LOCAL SERVICE, NETWORK SERVICE, SERVICE,
     RESTRICTED SERVICES\PrintSpoolerService' (DC only)
@@ -684,7 +694,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-31
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-31
   manual_reason_code: outside_member_profile
 - rule_id: 2.2.32
   title: Ensure 'Impersonate a client after authentication' is set to 'Administrators, LOCAL SERVICE, NETWORK SERVICE, SERVICE,
@@ -696,7 +706,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 124
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-32
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-32
   right: SeImpersonatePrivilege
   principals:
   - S-1-5-32-544
@@ -706,6 +716,8 @@ windows_manage_cis__catalog:
   - RESTRICTED SERVICES\PrintSpoolerService
   comparator: equal
   requires_disruption_approval: true
+  review_workloads:
+  - sql_integration
 - rule_id: 2.2.33
   title: Ensure 'Increase scheduling priority' is set to 'Administrators, Window Manager\Window Manager Group'
   profiles:
@@ -716,7 +728,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 126
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-33
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-33
   right: SeIncreaseBasePriorityPrivilege
   principals:
   - S-1-5-32-544
@@ -733,7 +745,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 128
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-34
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-34
   right: SeLoadDriverPrivilege
   principals:
   - S-1-5-32-544
@@ -749,11 +761,13 @@ windows_manage_cis__catalog:
   source_pdf_page: 130
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-35
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-35
   right: SeLockMemoryPrivilege
   principals: []
   comparator: equal
   requires_disruption_approval: true
+  review_workloads:
+  - sql
 - rule_id: 2.2.36
   title: Ensure 'Log on as a batch job' is set to 'Administrators' (DC Only)
   profiles:
@@ -765,7 +779,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-36
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-36
   manual_reason_code: outside_member_profile
 - rule_id: 2.2.37
   title: Ensure 'Manage auditing and security log' is set to 'Administrators' (DC only)
@@ -778,7 +792,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-37
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-37
   manual_reason_code: outside_member_profile
 - rule_id: 2.2.38
   title: Ensure 'Manage auditing and security log' is set to 'Administrators' (MS only)
@@ -789,7 +803,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 136
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-38
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-38
   right: SeSecurityPrivilege
   principals:
   - S-1-5-32-544
@@ -805,7 +819,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 138
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-39
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-39
   right: SeRelabelPrivilege
   principals: []
   comparator: equal
@@ -820,7 +834,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 140
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-40
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-40
   right: SeSystemEnvironmentPrivilege
   principals:
   - S-1-5-32-544
@@ -836,12 +850,14 @@ windows_manage_cis__catalog:
   source_pdf_page: 142
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-41
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-41
   right: SeManageVolumePrivilege
   principals:
   - S-1-5-32-544
   comparator: equal
   requires_disruption_approval: true
+  review_workloads:
+  - sql
 - rule_id: 2.2.42
   title: Ensure 'Profile single process' is set to 'Administrators'
   profiles:
@@ -852,7 +868,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 144
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-42
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-42
   right: SeProfileSingleProcessPrivilege
   principals:
   - S-1-5-32-544
@@ -868,7 +884,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 146
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-43
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-43
   right: SeSystemProfilePrivilege
   principals:
   - S-1-5-32-544
@@ -885,13 +901,16 @@ windows_manage_cis__catalog:
   source_pdf_page: 148
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-44
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-44
   right: SeAssignPrimaryTokenPrivilege
   principals:
   - S-1-5-19
   - S-1-5-20
   comparator: equal
   requires_disruption_approval: true
+  review_workloads:
+  - iis
+  - sql
 - rule_id: 2.2.45
   title: Ensure 'Restore files and directories' is set to 'Administrators'
   profiles:
@@ -902,7 +921,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 150
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-45
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-45
   right: SeRestorePrivilege
   principals:
   - S-1-5-32-544
@@ -918,7 +937,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 152
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-46
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-46
   right: SeShutdownPrivilege
   principals:
   - S-1-5-32-544
@@ -935,7 +954,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-47
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-47
   manual_reason_code: outside_member_profile
 - rule_id: 2.2.48
   title: Ensure 'Take ownership of files or other objects' is set to 'Administrators'
@@ -947,7 +966,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 156
   kind: user_right
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-2-48
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-2-48
   right: SeTakeOwnershipPrivilege
   principals:
   - S-1-5-32-544
@@ -962,7 +981,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 159
   kind: security_option
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-1-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-1-1
   section: System Access
   key: EnableGuestAccount
   value: 0
@@ -977,7 +996,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 161
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-1-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-1-2
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
     name: LimitBlankPasswordUse
@@ -999,7 +1018,7 @@ windows_manage_cis__catalog:
   manual_reason: The benchmark requires an organization-defined name, legal message or log destination. The role cannot choose
     that approved value. The policy owner must select it, apply the documented policy and retain independent resultant-policy
     evidence.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-1-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-1-3
   manual_reason_code: organization_defined
 - rule_id: 2.3.1.4
   title: 'Configure ''Accounts: Rename guest account'''
@@ -1014,7 +1033,7 @@ windows_manage_cis__catalog:
   manual_reason: The benchmark requires an organization-defined name, legal message or log destination. The role cannot choose
     that approved value. The policy owner must select it, apply the documented policy and retain independent resultant-policy
     evidence.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-1-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-1-4
   manual_reason_code: organization_defined
 - rule_id: 2.3.2.1
   title: 'Ensure ''Audit: Force audit policy subcategory settings (Windows Vista or later) to override audit policy category
@@ -1027,7 +1046,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 168
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-2-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-2-1
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
     name: SCENoApplyLegacyAuditPolicy
@@ -1046,7 +1065,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 170
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-2-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-2-2
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
     name: CrashOnAuditFail
@@ -1065,7 +1084,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 173
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-4-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-4-1
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Control\Print\Providers\LanMan Print Services\Servers
     name: AddPrinterDrivers
@@ -1085,7 +1104,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-5-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-5-1
   manual_reason_code: outside_member_profile
 - rule_id: 2.3.5.2
   title: 'Ensure ''Domain controller: Allow vulnerable Netlogon secure channel connections'' is set to ''Not Configured''
@@ -1099,7 +1118,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-5-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-5-2
   manual_reason_code: outside_member_profile
 - rule_id: 2.3.5.3
   title: 'Ensure ''Domain controller: LDAP server channel binding token requirements'' is set to ''Always'' (DC Only)'
@@ -1112,7 +1131,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-5-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-5-3
   manual_reason_code: outside_member_profile
 - rule_id: 2.3.5.4
   title: 'Ensure ''Domain controller: LDAP server signing requirements Enforcement'' is set to ''Enabled'' (DC only)'
@@ -1125,7 +1144,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-5-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-5-4
   manual_reason_code: outside_member_profile
 - rule_id: 2.3.5.5
   title: 'Ensure ''Domain controller: Refuse machine account password changes'' is set to ''Disabled'' (DC only)'
@@ -1138,7 +1157,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-5-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-5-5
   manual_reason_code: outside_member_profile
 - rule_id: 2.3.6.1
   title: 'Ensure ''Domain member: Digitally encrypt or sign secure channel data (always)'' is set to ''Enabled'''
@@ -1150,7 +1169,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 189
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-6-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-6-1
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters
     name: RequireSignOrSeal
@@ -1169,7 +1188,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 192
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-6-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-6-2
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters
     name: SealSecureChannel
@@ -1188,7 +1207,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 194
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-6-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-6-3
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters
     name: SignSecureChannel
@@ -1207,7 +1226,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 196
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-6-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-6-4
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters
     name: DisablePasswordChange
@@ -1226,7 +1245,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 198
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-6-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-6-5
   settings:
   - path: HKLM:\System\CurrentControlSet\Services\Netlogon\Parameters
     name: MaximumPasswordAge
@@ -1247,7 +1266,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 200
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-6-6
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-6-6
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\Netlogon\Parameters
     name: RequireStrongKey
@@ -1266,7 +1285,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 203
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-7-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-7-1
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
     name: DisableCAD
@@ -1285,7 +1304,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 205
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-7-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-7-2
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
     name: DontDisplayLastUserName
@@ -1304,7 +1323,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 207
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-7-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-7-3
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
     name: InactivityTimeoutSecs
@@ -1328,7 +1347,7 @@ windows_manage_cis__catalog:
   manual_reason: The benchmark requires an organization-defined name, legal message or log destination. The role cannot choose
     that approved value. The policy owner must select it, apply the documented policy and retain independent resultant-policy
     evidence.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-7-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-7-4
   manual_reason_code: organization_defined
 - rule_id: 2.3.7.5
   title: 'Configure ''Interactive logon: Message title for users attempting to log on'''
@@ -1343,7 +1362,7 @@ windows_manage_cis__catalog:
   manual_reason: The benchmark requires an organization-defined name, legal message or log destination. The role cannot choose
     that approved value. The policy owner must select it, apply the documented policy and retain independent resultant-policy
     evidence.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-7-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-7-5
   manual_reason_code: organization_defined
 - rule_id: 2.3.7.6
   title: 'Ensure ''Interactive logon: Number of previous logons to cache (in case domain controller is not available)'' is
@@ -1355,7 +1374,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 213
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-7-6
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-7-6
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon
     name: CachedLogonsCount
@@ -1376,7 +1395,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 215
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-7-7
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-7-7
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon
     name: PasswordExpiryWarning
@@ -1397,7 +1416,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 217
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-7-8
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-7-8
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon
     name: ForceUnlockLogon
@@ -1416,7 +1435,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 219
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-7-9
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-7-9
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon
     name: ScRemoveOption
@@ -1439,7 +1458,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 222
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-8-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-8-1
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\LanmanWorkstation\Parameters
     name: RequireSecuritySignature
@@ -1458,7 +1477,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 224
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-8-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-8-2
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\LanmanWorkstation\Parameters
     name: EnablePlainTextPassword
@@ -1478,7 +1497,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 227
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-9-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-9-1
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\LanManServer\Parameters
     name: AutoDisconnect
@@ -1499,7 +1518,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 229
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-9-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-9-2
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\LanManServer\Parameters
     name: RequireSecuritySignature
@@ -1518,7 +1537,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 231
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-9-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-9-3
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\LanManServer\Parameters
     name: enableforcedlogoff
@@ -1537,7 +1556,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 233
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-9-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-9-4
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\LanManServer\Parameters
     name: SMBServerNameHardeningLevel
@@ -1559,7 +1578,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 237
   kind: security_option
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-10-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-10-1
   section: System Access
   key: LSAAnonymousNameLookup
   value: 0
@@ -1573,7 +1592,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 239
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-10-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-10-2
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
     name: RestrictAnonymousSAM
@@ -1592,7 +1611,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 241
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-10-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-10-3
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
     name: RestrictAnonymous
@@ -1612,7 +1631,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 243
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-10-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-10-4
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
     name: DisableDomainCreds
@@ -1631,7 +1650,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 245
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-10-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-10-5
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
     name: EveryoneIncludesAnonymous
@@ -1651,7 +1670,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-10-6
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-10-6
   manual_reason_code: outside_member_profile
 - rule_id: 2.3.10.7
   title: 'Ensure ''Network access: Named Pipes that can be accessed anonymously'' is configured (MS only)'
@@ -1662,7 +1681,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 249
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-10-7
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-10-7
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\LanManServer\Parameters
     name: NullSessionPipes
@@ -1681,7 +1700,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 251
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-10-8
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-10-8
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurePipeServers\Winreg\AllowedExactPaths
     name: Machine
@@ -1706,7 +1725,7 @@ windows_manage_cis__catalog:
   manual_reason: The approved remotely accessible path set depends on whether Certificate Services or WINS is installed and
     on authorized management workloads. A universal static list would remove required paths or expose unnecessary ones. The
     server owner must approve the role-specific list and verify the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-10-9
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-10-9
   manual_reason_code: workload_dependent
 - rule_id: 2.3.10.10
   title: 'Ensure ''Network access: Restrict anonymous access to Named Pipes and Shares'' is set to ''Enabled'''
@@ -1718,7 +1737,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 257
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-10-10
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-10-10
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\LanManServer\Parameters
     name: RestrictNullSessAccess
@@ -1737,7 +1756,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 260
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-10-11
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-10-11
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
     name: restrictremotesam
@@ -1756,7 +1775,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 262
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-10-12
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-10-12
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\LanManServer\Parameters
     name: NullSessionShares
@@ -1776,7 +1795,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 264
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-10-13
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-10-13
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
     name: ForceGuest
@@ -1795,7 +1814,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 267
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-11-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-11-1
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
     name: UseMachineId
@@ -1814,7 +1833,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 269
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-11-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-11-2
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa\MSV1_0
     name: AllowNullSessionFallback
@@ -1834,7 +1853,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 271
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-11-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-11-3
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa\pku2u
     name: AllowOnlineID
@@ -1854,7 +1873,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 273
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-11-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-11-4
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Kerberos\Parameters
     name: SupportedEncryptionTypes
@@ -1875,7 +1894,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: CIS marks this recommendation Manual. An operator must verify the documented policy and applicability; the
     role cannot infer the required human assessment from a registry value.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-11-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-11-5
   manual_reason_code: publisher_manual
 - rule_id: 2.3.11.6
   title: 'Ensure ''Network security: LAN Manager authentication level'' is set to ''Send NTLMv2 response only. Refuse LM &
@@ -1888,7 +1907,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 277
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-11-6
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-11-6
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
     name: LmCompatibilityLevel
@@ -1907,7 +1926,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 280
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-11-7
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-11-7
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\LDAP
     name: LDAPClientConfidentiality
@@ -1929,7 +1948,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 282
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-11-8
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-11-8
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\LDAP
     name: LDAPClientIntegrity
@@ -1952,7 +1971,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 284
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-11-9
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-11-9
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa\MSV1_0
     name: NTLMMinClientSec
@@ -1972,7 +1991,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 286
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-11-10
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-11-10
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa\MSV1_0
     name: NTLMMinServerSec
@@ -1991,7 +2010,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 288
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-11-11
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-11-11
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa\MSV1_0
     name: AuditReceivingNTLMTraffic
@@ -2012,7 +2031,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-11-12
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-11-12
   manual_reason_code: outside_member_profile
 - rule_id: 2.3.11.13
   title: 'Ensure ''Network security: Restrict NTLM: Outgoing NTLM traffic to remote servers'' is set to ''Audit all'' or higher'
@@ -2024,7 +2043,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 292
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-11-13
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-11-13
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa\MSV1_0
     name: RestrictSendingNTLMTraffic
@@ -2046,7 +2065,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 295
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-13-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-13-1
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
     name: ShutdownWithoutLogon
@@ -2065,7 +2084,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 298
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-15-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-15-1
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Kernel
     name: ObCaseInsensitive
@@ -2085,7 +2104,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 300
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-15-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-15-2
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager
     name: ProtectionMode
@@ -2104,7 +2123,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 303
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-17-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-17-1
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
     name: FilterAdministratorToken
@@ -2124,7 +2143,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 305
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-17-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-17-2
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
     name: ConsentPromptBehaviorAdmin
@@ -2147,7 +2166,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 307
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-17-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-17-3
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
     name: ConsentPromptBehaviorUser
@@ -2166,7 +2185,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 309
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-17-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-17-4
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
     name: EnableInstallerDetection
@@ -2186,7 +2205,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 311
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-17-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-17-5
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
     name: EnableSecureUIAPaths
@@ -2205,7 +2224,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 313
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-17-6
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-17-6
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
     name: EnableLUA
@@ -2224,7 +2243,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 315
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-17-7
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-17-7
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
     name: PromptOnSecureDesktop
@@ -2243,7 +2262,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 317
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-2-3-17-8
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-17-8
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
     name: EnableVirtualization
@@ -2263,7 +2282,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-5-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-5-1
   manual_reason_code: outside_member_profile
 - rule_id: '5.2'
   title: Ensure 'Print Spooler (Spooler)' is set to 'Disabled' (MS only)
@@ -2274,7 +2293,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 322
   kind: service
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-5-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-5-2
   service_name: Spooler
   start_mode: disabled
   requires_disruption_approval: true
@@ -2288,7 +2307,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 325
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-9-1-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-9-1-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\DomainProfile
     name: EnableFirewall
@@ -2307,7 +2326,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 327
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-9-1-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-9-1-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\DomainProfile
     name: DefaultInboundAction
@@ -2326,7 +2345,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 329
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-9-1-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-9-1-3
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\DomainProfile
     name: DisableNotifications
@@ -2348,7 +2367,7 @@ windows_manage_cis__catalog:
   manual_reason: The benchmark requires an organization-defined name, legal message or log destination. The role cannot choose
     that approved value. The policy owner must select it, apply the documented policy and retain independent resultant-policy
     evidence.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-9-1-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-9-1-4
   manual_reason_code: organization_defined
 - rule_id: 9.1.5
   title: 'Ensure ''Windows Firewall: Domain: Logging: Size limit (KB)'' is set to ''16,384 KB or greater'''
@@ -2360,7 +2379,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 333
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-9-1-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-9-1-5
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\DomainProfile\Logging
     name: LogFileSize
@@ -2381,7 +2400,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 335
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-9-1-6
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-9-1-6
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\DomainProfile\Logging
     name: LogDroppedPackets
@@ -2400,7 +2419,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 337
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-9-1-7
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-9-1-7
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\DomainProfile\Logging
     name: LogSuccessfulConnections
@@ -2419,7 +2438,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 340
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-9-2-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-9-2-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\PrivateProfile
     name: EnableFirewall
@@ -2438,7 +2457,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 342
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-9-2-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-9-2-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\PrivateProfile
     name: DefaultInboundAction
@@ -2457,7 +2476,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 344
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-9-2-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-9-2-3
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\PrivateProfile
     name: DisableNotifications
@@ -2479,7 +2498,7 @@ windows_manage_cis__catalog:
   manual_reason: The benchmark requires an organization-defined name, legal message or log destination. The role cannot choose
     that approved value. The policy owner must select it, apply the documented policy and retain independent resultant-policy
     evidence.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-9-2-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-9-2-4
   manual_reason_code: organization_defined
 - rule_id: 9.2.5
   title: 'Ensure ''Windows Firewall: Private: Logging: Size limit (KB)'' is set to ''16,384 KB or greater'''
@@ -2491,7 +2510,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 348
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-9-2-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-9-2-5
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\PrivateProfile\Logging
     name: LogFileSize
@@ -2512,7 +2531,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 350
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-9-2-6
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-9-2-6
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\PrivateProfile\Logging
     name: LogDroppedPackets
@@ -2531,7 +2550,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 352
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-9-2-7
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-9-2-7
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\PrivateProfile\Logging
     name: LogSuccessfulConnections
@@ -2550,7 +2569,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 355
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-9-3-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-9-3-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\PublicProfile
     name: EnableFirewall
@@ -2569,7 +2588,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 357
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-9-3-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-9-3-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\PublicProfile
     name: DefaultInboundAction
@@ -2588,7 +2607,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 359
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-9-3-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-9-3-3
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\PublicProfile
     name: DisableNotifications
@@ -2607,7 +2626,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 361
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-9-3-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-9-3-4
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\PublicProfile
     name: AllowLocalPolicyMerge
@@ -2626,7 +2645,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 363
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-9-3-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-9-3-5
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\PublicProfile
     name: AllowLocalIPsecPolicyMerge
@@ -2648,7 +2667,7 @@ windows_manage_cis__catalog:
   manual_reason: The benchmark requires an organization-defined name, legal message or log destination. The role cannot choose
     that approved value. The policy owner must select it, apply the documented policy and retain independent resultant-policy
     evidence.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-9-3-6
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-9-3-6
   manual_reason_code: organization_defined
 - rule_id: 9.3.7
   title: 'Ensure ''Windows Firewall: Public: Logging: Size limit (KB)'' is set to ''16,384 KB or greater'''
@@ -2660,7 +2679,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 367
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-9-3-7
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-9-3-7
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\PublicProfile\Logging
     name: LogFileSize
@@ -2681,7 +2700,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 369
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-9-3-8
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-9-3-8
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\PublicProfile\Logging
     name: LogDroppedPackets
@@ -2700,7 +2719,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 371
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-9-3-9
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-9-3-9
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\PublicProfile\Logging
     name: LogSuccessfulConnections
@@ -2725,7 +2744,7 @@ windows_manage_cis__catalog:
   required_flags:
   - success
   - failure
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-1-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-1-1
 - rule_id: 17.1.2
   title: Ensure 'Audit Kerberos Authentication Service' is set to 'Success and Failure' (DC Only)
   profiles:
@@ -2737,7 +2756,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-1-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-1-2
   manual_reason_code: outside_member_profile
 - rule_id: 17.1.3
   title: Ensure 'Audit Kerberos Service Ticket Operations' is set to 'Success and Failure' (DC Only)
@@ -2750,7 +2769,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-1-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-1-3
   manual_reason_code: outside_member_profile
 - rule_id: 17.2.1
   title: Ensure 'Audit Application Group Management' is set to 'Success and Failure'
@@ -2768,7 +2787,7 @@ windows_manage_cis__catalog:
   required_flags:
   - success
   - failure
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-2-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-2-1
 - rule_id: 17.2.2
   title: Ensure 'Audit Computer Account Management' is set to include 'Success' (DC only)
   profiles:
@@ -2780,7 +2799,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-2-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-2-2
   manual_reason_code: outside_member_profile
 - rule_id: 17.2.3
   title: Ensure 'Audit Distribution Group Management' is set to include 'Success' (DC only)
@@ -2793,7 +2812,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-2-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-2-3
   manual_reason_code: outside_member_profile
 - rule_id: 17.2.4
   title: Ensure 'Audit Other Account Management Events' is set to include 'Success' (DC only)
@@ -2806,7 +2825,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-2-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-2-4
   manual_reason_code: outside_member_profile
 - rule_id: 17.2.5
   title: Ensure 'Audit Security Group Management' is set to include 'Success'
@@ -2823,7 +2842,7 @@ windows_manage_cis__catalog:
   comparator: includes
   required_flags:
   - success
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-2-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-2-5
 - rule_id: 17.2.6
   title: Ensure 'Audit User Account Management' is set to 'Success and Failure'
   profiles:
@@ -2840,7 +2859,7 @@ windows_manage_cis__catalog:
   required_flags:
   - success
   - failure
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-2-6
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-2-6
 - rule_id: 17.3.1
   title: Ensure 'Audit PNP Activity' is set to include 'Success'
   profiles:
@@ -2856,7 +2875,7 @@ windows_manage_cis__catalog:
   comparator: includes
   required_flags:
   - success
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-3-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-3-1
 - rule_id: 17.3.2
   title: Ensure 'Audit Process Creation' is set to include 'Success'
   profiles:
@@ -2872,7 +2891,7 @@ windows_manage_cis__catalog:
   comparator: includes
   required_flags:
   - success
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-3-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-3-2
 - rule_id: 17.4.1
   title: Ensure 'Audit Directory Service Access' is set to include 'Failure' (DC only)
   profiles:
@@ -2884,7 +2903,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-4-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-4-1
   manual_reason_code: outside_member_profile
 - rule_id: 17.4.2
   title: Ensure 'Audit Directory Service Changes' is set to include 'Success' (DC only)
@@ -2897,7 +2916,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-4-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-4-2
   manual_reason_code: outside_member_profile
 - rule_id: 17.5.1
   title: Ensure 'Audit Account Lockout' is set to include 'Failure'
@@ -2914,7 +2933,7 @@ windows_manage_cis__catalog:
   comparator: includes
   required_flags:
   - failure
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-5-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-5-1
 - rule_id: 17.5.2
   title: Ensure 'Audit Group Membership' is set to include 'Success'
   profiles:
@@ -2930,7 +2949,7 @@ windows_manage_cis__catalog:
   comparator: includes
   required_flags:
   - success
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-5-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-5-2
 - rule_id: 17.5.3
   title: Ensure 'Audit Logoff' is set to include 'Success'
   profiles:
@@ -2946,7 +2965,7 @@ windows_manage_cis__catalog:
   comparator: includes
   required_flags:
   - success
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-5-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-5-3
 - rule_id: 17.5.4
   title: Ensure 'Audit Logon' is set to 'Success and Failure'
   profiles:
@@ -2963,7 +2982,7 @@ windows_manage_cis__catalog:
   required_flags:
   - success
   - failure
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-5-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-5-4
 - rule_id: 17.5.5
   title: Ensure 'Audit Other Logon/Logoff Events' is set to 'Success and Failure'
   profiles:
@@ -2980,7 +2999,7 @@ windows_manage_cis__catalog:
   required_flags:
   - success
   - failure
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-5-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-5-5
 - rule_id: 17.5.6
   title: Ensure 'Audit Special Logon' is set to include 'Success'
   profiles:
@@ -2996,7 +3015,7 @@ windows_manage_cis__catalog:
   comparator: includes
   required_flags:
   - success
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-5-6
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-5-6
 - rule_id: 17.6.1
   title: Ensure 'Audit Detailed File Share' is set to include 'Failure'
   profiles:
@@ -3012,7 +3031,7 @@ windows_manage_cis__catalog:
   comparator: includes
   required_flags:
   - failure
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-6-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-6-1
 - rule_id: 17.6.2
   title: Ensure 'Audit File Share' is set to 'Success and Failure'
   profiles:
@@ -3029,7 +3048,7 @@ windows_manage_cis__catalog:
   required_flags:
   - success
   - failure
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-6-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-6-2
 - rule_id: 17.6.3
   title: Ensure 'Audit Other Object Access Events' is set to 'Success and Failure'
   profiles:
@@ -3046,7 +3065,7 @@ windows_manage_cis__catalog:
   required_flags:
   - success
   - failure
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-6-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-6-3
 - rule_id: 17.6.4
   title: Ensure 'Audit Removable Storage' is set to 'Success and Failure'
   profiles:
@@ -3063,7 +3082,7 @@ windows_manage_cis__catalog:
   required_flags:
   - success
   - failure
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-6-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-6-4
 - rule_id: 17.7.1
   title: Ensure 'Audit Audit Policy Change' is set to include 'Success'
   profiles:
@@ -3079,7 +3098,7 @@ windows_manage_cis__catalog:
   comparator: includes
   required_flags:
   - success
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-7-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-7-1
 - rule_id: 17.7.2
   title: Ensure 'Audit Authentication Policy Change' is set to include 'Success'
   profiles:
@@ -3095,7 +3114,7 @@ windows_manage_cis__catalog:
   comparator: includes
   required_flags:
   - success
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-7-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-7-2
 - rule_id: 17.7.3
   title: Ensure 'Audit Authorization Policy Change' is set to include 'Success'
   profiles:
@@ -3111,7 +3130,7 @@ windows_manage_cis__catalog:
   comparator: includes
   required_flags:
   - success
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-7-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-7-3
 - rule_id: 17.7.4
   title: Ensure 'Audit MPSSVC Rule-Level Policy Change' is set to 'Success and Failure'
   profiles:
@@ -3128,7 +3147,7 @@ windows_manage_cis__catalog:
   required_flags:
   - success
   - failure
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-7-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-7-4
 - rule_id: 17.7.5
   title: Ensure 'Audit Other Policy Change Events' is set to include 'Failure'
   profiles:
@@ -3144,7 +3163,7 @@ windows_manage_cis__catalog:
   comparator: includes
   required_flags:
   - failure
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-7-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-7-5
 - rule_id: 17.8.1
   title: Ensure 'Audit Sensitive Privilege Use' is set to 'Success'
   profiles:
@@ -3160,7 +3179,7 @@ windows_manage_cis__catalog:
   comparator: equal
   required_flags:
   - success
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-8-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-8-1
 - rule_id: 17.9.1
   title: Ensure 'Audit IPsec Driver' is set to 'Success and Failure'
   profiles:
@@ -3177,7 +3196,7 @@ windows_manage_cis__catalog:
   required_flags:
   - success
   - failure
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-9-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-9-1
 - rule_id: 17.9.2
   title: Ensure 'Audit Other System Events' is set to 'Success and Failure'
   profiles:
@@ -3194,7 +3213,7 @@ windows_manage_cis__catalog:
   required_flags:
   - success
   - failure
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-9-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-9-2
 - rule_id: 17.9.3
   title: Ensure 'Audit Security State Change' is set to include 'Success'
   profiles:
@@ -3210,7 +3229,7 @@ windows_manage_cis__catalog:
   comparator: includes
   required_flags:
   - success
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-9-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-9-3
 - rule_id: 17.9.4
   title: Ensure 'Audit Security System Extension' is set to include 'Success'
   profiles:
@@ -3226,7 +3245,7 @@ windows_manage_cis__catalog:
   comparator: includes
   required_flags:
   - success
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-9-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-9-4
 - rule_id: 17.9.5
   title: Ensure 'Audit System Integrity' is set to 'Success and Failure'
   profiles:
@@ -3243,7 +3262,7 @@ windows_manage_cis__catalog:
   required_flags:
   - success
   - failure
-  documentation: docs/compliance/cis-windows-server-2025.md#control-17-9-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-17-9-5
 - rule_id: 18.1.1.1
   title: Ensure 'Prevent enabling lock screen camera' is set to 'Enabled'
   profiles:
@@ -3254,7 +3273,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 454
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-1-1-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-1-1-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Personalization
     name: NoLockScreenCamera
@@ -3273,7 +3292,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 456
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-1-1-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-1-1-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Personalization
     name: NoLockScreenSlideshow
@@ -3292,7 +3311,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 459
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-1-2-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-1-2-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\InputPersonalization
     name: AllowInputPersonalization
@@ -3311,7 +3330,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 461
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-1-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-1-3
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer
     name: AllowOnlineTips
@@ -3329,7 +3348,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 464
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-4-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-4-1
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
     name: LocalAccountTokenFilterPolicy
@@ -3348,7 +3367,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 466
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-4-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-4-2
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\mrxsmb10
     name: Start
@@ -3367,7 +3386,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 468
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-4-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-4-3
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters
     name: SMB1
@@ -3386,7 +3405,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 470
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-4-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-4-4
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Cryptography\Wintrust\Config
     name: EnableCertPaddingCheck
@@ -3411,7 +3430,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 472
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-4-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-4-5
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\kernel
     name: DisableExceptionChainValidation
@@ -3430,7 +3449,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 474
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-4-6
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-4-6
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\NetBT\Parameters
     name: NodeType
@@ -3449,7 +3468,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 477
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-5-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-5-1
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon
     name: AutoAdminLogon
@@ -3469,7 +3488,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 479
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-5-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-5-2
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters
     name: DisableIPSourceRouting
@@ -3489,7 +3508,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 481
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-5-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-5-3
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters
     name: DisableIPSourceRouting
@@ -3508,7 +3527,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 483
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-5-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-5-4
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters
     name: EnableICMPRedirect
@@ -3528,7 +3547,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 485
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-5-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-5-5
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters
     name: KeepAliveTime
@@ -3548,7 +3567,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 487
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-5-6
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-5-6
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\NetBT\Parameters
     name: NoNameReleaseOnDemand
@@ -3568,7 +3587,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 489
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-5-7
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-5-7
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters
     name: PerformRouterDiscovery
@@ -3587,7 +3606,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 491
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-5-8
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-5-8
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager
     name: SafeDllSearchMode
@@ -3607,7 +3626,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 493
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-5-9
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-5-9
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\TCPIP6\Parameters
     name: TcpMaxDataRetransmissions
@@ -3627,7 +3646,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 495
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-5-10
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-5-10
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters
     name: TcpMaxDataRetransmissions
@@ -3647,7 +3666,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 497
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-5-11
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-5-11
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\Eventlog\Security
     name: WarningLevel
@@ -3668,7 +3687,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 500
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-4-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-4-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient
     name: EnableMDNS
@@ -3687,7 +3706,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 502
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-4-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-4-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient
     name: EnableNetbios
@@ -3709,7 +3728,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 504
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-4-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-4-3
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient
     name: DisableIPv6DefaultDnsServers
@@ -3728,7 +3747,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 506
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-4-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-4-4
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient
     name: EnableMulticast
@@ -3747,7 +3766,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 509
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-5-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-5-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\System
     name: EnableFontProviders
@@ -3766,7 +3785,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 512
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-7-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-7-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LanmanServer
     name: AuditClientDoesNotSupportEncryption
@@ -3785,7 +3804,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 514
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-7-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-7-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LanmanServer
     name: AuditClientDoesNotSupportSigning
@@ -3804,7 +3823,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 516
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-7-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-7-3
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LanmanServer
     name: AuditInsecureGuestLogon
@@ -3823,7 +3842,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 518
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-7-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-7-4
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LanmanServer
     name: EnableAuthRateLimiter
@@ -3842,7 +3861,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 520
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-7-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-7-5
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Bowser
     name: EnableMailslots
@@ -3861,7 +3880,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 522
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-7-6
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-7-6
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LanmanServer
     name: MinSmb2Dialect
@@ -3880,7 +3899,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 524
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-7-7
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-7-7
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LanmanServer
     name: InvalidAuthenticationDelayTimeInMs
@@ -3901,7 +3920,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 527
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-8-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-8-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LanmanWorkstation
     name: AuditInsecureGuestLogon
@@ -3920,7 +3939,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 529
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-8-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-8-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LanmanWorkstation
     name: AuditServerDoesNotSupportEncryption
@@ -3939,7 +3958,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 531
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-8-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-8-3
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LanmanWorkstation
     name: AuditServerDoesNotSupportSigning
@@ -3958,7 +3977,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 533
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-8-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-8-4
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LanmanWorkstation
     name: AllowInsecureGuestAuth
@@ -3977,7 +3996,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 535
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-8-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-8-5
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\NetworkProvider
     name: EnableMailslots
@@ -3996,7 +4015,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 537
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-8-6
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-8-6
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LanmanWorkstation
     name: MinSmb2Dialect
@@ -4015,7 +4034,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 539
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-8-7
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-8-7
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LanmanWorkstation
     name: RequireEncryption
@@ -4034,7 +4053,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 542
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-9-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-9-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LLTD
     name: AllowLLTDIOOnDomain
@@ -4071,7 +4090,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 544
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-9-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-9-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LLTD
     name: AllowRspndrOnDomain
@@ -4108,7 +4127,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 547
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-10-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-10-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Peernet
     name: Disabled
@@ -4127,7 +4146,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 550
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-11-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-11-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Network Connections
     name: NC_AllowNetBridge_NLA
@@ -4146,7 +4165,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 552
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-11-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-11-3
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Network Connections
     name: NC_ShowSharedAccessUI
@@ -4165,7 +4184,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 554
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-11-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-11-4
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Network Connections
     name: NC_StdDomainUserSetLocation
@@ -4185,7 +4204,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 557
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-14-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-14-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\NetworkProvider\HardenedPaths
     name: \\*\NETLOGON
@@ -4210,7 +4229,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 563
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-19-2-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-19-2-1
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Services\TCPIP6\Parameters
     name: DisabledComponents
@@ -4229,7 +4248,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 566
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-20-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-20-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WCN\Registrars
     name: EnableRegistrars
@@ -4272,7 +4291,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 569
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-20-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-20-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WCN\UI
     name: DisableWcnUi
@@ -4292,7 +4311,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 572
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-21-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-21-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WcmSvc\GroupPolicy
     name: fMinimizeConnections
@@ -4311,7 +4330,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 574
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-6-21-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-6-21-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WcmSvc\GroupPolicy
     name: fBlockNonDomain
@@ -4330,7 +4349,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 577
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-7-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-7-1
   settings:
   - path: HKLM:\Software\Policies\Microsoft\Windows NT\Printers
     name: RegisterSpoolerRemoteRpcEndPoint
@@ -4349,7 +4368,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 579
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-7-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-7-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Printers
     name: RedirectionguardPolicy
@@ -4369,7 +4388,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 581
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-7-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-7-3
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Printers\RPC
     name: RpcUseNamedPipeProtocol
@@ -4389,7 +4408,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 583
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-7-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-7-4
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Printers\RPC
     name: RpcAuthentication
@@ -4409,7 +4428,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 585
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-7-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-7-5
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Printers\RPC
     name: RpcProtocols
@@ -4429,7 +4448,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 587
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-7-6
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-7-6
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Printers\RPC
     name: ForceKerberosForRpc
@@ -4451,7 +4470,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 589
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-7-7
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-7-7
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Printers\RPC
     name: RpcTcpPort
@@ -4470,7 +4489,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 591
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-7-8
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-7-8
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Control\Print
     name: RpcAuthnLevelPrivacyEnabled
@@ -4489,7 +4508,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 593
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-7-9
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-7-9
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Printers\WPP
     name: WindowsProtectedPrintGroupPolicyState
@@ -4508,7 +4527,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 595
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-7-10
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-7-10
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Printers\PointAndPrint
     name: RestrictDriverInstallationToAdministrators
@@ -4527,7 +4546,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 597
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-7-11
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-7-11
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Printers
     name: CopyFilesPolicy
@@ -4547,7 +4566,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 599
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-7-12
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-7-12
   settings:
   - path: HKLM:\Software\Policies\Microsoft\Windows NT\Printers\PointAndPrint
     name: NoWarningNoElevationOnInstall
@@ -4567,7 +4586,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 601
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-7-13
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-7-13
   settings:
   - path: HKLM:\Software\Policies\Microsoft\Windows NT\Printers\PointAndPrint
     name: UpdatePromptSettings
@@ -4586,7 +4605,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 603
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-7-14
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-7-14
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Printers\IPP
     name: RequireIpps
@@ -4606,7 +4625,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 605
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-7-15
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-7-15
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Printers\IPP
     name: SecurityFlagsBlockUnknownCA
@@ -4625,7 +4644,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 607
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-7-16
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-7-16
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Printers\IPP
     name: SecurityFlagsBlockCertWrongUsage
@@ -4645,7 +4664,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 609
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-7-17
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-7-17
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Printers\IPP
     name: SecurityFlagsBlockCertCNInvalid
@@ -4665,7 +4684,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 611
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-7-18
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-7-18
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Printers\IPP
     name: SecurityFlagsBlockCertDateInvalid
@@ -4684,7 +4703,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 614
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-8-1-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-8-1-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\PushNotifications
     name: NoCloudApplicationNotification
@@ -4703,7 +4722,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 617
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-3-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-3-1
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Audit
     name: ProcessCreationIncludeCmdLine_Enabled
@@ -4722,7 +4741,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 620
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-4-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-4-1
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\CredSSP\Parameters
     name: AllowEncryptionOracle
@@ -4741,7 +4760,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 622
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-4-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-4-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\CredentialsDelegation
     name: AllowProtectedCreds
@@ -4762,7 +4781,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-5-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-5-1
   manual_reason_code: outside_member_profile
 - rule_id: 18.9.5.2
   title: 'Ensure ''Turn On Virtualization Based Security: Select Platform Security Level'' is set to ''Secure Boot'' or higher'
@@ -4776,7 +4795,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-5-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-5-2
   manual_reason_code: outside_member_profile
 - rule_id: 18.9.5.3
   title: 'Ensure ''Turn On Virtualization Based Security: Virtualization Based Protection of Code Integrity'' is set to ''Enabled
@@ -4791,7 +4810,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-5-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-5-3
   manual_reason_code: outside_member_profile
 - rule_id: 18.9.5.4
   title: 'Ensure ''Turn On Virtualization Based Security: Require UEFI Memory Attributes Table'' is set to ''True (checked)'''
@@ -4805,7 +4824,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-5-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-5-4
   manual_reason_code: outside_member_profile
 - rule_id: 18.9.5.5
   title: 'Ensure ''Turn On Virtualization Based Security: Credential Guard Configuration'' is set to ''Enabled with UEFI lock''
@@ -4819,7 +4838,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-5-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-5-5
   manual_reason_code: outside_member_profile
 - rule_id: 18.9.5.6
   title: 'Ensure ''Turn On Virtualization Based Security: Credential Guard Configuration'' is set to ''Disabled'' (DC Only)'
@@ -4832,7 +4851,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-5-6
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-5-6
   manual_reason_code: outside_member_profile
 - rule_id: 18.9.5.7
   title: 'Ensure ''Turn On Virtualization Based Security: Secure Launch Configuration'' is set to ''Enabled'''
@@ -4846,7 +4865,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-5-7
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-5-7
   manual_reason_code: outside_member_profile
 - rule_id: 18.9.7.2
   title: Ensure 'Prevent automatic download of applications associated with device metadata' is set to 'Enabled'
@@ -4858,7 +4877,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 641
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-7-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-7-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeviceMetadata
     name: PreventDeviceMetadataFromNetwork
@@ -4877,7 +4896,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 645
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-13-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-13-1
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Policies\EarlyLaunch
     name: DriverLoadPolicy
@@ -4896,7 +4915,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 648
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-17-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-17-1
   settings:
   - path: HKLM:\SYSTEM\CurrentControlSet\Policies
     name: ClfsAuthenticationChecking
@@ -4916,7 +4935,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 651
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-19-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-19-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Group Policy\{827D319E-6EAC-11D2-A4EA-00C04F79F83A}
     name: NoBackgroundPolicy
@@ -4936,7 +4955,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 653
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-19-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-19-3
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Group Policy\{827D319E-6EAC-11D2-A4EA-00C04F79F83A}
     name: NoGPOListChanges
@@ -4955,7 +4974,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 655
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-19-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-19-4
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\System
     name: EnableCdp
@@ -4974,7 +4993,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 657
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-19-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-19-5
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
     name: DisableBkGndGroupPolicy
@@ -4993,7 +5012,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 660
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-20-1-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-20-1-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Printers
     name: DisableWebPnPDownload
@@ -5012,7 +5031,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 662
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-20-1-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-20-1-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\TabletPC
     name: PreventHandwritingDataSharing
@@ -5031,7 +5050,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 664
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-20-1-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-20-1-3
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\HandwritingErrorReports
     name: PreventHandwritingErrorReports
@@ -5050,7 +5069,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 666
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-20-1-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-20-1-4
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Internet Connection Wizard
     name: ExitOnMSICW
@@ -5069,7 +5088,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 668
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-20-1-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-20-1-5
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer
     name: NoWebServices
@@ -5088,7 +5107,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 670
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-20-1-6
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-20-1-6
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Printers
     name: DisableHTTPPrinting
@@ -5107,7 +5126,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 672
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-20-1-7
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-20-1-7
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Registration Wizard Control
     name: NoRegistration
@@ -5126,7 +5145,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 674
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-20-1-8
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-20-1-8
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\SearchCompanion
     name: DisableContentFileUpdates
@@ -5145,7 +5164,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 676
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-20-1-9
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-20-1-9
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer
     name: NoOnlinePrintsWizard
@@ -5164,7 +5183,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 678
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-20-1-10
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-20-1-10
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer
     name: NoPublishingWizard
@@ -5183,7 +5202,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 680
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-20-1-11
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-20-1-11
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Messenger\Client
     name: CEIP
@@ -5202,7 +5221,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 682
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-20-1-12
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-20-1-12
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\SQMClient\Windows
     name: CEIPEnable
@@ -5221,7 +5240,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 684
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-20-1-13
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-20-1-13
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting
     name: Disabled
@@ -5246,7 +5265,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 687
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-23-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-23-1
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\kerberos\parameters
     name: DevicePKInitBehavior
@@ -5272,7 +5291,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 690
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-24-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-24-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Kernel DMA Protection
     name: DeviceEnumerationPolicy
@@ -5294,7 +5313,7 @@ windows_manage_cis__catalog:
   manual_reason: Deployment depends on hardware/firmware support, domain or Entra enrollment, recovery and password-backup
     prerequisites. A local registry write cannot establish those conditions. The platform/identity owner must validate them,
     deploy the documented GPO in a maintenance window and verify operational enforcement.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-26-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-26-1
   manual_reason_code: deployment_prerequisites
 - rule_id: 18.9.26.2
   title: Ensure 'Do not allow password expiration time longer than required by policy' is set to 'Enabled' (MS only)
@@ -5308,7 +5327,7 @@ windows_manage_cis__catalog:
   manual_reason: Deployment depends on hardware/firmware support, domain or Entra enrollment, recovery and password-backup
     prerequisites. A local registry write cannot establish those conditions. The platform/identity owner must validate them,
     deploy the documented GPO in a maintenance window and verify operational enforcement.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-26-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-26-2
   manual_reason_code: deployment_prerequisites
 - rule_id: 18.9.26.3
   title: Ensure 'Enable password encryption' is set to 'Enabled' (MS only)
@@ -5322,7 +5341,7 @@ windows_manage_cis__catalog:
   manual_reason: Deployment depends on hardware/firmware support, domain or Entra enrollment, recovery and password-backup
     prerequisites. A local registry write cannot establish those conditions. The platform/identity owner must validate them,
     deploy the documented GPO in a maintenance window and verify operational enforcement.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-26-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-26-3
   manual_reason_code: deployment_prerequisites
 - rule_id: 18.9.26.4
   title: 'Ensure ''Password Settings: Password Complexity'' is set to ''Enabled: Large letters + small letters + numbers +
@@ -5337,7 +5356,7 @@ windows_manage_cis__catalog:
   manual_reason: Deployment depends on hardware/firmware support, domain or Entra enrollment, recovery and password-backup
     prerequisites. A local registry write cannot establish those conditions. The platform/identity owner must validate them,
     deploy the documented GPO in a maintenance window and verify operational enforcement.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-26-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-26-4
   manual_reason_code: deployment_prerequisites
 - rule_id: 18.9.26.5
   title: 'Ensure ''Password Settings: Password Length'' is set to ''Enabled: 15 or more'' (MS only)'
@@ -5351,7 +5370,7 @@ windows_manage_cis__catalog:
   manual_reason: Deployment depends on hardware/firmware support, domain or Entra enrollment, recovery and password-backup
     prerequisites. A local registry write cannot establish those conditions. The platform/identity owner must validate them,
     deploy the documented GPO in a maintenance window and verify operational enforcement.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-26-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-26-5
   manual_reason_code: deployment_prerequisites
 - rule_id: 18.9.26.6
   title: 'Ensure ''Password Settings: Password Age (Days)'' is set to ''Enabled: 30 or fewer'' (MS only)'
@@ -5365,7 +5384,7 @@ windows_manage_cis__catalog:
   manual_reason: Deployment depends on hardware/firmware support, domain or Entra enrollment, recovery and password-backup
     prerequisites. A local registry write cannot establish those conditions. The platform/identity owner must validate them,
     deploy the documented GPO in a maintenance window and verify operational enforcement.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-26-6
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-26-6
   manual_reason_code: deployment_prerequisites
 - rule_id: 18.9.26.7
   title: 'Ensure ''Post-authentication actions: Grace period (hours)'' is set to ''Enabled: 8 or fewer hours, but not 0''
@@ -5380,7 +5399,7 @@ windows_manage_cis__catalog:
   manual_reason: Deployment depends on hardware/firmware support, domain or Entra enrollment, recovery and password-backup
     prerequisites. A local registry write cannot establish those conditions. The platform/identity owner must validate them,
     deploy the documented GPO in a maintenance window and verify operational enforcement.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-26-7
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-26-7
   manual_reason_code: deployment_prerequisites
 - rule_id: 18.9.26.8
   title: 'Ensure ''Post-authentication actions: Actions'' is set to ''Enabled: Reset the password and logoff the managed account''
@@ -5395,7 +5414,7 @@ windows_manage_cis__catalog:
   manual_reason: Deployment depends on hardware/firmware support, domain or Entra enrollment, recovery and password-backup
     prerequisites. A local registry write cannot establish those conditions. The platform/identity owner must validate them,
     deploy the documented GPO in a maintenance window and verify operational enforcement.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-26-8
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-26-8
   manual_reason_code: deployment_prerequisites
 - rule_id: 18.9.27.1
   title: Ensure 'Allow Custom SSPs and APs to be loaded into LSASS' is set to 'Disabled' (DC only)
@@ -5408,7 +5427,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-27-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-27-1
   manual_reason_code: outside_member_profile
 - rule_id: 18.9.27.2
   title: 'Ensure ''Configures LSASS to run as a protected process'' is set to ''Enabled: Enabled with UEFI Lock'''
@@ -5422,7 +5441,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-27-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-27-2
   manual_reason_code: outside_member_profile
 - rule_id: 18.9.28.1
   title: Ensure 'Disallow copying of user input methods to the system account for sign-in' is set to 'Enabled'
@@ -5434,7 +5453,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 720
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-28-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-28-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Control Panel\International
     name: BlockUserInputMethodsForSignIn
@@ -5453,7 +5472,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 723
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-29-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-29-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\System
     name: BlockUserFromShowingAccountDetailsOnSignin
@@ -5472,7 +5491,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 725
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-29-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-29-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\System
     name: DontDisplayNetworkSelectionUI
@@ -5491,7 +5510,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 727
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-29-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-29-3
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\System
     name: DontEnumerateConnectedUsers
@@ -5509,7 +5528,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 729
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-29-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-29-4
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\System
     name: EnumerateLocalUsers
@@ -5528,7 +5547,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 731
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-29-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-29-5
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\System
     name: DisableLockScreenAppNotifications
@@ -5547,7 +5566,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 733
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-29-6
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-29-6
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\System
     name: AllowDomainPINLogon
@@ -5566,7 +5585,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 736
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-31-1-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-31-1-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Netlogon\Parameters
     name: BlockNetbiosDiscovery
@@ -5585,7 +5604,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 739
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-33-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-33-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\System
     name: AllowCrossDeviceClipboard
@@ -5604,7 +5623,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 741
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-33-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-33-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\System
     name: UploadUserActivities
@@ -5623,7 +5642,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 745
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-35-6-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-35-6-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Power\PowerSettings\f15576e8-98b7-4186-b944-eafa664402d9
     name: DCSettingIndex
@@ -5642,7 +5661,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 747
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-35-6-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-35-6-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Power\PowerSettings\f15576e8-98b7-4186-b944-eafa664402d9
     name: ACSettingIndex
@@ -5661,7 +5680,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 749
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-35-6-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-35-6-3
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Power\PowerSettings\0e796bdb-100d-47d6-a2d5-f7d2daa51f51
     name: DCSettingIndex
@@ -5680,7 +5699,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 751
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-35-6-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-35-6-4
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Power\PowerSettings\0e796bdb-100d-47d6-a2d5-f7d2daa51f51
     name: ACSettingIndex
@@ -5699,7 +5718,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 754
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-37-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-37-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services
     name: fAllowUnsolicited
@@ -5718,7 +5737,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 756
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-37-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-37-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services
     name: fAllowToGetHelp
@@ -5736,7 +5755,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 759
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-38-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-38-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Rpc
     name: EnableAuthEpResolution
@@ -5754,7 +5773,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 761
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-38-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-38-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Rpc
     name: RestrictRemoteClients
@@ -5775,7 +5794,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-41-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-41-1
   manual_reason_code: outside_member_profile
 - rule_id: 18.9.41.2
   title: 'Ensure ''Configure SAM change password RPC methods policy'' is set to ''Enabled: Block all change password RPC methods''
@@ -5787,7 +5806,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 766
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-41-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-41-2
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\SAM
     name: SamrChangeUserPasswordApiPolicy
@@ -5808,7 +5827,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   manual_reason: This recommendation belongs to a Domain Controller or optional NG profile. The Member Server role cannot
     safely enforce that profile; the matching profile owner must assess and apply the documented GPO.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-41-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-41-3
   manual_reason_code: outside_member_profile
 - rule_id: 18.9.49.5.1
   title: 'Ensure ''Microsoft Support Diagnostic Tool: Turn on MSDT interactive communication with support provider'' is set
@@ -5821,7 +5840,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 774
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-49-5-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-49-5-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\ScriptedDiagnosticsProvider\Policy
     name: DisableQueryRemoteServer
@@ -5840,7 +5859,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 778
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-49-11-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-49-11-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WDI\{9c5a40da-b965-4fc3-8781-88dd50a6299d}
     name: ScenarioExecutionEnabled
@@ -5859,7 +5878,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 781
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-51-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-51-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo
     name: DisabledByGroupPolicy
@@ -5878,7 +5897,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 784
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-53-1-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-53-1-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\W32Time\TimeProviders\NtpClient
     name: Enabled
@@ -5896,7 +5915,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 786
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-9-53-1-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-9-53-1-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\W32Time\TimeProviders\NtpServer
     name: Enabled
@@ -5915,7 +5934,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 789
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-4-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-4-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\AppModel\StateManager
     name: AllowSharedLocalAppData
@@ -5935,7 +5954,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 791
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-4-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-4-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Appx
     name: DisablePerUserUnsignedPackagesByDefault
@@ -5954,7 +5973,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 794
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-6-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-6-1
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
     name: MSAOptional
@@ -5973,7 +5992,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 797
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-8-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-8-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer
     name: NoAutoplayfornonVolume
@@ -5992,7 +6011,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 799
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-8-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-8-2
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer
     name: NoAutorun
@@ -6011,7 +6030,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 801
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-8-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-8-3
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer
     name: NoDriveTypeAutoRun
@@ -6030,7 +6049,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 804
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-9-1-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-9-1-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Biometrics\FacialFeatures
     name: EnhancedAntiSpoofing
@@ -6049,7 +6068,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 807
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-11-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-11-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Camera
     name: AllowCamera
@@ -6068,7 +6087,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 810
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-13-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-13-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\CloudContent
     name: DisableConsumerAccountStateContent
@@ -6087,7 +6106,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 812
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-13-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-13-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\CloudContent
     name: DisableCloudOptimizedContent
@@ -6106,7 +6125,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 815
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-14-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-14-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Connect
     name: RequirePinForPairing
@@ -6128,7 +6147,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 818
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-15-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-15-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\CredUI
     name: DisablePasswordReveal
@@ -6147,7 +6166,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 820
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-15-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-15-2
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\CredUI
     name: EnumerateAdministrators
@@ -6167,7 +6186,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 823
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-16-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-16-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection
     name: AllowTelemetry
@@ -6190,7 +6209,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 826
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-16-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-16-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection
     name: DisableEnterpriseAuthProxy
@@ -6209,7 +6228,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 828
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-16-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-16-3
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection
     name: DoNotShowFeedbackNotifications
@@ -6228,7 +6247,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 830
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-16-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-16-4
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection
     name: EnableOneSettingsAuditing
@@ -6247,7 +6266,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 832
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-16-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-16-5
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection
     name: LimitDiagnosticLogCollection
@@ -6266,7 +6285,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 834
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-16-6
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-16-6
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection
     name: LimitDumpCollection
@@ -6285,7 +6304,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 837
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-18-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-18-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppInstaller
     name: EnableAppInstaller
@@ -6304,7 +6323,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 839
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-18-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-18-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppInstaller
     name: EnableExperimentalFeatures
@@ -6323,7 +6342,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 841
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-18-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-18-3
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppInstaller
     name: EnableHashOverride
@@ -6342,7 +6361,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 843
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-18-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-18-4
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppInstaller
     name: EnableLocalArchiveMalwareScanOverride
@@ -6361,7 +6380,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 845
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-18-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-18-5
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppInstaller
     name: EnableBypassCertificatePinningForMicrosoftStore
@@ -6380,7 +6399,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 847
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-18-6
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-18-6
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppInstaller
     name: EnableMSAppInstallerProtocol
@@ -6399,7 +6418,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 849
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-18-7
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-18-7
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppInstaller
     name: EnableWindowsPackageManagerCommandLineInterfaces
@@ -6418,7 +6437,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 853
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-26-1-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-26-1-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\Application
     name: Retention
@@ -6437,7 +6456,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 855
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-26-1-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-26-1-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\Application
     name: MaxSize
@@ -6458,7 +6477,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 858
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-26-2-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-26-2-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\Security
     name: Retention
@@ -6477,7 +6496,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 860
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-26-2-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-26-2-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\Security
     name: MaxSize
@@ -6498,7 +6517,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 863
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-26-3-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-26-3-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\Setup
     name: Retention
@@ -6517,7 +6536,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 865
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-26-3-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-26-3-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\Setup
     name: MaxSize
@@ -6538,7 +6557,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 868
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-26-4-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-26-4-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\System
     name: Retention
@@ -6557,7 +6576,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 870
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-26-4-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-26-4-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\System
     name: MaxSize
@@ -6578,7 +6597,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 873
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-29-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-29-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer
     name: DisableMotWOnInsecurePathCopy
@@ -6597,7 +6616,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 875
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-29-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-29-3
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer
     name: NoDataExecutionPrevention
@@ -6616,7 +6635,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 877
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-29-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-29-4
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer
     name: NoHeapTerminationOnCorruption
@@ -6635,7 +6654,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 879
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-29-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-29-5
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer
     name: PreXPSP2ShellProtocolBehavior
@@ -6654,7 +6673,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 883
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-36-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-36-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors
     name: DisableLocation
@@ -6673,7 +6692,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 886
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-40-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-40-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Messaging
     name: AllowMessageSync
@@ -6692,7 +6711,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 889
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-41-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-41-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\MicrosoftAccount
     name: DisableUserAuth
@@ -6711,7 +6730,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 896
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-57-2-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-57-2-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services
     name: DisablePasswordSaving
@@ -6730,7 +6749,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 899
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-57-3-2-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-57-3-2-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services
     name: fSingleSessionPerUser
@@ -6749,7 +6768,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 902
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-57-3-3-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-57-3-3-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services
     name: EnableUiaRedirection
@@ -6768,7 +6787,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 904
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-57-3-3-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-57-3-3-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services
     name: fDisableCcm
@@ -6787,7 +6806,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 906
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-57-3-3-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-57-3-3-3
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services
     name: fDisableCdm
@@ -6806,7 +6825,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 908
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-57-3-3-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-57-3-3-4
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services
     name: fDisableLocationRedir
@@ -6825,7 +6844,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 910
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-57-3-3-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-57-3-3-5
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services
     name: fDisableLPT
@@ -6844,7 +6863,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 912
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-57-3-3-6
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-57-3-3-6
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services
     name: fDisablePNPRedir
@@ -6863,7 +6882,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 914
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-57-3-3-7
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-57-3-3-7
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services
     name: fDisableWebAuthn
@@ -6883,7 +6902,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 916
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-57-3-3-8
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-57-3-3-8
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services
     name: SCClipLevel
@@ -6902,7 +6921,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 920
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-57-3-9-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-57-3-9-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services
     name: fPromptForPassword
@@ -6921,7 +6940,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 922
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-57-3-9-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-57-3-9-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services
     name: fEncryptRPCTraffic
@@ -6940,7 +6959,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 924
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-57-3-9-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-57-3-9-3
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services
     name: SecurityLayer
@@ -6959,7 +6978,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 926
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-57-3-9-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-57-3-9-4
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services
     name: UserAuthentication
@@ -6978,7 +6997,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 928
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-57-3-9-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-57-3-9-5
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services
     name: MinEncryptionLevel
@@ -6998,7 +7017,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 931
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-57-3-10-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-57-3-10-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services
     name: MaxIdleTime
@@ -7019,7 +7038,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 935
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-57-3-11-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-57-3-11-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services
     name: DeleteTempDirsOnExit
@@ -7038,7 +7057,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 937
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-57-3-11-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-57-3-11-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services
     name: PerSessionTempDir
@@ -7057,7 +7076,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 940
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-58-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-58-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Internet Explorer\Feeds
     name: DisableEnclosureDownload
@@ -7076,7 +7095,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 943
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-59-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-59-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search
     name: AllowCloudSearch
@@ -7095,7 +7114,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 945
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-59-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-59-3
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search
     name: AllowIndexingEncryptedStoresOrItems
@@ -7114,7 +7133,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 947
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-59-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-59-4
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search
     name: EnableDynamicContentInWSB
@@ -7133,7 +7152,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 950
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-63-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-63-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\CurrentVersion\Software Protection Platform
     name: NoGenTicket
@@ -7152,7 +7171,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 955
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-77-2-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-77-2-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\System
     name: EnableSmartScreen
@@ -7177,7 +7196,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 958
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-81-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-81-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsInkWorkspace
     name: AllowSuggestedAppsInWindowsInkWorkspace
@@ -7196,7 +7215,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 960
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-81-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-81-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsInkWorkspace
     name: AllowWindowsInkWorkspace
@@ -7218,7 +7237,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 963
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-82-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-82-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Installer
     name: EnableUserControl
@@ -7237,7 +7256,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 965
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-82-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-82-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Installer
     name: AlwaysInstallElevated
@@ -7256,7 +7275,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 967
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-82-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-82-3
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Installer
     name: SafeForScripting
@@ -7276,7 +7295,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 970
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-83-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-83-1
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
     name: EnableMPR
@@ -7295,7 +7314,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 972
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-83-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-83-2
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
     name: DisableAutomaticRestartSignOn
@@ -7314,7 +7333,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 975
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-88-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-88-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging
     name: EnableScriptBlockLogging
@@ -7333,7 +7352,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 977
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-88-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-88-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\Transcription
     name: EnableTranscripting
@@ -7352,7 +7371,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 980
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-90-1-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-90-1-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WinRM\Client
     name: AllowBasic
@@ -7371,7 +7390,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 982
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-90-1-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-90-1-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WinRM\Client
     name: AllowUnencryptedTraffic
@@ -7390,7 +7409,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 984
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-90-1-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-90-1-3
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WinRM\Client
     name: AllowDigest
@@ -7409,7 +7428,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 987
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-90-2-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-90-2-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WinRM\Service
     name: AllowBasic
@@ -7428,7 +7447,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 989
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-90-2-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-90-2-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WinRM\Service
     name: AllowAutoConfig
@@ -7447,7 +7466,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 991
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-90-2-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-90-2-3
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WinRM\Service
     name: AllowUnencryptedTraffic
@@ -7466,7 +7485,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 993
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-90-2-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-90-2-4
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WinRM\Service
     name: DisableRunAs
@@ -7485,7 +7504,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 996
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-91-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-91-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WinRM\Service\WinRS
     name: AllowRemoteShellAccess
@@ -7504,7 +7523,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 999
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-93-2-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-93-2-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender Security Center\App and Browser protection
     name: DisallowExploitProtectionOverride
@@ -7523,7 +7542,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 1002
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-94-1-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-94-1-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU
     name: NoAutoRebootWithLoggedOnUsers
@@ -7542,7 +7561,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 1005
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-94-2-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-94-2-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU
     name: NoAutoUpdate
@@ -7561,7 +7580,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 1008
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-94-2-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-94-2-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU
     name: ScheduledInstallDay
@@ -7580,7 +7599,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 1011
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-94-4-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-94-4-1
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate
     name: ManagePreviewBuildsPolicyValue
@@ -7599,7 +7618,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 1013
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-10-94-4-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-10-94-4-2
   settings:
   - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate
     name: DeferQualityUpdates
@@ -7624,7 +7643,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 1016
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-11-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-11-1
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\WinHttp
     name: DisableWpad
@@ -7644,7 +7663,7 @@ windows_manage_cis__catalog:
   source_pdf_page: 1018
   kind: registry_policy
   benchmark_mapping_verified: true
-  documentation: docs/compliance/cis-windows-server-2025.md#control-18-11-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-18-11-2
   settings:
   - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings
     name: DisableProxyAuthenticationSchemes
@@ -7669,7 +7688,7 @@ windows_manage_cis__catalog:
   manual_reason: This is a user policy. The machine connection identity is not the assessed user population. A domain administrator
     must deploy and verify the documented User Configuration GPO for every in-scope user; writing HKCU for the connection
     account cannot establish coverage.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-19-5-1-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-19-5-1-1
   manual_reason_code: user_gpo_scope
 - rule_id: 19.6.6.1.1
   title: Ensure 'Turn off Help Experience Improvement Program' is set to 'Enabled'
@@ -7684,7 +7703,7 @@ windows_manage_cis__catalog:
   manual_reason: This is a user policy. The machine connection identity is not the assessed user population. A domain administrator
     must deploy and verify the documented User Configuration GPO for every in-scope user; writing HKCU for the connection
     account cannot establish coverage.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-19-6-6-1-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-19-6-6-1-1
   manual_reason_code: user_gpo_scope
 - rule_id: 19.7.5.1
   title: Ensure 'Do not preserve zone information in file attachments' is set to 'Disabled'
@@ -7699,7 +7718,7 @@ windows_manage_cis__catalog:
   manual_reason: This is a user policy. The machine connection identity is not the assessed user population. A domain administrator
     must deploy and verify the documented User Configuration GPO for every in-scope user; writing HKCU for the connection
     account cannot establish coverage.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-19-7-5-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-19-7-5-1
   manual_reason_code: user_gpo_scope
 - rule_id: 19.7.5.2
   title: Ensure 'Notify antivirus programs when opening attachments' is set to 'Enabled'
@@ -7714,7 +7733,7 @@ windows_manage_cis__catalog:
   manual_reason: This is a user policy. The machine connection identity is not the assessed user population. A domain administrator
     must deploy and verify the documented User Configuration GPO for every in-scope user; writing HKCU for the connection
     account cannot establish coverage.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-19-7-5-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-19-7-5-2
   manual_reason_code: user_gpo_scope
 - rule_id: 19.7.8.1
   title: Ensure 'Configure Windows spotlight on lock screen' is set to 'Disabled'
@@ -7729,7 +7748,7 @@ windows_manage_cis__catalog:
   manual_reason: This is a user policy. The machine connection identity is not the assessed user population. A domain administrator
     must deploy and verify the documented User Configuration GPO for every in-scope user; writing HKCU for the connection
     account cannot establish coverage.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-19-7-8-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-19-7-8-1
   manual_reason_code: user_gpo_scope
 - rule_id: 19.7.8.2
   title: Ensure 'Do not suggest third-party content in Windows spotlight' is set to 'Enabled'
@@ -7744,7 +7763,7 @@ windows_manage_cis__catalog:
   manual_reason: This is a user policy. The machine connection identity is not the assessed user population. A domain administrator
     must deploy and verify the documented User Configuration GPO for every in-scope user; writing HKCU for the connection
     account cannot establish coverage.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-19-7-8-2
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-19-7-8-2
   manual_reason_code: user_gpo_scope
 - rule_id: 19.7.8.3
   title: Ensure 'Do not use diagnostic data for tailored experiences' is set to 'Enabled'
@@ -7759,7 +7778,7 @@ windows_manage_cis__catalog:
   manual_reason: This is a user policy. The machine connection identity is not the assessed user population. A domain administrator
     must deploy and verify the documented User Configuration GPO for every in-scope user; writing HKCU for the connection
     account cannot establish coverage.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-19-7-8-3
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-19-7-8-3
   manual_reason_code: user_gpo_scope
 - rule_id: 19.7.8.4
   title: Ensure 'Turn off all Windows spotlight features' is set to 'Enabled'
@@ -7774,7 +7793,7 @@ windows_manage_cis__catalog:
   manual_reason: This is a user policy. The machine connection identity is not the assessed user population. A domain administrator
     must deploy and verify the documented User Configuration GPO for every in-scope user; writing HKCU for the connection
     account cannot establish coverage.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-19-7-8-4
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-19-7-8-4
   manual_reason_code: user_gpo_scope
 - rule_id: 19.7.8.5
   title: Ensure 'Turn off Spotlight collection on Desktop' is set to 'Enabled'
@@ -7789,7 +7808,7 @@ windows_manage_cis__catalog:
   manual_reason: This is a user policy. The machine connection identity is not the assessed user population. A domain administrator
     must deploy and verify the documented User Configuration GPO for every in-scope user; writing HKCU for the connection
     account cannot establish coverage.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-19-7-8-5
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-19-7-8-5
   manual_reason_code: user_gpo_scope
 - rule_id: 19.7.26.1
   title: Ensure 'Prevent users from sharing files within their profile.' is set to 'Enabled'
@@ -7804,7 +7823,7 @@ windows_manage_cis__catalog:
   manual_reason: This is a user policy. The machine connection identity is not the assessed user population. A domain administrator
     must deploy and verify the documented User Configuration GPO for every in-scope user; writing HKCU for the connection
     account cannot establish coverage.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-19-7-26-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-19-7-26-1
   manual_reason_code: user_gpo_scope
 - rule_id: 19.7.46.2.1
   title: Ensure 'Prevent Codec Download' is set to 'Enabled'
@@ -7819,5 +7838,5 @@ windows_manage_cis__catalog:
   manual_reason: This is a user policy. The machine connection identity is not the assessed user population. A domain administrator
     must deploy and verify the documented User Configuration GPO for every in-scope user; writing HKCU for the connection
     account cannot establish coverage.
-  documentation: docs/compliance/cis-windows-server-2025.md#control-19-7-46-2-1
+  documentation: roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-19-7-46-2-1
   manual_reason_code: user_gpo_scope

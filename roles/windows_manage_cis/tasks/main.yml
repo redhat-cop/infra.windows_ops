@@ -3,12 +3,20 @@
   ansible.builtin.setup:
   tags: always
 
+- name: CIS | Execute the source-pinned Windows Server 2019 benchmark
+  # Preserve caller task-level check mode. ansible_check_mode reflects the CLI;
+  # forcing its false value here would override include_role.apply.check_mode.
+  # All 2019 policy writers separately guard audit_only and honor inherited mode.
+  ansible.builtin.include_tasks: 2019/main.yml
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.17763(?:\\.|$)')"
+  tags: always
+
 - name: CIS | Execute the source-pinned Windows Server 2025 benchmark
   ansible.builtin.include_tasks: 2025/main.yml
   when: "ansible_facts['distribution_version'] is match('^10\\.0\\.26100(?:\\.|$)')"
   tags: always
 
-- name: CIS | Execute existing implementations for other Windows versions
-  ansible.builtin.include_tasks: execute_legacy.yml
-  when: "ansible_facts['distribution_version'] is not match('^10\\.0\\.26100(?:\\.|$)')"
+- name: CIS | Retain the existing execution path for other operating systems
+  ansible.builtin.include_tasks: execute.yml
+  when: "ansible_facts['distribution_version'] is not match('^10\\.0\\.(17763|26100)(?:\\.|$)')"
   tags: always

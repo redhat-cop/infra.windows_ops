@@ -1,0 +1,23 @@
+---
+- name: Exercise production privilege plan with independent expected removals
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: benchmark/user_right_plan.yml
+  vars:
+    windows_manage_cis__control: {comparator: whitelist}
+    windows_manage_cis__right_before:
+      result:
+        actual: "{{ cis_right_plan.actual }}"
+        expected: [S-1-5-32-544, S-1-5-32-555]
+        review_required: "{{ cis_right_plan.review | default(false) }}"
+    windows_manage_cis__check_mode: "{{ cis_right_plan.check | default(false) }}"
+    windows_manage_cis_audit_only: "{{ cis_right_plan.audit | default(false) }}"
+    windows_manage_cis_allow_disruptive: "{{ cis_right_plan.approved | default(true) }}"
+
+- name: Require removal-only targets and explicit execution approval
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis__right_before_compliant == cis_right_plan.compliant
+      - windows_manage_cis__right_target | sort == cis_right_plan.target | sort
+      - windows_manage_cis__right_action == 'set'
+      - windows_manage_cis__right_allowed == cis_right_plan.allowed

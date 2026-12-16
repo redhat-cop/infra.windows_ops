@@ -1,0 +1,13 @@
+---
+- {value: 65536, expected: [65536]}
+- {value: '65536', expected: [65536]}
+- {value: 131072, expected: [131072]}
+- {value: 16384, guard: 'CIS 2019 | Require selected registry overrides to satisfy the publisher recommendation'}
+- {value: 4294967296, guard: 'CIS 2019 | Require selected registry overrides to satisfy the publisher recommendation'}
+- {value: -1, guard: 'CIS 2019 | Validate the selected public registry input type'}
+- {value: true, guard: 'CIS 2019 | Validate the selected public registry input type'}
+- {value: invalid, guard: 'CIS 2019 | Validate the selected public registry input type'}
+- {value: invalid, rules: ['18.10.13.1'], expected_rules: ['18.10.13.1'], expected: [1]}
+- {rules: ['18.5.1', '18.5.11', '18.10.81.2', '9.1.3'], expected_rules: ['9.1.3', '18.5.1', '18.5.11', '18.10.81.2'], expected: [1, '0', 80, 0]}
+- {warning: 91, rules: ['18.5.11'], guard: 'CIS 2019 | Require selected registry overrides to satisfy the publisher recommendation'}
+- {autologon: true, rules: ['18.5.1'], guard: 'CIS 2019 | Require selected registry overrides to satisfy the publisher recommendation'}

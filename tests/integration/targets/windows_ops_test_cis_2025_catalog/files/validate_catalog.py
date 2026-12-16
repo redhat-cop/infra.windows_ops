@@ -129,11 +129,9 @@ assert controls["1.1.7"]["key"] == "ClearTextPassword"
 assert sum(r["kind"] == "registry" for r in actual) == 1
 
 coverage = json.loads(
-    (
-        repo / "docs/compliance/cis-windows-server-2025-coverage.json"
-    ).read_text()
+    (repo / "roles/windows_manage_cis/cis_2025_coverage.json").read_text()
 )
-manual = (repo / "docs/compliance/cis-windows-server-2025.md").read_text()
+manual = (repo / "roles/windows_manage_cis/CIS_2025_COVERAGE.md").read_text()
 assert len(coverage["recommendations"]) == 428
 assert {r["rule_id"] for r in coverage["recommendations"]} == set(index)
 for control, row in zip(actual, coverage["recommendations"]):

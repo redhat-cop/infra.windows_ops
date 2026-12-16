@@ -1,0 +1,41 @@
+---
+- name: Initialize one owned registry control with its effective caller target
+  ansible.builtin.set_fact:
+    windows_manage_cis__registry_controls: ["{{ cis_registry_owned_control }}"]
+    windows_manage_cis_results: []
+    windows_manage_cis__member_server: false
+    windows_manage_cis__check_mode: false
+
+- name: Execute the production registry handler against the preserved path structure
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2019/registry.yml
+  vars:
+    windows_manage_cis_audit_only: "{{ cis_registry_owned_case.audit }}"
+    windows_manage_cis_allow_disruptive: true
+
+- name: Independently inspect canonical destinations through the native registry provider
+  ansible.windows.win_reg_stat:
+    path: "{{ cis_registry_fixture_root }}{{ item.path[5:] }}"
+    name: "{{ item.name }}"
+  loop: "{{ cis_registry_owned_expected }}"
+  register: cis_registry_owned_observed
+
+- name: Require actual canonical destination values
+  ansible.builtin.assert:
+    that:
+      - item.exists
+      - item.type == 'REG_DWORD'
+      - item.value == (item.item.value if cis_registry_owned_case.configuration == 'PASS' else item.item.seed)
+  loop: "{{ cis_registry_owned_observed.results }}"
+  loop_control:
+    label: "{{ item.item.name }}"
+
+- name: Require read-back findings and exact mutation accounting
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis_results | length == 1
+      - windows_manage_cis_results[0].rule_id == cis_registry_owned_control.rule_id
+      - windows_manage_cis_results[0].status == 'AUDITED'
+      - windows_manage_cis_results[0].configuration_status == cis_registry_owned_case.configuration
+      - windows_manage_cis_results[0].changed == cis_registry_owned_case.changed

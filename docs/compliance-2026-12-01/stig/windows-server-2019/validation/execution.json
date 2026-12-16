@@ -1,0 +1,231 @@
+{
+  "date": "2026-12-10",
+  "baseline": "2800db22405417327bdcb40ef0d17ca15ed62756",
+  "controller": {
+    "218": {
+      "successful_tasks_by_target": {
+        "catalog": 263,
+        "coverage": 394,
+        "extensions": 45
+      },
+      "status": "PASS"
+    },
+    "222": {
+      "successful_tasks_by_target": {
+        "catalog": 263,
+        "coverage": 394,
+        "extensions": 45
+      },
+      "status": "PASS"
+    }
+  },
+  "ansible_lint": "PASS",
+  "flake8": "PASS",
+  "powershell": {
+    "scripts": 44,
+    "analyzer": "PSScriptAnalyzer 1.21.0",
+    "harness": "Unchanged Ansible Core 2.18 pslint",
+    "findings": 0,
+    "status": "PASS"
+  },
+  "native_main_audit": {
+    "PASS": 172,
+    "FAIL": 10,
+    "MANUAL": 47,
+    "NOT_APPLICABLE": 53,
+    "ERROR": 0,
+    "security_nonmutation_verified": true
+  },
+  "native_current_payload": "BLOCKED_UNREACHABLE",
+  "domain_contexts": "PENDING_FIXTURES",
+  "other_os_paths_byte_identical": 23,
+  "sanity": {
+    "218": "PASS (applicable non-pslint checks; pslint independently passed)",
+    "222": "PASS (applicable non-pslint checks; Python 3.15 compile skipped: interpreter unavailable; pslint independently passed)"
+  },
+  "scope_cleanup_2026_12_14": {
+    "baseline": "7e49c9c67ebf25b06fd04fec771ebdbeac6ae110",
+    "controller": {
+      "2.18.20": {
+        "successful_tasks_by_target": {
+          "catalog": 263,
+          "coverage": 394,
+          "extensions": 45
+        },
+        "failed": 0,
+        "unreachable": 0,
+        "status": "PASS"
+      },
+      "2.22.1": {
+        "successful_tasks_by_target": {
+          "catalog": 263,
+          "coverage": 394,
+          "extensions": 45
+        },
+        "failed": 0,
+        "unreachable": 0,
+        "status": "PASS"
+      }
+    },
+    "ansible_lint": {
+      "files": 33,
+      "violations": 0,
+      "status": "PASS"
+    },
+    "repository_yaml_and_python_lint": "PASS",
+    "ci_python_helper_tests": 62,
+    "source_rules_and_manual_procedures": 282,
+    "os_category_route_cases": 384,
+    "unchanged_2022_2025_route_cases": 256,
+    "clean_pairwise_merges": [
+      117,
+      122
+    ],
+    "native_current_payload": "NOT_EXECUTED"
+  },
+  "gap_closure_2026_12_15": {
+    "source_rules": 282,
+    "source_sha256": "8e9ccd5082eb47f0cf094cbcf525df826e5c18ecebac6d9e9d800b7bb34e8231",
+    "implementation": {
+      "assessment_paths": 282,
+      "remediation_backends": 281,
+      "external_equipment_rules": 1,
+      "partial_backends": 25,
+      "fully_qualified_rules": 0
+    },
+    "native_context": {
+      "os": "Windows Server 2019",
+      "build": "17763",
+      "powershell": "5.1",
+      "isolation": "Two uniquely owned disposable clones; original and other-agent resources preserved"
+    },
+    "native_standalone_audit": {
+      "outcomes": {
+        "PASS": 189,
+        "FAIL": 17,
+        "MANUAL": 18,
+        "NOT_APPLICABLE": 58,
+        "ERROR": 0
+      },
+      "unique_source_ids": 282,
+      "security_snapshots_equal": true,
+      "json_html_provenance_assertions": "PASS"
+    },
+    "native_domain_account": {
+      "status": "PASS",
+      "successful_tasks": 117,
+      "failed": 0,
+      "unreachable": 0,
+      "owned_cleanup_verified": true,
+      "builtin_passwords_unchanged": true
+    },
+    "native_domain_readers": {
+      "status": "PASS",
+      "successful_tasks": 114,
+      "changed": 0,
+      "failed": 0,
+      "unreachable": 0,
+      "effective_merged_kdc_policy_read": true,
+      "krbtgt_reset": false
+    },
+    "native_synthetic_pfx": {
+      "status": "PASS",
+      "successful_tasks": 97,
+      "failed": 0,
+      "unreachable": 0,
+      "check_apply_noop": true,
+      "original_store_restored": true,
+      "owned_keys_and_artifacts_removed": true,
+      "dod_eca_qualification": false
+    },
+    "native_remaining_fixtures": "FOCUSED_FIXTURES_PASS_BROADER_QUALIFICATION_PENDING",
+    "resolved_native_findings": [
+      "Disabled empty spooler provider",
+      "WhatIf certificate EKU reads",
+      "Local password module credential testing caused lockout; SID-bound reset and counter regression added",
+      "Module-derived task-level check-mode handling for LAPS and forwarding",
+      "Expected missing WEC subscriptions, structural native query read-back and remote-provider-independent probe matching",
+      "NTFS inherited ACE flags prevented restriction of inherited allow permissions; protected DACL materialization and owner/deny regression added"
+    ],
+    "qualification_limits": [
+      "Real DoD/ECA issuer integration",
+      "Production recovery/escrow and firmware/TPM providers",
+      "Physical NSA Type 1 equipment",
+      "Multi-DC/GPO/reboot variants",
+      "Two native krbtgt resets with a due account and real ticket-lifetime interval"
+    ],
+    "native_standalone_mutation_and_feature_fixtures": {
+      "status": "PASS",
+      "successful_tasks": 1285,
+      "changed": 43,
+      "failed": 0,
+      "unreachable": 0,
+      "owned_cleanup_verified": true
+    },
+    "native_laps_recovery": {
+      "status": "PASS",
+      "successful_tasks": 145,
+      "changed": 7,
+      "failed": 0,
+      "unreachable": 0,
+      "owned_cleanup_verified": true,
+      "actual_recovered_password_authentication": true,
+      "local_password_rotation_retained_until_vm_destroy": true
+    },
+    "native_https_forwarding": {
+      "status": "PASS",
+      "successful_tasks": 146,
+      "changed": 16,
+      "failed": 0,
+      "unreachable": 0,
+      "owned_cleanup_verified": true,
+      "actual_application_and_security_events_delivered": true,
+      "synthetic_collector_certificate": true
+    },
+    "controller": {
+      "2.18.20": {
+        "status": "PASS",
+        "successful_tasks_by_target": {
+          "catalog": 263,
+          "coverage": 394,
+          "extensions": 52
+        },
+        "failed": 0,
+        "unreachable": 0
+      },
+      "2.22.1": {
+        "status": "PASS",
+        "successful_tasks_by_target": {
+          "catalog": 263,
+          "coverage": 394,
+          "extensions": 52
+        },
+        "failed": 0,
+        "unreachable": 0
+      }
+    },
+    "powershell": {
+      "production_scripts": 52,
+      "controller_regression_scripts": 11,
+      "inline_blocks_parsed": 65,
+      "findings": 0,
+      "analyzer": "PSScriptAnalyzer 1.21.0 with unchanged Ansible pslint harness"
+    },
+    "sanity": {
+      "2.18.20": "PASS applicable non-pslint checks",
+      "2.22.1": "PASS applicable non-pslint checks; unavailable Python 3.15 compilation skipped"
+    },
+    "os_scope": {
+      "comparison_base": "origin/pr128-final-base-20261215",
+      "2022_2025_paths_checked": 23,
+      "changed": [],
+      "comparison_commit": "8804bac00abd3b6beb0650e1827d62156640c297"
+    },
+    "owned_lab_cleanup": {
+      "vms_destroyed": 2,
+      "uuid_and_annotation_guards_verified": true,
+      "original_source_preserved": true
+    }
+  },
+  "latest_validation_record": "gap_closure_2026_12_15"
+}

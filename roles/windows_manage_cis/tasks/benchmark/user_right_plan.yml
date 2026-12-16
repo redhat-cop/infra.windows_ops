@@ -1,0 +1,20 @@
+---
+- name: CIS 2025 | Plan the source-constrained user-right change
+  ansible.builtin.set_fact:
+    windows_manage_cis__right_before_compliant: >-
+      {{ (windows_manage_cis__right_before.result.expected | difference(windows_manage_cis__right_before.result.actual) | length == 0)
+         if windows_manage_cis__control.comparator == 'includes' else
+         (windows_manage_cis__right_before.result.actual | difference(windows_manage_cis__right_before.result.expected) | length == 0)
+         if windows_manage_cis__control.comparator == 'whitelist' else
+         (windows_manage_cis__right_before.result.actual | sort == windows_manage_cis__right_before.result.expected | sort) }}
+
+- name: CIS 2025 | Preserve valid whitelist subsets and gate workload changes
+  ansible.builtin.set_fact:
+    windows_manage_cis__right_target: >-
+      {{ windows_manage_cis__right_before.result.actual | intersect(windows_manage_cis__right_before.result.expected)
+         if windows_manage_cis__control.comparator == 'whitelist' else windows_manage_cis__right_before.result.expected }}
+    windows_manage_cis__right_action: "{{ 'add' if windows_manage_cis__control.comparator == 'includes' else 'set' }}"
+    windows_manage_cis__right_allowed: >-
+      {{ not windows_manage_cis__check_mode and not (windows_manage_cis_audit_only | bool)
+         and (windows_manage_cis_allow_disruptive | bool) and not windows_manage_cis__right_before_compliant
+         and not windows_manage_cis__right_before.result.review_required }}

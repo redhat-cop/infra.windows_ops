@@ -1,9 +1,22 @@
 ---
 - name: CIS 2025 | Validate execution options
-  ansible.builtin.include_tasks: validate_options.yml
+  ansible.builtin.include_tasks: 2025/validate_options.yml
 
 - name: CIS 2025 | Load the source-pinned recommendation catalog
   ansible.builtin.include_vars: "{{ role_path }}/vars/cis_2025_v2_1_1.yml"
 
 - name: CIS 2025 | Prepare exact source selection and execution descriptors
   ansible.builtin.include_tasks: benchmark/prepare.yml
+
+- name: "CIS 2025 | Validate approved user-right exception identities{{ windows_manage_cis__junit_suffix | default('') }}"
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis_user_right_exceptions.keys() | difference(windows_manage_cis__catalog | selectattr('review_workloads', 'defined') | map(attribute='rule_id') | list) | length == 0
+
+- name: "CIS 2025 | Validate each reviewed exception list{{ windows_manage_cis__junit_suffix | default('') }}"
+  ansible.builtin.assert:
+    that:
+      - item.value is sequence and item.value is not string and item.value is not mapping
+      - item.value | select('string') | list | length == item.value | length
+      - item.value | select('match', '^\\s*$') | list | length == 0
+  loop: "{{ windows_manage_cis_user_right_exceptions | dict2items }}"

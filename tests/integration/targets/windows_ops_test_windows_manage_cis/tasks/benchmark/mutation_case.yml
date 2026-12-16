@@ -1,0 +1,35 @@
+---
+- name: Execute only the selected source recommendation in the requested mode
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    apply:
+      check_mode: "{{ cis_mutation_case.check }}"
+  vars:
+    windows_manage_cis_profile: Level 2
+    windows_manage_cis_only_rules: "{{ [cis_mutation_fixture.rule] }}"
+    windows_manage_cis_skip_rules: "{{ [cis_mutation_fixture.rule] if cis_mutation_case.skip else [] }}"
+    windows_manage_cis_categories: [user_rights_assignment, security_options, system_services]
+    windows_manage_cis_audit_only: "{{ cis_mutation_case.audit }}"
+    windows_manage_cis_allow_disruptive: "{{ cis_mutation_case.approved }}"
+    windows_manage_cis_generate_report: false
+    windows_manage_cis_fail_on_non_compliance: false
+
+- name: Independently read policy and service state after execution
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/read_2025_mutation_fixture.ps1"
+  register: cis_mutation_observed
+  changed_when: false
+
+- name: Require exact value, selection, nonmutation and idempotency outcomes
+  ansible.builtin.assert:
+    that:
+      - cis_mutation_observed.result[cis_mutation_fixture.key] == (cis_mutation_fixture.target if cis_mutation_case.applied else cis_mutation_fixture.seed)
+      - cis_mutation_observed.result.network == cis_mutation_baseline.network
+      - cis_mutation_observed.result.state == cis_mutation_baseline.state
+      - cis_mutation_fixture.key == 'right' or cis_mutation_observed.result.right == cis_mutation_baseline.right
+      - cis_mutation_fixture.key == 'option' or cis_mutation_observed.result.option == cis_mutation_baseline.option
+      - cis_mutation_fixture.key == 'start_mode' or cis_mutation_observed.result.start_mode == cis_mutation_baseline.start_mode
+      - windows_manage_cis_results | length == (0 if cis_mutation_case.skip else 1)
+      - windows_manage_cis_results | selectattr('changed') | list | length == (1 if cis_mutation_case.changed else 0)
+      - windows_manage_cis__check_mode == cis_mutation_case.check
+      - not windows_manage_cis_results or windows_manage_cis_results[0].configuration_status == ('PASS' if cis_mutation_case.applied else 'FAIL')

@@ -1,7 +1,45 @@
 ---
-- name: Gather native OS facts before selecting CIS fixtures
+- name: Gather native OS facts before selecting CIS test fixtures
   ansible.builtin.setup:
   tags: always
+
+- name: Require a Windows Server fixture for CIS tests
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['os_product_type'] == 'server'
+  tags: always
+
+- name: Verify Windows Server 2019 password execution safety and restoration
+  ansible.builtin.include_tasks:
+    file: 2019/password_policies.yml
+    apply:
+      tags: cis_2019_password
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.17763(?:\\.|$)')"
+  tags: cis_2019_password
+
+- name: Verify Windows Server 2019 source-specific audit flags and restoration
+  ansible.builtin.include_tasks:
+    file: 2019/audit_policies.yml
+    apply:
+      tags: cis_2019_audit
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.17763(?:\\.|$)')"
+  tags: cis_2019_audit
+
+- name: Verify Windows Server 2019 source-identified reports and nonmutation
+  ansible.builtin.include_tasks:
+    file: 2019/reports.yml
+    apply:
+      tags: cis_2019_reports
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.17763(?:\\.|$)')"
+  tags: cis_2019_reports
+
+- name: Verify Windows Server 2019 registry execution in an owned subtree
+  ansible.builtin.include_tasks:
+    file: 2019/registry.yml
+    apply:
+      tags: cis_2019_registry
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.17763(?:\\.|$)')"
+  tags: cis_2019_registry
 
 - name: Verify native Server 2025 readers before mutation fixtures
   ansible.builtin.include_tasks: benchmark/native_readers.yml
@@ -58,11 +96,19 @@
   when: "ansible_facts['distribution_version'] is match('^10\\.0\\.26100(?:\\.|$)')"
   tags: cis_2025_registry
 
-- name: Preserve the existing integration tests on other Windows versions
-  ansible.builtin.include_tasks: legacy.yml
-  when: "ansible_facts['distribution_version'] is not match('^10\\.0\\.26100(?:\\.|$)')"
-
 - name: Verify extended Server 2025 handlers and exact fixture restoration
   ansible.builtin.include_tasks: benchmark/extended.yml
   when: "ansible_facts['distribution_version'] is match('^10\\.0\\.26100(?:\\.|$)')"
   tags: cis_2025_extended
+
+- name: Verify Server 2025 user-right, security-option and service mutations with restoration
+  ansible.builtin.include_tasks:
+    file: benchmark/mutations.yml
+    apply:
+      tags: cis_2025_extended
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.26100(?:\\.|$)')"
+  tags: cis_2025_extended
+
+- name: Retain report assessment for other OS implementations in actual check mode
+  ansible.builtin.include_tasks: legacy.yml
+  when: "ansible_facts['distribution_version'] is not match('^10\\.0\\.(17763|26100)(?:\\.|$)')"
