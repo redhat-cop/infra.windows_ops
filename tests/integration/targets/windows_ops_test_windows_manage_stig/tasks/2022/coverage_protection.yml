@@ -1,0 +1,63 @@
+---
+- name: Independently capture native TPM and Defender readiness before read-only checks
+  ansible.windows.win_powershell:
+    script: |
+      $Ansible.Changed = $false
+      $tpm = Get-Tpm -ErrorAction Stop
+      $defender = Get-Service WinDefend -ErrorAction SilentlyContinue
+      $status = if ($null -ne $defender -and $defender.Status -eq 'Running') { Get-MpComputerStatus -ErrorAction Stop } else { $null }
+      $Ansible.Result = @{ tpm_present = [bool]$tpm.TpmPresent; tpm_ready = [bool]$tpm.TpmReady; defender_installed = $null -ne $defender; defender_running = $null -ne $defender -and $defender.Status -eq 'Running'; defender_enabled = $null -ne $status -and $status.AMServiceEnabled -and $status.AntivirusEnabled }
+  register: stig_coverage_native_protection_before
+  check_mode: false
+  changed_when: false
+
+- name: Assess the exact TPM source rule while preserving standalone applicability
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2022/rule.yml
+  vars:
+    windows_manage_stig_2022_control: "{{ windows_manage_stig_2022_catalog | selectattr('kind', 'equalto', 'tpm') | first }}"
+    windows_manage_stig_2022_audit_only: true
+    windows_manage_stig_2022_allow_disruptive: false
+
+- name: Require source-specific TPM applicability and an honest absence finding
+  ansible.builtin.assert:
+    that:
+      - not windows_manage_stig_results[-1].changed
+      - windows_manage_stig_results[-1].status in ['PASS', 'FAIL']
+      - stig_coverage_native_protection_before.result.tpm_present or windows_manage_stig_results[-1].status == 'FAIL'
+
+- name: Assess the exact antivirus source using observed native protection
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2022/rule.yml
+  vars:
+    windows_manage_stig_2022_control: "{{ windows_manage_stig_2022_catalog | selectattr('kind', 'equalto', 'antivirus') | first }}"
+    windows_manage_stig_2022_audit_only: true
+    windows_manage_stig_2022_allow_disruptive: false
+    windows_manage_stig_2022_antivirus_provider: auto
+    windows_manage_stig_2022_antivirus_services: []
+
+- name: Require verified protection without speculative third-party approval
+  ansible.builtin.assert:
+    that:
+      - not windows_manage_stig_results[-1].changed
+      - windows_manage_stig_results[-1].status in ['PASS', 'MANUAL']
+      - (windows_manage_stig_results[-1].status == 'PASS') == (stig_coverage_native_protection_before.result.defender_running and stig_coverage_native_protection_before.result.defender_enabled)
+
+- name: Independently verify TPM and protection readiness after the assessments
+  ansible.windows.win_powershell:
+    script: |
+      $Ansible.Changed = $false
+      $tpm = Get-Tpm -ErrorAction Stop
+      $defender = Get-Service WinDefend -ErrorAction SilentlyContinue
+      $status = if ($null -ne $defender -and $defender.Status -eq 'Running') { Get-MpComputerStatus -ErrorAction Stop } else { $null }
+      $Ansible.Result = @{ tpm_present = [bool]$tpm.TpmPresent; tpm_ready = [bool]$tpm.TpmReady; defender_installed = $null -ne $defender; defender_running = $null -ne $defender -and $defender.Status -eq 'Running'; defender_enabled = $null -ne $status -and $status.AMServiceEnabled -and $status.AntivirusEnabled }
+  register: stig_coverage_native_protection_after
+  check_mode: false
+  changed_when: false
+
+- name: Require unchanged TPM and antivirus state
+  ansible.builtin.assert:
+    that:
+      - stig_coverage_native_protection_before.result == stig_coverage_native_protection_after.result

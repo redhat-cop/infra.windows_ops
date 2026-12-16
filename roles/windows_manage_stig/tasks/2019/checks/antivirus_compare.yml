@@ -1,0 +1,42 @@
+---
+- name: STIG | ANTIVIRUS | Require typed service and engine evidence
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig__2019_antivirus_read.result.defender_installed is boolean
+      - windows_manage_stig__2019_antivirus_read.result.defender_running is boolean
+      - windows_manage_stig__2019_antivirus_read.result.defender_enabled is boolean
+      - windows_manage_stig__2019_antivirus_read.result.defender_query_error is boolean
+      - not windows_manage_stig__2019_antivirus_read.result.defender_running or windows_manage_stig__2019_antivirus_read.result.defender_installed
+      - not windows_manage_stig__2019_antivirus_read.result.defender_enabled or windows_manage_stig__2019_antivirus_read.result.defender_running
+      - windows_manage_stig__2019_antivirus_read.result.approved_engines is sequence
+      - windows_manage_stig__2019_antivirus_read.result.approved_engines is not string
+      - windows_manage_stig__2019_antivirus_read.result.approved_engines is not mapping
+      - windows_manage_stig__2019_antivirus_read.result.approved_engines | map(attribute='name') | sort == windows_manage_stig_2019_antivirus_services | sort
+
+- name: STIG | ANTIVIRUS | Validate each approved engine observation
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig__2019_engine.installed is boolean
+      - windows_manage_stig__2019_engine.running is boolean
+      - not windows_manage_stig__2019_engine.running or windows_manage_stig__2019_engine.installed
+  loop: "{{ windows_manage_stig__2019_antivirus_read.result.approved_engines }}"
+  loop_control:
+    loop_var: windows_manage_stig__2019_engine
+    label: "{{ windows_manage_stig__2019_engine.name }}"
+
+- name: STIG | ANTIVIRUS | Compare native protection with the approved provider
+  ansible.builtin.set_fact:
+    windows_manage_stig__2019_antivirus_compliant: >-
+      {{ ((windows_manage_stig_2019_antivirus_provider in ['auto', 'defender']) and
+           windows_manage_stig__2019_antivirus_read.result.defender_running and
+           windows_manage_stig__2019_antivirus_read.result.defender_enabled and
+           not windows_manage_stig__2019_antivirus_read.result.defender_query_error) or
+         ((windows_manage_stig_2019_antivirus_provider in ['auto', 'external']) and
+           windows_manage_stig__2019_antivirus_read.result.approved_engines | selectattr('running') | list | length > 0) }}
+
+- name: STIG | ANTIVIRUS | Distinguish a verified outcome from unreadable or unclassified protection
+  ansible.builtin.set_fact:
+    windows_manage_stig__2019_antivirus_status: >-
+      {{ 'PASS' if windows_manage_stig__2019_antivirus_compliant | bool else
+         'ERROR' if windows_manage_stig__2019_antivirus_read.result.defender_query_error and windows_manage_stig_2019_antivirus_provider in ['auto', 'defender'] else
+         'MANUAL' if windows_manage_stig_2019_antivirus_provider == 'auto' else 'FAIL' }}

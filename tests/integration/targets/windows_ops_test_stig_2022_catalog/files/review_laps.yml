@@ -1,0 +1,19 @@
+---
+- name: Preserve stronger LAPS settings while repairing only failed requirements
+  hosts: source
+  gather_facts: false
+  tasks:
+    - name: Execute the production LAPS task list
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+        tasks_from: 2022/checks/laps_2022.yml
+      vars:
+        windows_manage_stig__2022_control_audit_only: "{{ fixture_audit | default(false) }}"
+        windows_manage_stig__2022_options:
+          laps:
+            approval_reference: fixture approval
+            domain_preparation_reference: fixture prepared domain
+    - name: Retain independent native policy readback
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig__2022_laps_state.policy_valid == fixture_valid

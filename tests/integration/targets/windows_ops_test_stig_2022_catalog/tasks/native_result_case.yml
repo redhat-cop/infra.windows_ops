@@ -1,0 +1,21 @@
+---
+- name: Exercise the production shared native result contract
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2022/checks/native_result_2022.yml
+  vars:
+    windows_manage_stig_2022_control: {title: Fixture requirement}
+    windows_manage_stig__2022_after:
+      assessment_complete: "{{ stig_native_case.complete }}"
+      applicable: "{{ stig_native_case.applicable }}"
+      compliant: "{{ stig_native_case.compliant }}"
+      observed: "{{ stig_native_case.observed }}"
+    windows_manage_stig__2022_native_before: {observed: before}
+    windows_manage_stig__2022_native_changed: true
+
+- name: Require truthful status, score and independent change evidence
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_2022_result.status == stig_native_case.status
+      - windows_manage_stig_2022_result.scored == stig_native_case.scored
+      - windows_manage_stig_2022_result.changed == (stig_native_case.observed != 'before')

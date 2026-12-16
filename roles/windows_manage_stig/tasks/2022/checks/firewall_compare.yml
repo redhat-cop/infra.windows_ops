@@ -1,0 +1,13 @@
+---
+- name: "STIG | FIREWALL | Validate exact effective profile evidence{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig__2022_firewall_read.result.service_running is boolean
+      - windows_manage_stig__2022_firewall_read.result.profiles | map(attribute='name') | sort == ['Domain', 'Private', 'Public']
+      - windows_manage_stig__2022_firewall_read.result.profiles | map(attribute='enabled') | select('boolean') | list | length == 3
+
+- name: "STIG | FIREWALL | Compare service and all effective profiles{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+  ansible.builtin.set_fact:
+    windows_manage_stig__2022_firewall_compliant: >-
+      {{ windows_manage_stig__2022_firewall_read.result.service_running and
+         windows_manage_stig__2022_firewall_read.result.profiles | selectattr('enabled') | list | length == 3 }}

@@ -1,0 +1,37 @@
+---
+- name: Independently read the generated JSON report
+  ansible.windows.slurp:
+    src: "{{ _stig_2022_temp.path }}\\{{ inventory_hostname }}_stig_compliance.json"
+  register: _stig_2022_report_json
+  no_log: true
+
+- name: Decode the serialized report for outcome and provenance validation
+  ansible.builtin.set_fact:
+    _stig_2022_report: "{{ _stig_2022_report_json.content | b64decode | from_json }}"
+  no_log: true
+
+- name: Assert complete canonical report identity, outcomes and source provenance
+  ansible.builtin.assert:
+    that:
+      - _stig_2022_report.benchmark_version == 'V2R11'
+      - _stig_2022_report.execution_mode == 'audit'
+      - _stig_2022_report.results | length == 277
+      - _stig_2022_report.results == windows_manage_stig_results
+      - _stig_2022_report.coverage == windows_manage_stig_2022_coverage
+      - _stig_2022_report.benchmark_metadata.source_sha256 == windows_manage_stig_benchmark_metadata.source_sha256
+      - _stig_2022_report.results | selectattr('status', 'equalto', 'MANUAL') | list | length > 0
+      - _stig_2022_report.coverage.outcomes.PASS | int == _stig_2022_report.passed_controls | int
+      - _stig_2022_report.coverage.outcomes.FAIL | int == _stig_2022_report.failed_controls | int
+
+- name: Independently read the generated HTML report
+  ansible.windows.slurp:
+    src: "{{ _stig_2022_temp.path }}\\{{ inventory_hostname }}_stig_compliance.html"
+  register: _stig_2022_report_html
+  no_log: true
+
+- name: Assert the HTML report includes the source version and manual finding
+  ansible.builtin.assert:
+    that:
+      - "'V2R11' in (_stig_2022_report_html.content | b64decode)"
+      - "'V-254247' in (_stig_2022_report_html.content | b64decode)"
+      - "'<html' in (_stig_2022_report_html.content | b64decode | lower)"
