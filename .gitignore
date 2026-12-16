@@ -6,6 +6,5 @@ generate_inventory
 inventory.winrm
 inventory.winrm.tpl
 
-# Design documents and planning
-docs/plans/
-STIG_CONTROLS_*.md
+# Local documentation
+/docs/

@@ -3,7 +3,8 @@ param(
     [ValidateSet('SECURITYPOLICY', 'USER_RIGHTS')][string]$Area,
     [string]$Section,
     [string]$Key,
-    [string[]]$Principals = @()
+    [string[]]$Principals = @(),
+    [switch]$AllowHyperVVirtualMachines
 )
 $ErrorActionPreference = 'Stop'
 $Ansible.Changed = $false
@@ -54,8 +55,24 @@ try {
             }
             else { $sids += $principal }
         }
+        $hyperVInstalled = $null
+        if ($AllowHyperVVirtualMachines) {
+            $hyperV = @(Get-WindowsFeature -Name Hyper-V -ErrorAction Stop)
+            if ($hyperV.Count -ne 1 -or $hyperV[0].Name -ne 'Hyper-V') {
+                throw 'Require exact Hyper-V feature evidence before resolving the symbolic-link exception'
+            }
+            $hyperVInstalled = [bool]$hyperV[0].Installed
+            if ($hyperVInstalled) { $sids += 'S-1-5-83-0' }
+        }
         $names = @($sids | ForEach-Object { ([Security.Principal.SecurityIdentifier]$_).Translate([Security.Principal.NTAccount]).Value })
-        $Ansible.Result = @{ exists = $true; value = $actual; expected_sids = $sids; expected_names = $names; policy_scope = $policyScope }
+        $Ansible.Result = @{
+            exists = $true
+            value = $actual
+            expected_sids = $sids
+            expected_names = $names
+            policy_scope = $policyScope
+            hyperv_installed = $hyperVInstalled
+        }
     }
     else {
         $Ansible.Result = @{ exists = $null -ne $value; value = $value; policy_scope = $policyScope }

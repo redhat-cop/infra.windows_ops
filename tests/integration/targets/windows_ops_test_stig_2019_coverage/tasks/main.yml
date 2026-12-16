@@ -1,0 +1,125 @@
+---
+- name: Verify new handler bindings against the published Windows Server 2019 source catalog
+  ansible.builtin.include_tasks: source.yml
+  loop:
+    - {year: '2019', version: v3r9, required: V-205700, expires: V-205658, firewall: V-214936, symbolic: V-205756, tpm: V-205848, antivirus: V-205850}
+  loop_control:
+    loop_var: stig_coverage_source
+
+- name: Validate exhaustive coverage accounting and reject stale packaged catalogs
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - "{{ role_path }}/files/validate_coverage.py"
+      - "{{ windows_manage_stig_2019_role_path }}/../.."
+  changed_when: false
+
+- name: Exercise enabled, disabled, missing, application and krbtgt account flags
+  ansible.builtin.include_tasks: account_case.yml
+  loop:
+    - {flag: password_required, enabled: true, required: false, expires: true, exempt: false, krbtgt: false, violation: true}
+    - {flag: password_required, enabled: false, required: false, expires: false, exempt: false, krbtgt: false, violation: false}
+    - {flag: password_required, enabled: true, required: true, expires: false, exempt: false, krbtgt: false, violation: false}
+    - {flag: password_required, enabled: true, required: false, expires: false, exempt: true, krbtgt: false, violation: true}
+    - {flag: password_required, enabled: true, required: false, expires: false, exempt: false, krbtgt: true, violation: true}
+    - {flag: password_required, enabled: true, required: null, expires: true, exempt: false, krbtgt: false, violation: true}
+    - {flag: password_expires, enabled: true, required: true, expires: false, exempt: false, krbtgt: false, violation: true}
+    - {flag: password_expires, enabled: true, required: true, expires: false, exempt: true, krbtgt: false, violation: false}
+    - {flag: password_expires, enabled: true, required: true, expires: false, exempt: false, krbtgt: true, violation: false}
+    - {flag: password_expires, enabled: false, required: true, expires: false, exempt: false, krbtgt: false, violation: false}
+    - {flag: password_expires, enabled: true, required: true, expires: true, exempt: false, krbtgt: false, violation: false}
+    - {flag: password_expires, enabled: true, required: true, expires: null, exempt: false, krbtgt: false, violation: true}
+  loop_control:
+    loop_var: stig_coverage_case
+
+- name: Exercise exact effective firewall profile and service states
+  ansible.builtin.include_tasks: firewall_case.yml
+  loop:
+    - {service: true, domain: true, private: true, public: true, compliant: true}
+    - {service: false, domain: true, private: true, public: true, compliant: false}
+    - {service: true, domain: false, private: true, public: true, compliant: false}
+    - {service: true, domain: true, private: false, public: true, compliant: false}
+    - {service: true, domain: true, private: true, public: false, compliant: false}
+  loop_control:
+    loop_var: stig_coverage_firewall
+
+- name: Bind every permitted and forbidden 2019 alternative to the real catalog
+  ansible.builtin.include_tasks: registry_case.yml
+  loop:
+    - {vid: V-205717, value: 0, compliant: false}
+    - {vid: V-205717, value: 1, compliant: true}
+    - {vid: V-205717, value: 2, compliant: true}
+    - {vid: V-205717, value: 3, compliant: false}
+    - {vid: V-205870, value: 0, compliant: true}
+    - {vid: V-205870, value: 1, compliant: true}
+    - {vid: V-205870, value: 2, compliant: true}
+    - {vid: V-205870, value: 3, compliant: false}
+    - {vid: V-205870, value: 99, compliant: true}
+    - {vid: V-205870, value: 100, compliant: true}
+    - {vid: V-205870, value: 101, compliant: false}
+  loop_control:
+    loop_var: stig_coverage_registry
+
+- name: Exercise TPM absence, readiness, firmware and source-version alternatives
+  ansible.builtin.include_tasks: tpm_case.yml
+  loop:
+    - {present: false, ready: false, enabled: false, activated: false, version: null, compliant: false}
+    - {present: true, ready: false, enabled: true, activated: true, version: '2.0', compliant: false}
+    - {present: true, ready: true, enabled: true, activated: true, version: '1.2', compliant: false}
+    - {present: true, ready: true, enabled: true, activated: true, version: '2.0', compliant: true}
+    - {present: true, ready: true, enabled: false, activated: true, version: '2.0', compliant: false}
+    - {present: true, ready: true, enabled: true, activated: false, version: '2.0', compliant: false}
+  loop_control:
+    loop_var: stig_coverage_tpm
+
+- name: Preserve only the conditional Hyper-V exception in symbolic-link comparisons
+  ansible.builtin.include_tasks: rights_case.yml
+  loop:
+    - {installed: false, virtual_machines: false, unexpected: false, compliant: true}
+    - {installed: false, virtual_machines: true, unexpected: false, compliant: false}
+    - {installed: true, virtual_machines: false, unexpected: false, compliant: true}
+    - {installed: true, virtual_machines: true, unexpected: false, compliant: true}
+    - {installed: true, virtual_machines: true, unexpected: true, compliant: false}
+  loop_control:
+    loop_var: stig_coverage_rights
+
+- name: Exercise native Defender and approved external antivirus alternatives
+  ansible.builtin.include_tasks: antivirus_case.yml
+  loop:
+    - {provider: auto, installed: true, running: true, enabled: true, error: false, external: false, status: PASS}
+    - {provider: defender, installed: true, running: true, enabled: false, error: false, external: false, status: FAIL}
+    - {provider: defender, installed: true, running: false, enabled: false, error: false, external: false, status: FAIL}
+    - {provider: defender, installed: false, running: false, enabled: false, error: false, external: false, status: FAIL}
+    - {provider: auto, installed: true, running: true, enabled: false, error: true, external: false, status: ERROR}
+    - {provider: defender, installed: true, running: true, enabled: false, error: true, external: false, status: ERROR}
+    - {provider: external, installed: false, running: false, enabled: false, error: false, external: true, status: PASS}
+    - {provider: external, installed: true, running: true, enabled: true, error: false, external: false, status: FAIL}
+    - {provider: auto, installed: true, running: true, enabled: false, error: true, external: true, status: PASS}
+    - {provider: auto, installed: false, running: false, enabled: false, error: false, external: false, status: MANUAL}
+  loop_control:
+    loop_var: stig_coverage_antivirus
+
+- name: Reject unsupported approval, exemption and provisioning inputs before native execution
+  ansible.builtin.include_tasks: invalid_input.yml
+  loop:
+    - {inputs: {windows_manage_stig_2019_application_account_sids: [Administrator]}, guard: 'ACCOUNTS | Validate explicit source-permitted application-account exclusions'}
+    - {inputs: {windows_manage_stig_2019_application_account_sids: [S-1-5-21-1-2-3-1001]}, guard: 'ACCOUNTS | Validate explicit source-permitted application-account exclusions'}
+    - {inputs: {windows_manage_stig_2019_reboot: maybe}, guard: 'CATALOG | Validate explicit reboot inputs before provisioning'}
+    - {inputs: {windows_manage_stig_2019_reboot_timeout: 0}, guard: 'CATALOG | Validate explicit reboot inputs before provisioning'}
+    - {inputs: {windows_manage_stig_2019_reboot_timeout: 60.5}, guard: 'CATALOG | Validate explicit reboot inputs before provisioning'}
+    - {inputs: {windows_manage_stig_2019_antivirus_provider: unknown}, guard: 'ANTIVIRUS | Validate approved provider and installer inputs'}
+    - {inputs: {windows_manage_stig_2019_antivirus_provider: external}, guard: 'ANTIVIRUS | Validate approved provider and installer inputs'}
+    - {inputs: {windows_manage_stig_2019_antivirus_services: [ApprovedEngine]}, guard: 'ANTIVIRUS | Validate approved provider and installer inputs'}
+    - {inputs: {windows_manage_stig_2019_antivirus_services: ['Approved*'], windows_manage_stig_2019_antivirus_evidence: approval}, guard: 'ANTIVIRUS | Validate approved provider and installer inputs'}
+    - {inputs: {windows_manage_stig_2019_antivirus_services: [' '], windows_manage_stig_2019_antivirus_evidence: approval}, guard: 'ANTIVIRUS | Validate approved provider and installer inputs'}
+    - {inputs: {windows_manage_stig_2019_antivirus_package_path: 'https://example.invalid/engine.msi'}, guard: 'ANTIVIRUS | Validate approved provider and installer inputs'}
+  loop_control:
+    loop_var: stig_coverage_invalid
+
+- name: Verify 2019 changes preserve other OS routing and never call their implementation
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - "{{ role_path }}/files/validate_os_scope.py"
+      - "{{ windows_manage_stig_2019_role_path }}/../.."
+  changed_when: false

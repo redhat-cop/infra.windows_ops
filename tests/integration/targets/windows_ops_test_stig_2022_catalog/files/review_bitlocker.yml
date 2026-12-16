@@ -1,0 +1,33 @@
+---
+- name: Verify the complete BitLocker finding with native providers mocked
+  hosts: source
+  gather_facts: false
+  tasks:
+    - name: Load the production source and typed options
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+        tasks_from: 2022/prepare.yml
+        vars_from: stig_2022_v2r11.yml
+        public: true
+      vars:
+        windows_manage_stig_system_info: {DomainRole: 2, InstallationType: Server}
+        windows_manage_stig_categories: [security_options]
+        windows_manage_stig_only_rules: []
+        windows_manage_stig_skip_rules: []
+    - name: Select the actual source BitLocker descriptor
+      ansible.builtin.set_fact:
+        fixture_control: "{{ windows_manage_stig_2022_catalog | selectattr('kind', 'equalto', 'bitlocker_2022') | first }}"
+    - name: Execute the production category and final finding
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+        tasks_from: 2022/security_options.yml
+      vars:
+        windows_manage_stig_2022_control: "{{ fixture_control }}"
+        windows_manage_stig__2022_control_audit_only: "{{ fixture_audit | default(false) }}"
+        windows_manage_stig_2022_rule_options: "{{ {fixture_control.stig_id: {'install_feature': true}} }}"
+    - name: Require truthful change reporting from the final finding
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig_2022_result.changed == fixture_changed
+          - windows_manage_stig_2022_result.status == 'FAIL'
+          - windows_manage_stig_2022_result.current_value | from_json == fixture_observed

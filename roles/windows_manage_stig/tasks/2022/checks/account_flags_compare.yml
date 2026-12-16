@@ -1,0 +1,38 @@
+---
+- name: "STIG | ACCOUNTS | Validate complete native account evidence{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig__2022_accounts_read.result.accounts is sequence
+      - windows_manage_stig__2022_accounts_read.result.accounts is not string
+      - windows_manage_stig__2022_accounts_read.result.accounts is not mapping
+      - windows_manage_stig__2022_accounts_read.result.accounts | map(attribute='sid') | unique | length == windows_manage_stig__2022_accounts_read.result.accounts | length
+      - windows_manage_stig_2022_control.account_flag in ['password_required', 'password_expires']
+
+- name: "STIG | ACCOUNTS | Validate typed account flags before selecting violations{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig__2022_account.enabled is boolean
+      - windows_manage_stig__2022_account.krbtgt is boolean
+      - windows_manage_stig__2022_account[windows_manage_stig_2022_control.account_flag] is boolean or windows_manage_stig__2022_account[windows_manage_stig_2022_control.account_flag] is none or windows_manage_stig__2022_account[windows_manage_stig_2022_control.account_flag] == ''
+      - windows_manage_stig__2022_account.sid is match('^S-1-5-21-[0-9]+-[0-9]+-[0-9]+-[0-9]+$')
+  loop: "{{ windows_manage_stig__2022_accounts_read.result.accounts }}"
+  loop_control:
+    loop_var: windows_manage_stig__2022_account
+    label: "{{ windows_manage_stig__2022_account.sid }}"
+
+- name: "STIG | ACCOUNTS | Select source-applicable enabled accounts{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+  ansible.builtin.set_fact:
+    windows_manage_stig__2022_eligible_accounts: >-
+      {{ windows_manage_stig__2022_accounts_read.result.accounts
+         | selectattr('enabled')
+         | rejectattr('sid', 'in', windows_manage_stig_2022_application_account_sids if windows_manage_stig_2022_control.account_flag == 'password_expires' else [])
+         | rejectattr('krbtgt')
+         | list if windows_manage_stig_2022_control.account_flag == 'password_expires' else
+         windows_manage_stig__2022_accounts_read.result.accounts
+         | selectattr('enabled') | list }}
+
+- name: "STIG | ACCOUNTS | Select every applicable account with a source-violating flag{{ windows_manage_stig__2022_junit_suffix | default('') }}"
+  ansible.builtin.set_fact:
+    windows_manage_stig__2022_account_violations: >-
+      {{ windows_manage_stig__2022_eligible_accounts
+         | rejectattr(windows_manage_stig_2022_control.account_flag, 'equalto', true) | list }}

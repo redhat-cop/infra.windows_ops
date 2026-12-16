@@ -1,0 +1,331 @@
+---
+- name: Read actual native identity before any 2022 extension fixture
+  ansible.windows.win_powershell:
+    script: |
+      $Ansible.Changed = $false
+      $computer = Get-CimInstance -ClassName Win32_ComputerSystem
+      $Ansible.Result = @{
+          DomainRole = [int]$computer.DomainRole
+          InstallationType = (Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').InstallationType
+          build = (Get-CimInstance -ClassName Win32_OperatingSystem).BuildNumber
+          current_sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+          fixture_name = 'stig72_' + [guid]::NewGuid().ToString('N').Substring(0, 10)
+      }
+  register: stig_2022_extension_context
+  changed_when: false
+
+- name: Require the standalone Windows 2022 fixture before touching local identities
+  ansible.builtin.assert:
+    that:
+      - stig_2022_extension_context.result.DomainRole | int == 2
+      - stig_2022_extension_context.result.build == '20348'
+
+- name: Load the actual 2022 source and preserve its role path
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2022/prepare.yml
+    vars_from: stig_2022_v2r11.yml
+    public: true
+  vars:
+    windows_manage_stig_system_info: "{{ stig_2022_extension_context.result }}"
+    windows_manage_stig_only_rules: []
+    windows_manage_stig_categories: []
+
+- name: Preserve the source role and target path outside role variable scope
+  ansible.builtin.set_fact:
+    stig_2022_extension_role: "{{ windows_manage_stig_2022_role_path }}"
+    stig_2022_extension_target: "{{ role_path }}"
+
+- name: Verify complete profile policy evidence before creating an owned bad value
+  ansible.windows.win_powershell:
+    path: "{{ stig_2022_extension_role }}/files/2022/read_zone_2022.ps1"
+    depth: 6
+  register: stig_2022_extension_zone_initial
+  changed_when: false
+
+- name: Require clean original zone policies so the fixture changes only its owned profile
+  ansible.builtin.assert:
+    that: stig_2022_extension_zone_initial.result.compliant
+    fail_msg: Existing profile policy violations must be captured/remediated separately before this owned transition test.
+
+- name: Capture the original built-in Guest identity
+  ansible.windows.win_powershell:
+    path: "{{ stig_2022_extension_role }}/files/2022/read_rename_2022.ps1"
+    parameters:
+      Rid: 501
+  register: stig_2022_extension_guest_initial
+  changed_when: false
+
+- name: Require a separate active identity before the Guest rename fixture
+  ansible.builtin.assert:
+    that: not stig_2022_extension_guest_initial.result.current_connection_account
+
+- name: Capture the exact original notice before the owned unrelated-policy fixture
+  ansible.windows.win_reg_stat:
+    path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+    name: LegalNoticeText
+  register: stig_2022_rename_notice_before
+
+- name: Exercise and restore exact built-in Guest policy state
+  block:
+    - name: Seed an owned quoted multiline notice to detect whole-policy import corruption
+      ansible.windows.win_regedit:
+        path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+        name: LegalNoticeText
+        type: string
+        data: "First line with \"quotes\".\r\nSecond line, with comma.\r\nLast line."
+
+    - name: Seed the source-default Guest name on the captured SID
+      ansible.windows.win_powershell:
+        path: "{{ stig_2022_extension_role }}/files/2022/rename_builtin_2022.ps1"
+        parameters:
+          Sid: "{{ stig_2022_extension_guest_initial.result.sid }}"
+          Name: Guest
+
+    - name: Exercise Guest check mode, actual remediation and idempotence
+      ansible.builtin.include_tasks: 2022/extensions_run.yml
+      vars:
+        stig_2022_extension_rule: V-254448
+        windows_manage_stig_categories: [security_options]
+        stig_2022_extension_options:
+          V-254448:
+            name: "{{ stig_2022_extension_context.result.fixture_name }}"
+      loop:
+        - {check_mode: true, status: FAIL, changed: false}
+        - {check_mode: false, status: PASS, changed: true}
+        - {check_mode: false, status: PASS, changed: false}
+      loop_control:
+        loop_var: stig_2022_extension_phase
+
+    - name: Independently read the built-in Guest name through CIM
+      ansible.windows.win_powershell:
+        script: |
+          $Ansible.Changed = $false
+          $users = @(Get-CimInstance -ClassName Win32_UserAccount -Filter 'LocalAccount=True' | Where-Object SID -Match '-501$')
+          if ($users.Count -ne 1) { throw 'Guest SID is ambiguous' }
+          $Ansible.Result = @{ sid = $users[0].SID; name = $users[0].Name }
+      register: stig_2022_extension_guest_actual
+      changed_when: false
+
+    - name: Require unchanged SID and the exact requested account name
+      ansible.builtin.assert:
+        that:
+          - stig_2022_extension_guest_actual.result.sid == stig_2022_extension_guest_initial.result.sid
+          - stig_2022_extension_guest_actual.result.name == stig_2022_extension_context.result.fixture_name
+    - name: Independently verify unrelated quoted multiline notice was preserved
+      ansible.windows.win_reg_stat:
+        path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+        name: LegalNoticeText
+      register: stig_2022_rename_notice_after
+
+    - name: Require verbatim unrelated notice and original registry type
+      ansible.builtin.assert:
+        that:
+          - stig_2022_rename_notice_after.type == 'REG_SZ'
+          - 'stig_2022_rename_notice_after.value == "First line with \"quotes\".\r\nSecond line, with comma.\r\nLast line."'
+
+  always:
+    - name: Restore only the owned notice property and its original type
+      ansible.windows.win_regedit:
+        path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+        name: LegalNoticeText
+        state: "{{ 'present' if stig_2022_rename_notice_before.exists else 'absent' }}"
+        type: "{{ {'REG_SZ': 'string', 'REG_EXPAND_SZ': 'expandstring', 'REG_MULTI_SZ': 'multistring', 'REG_DWORD': 'dword', 'REG_QWORD': 'qword', 'REG_BINARY': 'binary', 'REG_NONE': 'none'}[stig_2022_rename_notice_before.type] if stig_2022_rename_notice_before.exists else omit }}"
+        data: "{{ stig_2022_rename_notice_before.raw_value if stig_2022_rename_notice_before.exists else omit }}"
+      failed_when: false
+
+    - name: Restore the original Guest policy value
+      ansible.windows.win_powershell:
+        path: "{{ stig_2022_extension_role }}/files/2022/rename_builtin_2022.ps1"
+        parameters:
+          Sid: "{{ stig_2022_extension_guest_initial.result.sid }}"
+          Name: "{{ stig_2022_extension_guest_initial.result.name }}"
+      failed_when: false
+
+    - name: Independently verify exact notice restoration
+      ansible.windows.win_reg_stat:
+        path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+        name: LegalNoticeText
+      register: stig_2022_rename_notice_restored
+
+    - name: Independently verify restored Guest identity
+      ansible.windows.win_powershell:
+        script: |
+          $Ansible.Changed = $false
+          $user = Get-LocalUser | Where-Object { $_.SID.Value -match '-501$' }
+          $Ansible.Result = @{ sid = $user.SID.Value; name = $user.Name }
+      register: stig_2022_extension_guest_restored
+      changed_when: false
+
+    - name: Require original notice property state type and raw data
+      ansible.builtin.assert:
+        that:
+          - stig_2022_rename_notice_restored.exists == stig_2022_rename_notice_before.exists
+          - not stig_2022_rename_notice_before.exists or stig_2022_rename_notice_restored.type == stig_2022_rename_notice_before.type
+          - not stig_2022_rename_notice_before.exists or stig_2022_rename_notice_restored.raw_value == stig_2022_rename_notice_before.raw_value
+
+    - name: Require exact Guest restoration
+      ansible.builtin.assert:
+        that:
+          - stig_2022_extension_guest_restored.result.sid == stig_2022_extension_guest_initial.result.sid
+          - stig_2022_extension_guest_restored.result.name == stig_2022_extension_guest_initial.result.name
+
+- name: Exercise an owned unloaded user hive and its exact account lifetime
+  block:
+    - name: Create a uniquely owned fixture identity
+      ansible.windows.win_user:
+        name: "{{ stig_2022_extension_context.result.fixture_name }}"
+        password: "{{ lookup('ansible.builtin.password', '/dev/null', length=32, chars=['ascii_letters', 'digits', '!@#%']) }}"
+        state: present
+        account_expires: never
+        password_never_expires: false
+        groups: []
+      register: stig_2022_extension_owned_user
+      no_log: true
+
+    - name: Read the fixture SID and timestamp through native SAM
+      ansible.windows.win_powershell:
+        script: |
+          param([string]$Name)
+          $Ansible.Changed = $false
+          $user = Get-LocalUser -Name $Name
+          $Ansible.Result = @{ sid = $user.SID.Value; issued_at = [DateTime]::UtcNow.AddHours(-1).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'") }
+        parameters:
+          Name: "{{ stig_2022_extension_context.result.fixture_name }}"
+      register: stig_2022_extension_owned_identity
+      changed_when: false
+
+    - name: Create only the owned user's disposable profile
+      ansible.windows.win_user_profile:
+        username: "{{ stig_2022_extension_owned_identity.result.sid }}"
+        state: present
+      register: stig_2022_extension_owned_profile
+
+    - name: Seed a source-prohibited value in the owned unloaded hive
+      ansible.windows.win_regedit:
+        hive: '{{ stig_2022_extension_owned_profile.path }}\NTUSER.DAT'
+        path: HKLM:\ANSIBLE\Software\Microsoft\Windows\CurrentVersion\Policies\Attachments
+        name: SaveZoneInformation
+        type: dword
+        data: 1
+        state: present
+
+    - name: Exercise profile-wide check mode, actual remediation and idempotence
+      ansible.builtin.include_tasks: 2022/extensions_run.yml
+      vars:
+        stig_2022_extension_rule: V-254490
+        windows_manage_stig_categories: [registry_settings]
+        stig_2022_extension_options: {}
+      loop:
+        - {check_mode: true, status: FAIL, changed: false}
+        - {check_mode: false, status: PASS, changed: true}
+        - {check_mode: false, status: PASS, changed: false}
+      loop_control:
+        loop_var: stig_2022_extension_phase
+
+    - name: Independently require absence through the registry module's own hive reader
+      ansible.windows.win_regedit:
+        hive: '{{ stig_2022_extension_owned_profile.path }}\NTUSER.DAT'
+        path: HKLM:\ANSIBLE\Software\Microsoft\Windows\CurrentVersion\Policies\Attachments
+        name: SaveZoneInformation
+        state: absent
+      check_mode: true
+      register: stig_2022_extension_zone_verify
+
+    - name: Require the source-permitted value absence without another remediation
+      ansible.builtin.assert:
+        that: stig_2022_extension_zone_verify is not changed
+
+    - name: Inventory every currently enabled identity for an explicit fixture-only classification
+      ansible.windows.win_powershell:
+        script: |
+          param([string]$TemporarySid, [string]$IssuedAt)
+          $Ansible.Changed = $false
+          $Ansible.Result = @{ accounts = @(Get-LocalUser | Where-Object Enabled | ForEach-Object {
+              if ($_.SID.Value -eq $TemporarySid) { @{ sid = $_.SID.Value; kind = 'temporary'; issued_at = $IssuedAt } }
+              else { @{ sid = $_.SID.Value; kind = 'ordinary' } }
+          }) }
+        parameters:
+          TemporarySid: "{{ stig_2022_extension_owned_identity.result.sid }}"
+          IssuedAt: "{{ stig_2022_extension_owned_identity.result.issued_at }}"
+      register: stig_2022_extension_classifications
+      changed_when: false
+
+    - name: Exercise an issue-anchored expiration through check mode, apply and no-op
+      ansible.builtin.include_tasks: 2022/extensions_run.yml
+      vars:
+        stig_2022_extension_rule: V-254267
+        windows_manage_stig_categories: [account_policies]
+        stig_2022_extension_options:
+          V-254267:
+            accounts: "{{ stig_2022_extension_classifications.result.accounts }}"
+            inventory_reference: Owned integration fixture only; does not classify production accounts
+      loop:
+        - {check_mode: true, status: FAIL, changed: false}
+        - {check_mode: false, status: PASS, changed: true}
+        - {check_mode: false, status: PASS, changed: false}
+      loop_control:
+        loop_var: stig_2022_extension_phase
+
+    - name: Independently read the owned account's expiration through WinNT ADSI
+      ansible.windows.win_powershell:
+        script: |
+          param([string]$Name, [string]$IssuedAt)
+          $Ansible.Changed = $false
+          $user = [ADSI]("WinNT://" + $env:COMPUTERNAME + '/' + $Name + ',user')
+          $issued = [DateTime]::Parse($IssuedAt).ToUniversalTime()
+          $actual = ([DateTime]$user.AccountExpirationDate.Value).ToUniversalTime()
+          $Ansible.Result = @{ valid = [Math]::Abs(($actual - $issued.AddHours(72)).TotalSeconds) -lt 2 }
+        parameters:
+          Name: "{{ stig_2022_extension_context.result.fixture_name }}"
+          IssuedAt: "{{ stig_2022_extension_owned_identity.result.issued_at }}"
+      register: stig_2022_extension_expiration_verify
+      changed_when: false
+
+    - name: Require the exact original issue deadline rather than a rolling extension
+      ansible.builtin.assert:
+        that: stig_2022_extension_expiration_verify.result.valid
+  always:
+    - name: Remove only the owned user profile before removing its account
+      ansible.windows.win_user_profile:
+        username: "{{ stig_2022_extension_owned_identity.result.sid }}"
+        state: absent
+      when: stig_2022_extension_owned_identity.result.sid is defined
+
+    - name: Remove only the uniquely owned fixture account
+      ansible.windows.win_user:
+        name: "{{ stig_2022_extension_context.result.fixture_name }}"
+        state: absent
+
+    - name: Independently verify owned account and profile removal
+      ansible.windows.win_powershell:
+        script: |
+          param([string]$Name, [string]$Sid)
+          $Ansible.Changed = $false
+          $Ansible.Result = @{
+              account_absent = @(Get-LocalUser | Where-Object Name -EQ $Name).Count -eq 0
+              profile_absent = -not (Test-Path -LiteralPath ('HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\' + $Sid))
+          }
+        parameters:
+          Name: "{{ stig_2022_extension_context.result.fixture_name }}"
+          Sid: "{{ stig_2022_extension_owned_identity.result.sid | default('NOT_CREATED') }}"
+      register: stig_2022_extension_owned_removed
+      changed_when: false
+
+    - name: Require exact owned identity/profile cleanup
+      ansible.builtin.assert:
+        that:
+          - stig_2022_extension_owned_removed.result.account_absent
+          - stig_2022_extension_owned_removed.result.profile_absent
+
+    - name: Independently reread all original user-zone policies after cleanup
+      ansible.windows.win_powershell:
+        path: "{{ stig_2022_extension_role }}/files/2022/read_zone_2022.ps1"
+        depth: 6
+      register: stig_2022_extension_zone_restored
+      changed_when: false
+
+    - name: Require exact restoration of every original profile's policy
+      ansible.builtin.assert:
+        that:
+          - stig_2022_extension_zone_restored.result.observed == stig_2022_extension_zone_initial.result.observed
