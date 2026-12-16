@@ -1,0 +1,37 @@
+---
+- name: Prepare an existing public input stronger than the publisher minimum
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2019/prepare.yml
+  vars:
+    windows_manage_cis_profile: Level 1
+    windows_manage_cis_categories: [event_log]
+    windows_manage_cis_only_rules: ['18.10.26.1.2']
+    windows_manage_cis_application_log_maximum_size: 65536
+
+- name: Preserve the real Event Log path within the owned subtree
+  ansible.builtin.set_fact:
+    cis_registry_owned_control: "{{ c | combine({'settings': [c.settings[0] | combine({'path': cis_registry_fixture_root ~ c.settings[0].path[5:]})]}) }}"
+    cis_registry_owned_expected:
+      - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\Application
+        name: MaxSize
+        value: 65536
+        seed: 32768
+  vars:
+    c: "{{ windows_manage_cis__registry_controls | first }}"
+
+- name: Independently seed a publisher-compliant value below the caller request
+  ansible.windows.win_regedit:
+    path: "{{ cis_registry_fixture_root }}{{ cis_registry_owned_expected[0].path[5:] }}"
+    name: MaxSize
+    type: dword
+    data: 32768
+
+- name: Verify stronger caller targets in audit apply and repeat execution
+  ansible.builtin.include_tasks: 2019/registry_owned_case.yml
+  loop:
+    - {audit: true, configuration: FAIL, changed: false}
+    - {audit: false, configuration: PASS, changed: true}
+    - {audit: false, configuration: PASS, changed: false}
+  loop_control:
+    loop_var: cis_registry_owned_case

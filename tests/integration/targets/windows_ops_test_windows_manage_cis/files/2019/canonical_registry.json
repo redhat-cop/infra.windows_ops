@@ -1,0 +1,40 @@
+[
+  {
+    "rule_id": "18.9.7.2",
+    "admx": "DeviceSetup.admx",
+    "settings": [
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Device Metadata",
+        "name": "PreventDeviceMetadataFromNetwork",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "rule_id": "18.9.20.1.13",
+    "admx": "ErrorReporting.admx",
+    "settings": [
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting",
+        "name": "Disabled",
+        "value": 1
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\PCHealth\\ErrorReporting",
+        "name": "DoReport",
+        "value": 0
+      }
+    ]
+  },
+  {
+    "rule_id": "18.10.58.2",
+    "admx": "inetres.admx",
+    "settings": [
+      {
+        "path": "HKLM:\\Software\\Policies\\Microsoft\\Internet Explorer\\Feeds",
+        "name": "AllowBasicAuthInClear",
+        "value": 0
+      }
+    ]
+  }
+]

@@ -45,7 +45,30 @@ Success. The audit-policy dependency currently requires English subcategory name
 and output; missing or unrecognized evidence fails closed. Changes affect effective
 system audit policy; local/domain GPO persistence is not verified.
 
-2019 registry targets are pinned to the source catalog. The legacy registry, firewall and administrative-template policy variables are used by the existing other-OS implementation; they do not override the 2019 descriptors. The documented account-policy variables remain supported within the source bounds. Use exact rule selection or an operator workflow for environment-specific policy decisions.
+2019 registry source bounds are pinned to the catalog. Existing public inputs below are honored for the selected recommendation, including stricter targets. Values outside the publisher bounds and malformed values fail before any policy write. Only selected recommendations validate their mapped registry inputs. A request for a 65,536 KB application log therefore requires at least 65,536 KB, while preserving an already larger compliant value.
+
+| Source ID | Supported existing registry input |
+| --- | --- |
+| 18.6.19.2.1 | `windows_manage_cis_ipv6_disabled_components` |
+| 18.5.1 | `windows_manage_cis_mss_autoadminlogon` |
+| 18.5.3 | `windows_manage_cis_mss_disableipsourcerouting` |
+| 18.5.4 | `windows_manage_cis_mss_enableicmpredirect` |
+| 18.5.5 | `windows_manage_cis_mss_keepalivetime` |
+| 18.5.7 | `windows_manage_cis_mss_performrouterdiscovery` |
+| 18.5.8 | `windows_manage_cis_mss_safedllsearchmode` |
+| 18.5.10 | `windows_manage_cis_mss_tcpmaxdataretransmissions` |
+| 18.5.11 | `windows_manage_cis_mss_warningleveltcp` |
+| 18.10.26.1.2 | `windows_manage_cis_application_log_maximum_size` |
+| 18.10.26.2.2 | `windows_manage_cis_security_log_maximum_size` |
+| 18.10.26.4.2 | `windows_manage_cis_system_log_maximum_size` |
+| 18.10.26.1.1 | `windows_manage_cis_application_log_retention_method` |
+| 18.10.26.2.1 | `windows_manage_cis_security_log_retention_method` |
+| 18.10.26.4.1 | `windows_manage_cis_system_log_retention_method` |
+| 18.10.81.2 | `windows_manage_cis_allow_windows_ink_workspace` |
+| 18.6.8.1 | `windows_manage_cis_insecure_logons_to_smb_servers` |
+| 9.1.3 | `windows_manage_cis_windows_firewall_domain_settings_display_notification` |
+
+Legacy inputs whose recommendations moved to operator workflows are deprecated for 2019; use the per-control procedure and verify the result independently. Legacy feature inputs absent from v5.0.1, including `windows_manage_cis_winrm_allow_auto_config`, do not override this benchmark. To retain an approved non-CIS exception, put the exact v5.0.1 ID in `windows_manage_cis_skip_rules` and configure that exception in a separate task or governing GPO. Existing non-2019 input behavior is retained. Numeric ID and task-tag mappings from the older source must migrate to the exact selectors documented above.
 
 Registry results describe configured machine policy in the native 64-bit view and require independent workload and governing-GPO verification after refresh. Compliant source ranges and alternatives are preserved. Hardware, directory-backend, native-service and per-user requirements retain operator workflows.
 

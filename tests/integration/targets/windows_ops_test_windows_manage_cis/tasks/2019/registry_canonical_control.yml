@@ -1,0 +1,31 @@
+---
+- name: Retain independent expectations and actual production descriptors
+  ansible.builtin.set_fact:
+    cis_registry_owned_expected: "{{ cis_registry_canonical_control.settings }}"
+    cis_registry_owned_source: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', cis_registry_canonical_control.rule_id) | first }}"
+    cis_registry_owned_settings: []
+
+- name: Preserve each production subkey below the uniquely owned root
+  ansible.builtin.set_fact:
+    cis_registry_owned_settings: "{{ cis_registry_owned_settings + [item | combine({'path': cis_registry_fixture_root ~ item.path[5:]})] }}"
+  loop: "{{ cis_registry_owned_source.settings }}"
+
+- name: Retain the retargeted production descriptor
+  ansible.builtin.set_fact:
+    cis_registry_owned_control: "{{ cis_registry_owned_source | combine({'settings': cis_registry_owned_settings}) }}"
+
+- name: Independently seed canonical destinations with noncompliant values
+  ansible.windows.win_regedit:
+    path: "{{ cis_registry_fixture_root }}{{ item.path[5:] }}"
+    name: "{{ item.name }}"
+    type: dword
+    data: "{{ 1 - item.value }}"
+  loop: "{{ cis_registry_owned_expected }}"
+
+- name: Verify canonical remediation and idempotency using independent paths
+  ansible.builtin.include_tasks: 2019/registry_owned_case.yml
+  loop:
+    - {audit: false, configuration: PASS, changed: true}
+    - {audit: false, configuration: PASS, changed: false}
+  loop_control:
+    loop_var: cis_registry_owned_case

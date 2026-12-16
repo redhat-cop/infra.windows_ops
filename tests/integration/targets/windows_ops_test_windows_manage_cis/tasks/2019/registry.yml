@@ -50,6 +50,42 @@
         - {audit: false, check: false, approved: true, value: 1, delay: 0, configuration: PASS, changed: false}
       loop_control:
         loop_var: cis_registry_native_case
+    - name: Load independent destinations for regression controls
+      ansible.builtin.set_fact:
+        cis_registry_canonical: "{{ lookup('ansible.builtin.file', role_path ~ '/files/2019/canonical_registry.json') | from_json }}"
+
+    - name: Check independent canonical paths against the installed native policy definitions
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2019/verify_registry_admx.ps1"
+        parameters:
+          Controls: "{{ cis_registry_canonical }}"
+      register: cis_registry_admx
+
+    - name: Require all four destinations in the installed Server 2019 definitions
+      ansible.builtin.assert:
+        that:
+          - cis_registry_admx.result.verified == 4
+          - not cis_registry_admx.changed
+
+    - name: Exercise production paths without flattening distinct native subkeys
+      ansible.builtin.include_tasks: 2019/registry_canonical_control.yml
+      loop: "{{ cis_registry_canonical }}"
+      loop_control:
+        loop_var: cis_registry_canonical_control
+
+    - name: Exercise the restored public Event Log override end to end
+      ansible.builtin.include_tasks: 2019/registry_override.yml
+
+    - name: Independently read the unrelated fixture sentinel after all phases
+      ansible.windows.win_reg_stat:
+        path: "{{ cis_registry_fixture_root }}"
+        name: UnselectedSentinel
+      register: cis_registry_sentinel
+
+    - name: Require unrelated fixture data to survive all canonical and override writes
+      ansible.builtin.assert:
+        that:
+          - cis_registry_sentinel.value == 71
   always:
     - name: Remove only the unique registry subtree created by this test
       ansible.windows.win_regedit:

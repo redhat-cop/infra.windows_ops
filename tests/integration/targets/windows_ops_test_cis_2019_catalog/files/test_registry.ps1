@@ -122,6 +122,24 @@ $cases += @(
         expected = $false
     }
 )
+# A stronger caller target must govern the read and remediation decision.
+$cases += @(
+    @{
+        s = @{ registry_type = 'dword'; comparator = 'minimum'; value = 65536; source_value = 32768 }
+        o = @{ exists = $true; type = 'DWord'; value = 32768 }
+        expected = $false
+    },
+    @{
+        s = @{ registry_type = 'dword'; comparator = 'minimum'; value = 65536; source_value = 32768 }
+        o = @{ exists = $true; type = 'DWord'; value = 65536 }
+        expected = $true
+    },
+    @{
+        s = @{ registry_type = 'dword'; comparator = 'minimum'; value = 65536; source_value = 32768 }
+        o = @{ exists = $true; type = 'DWord'; value = 131072 }
+        expected = $true
+    }
+)
 foreach ($case in $cases) {
     $actual = Test-CisRegistrySetting -Setting $case.s -Observed $case.o
     if ($actual -ne $case.expected) { throw "Comparison mismatch: $($case | ConvertTo-Json -Depth 6 -Compress)" }

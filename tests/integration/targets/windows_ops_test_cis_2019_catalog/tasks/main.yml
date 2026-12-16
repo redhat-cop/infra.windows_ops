@@ -16,6 +16,20 @@
       - "{{ windows_manage_cis__role_path }}/../.."
   changed_when: false
 
+- name: Reject independently known path errors even when copied into the PDF index
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - "{{ role_path }}/files/test_catalog_regressions.py"
+      - "{{ windows_manage_cis__role_path }}/../.."
+  changed_when: false
+
+- name: Preserve compliant public registry overrides and reject weaker inputs
+  ansible.builtin.include_tasks: registry_override.yml
+  loop: "{{ lookup('ansible.builtin.file', role_path ~ '/files/registry_overrides.yml') | from_yaml }}"
+  loop_control:
+    loop_var: cis_override_case
+
 - name: Exercise exact source selection and L1/L2 isolation
   ansible.builtin.include_tasks: selection.yml
   loop: "{{ lookup('ansible.builtin.file', role_path ~ '/files/selections.yml') | from_yaml }}"
@@ -293,7 +307,7 @@
 - name: Require every boundary and aggregation contract
   ansible.builtin.assert:
     that:
-      - (cis_registry_contract.stdout | from_json).cases == 22
+      - (cis_registry_contract.stdout | from_json).cases == 25
 
 - name: Exercise registry read-back findings without Windows mutation
   ansible.builtin.include_tasks: registry_result.yml

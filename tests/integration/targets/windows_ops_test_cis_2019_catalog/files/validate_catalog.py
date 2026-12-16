@@ -121,3 +121,16 @@ print(json.dumps({'registry_controls': 255, 'documented_source_ids': 400}))
 assert controls['18.4.4']['settings'][0]['accepted_registry_types'] == [
     'dword', 'string']
 assert controls['18.6.14.1']['settings'][0]['comparator'] == 'hardened_unc'
+
+
+# These destinations are pinned independently of the generated PDF index and
+# are also checked against the installed Windows Server 2019 ADMX definitions.
+canonical = json.loads((repo / 'tests/integration/targets'
+                       / 'windows_ops_test_windows_manage_cis/files/2019'
+                       / 'canonical_registry.json').read_text())
+for expected in canonical:
+    settings = controls[expected['rule_id']]['settings']
+    observed = [{key: setting[key] for key in ['path', 'name', 'value']}
+                for setting in settings]
+    assert observed == expected['settings'], (
+        'Canonical registry mismatch: ' + expected['rule_id'])

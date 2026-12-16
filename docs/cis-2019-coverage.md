@@ -17,7 +17,7 @@ Coverage means every source ID has a reviewed disposition and a way to complete 
 
 Start with `windows_manage_cis_audit_only: true`. Use exact IDs, categories and skip rules. Registry writes additionally require `windows_manage_cis_allow_disruptive: true`, since authentication, networking, firewall and remote-shell policies can remove access. Verify a recovery path and stage those changes in a maintenance window. Check mode always prevents policy writes. No automatic reboot is performed.
 
-Registry target values are pinned to this source catalog. Existing legacy registry/firewall/template variables do not override the 2019 descriptors; account-policy overrides remain supported within source bounds.
+Registry source bounds are pinned to this catalog. The public registry variables listed in the role README are resolved before execution and must satisfy the selected recommendation. For example, requesting a 65,536 KB application log makes 65,536 KB the minimum target; an existing 32,768 KB value is no longer accepted for that request. Account-policy overrides remain supported within source bounds.
 
 The registry handler checks the native 64-bit machine hive, including every value of multi-value recommendations, validates types and source bounds, preserves compliant stricter values, and reads back after application. A missing value fails assessment even if an OS default may be equivalent. Registry PASS means configured policy matches: it does not establish service state, feature availability, active protections, GPO persistence or certification. Hardware, directory and per-user requirements use operator workflows for those reasons.
 
@@ -3444,7 +3444,7 @@ Source: physical PDF page **604**; publisher assessment **Automated**. Profiles:
 
 **Disposition: automated configuration assessment/remediation.** Handler: `roles/windows_manage_cis/tasks/2019/registry.yml`.
 
-- `HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeviceMetadata` → `PreventDeviceMetadataFromNetwork` (`dword`): equal 1.
+- `HKLM:\SOFTWARE\Policies\Microsoft\Windows\Device Metadata` → `PreventDeviceMetadataFromNetwork` (`dword`): equal 1.
 
 **Evidence:** native registry value and type before/after; configuration result, audit/check mode and actual changed state. Validate workload behavior and governing GPO after refresh before accepting host compliance.
 
@@ -3693,7 +3693,7 @@ Source: physical PDF page **647**; publisher assessment **Automated**. Profiles:
 
 **Disposition: automated configuration assessment/remediation.** Handler: `roles/windows_manage_cis/tasks/2019/registry.yml`.
 
-- `HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows ErrorReporting` → `Disabled` (`dword`): equal 1.
+- `HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting` → `Disabled` (`dword`): equal 1.
 - `HKLM:\SOFTWARE\Policies\Microsoft\PCHealth\ErrorReporting` → `DoReport` (`dword`): equal 0.
 
 **Evidence:** native registry value and type before/after; configuration result, audit/check mode and actual changed state. Validate workload behavior and governing GPO after refresh before accepting host compliance.
@@ -4868,7 +4868,7 @@ Source: physical PDF page **880**; publisher assessment **Automated**. Profiles:
 
 **Disposition: automated configuration assessment/remediation.** Handler: `roles/windows_manage_cis/tasks/2019/registry.yml`.
 
-- `HKLM:\Software\Policies\Microsoft\InternetExplorer\Feeds` → `AllowBasicAuthInClear` (`dword`): equal 0.
+- `HKLM:\Software\Policies\Microsoft\Internet Explorer\Feeds` → `AllowBasicAuthInClear` (`dword`): equal 0.
 
 **Evidence:** native registry value and type before/after; configuration result, audit/check mode and actual changed state. Validate workload behavior and governing GPO after refresh before accepting host compliance.
 

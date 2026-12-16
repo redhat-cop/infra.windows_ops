@@ -2618,6 +2618,9 @@ windows_manage_cis__catalog:
     comparator: equal
     value: 1
   requires_disruption_approval: true
+  override_variable: windows_manage_cis_windows_firewall_domain_settings_display_notification
+  override_kind: boolean
+  override_invert: true
 - rule_id: 9.1.4
   title: 'Ensure ''Windows Firewall: Domain: Logging: Name'' is configured'
   profiles:
@@ -3803,6 +3806,9 @@ windows_manage_cis__catalog:
     comparator: equal
     value: '0'
   requires_disruption_approval: true
+  override_variable: windows_manage_cis_mss_autoadminlogon
+  override_kind: boolean
+  override_invert: false
 - rule_id: 18.5.2
   title: 'Ensure ''MSS: (DisableIPSourceRouting IPv6) IP source routing protection level'' is set to ''Enabled: Highest protection,
     source routing is completely disabled'''
@@ -3841,6 +3847,9 @@ windows_manage_cis__catalog:
     comparator: equal
     value: 2
   requires_disruption_approval: true
+  override_variable: windows_manage_cis_mss_disableipsourcerouting
+  override_kind: integer
+  override_invert: false
 - rule_id: 18.5.4
   title: 'Ensure ''MSS: (EnableICMPRedirect) Allow ICMP redirects to override OSPF generated routes'' is set to ''Disabled'''
   profiles:
@@ -3859,6 +3868,9 @@ windows_manage_cis__catalog:
     comparator: equal
     value: 0
   requires_disruption_approval: true
+  override_variable: windows_manage_cis_mss_enableicmpredirect
+  override_kind: boolean
+  override_invert: false
 - rule_id: 18.5.5
   title: 'Ensure ''MSS: (KeepAliveTime) How often keep-alive packets are sent in milliseconds'' is set to ''Enabled: 300,000
     or 5 minutes'''
@@ -3878,6 +3890,9 @@ windows_manage_cis__catalog:
     comparator: equal
     value: 300000
   requires_disruption_approval: true
+  override_variable: windows_manage_cis_mss_keepalivetime
+  override_kind: integer
+  override_invert: false
 - rule_id: 18.5.6
   title: 'Ensure ''MSS: (NoNameReleaseOnDemand) Allow the computer to ignore NetBIOS name release requests except from WINS
     servers'' is set to ''Enabled'''
@@ -3916,6 +3931,9 @@ windows_manage_cis__catalog:
     comparator: equal
     value: 0
   requires_disruption_approval: true
+  override_variable: windows_manage_cis_mss_performrouterdiscovery
+  override_kind: boolean
+  override_invert: false
 - rule_id: 18.5.8
   title: 'Ensure ''MSS: (SafeDllSearchMode) Enable Safe DLL search mode'' is set to ''Enabled'''
   profiles:
@@ -3934,6 +3952,9 @@ windows_manage_cis__catalog:
     comparator: equal
     value: 1
   requires_disruption_approval: true
+  override_variable: windows_manage_cis_mss_safedllsearchmode
+  override_kind: boolean
+  override_invert: false
 - rule_id: 18.5.9
   title: 'Ensure ''MSS: (TcpMaxDataRetransmissions IPv6) How many times unacknowledged data is retransmitted'' is set to ''Enabled:
     3'''
@@ -3972,6 +3993,9 @@ windows_manage_cis__catalog:
     comparator: equal
     value: 3
   requires_disruption_approval: true
+  override_variable: windows_manage_cis_mss_tcpmaxdataretransmissions
+  override_kind: integer
+  override_invert: false
 - rule_id: 18.5.11
   title: 'Ensure ''MSS: (WarningLevel) Percentage threshold for the security event log at which the system will generate a
     warning'' is set to ''Enabled: 90% or less'''
@@ -3992,6 +4016,9 @@ windows_manage_cis__catalog:
     value: 90
     minimum: 0
   requires_disruption_approval: true
+  override_variable: windows_manage_cis_mss_warningleveltcp
+  override_kind: integer
+  override_invert: false
 - rule_id: 18.6.4.1
   title: Ensure 'Configure multicast DNS (mDNS) protocol' is set to 'Disabled'
   profiles:
@@ -4103,6 +4130,9 @@ windows_manage_cis__catalog:
     comparator: equal
     value: 0
   requires_disruption_approval: true
+  override_variable: windows_manage_cis_insecure_logons_to_smb_servers
+  override_kind: boolean
+  override_invert: false
 - rule_id: 18.6.9.1
   title: Ensure 'Turn on Mapper I/O (LLTDIO) driver' is set to 'Disabled'
   profiles:
@@ -4283,6 +4313,9 @@ windows_manage_cis__catalog:
     comparator: equal
     value: 255
   requires_disruption_approval: true
+  override_variable: windows_manage_cis_ipv6_disabled_components
+  override_kind: integer
+  override_invert: false
 - rule_id: 18.6.20.1
   title: Ensure 'Configuration of wireless settings using Windows Connect Now' is set to 'Disabled'
   profiles:
@@ -4817,7 +4850,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   documentation: docs/cis-2019-coverage.md#control-18-9-7-2
   settings:
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeviceMetadata
+  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Device Metadata
     name: PreventDeviceMetadataFromNetwork
     registry_type: dword
     comparator: equal
@@ -5162,7 +5195,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   documentation: docs/cis-2019-coverage.md#control-18-9-20-1-13
   settings:
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows ErrorReporting
+  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting
     name: Disabled
     registry_type: dword
     comparator: equal
@@ -6215,6 +6248,9 @@ windows_manage_cis__catalog:
     comparator: equal
     value: '0'
   requires_disruption_approval: true
+  override_variable: windows_manage_cis_application_log_retention_method
+  override_kind: retention
+  override_invert: false
 - rule_id: 18.10.26.1.2
   title: 'Ensure ''Application: Specify the maximum log file size (KB)'' is set to ''Enabled: 32,768 or greater'''
   profiles:
@@ -6233,6 +6269,9 @@ windows_manage_cis__catalog:
     comparator: minimum
     value: 32768
   requires_disruption_approval: true
+  override_variable: windows_manage_cis_application_log_maximum_size
+  override_kind: integer
+  override_invert: false
 - rule_id: 18.10.26.2.1
   title: 'Ensure ''Security: Control Event Log behavior when the log file reaches its maximum size'' is set to ''Disabled'''
   profiles:
@@ -6251,6 +6290,9 @@ windows_manage_cis__catalog:
     comparator: equal
     value: '0'
   requires_disruption_approval: true
+  override_variable: windows_manage_cis_security_log_retention_method
+  override_kind: retention
+  override_invert: false
 - rule_id: 18.10.26.2.2
   title: 'Ensure ''Security: Specify the maximum log file size (KB)'' is set to ''Enabled: 196,608 or greater'''
   profiles:
@@ -6269,6 +6311,9 @@ windows_manage_cis__catalog:
     comparator: minimum
     value: 196608
   requires_disruption_approval: true
+  override_variable: windows_manage_cis_security_log_maximum_size
+  override_kind: integer
+  override_invert: false
 - rule_id: 18.10.26.3.1
   title: 'Ensure ''Setup: Control Event Log behavior when the log file reaches its maximum size'' is set to ''Disabled'''
   profiles:
@@ -6323,6 +6368,9 @@ windows_manage_cis__catalog:
     comparator: equal
     value: '0'
   requires_disruption_approval: true
+  override_variable: windows_manage_cis_system_log_retention_method
+  override_kind: retention
+  override_invert: false
 - rule_id: 18.10.26.4.2
   title: 'Ensure ''System: Specify the maximum log file size (KB)'' is set to ''Enabled: 32,768 or greater'''
   profiles:
@@ -6341,6 +6389,9 @@ windows_manage_cis__catalog:
     comparator: minimum
     value: 32768
   requires_disruption_approval: true
+  override_variable: windows_manage_cis_system_log_maximum_size
+  override_kind: integer
+  override_invert: false
 - rule_id: 18.10.29.2
   title: Ensure 'Do not apply the Mark of the Web tag to files copied from insecure sources' is set to 'Disabled'
   profiles:
@@ -6787,7 +6838,7 @@ windows_manage_cis__catalog:
   benchmark_mapping_verified: true
   documentation: docs/cis-2019-coverage.md#control-18-10-58-2
   settings:
-  - path: HKLM:\Software\Policies\Microsoft\InternetExplorer\Feeds
+  - path: HKLM:\Software\Policies\Microsoft\Internet Explorer\Feeds
     name: AllowBasicAuthInClear
     registry_type: dword
     comparator: equal
@@ -6927,6 +6978,9 @@ windows_manage_cis__catalog:
     - 0
     - 1
   requires_disruption_approval: true
+  override_variable: windows_manage_cis_allow_windows_ink_workspace
+  override_kind: boolean
+  override_invert: false
 - rule_id: 18.10.82.1
   title: Ensure 'Allow user control over installs' is set to 'Disabled'
   profiles:
