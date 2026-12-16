@@ -23,13 +23,6 @@
       - _stig_2019_report.coverage.outcomes.PASS | int == _stig_2019_report.passed_controls | int
       - _stig_2019_report.coverage.outcomes.FAIL | int == _stig_2019_report.failed_controls | int
 
-- name: Record only canonical outcome counts from the independently decoded native audit report
-  ansible.builtin.debug:
-    msg:
-      source_version: "{{ _stig_2019_report.benchmark_version }}"
-      source_sha256: "{{ _stig_2019_report.benchmark_metadata.source_sha256 }}"
-      outcomes: "{{ _stig_2019_report.coverage.outcomes }}"
-
 - name: Independently read the generated HTML report
   ansible.windows.slurp:
     src: "{{ _stig_2019_temp.path }}\\{{ inventory_hostname }}_stig_compliance.html"

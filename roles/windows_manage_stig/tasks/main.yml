@@ -46,8 +46,8 @@
       - "Started: {{ windows_manage_stig_execution_start }}"
       - ==========================================================
 
-- name: STIG 2019 | Prepare canonical selection and security prerequisites
-  ansible.builtin.include_tasks: 2019/initialize.yml
+- name: STIG 2019 | Prepare canonical rule selection
+  ansible.builtin.include_tasks: 2019/prepare.yml
   when: windows_manage_stig_detected_version == '2019'
   tags: always
 
@@ -87,7 +87,7 @@
   when:
     - windows_manage_stig_detected_version != '2022'
     - windows_manage_stig_detected_version is defined
-    - "'account_policies' in windows_manage_stig_categories and windows_manage_stig_detected_version != '2019'"
+    - "'account_policies' in windows_manage_stig_categories"
   tags:
     - account_policies
     - stig
@@ -117,7 +117,7 @@
   when:
     - windows_manage_stig_detected_version != '2022'
     - windows_manage_stig_detected_version is defined
-    - "'security_options' in windows_manage_stig_categories and windows_manage_stig_detected_version != '2019'"
+    - "'security_options' in windows_manage_stig_categories"
   tags:
     - security_options
     - stig
@@ -294,11 +294,7 @@
 
 - name: STIG | Display manual controls requiring user action
   ansible.builtin.debug:
-    msg: >-
-      {{ (windows_manage_stig_manual_msg_lines | map('replace',
-           'For detailed procedures, see MANUAL_CONTROLS.md documentation',
-           'For Windows Server 2019 procedures, see docs/compliance-2026-12-01/stig/windows-server-2019/validation/manual-configuration.md') | list)
-         if windows_manage_stig_detected_version == '2019' else windows_manage_stig_manual_msg_lines }}
+    msg: "{{ windows_manage_stig_manual_msg_lines }}"
   when: windows_manage_stig_manual_controls | length > 0
 
 - name: STIG | Display execution summary

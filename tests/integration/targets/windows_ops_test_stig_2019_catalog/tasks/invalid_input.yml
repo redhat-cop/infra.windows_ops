@@ -1,7 +1,5 @@
 ---
 - name: Reject invalid configuration before any security setting can change
-  vars:
-    windows_manage_stig__2019_junit_suffix: ' EXPECTED FAILURE'
   block:
     - name: Try invalid execution or numeric input
       ansible.builtin.include_role:
@@ -13,6 +11,7 @@
         windows_manage_stig_only_rules: [V-205686]
         windows_manage_stig_skip_rules: []
         windows_manage_stig_categories: [registry_settings]
+        windows_manage_stig_2019__junit_suffix: ' EXPECTED FAILURE'
         windows_manage_stig_2019_audit_only: "{{ stig_invalid_input.audit_only }}"
         windows_manage_stig_account_lockout_duration: "{{ stig_invalid_input.duration }}"
 
@@ -23,4 +22,4 @@
     - name: Verify invalid input was rejected by the type guard
       ansible.builtin.assert:
         that:
-          - ansible_failed_task.name == 'STIG | CATALOG | Validate parameter types before interpreting execution or policy settings EXPECTED FAILURE'
+          - ansible_failed_task.name == 'STIG 2019 | Validate parameter types before interpreting execution or policy settings EXPECTED FAILURE'

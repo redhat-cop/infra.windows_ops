@@ -30,11 +30,11 @@
         tasks_from: 2019/checks/feature.yml
         vars_from: stig_2019_v3r9.yml
       vars:
-        windows_manage_stig__2019_junit_suffix: ' EXPECTED FAILURE'
+        windows_manage_stig_2019__junit_suffix: ' EXPECTED FAILURE'
         windows_manage_stig_2019_control:
           stig_id: FEATURE-INFO-FIXTURE
           feature: Ansible-STIG-Nonexistent-Feature
-        windows_manage_stig__2019_control_audit_only: true
+        windows_manage_stig_2019_audit_only: true
 
     - name: Reject an unexpectedly accepted nonexistent feature
       ansible.builtin.fail:
@@ -44,7 +44,7 @@
     - name: Verify the exact-query guard rejected missing native evidence
       ansible.builtin.assert:
         that:
-          - ansible_failed_task.name == 'STIG | CATALOG | Validate exact feature evidence before remediation EXPECTED FAILURE'
+          - ansible_failed_task.name == 'STIG 2019 | Validate exact feature evidence before remediation EXPECTED FAILURE'
           - not windows_manage_stig_2019_feature_before.exists
           - windows_manage_stig_2019_feature_before.features | length == 0
 
@@ -59,7 +59,7 @@
     tasks_from: 2019/checks/registry.yml
     vars_from: stig_2019_v3r9.yml
   vars:
-    windows_manage_stig__2019_control_audit_only: true
+    windows_manage_stig_2019_audit_only: true
     windows_manage_stig_2019_control: "{{ windows_manage_stig_2019_catalog | selectattr('stig_id', 'equalto', 'V-205683') | first }}"
 
 - name: Verify actual SMB1 information controls the applicability finding
