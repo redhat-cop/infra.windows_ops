@@ -37,8 +37,8 @@ with tempfile.TemporaryDirectory(prefix='cis2019-regressions-') as directory:
         source = json.loads(json.dumps(proof))
         control = next(c for c in mutated['windows_manage_cis__catalog']
                        if c['rule_id'] == rule_id)
-        control['settings'][0]['path'] = control['settings'][0]['path'].replace(
-            correct, wrong)
+        setting = control['settings'][0]
+        setting['path'] = setting['path'].replace(correct, wrong)
         source['reviewed_registry_settings'][rule_id] = control['settings']
         (root / catalog).write_text(yaml.safe_dump(mutated, sort_keys=False))
         proof_path.write_bytes(gzip.compress(json.dumps(source).encode()))

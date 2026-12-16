@@ -1,7 +1,9 @@
 [
   {
     "rule_id": "18.9.7.2",
-    "admx": "DeviceSetup.admx",
+    "admx": [
+      "DeviceSetup.admx"
+    ],
     "settings": [
       {
         "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Device Metadata",
@@ -12,7 +14,10 @@
   },
   {
     "rule_id": "18.9.20.1.13",
-    "admx": "ErrorReporting.admx",
+    "admx": [
+      "ErrorReporting.admx",
+      "ICM.admx"
+    ],
     "settings": [
       {
         "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting",
@@ -28,7 +33,9 @@
   },
   {
     "rule_id": "18.10.58.2",
-    "admx": "inetres.admx",
+    "admx": [
+      "inetres.admx"
+    ],
     "settings": [
       {
         "path": "HKLM:\\Software\\Policies\\Microsoft\\Internet Explorer\\Feeds",
