@@ -1,0 +1,72 @@
+---
+# Keep security prerequisites ahead of advanced audit policy assessment.
+
+- name: STIG 2022 | Assess selected account_policies
+  ansible.builtin.include_tasks: 2022/rule.yml
+  loop: '{{ windows_manage_stig_2022_selected_rules | selectattr("category", "equalto", "account_policies") | list }}'
+  loop_control:
+    loop_var: windows_manage_stig_2022_control
+    label: '{{ windows_manage_stig_2022_control.stig_id }}'
+  tags:
+    - account_policies
+    - stig
+
+- name: STIG 2022 | Assess selected security_options
+  ansible.builtin.include_tasks: 2022/rule.yml
+  loop: '{{ windows_manage_stig_2022_selected_rules | selectattr("category", "equalto", "security_options") | list }}'
+  loop_control:
+    loop_var: windows_manage_stig_2022_control
+    label: '{{ windows_manage_stig_2022_control.stig_id }}'
+  tags:
+    - security_options
+    - stig
+
+- name: STIG 2022 | Assess selected audit_policies
+  ansible.builtin.include_tasks: 2022/rule.yml
+  loop: '{{ windows_manage_stig_2022_selected_rules | selectattr("category", "equalto", "audit_policies") | list }}'
+  loop_control:
+    loop_var: windows_manage_stig_2022_control
+    label: '{{ windows_manage_stig_2022_control.stig_id }}'
+  tags:
+    - audit_policies
+    - stig
+
+- name: STIG 2022 | Assess selected user_rights
+  ansible.builtin.include_tasks: 2022/rule.yml
+  loop: '{{ windows_manage_stig_2022_selected_rules | selectattr("category", "equalto", "user_rights") | list }}'
+  loop_control:
+    loop_var: windows_manage_stig_2022_control
+    label: '{{ windows_manage_stig_2022_control.stig_id }}'
+  tags:
+    - user_rights
+    - stig
+
+- name: STIG 2022 | Assess selected registry_settings
+  ansible.builtin.include_tasks: 2022/rule.yml
+  loop: '{{ windows_manage_stig_2022_selected_rules | selectattr("category", "equalto", "registry_settings") | list }}'
+  loop_control:
+    loop_var: windows_manage_stig_2022_control
+    label: '{{ windows_manage_stig_2022_control.stig_id }}'
+  tags:
+    - registry_settings
+    - stig
+
+- name: STIG 2022 | Assess selected system_services
+  ansible.builtin.include_tasks: 2022/rule.yml
+  loop: '{{ windows_manage_stig_2022_selected_rules | selectattr("category", "equalto", "system_services") | list }}'
+  loop_control:
+    loop_var: windows_manage_stig_2022_control
+    label: '{{ windows_manage_stig_2022_control.stig_id }}'
+  tags:
+    - system_services
+    - stig
+
+- name: STIG 2022 | Assess selected manual_controls
+  ansible.builtin.include_tasks: 2022/rule.yml
+  loop: '{{ windows_manage_stig_2022_selected_rules | selectattr("category", "equalto", "manual_controls") | list }}'
+  loop_control:
+    loop_var: windows_manage_stig_2022_control
+    label: '{{ windows_manage_stig_2022_control.stig_id }}'
+  tags:
+    - manual_controls
+    - stig

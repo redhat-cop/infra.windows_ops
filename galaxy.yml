@@ -38,7 +38,7 @@ build_ignore:
   - '.venv'
   - '.claude*'
   - 'CLAUDE.md'
-  - 'docs/plans'
+  - 'docs'
   - 'generate_inventory'
   - 'inventory.winrm*'
   - 'tests/integration/inventory.winrm*'

@@ -1,0 +1,15 @@
+---
+- name: STIG 2022 | Record native evidence and precise manual remainder
+  ansible.builtin.set_fact:
+    windows_manage_stig_2022_result:
+      status: "{{ 'MANUAL' if not windows_manage_stig__2022_after.assessment_complete else 'NOT_APPLICABLE' if not windows_manage_stig__2022_after.applicable else 'PASS' if windows_manage_stig__2022_after.compliant else 'FAIL' }}"
+      scored: "{{ windows_manage_stig__2022_after.assessment_complete and windows_manage_stig__2022_after.applicable }}"
+      current_value: "{{ windows_manage_stig__2022_after.observed | to_json }}"
+      expected_value: "{{ windows_manage_stig_2022_control.title }}"
+      pending_inputs: "{{ windows_manage_stig__2022_after.pending | default([]) }}"
+      manual_requirements: "{{ windows_manage_stig__2022_after.manual_requirements | default([]) }}"
+      manual_remediation: "{{ not windows_manage_stig__2022_after.assessment_complete or not windows_manage_stig__2022_after.compliant }}"
+      changed: >-
+        {{ not ansible_check_mode and (windows_manage_stig__2022_native_changed) and
+            windows_manage_stig__2022_native_before.observed != windows_manage_stig__2022_after.observed }}
+      remediation_notes: "{{ windows_manage_stig__2022_after.notes | default('Actual native read-back; unresolved inputs or human/physical requirements remain explicit. Domain/context qualification requires matching fixtures.') }}"

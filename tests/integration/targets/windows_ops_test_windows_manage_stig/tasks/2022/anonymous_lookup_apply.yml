@@ -1,0 +1,28 @@
+---
+- name: Reconcile only the source-required anonymous lookup setting
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+  vars:
+    windows_manage_stig_only_rules: [V-254465]
+    windows_manage_stig_skip_rules: []
+    windows_manage_stig_categories: [security_options]
+    windows_manage_stig_2022_audit_only: false
+    windows_manage_stig_2022_allow_disruptive: true
+    windows_manage_stig_generate_report: false
+
+- name: Independently export the effective anonymous lookup setting
+  ansible.windows.win_powershell:
+    path: "{{ _stig_2022_role_path }}/files/2022/read_policy.ps1"
+    parameters:
+      Area: SECURITYPOLICY
+      Section: System Access
+      Key: LSAAnonymousNameLookup
+  register: _stig_2022_anonymous_actual
+
+- name: Require effective remediation and idempotent reporting
+  ansible.builtin.assert:
+    that:
+      - _stig_2022_anonymous_actual.result.value | int == 0
+      - windows_manage_stig_results | map(attribute='stig_id') | list == ['V-254465']
+      - windows_manage_stig_results[0].status == 'PASS'
+      - windows_manage_stig_results[0].changed == _stig_2022_anonymous_expect_change
