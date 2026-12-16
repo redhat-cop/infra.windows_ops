@@ -1,0 +1,51 @@
+---
+- name: Exercise actual filesystem remediation only on a new disposable disk image
+  block:
+    - name: Create the exact owned FAT32 virtual disk fixture
+      ansible.windows.win_powershell:
+        path: "{{ _stig_2022_target_path }}/files/2022/volume_fixture.ps1"
+        parameters:
+          Action: Create
+          Root: "{{ _stig_2022_temp.path }}"
+      register: _stig_2022_volume_fixture
+
+    - name: Require the actual source-negative FAT32 data volume
+      ansible.builtin.assert:
+        that:
+          - _stig_2022_volume_fixture.result.filesystem == 'FAT32'
+          - _stig_2022_volume_fixture.result.volume_id | length > 0
+
+    - name: Capture source-bound native volume evidence before reconciliation
+      ansible.windows.win_powershell:
+        path: "{{ _stig_2022_role_path }}/files/2022/volumes_2022.ps1"
+      register: _stig_2022_volume_negative
+      changed_when: false
+
+    - name: Require the actual owned FAT32 volume in the failing source evidence
+      ansible.builtin.assert:
+        that:
+          - not _stig_2022_volume_negative.result.compliant
+          - _stig_2022_volume_negative.result.observed | selectattr('volume_id', 'equalto', _stig_2022_volume_fixture.result.volume_id) | list | length == 1
+          - not (_stig_2022_volume_negative.result.observed | selectattr('volume_id', 'equalto', _stig_2022_volume_fixture.result.volume_id) | first).compliant
+
+    - name: Check, apply and repeat only the approved owned FAT32 conversion
+      ansible.builtin.include_tasks: 2022/volume_fixture_apply.yml
+      loop:
+        - {check: true, filesystem: FAT32, changed: false}
+        - {check: false, filesystem: NTFS, changed: true}
+        - {check: false, filesystem: NTFS, changed: false}
+      loop_control:
+        loop_var: _stig_2022_volume_phase
+
+  always:
+    - name: Detach and remove only the exact owned disposable disk image
+      ansible.windows.win_powershell:
+        path: "{{ _stig_2022_target_path }}/files/2022/volume_fixture.ps1"
+        parameters:
+          Action: Cleanup
+          Root: "{{ _stig_2022_temp.path }}"
+      register: _stig_2022_volume_cleanup
+
+    - name: Require verified owned disk-image and script cleanup
+      ansible.builtin.assert:
+        that: _stig_2022_volume_cleanup.result.absent

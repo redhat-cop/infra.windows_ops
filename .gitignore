@@ -7,5 +7,5 @@ inventory.winrm
 inventory.winrm.tpl
 
 # Design documents and planning
-docs/plans/
+/docs/
 STIG_CONTROLS_*.md

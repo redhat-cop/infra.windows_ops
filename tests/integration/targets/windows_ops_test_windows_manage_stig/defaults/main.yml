@@ -21,3 +21,7 @@ windows_manage_stig_categories:
 
 # Skip connection-breaking rules in the test environment
 windows_manage_stig_skip_rules: ['V-205676', 'V-254483', 'V-278233', 'V-278243', 'V-278072', 'V-278087', 'V-254325', 'V-254340']
+
+# Credentials are generated only for the owned disposable Windows Server 2022 fixtures.
+stig_2022_standalone_test_user_prefix: stig22_
+stig_2022_standalone_test_password: "Q7!a{{ lookup('ansible.builtin.password', '/dev/null', length=32, chars=['ascii_letters', 'digits']) }}aA9"

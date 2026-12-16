@@ -1,0 +1,33 @@
+---
+- name: Exercise production reader scope and policy binding without security mutations
+  ansible.windows.win_powershell:
+    path: "{{ _stig_2022_target_path }}/files/2022/regression_scopes.ps1"
+    parameters:
+      ReadProbeScript: "{{ lookup('ansible.builtin.file', _stig_2022_role_path ~ '/files/2022/read_probe.ps1') }}"
+      VolumesScript: "{{ lookup('ansible.builtin.file', _stig_2022_role_path ~ '/files/2022/volumes_2022.ps1') }}"
+      PrinterScript: "{{ lookup('ansible.builtin.file', _stig_2022_role_path ~ '/files/2022/printers_2022.ps1') }}"
+      PolicyWriterScript: "{{ lookup('ansible.builtin.file', _stig_2022_role_path ~ '/files/2022/write_account_policy.ps1') }}"
+    depth: 5
+  register: _stig_2022_regression_scopes
+  changed_when: false
+
+- name: Verify all bounded source-scope regressions executed
+  ansible.builtin.assert:
+    that:
+      - _stig_2022_regression_scopes.result.count == 24
+      - _stig_2022_regression_scopes.result.native_security_writes == 0
+      - not _stig_2022_regression_scopes.changed
+
+- name: Exercise actual two-phase domain rotation decisions without domain access
+  ansible.windows.win_powershell:
+    path: "{{ _stig_2022_target_path }}/files/2022/krbtgt_decisions.ps1"
+    parameters:
+      ProductionScript: "{{ lookup('ansible.builtin.file', _stig_2022_role_path ~ '/files/2022/krbtgt_2022.ps1') }}"
+  register: _stig_2022_krbtgt_decisions
+  changed_when: false
+
+- name: Require pending-first-reset, lifetime, replication and idempotence invariants
+  ansible.builtin.assert:
+    that:
+      - _stig_2022_krbtgt_decisions.result.cases == 15
+      - _stig_2022_krbtgt_decisions.result.native_domain_writes == 0
