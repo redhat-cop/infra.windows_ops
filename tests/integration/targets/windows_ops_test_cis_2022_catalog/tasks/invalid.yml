@@ -13,7 +13,7 @@
     - name: Exercise production input validation
       ansible.builtin.include_role:
         name: infra.windows_ops.windows_manage_cis
-        tasks_from: validate_options.yml
+        tasks_from: 2022/validate_options.yml
 
     - name: Exercise production source and policy-bound validation
       ansible.builtin.include_role:

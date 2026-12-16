@@ -1,8 +1,5 @@
 ---
-# Negative integration fixtures may append the JUnit callback naming marker.
-# This affects display names only; assertions still abort policy execution.
-# Rescue checks separately require the exact expected guard rejection.
-- name: "CIS | Validate selectors, profile and audit input{{ windows_manage_cis__junit_suffix | default('') }}"
+- name: CIS | Validate selectors, profile and audit input
   ansible.builtin.assert:
     that:
       - windows_manage_cis_profile in ['Level 1', 'Level 2']

@@ -1,0 +1,31 @@
+---
+- name: Supply structured or truncated native registry evidence
+  ansible.builtin.set_fact:
+    cis_registry_evidence_rejected: false
+    windows_manage_cis__registry_controls: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', '18.1.1.1') | list }}"
+    windows_manage_cis__registry_evidence:
+      findings:
+        - rule_id: 18.1.1.1
+          compliant: true
+          observations: "{{ cis_registry_evidence_case.observations }}"
+
+- name: Exercise the native serialization evidence guard
+  block:
+    - name: Validate native registry evidence through the production path
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_cis
+        tasks_from: 2019/registry_validate.yml
+  rescue:
+    - name: Require the precise registry evidence precondition failure
+      ansible.builtin.assert:
+        that:
+          - ansible_failed_task.name == 'CIS 2019 | Require complete structured native registry evidence'
+
+    - name: Retain the evidence rejection outcome
+      ansible.builtin.set_fact:
+        cis_registry_evidence_rejected: true
+
+- name: Require truncated evidence rejection and valid evidence acceptance
+  ansible.builtin.assert:
+    that:
+      - cis_registry_evidence_rejected == cis_registry_evidence_case.rejected

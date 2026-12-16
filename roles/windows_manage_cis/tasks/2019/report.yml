@@ -1,0 +1,21 @@
+---
+- name: CIS 2019 | Prepare source-identified report data
+  ansible.builtin.include_tasks: 2019/report_prepare.yml
+
+- name: CIS 2019 | Create the configured report directory
+  ansible.windows.win_file:
+    path: "{{ windows_manage_cis_report_output_dir }}"
+    state: directory
+  check_mode: false
+
+- name: CIS 2019 | Write JSON with full outcome and source fidelity
+  ansible.windows.win_copy:
+    content: "{{ windows_manage_cis__report | to_nice_json }}"
+    dest: "{{ windows_manage_cis_report_output_dir }}\\{{ inventory_hostname }}_cis_compliance.json"
+  check_mode: false
+
+- name: CIS 2019 | Write the matching human-readable report
+  ansible.windows.win_copy:
+    content: "{{ lookup('ansible.builtin.template', role_path ~ '/templates/cis_2019_report.html.j2') }}"
+    dest: "{{ windows_manage_cis_report_output_dir }}\\{{ inventory_hostname }}_cis_compliance.html"
+  check_mode: false

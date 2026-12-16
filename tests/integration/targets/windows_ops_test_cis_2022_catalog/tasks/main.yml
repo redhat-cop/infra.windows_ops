@@ -417,3 +417,17 @@
     that:
       - (cis_packaged_runbooks.stdout | from_json).documented_source_rules == 408
       - (cis_packaged_runbooks.stdout | from_json).packaged_documents == 12
+
+- name: Verify exclusive production OS and fixture routing after merging main
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - "{{ role_path }}/files/validate_dispatch.py"
+      - "{{ windows_manage_cis__role_path }}/../.."
+  register: cis_dispatch_regression
+  changed_when: false
+
+- name: Require all current and legacy routing cases to pass
+  ansible.builtin.assert:
+    that:
+      - (cis_dispatch_regression.stdout | from_json).routing_cases == 10
