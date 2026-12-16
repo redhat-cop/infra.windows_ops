@@ -1,0 +1,15 @@
+---
+- name: CIS | Validate selectors, profile and audit input
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis_profile in ['Level 1', 'Level 2']
+      - windows_manage_cis_only_rules is sequence and windows_manage_cis_only_rules is not string and windows_manage_cis_only_rules is not mapping
+      - windows_manage_cis_skip_rules is sequence and windows_manage_cis_skip_rules is not string and windows_manage_cis_skip_rules is not mapping
+      - windows_manage_cis_categories is sequence and windows_manage_cis_categories is not string and windows_manage_cis_categories is not mapping
+      - windows_manage_cis_only_rules | select('string') | list | length == windows_manage_cis_only_rules | length
+      - windows_manage_cis_skip_rules | select('string') | list | length == windows_manage_cis_skip_rules | length
+      - windows_manage_cis_categories | difference(['password_policies', 'account_lockout', 'user_rights_assignment', 'security_options', 'system_services', 'advanced_audit_policies', 'event_log', 'administrative_templates', 'windows_firewall', 'additional_registry']) | length == 0
+      - windows_manage_cis_allow_disruptive | string | lower in ['true', 'false', 'yes', 'no', 'on', 'off', '1', '0']
+      - windows_manage_cis_audit_only | string | lower in ['true', 'false', 'yes', 'no', 'on', 'off', '1', '0']
+    fail_msg: Supply Level 1 or Level 2, exact string rule-ID lists, known categories and a valid audit-only boolean.
+  tags: always

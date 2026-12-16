@@ -1,0 +1,32 @@
+---
+- name: Exercise selected public registry inputs against independent expectations
+  vars:
+    windows_manage_cis_profile: Level 1
+    windows_manage_cis_categories: [event_log, administrative_templates, mss_settings, windows_firewall]
+    windows_manage_cis_only_rules: "{{ cis_override_case.rules | default(['18.10.26.1.2']) }}"
+    windows_manage_cis_skip_rules: []
+    windows_manage_cis_application_log_maximum_size: "{{ cis_override_case.value | default(32768) }}"
+    windows_manage_cis_mss_warningleveltcp: "{{ cis_override_case.warning | default(80) }}"
+    windows_manage_cis_mss_autoadminlogon: "{{ cis_override_case.autologon | default(false) }}"
+    windows_manage_cis_allow_windows_ink_workspace: false
+    windows_manage_cis_windows_firewall_domain_settings_display_notification: false
+  block:
+    - name: Resolve production registry inputs before any Windows operation
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_cis
+        tasks_from: 2019/prepare.yml
+
+    - name: Require selected targets and source bounds to remain distinct
+      ansible.builtin.assert:
+        that:
+          - cis_override_case.guard is not defined
+          - windows_manage_cis__registry_controls | map(attribute='rule_id') | list == cis_override_case.expected_rules | default(['18.10.26.1.2'])
+          - windows_manage_cis__registry_controls | map(attribute='settings') | flatten | map(attribute='value') | list == cis_override_case.expected
+          - (windows_manage_cis__catalog | selectattr('rule_id', 'equalto', '18.10.26.1.2') | first).settings[0].value == 32768
+          - windows_manage_cis__registry_controls | selectattr('override_variable', 'defined') | map(attribute='settings') | flatten | selectattr('source_value', 'defined') | list | length == windows_manage_cis__registry_controls | selectattr('override_variable', 'defined') | list | length
+  rescue:
+    - name: Require the expected production override guard
+      ansible.builtin.assert:
+        that:
+          - cis_override_case.guard is defined
+          - ansible_failed_task.name == cis_override_case.guard

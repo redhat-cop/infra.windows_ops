@@ -1,0 +1,15 @@
+---
+- name: CIS 2019 | Require complete structured native registry evidence
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis__registry_evidence.findings is sequence
+      - windows_manage_cis__registry_evidence.findings is not string
+      - windows_manage_cis__registry_evidence.findings | map(attribute='rule_id') | sort == windows_manage_cis__registry_controls | map(attribute='rule_id') | sort
+      - windows_manage_cis__registry_evidence.findings | map(attribute='rule_id') | unique | length == windows_manage_cis__registry_controls | length
+      - windows_manage_cis__registry_evidence.findings | map(attribute='compliant') | select('boolean') | list | length == windows_manage_cis__registry_controls | length
+      - windows_manage_cis__registry_evidence.findings | map(attribute='observations') | reject('sequence') | list | length == 0
+      - windows_manage_cis__registry_evidence.findings | map(attribute='observations') | select('string') | list | length == 0
+      - windows_manage_cis__registry_evidence.findings | map(attribute='observations') | select('mapping') | list | length == 0
+      - windows_manage_cis__registry_evidence.findings | map(attribute='observations') | flatten | select('mapping') | list | length == windows_manage_cis__registry_controls | map(attribute='settings') | flatten | length
+      - windows_manage_cis__registry_evidence.findings | map(attribute='observations') | flatten | map(attribute='exists') | select('boolean') | list | length == windows_manage_cis__registry_controls | map(attribute='settings') | flatten | length
+    fail_msg: Native registry evidence must retain every structured observation; truncated or malformed serialization cannot establish compliance or authorize changes.
