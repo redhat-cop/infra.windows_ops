@@ -1,0 +1,1 @@
+docs/compliance-2026-12-01/stig/windows-server-2019/validation/manual-configuration.md no-smart-quotes

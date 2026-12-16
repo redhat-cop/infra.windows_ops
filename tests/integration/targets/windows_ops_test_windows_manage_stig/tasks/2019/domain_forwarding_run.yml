@@ -1,0 +1,74 @@
+---
+- name: Select the Windows Server 2019 real-time offload control
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2019/prepare.yml
+    vars_from: stig_2019_v3r9.yml
+    public: true
+  vars:
+    windows_manage_stig_system_info: "{{ stig_2019_wef_source.result }}"
+    windows_manage_stig_only_rules: [V-205843]
+    windows_manage_stig_skip_rules: []
+    windows_manage_stig_categories: [account_policies, audit_policies, user_rights, security_options, registry_settings, system_services, manual_controls]
+
+- name: Initialize a separate native forwarding result
+  ansible.builtin.set_fact:
+    windows_manage_stig_results: []
+    windows_manage_stig_is_domain_controller: false
+
+- name: Exercise the production HTTPS and actual Security-event delivery path
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2019/rule.yml
+    apply:
+      check_mode: "{{ stig_2019_wef_case.check_mode }}"
+  vars:
+    windows_manage_stig_2019_control: "{{ windows_manage_stig_2019_selected_rules | first }}"
+    windows_manage_stig_2019_audit_only: false
+    windows_manage_stig_2019_allow_disruptive: true
+    windows_manage_stig_2019_rule_options:
+      V-205843:
+        realtime:
+          collector: "{{ stig_2019_wef_collector }}"
+          collector_fqdn: "{{ stig_2019_wef_collector_context.result.fqdn }}"
+          collector_certificate_thumbprint: "{{ stig_2019_wef_certificate.result.thumbprint }}"
+          approval_reference: "{{ stig_2019_wef_source.result.owner }} synthetic disposable HTTPS transport only"
+          channels: [Security, System, Application]
+          refresh_source_policy: true
+
+- name: Require actual native event delivery and truthful mutation reporting
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_results | length == 1
+      - windows_manage_stig_results[0].status == stig_2019_wef_case.status
+      - windows_manage_stig_results[0].changed == stig_2019_wef_case.changed
+      - stig_2019_wef_case.changed or windows_manage_stig__2019_forward_policy_refresh.skipped | default(false)
+    fail_msg: "Native forwarding expected {{ stig_2019_wef_case.status }}/changed={{ stig_2019_wef_case.changed }}; got {{ windows_manage_stig_results[0].status }}/changed={{ windows_manage_stig_results[0].changed }}: {{ windows_manage_stig_results[0].current_value }}; {{ windows_manage_stig_results[0].remediation_notes }}"
+
+- name: Independently require absence of an HTTPS listener after check mode
+  ansible.windows.win_powershell:
+    script: |
+      $ErrorActionPreference = 'Stop'
+      $Ansible.Changed = $false
+      if (@(Get-WSManInstance -ResourceURI winrm/config/Listener -Enumerate | Where-Object { $_.Transport -eq 'HTTPS' -and [int]$_.Port -eq 5986 }).Count) { throw 'Check mode created an HTTPS listener' }
+  delegate_to: "{{ stig_2019_wef_collector }}"
+  changed_when: false
+  when: stig_2019_wef_case.check_mode
+
+- name: Independently require check mode preserved source permissions and emitted no probe
+  ansible.windows.win_powershell:
+    script: |
+      param([string]$Sddl, [bool]$ProviderExisted)
+      $ErrorActionPreference = 'Stop'
+      $Ansible.Changed = $false
+      $channel = New-Object Diagnostics.Eventing.Reader.EventLogConfiguration('Security')
+      try { if ($channel.SecurityDescriptor -cne $Sddl) { throw 'Check mode changed source channel permissions' } } finally { $channel.Dispose() }
+      $path='HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\EventForwarding\SubscriptionManager'
+      if ((Test-Path -LiteralPath $path) -and (Get-Item -LiteralPath $path).GetValueNames().Count) { throw 'Check mode wrote a subscription manager' }
+      if (Test-Path -LiteralPath (Join-Path $env:ProgramData 'InfraWindowsOpsSTIG2019\AuditForwarding\probe.json')) { throw 'Check mode emitted a forwarding probe' }
+      if (-not $ProviderExisted -and [Diagnostics.EventLog]::SourceExists('InfraWindowsOpsSTIG2019')) { throw 'Check mode registered an event provider' }
+    parameters:
+      Sddl: "{{ stig_2019_wef_source.result.sddl }}"
+      ProviderExisted: "{{ stig_2019_wef_source.result.provider_existed }}"
+  changed_when: false
+  when: stig_2019_wef_case.check_mode

@@ -1,0 +1,25 @@
+---
+- name: Verify source-option rejection before any security mutation
+  vars:
+    windows_manage_stig__2019_junit_suffix: ' EXPECTED FAILURE'
+  block:
+    - name: Invoke production preparation with deliberately invalid extension options
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+        tasks_from: 2019/prepare.yml
+        vars_from: stig_2019_v3r9.yml
+      vars:
+        windows_manage_stig_system_info: {DomainRole: 2, InstallationType: Server}
+        windows_manage_stig_categories: []
+        windows_manage_stig_only_rules: []
+        windows_manage_stig_skip_rules: []
+        windows_manage_stig_2019_rule_options: "{{ stig_2019_invalid_options }}"
+
+    - name: Expose unexpected acceptance of invalid options
+      ansible.builtin.fail:
+        msg: Invalid 2019 extension options unexpectedly passed validation
+  rescue:
+    - name: Require the exact source-key/type guard and preserve unexpected errors
+      ansible.builtin.assert:
+        that:
+          - ansible_failed_task.name == 'STIG 2019 | Validate source-bound rule-option keys EXPECTED FAILURE'

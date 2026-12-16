@@ -1,0 +1,134 @@
+---
+- name: Require explicit permission to rotate only a disposable member's local administrator
+  ansible.builtin.assert:
+    that:
+      - stig_2019_domain_fixture | default(false) | bool
+      - stig_2019_laps_fixture | default(false) | bool
+      - stig_2019_domain_fixture_dns_name | default('') | length > 0
+      - stig_2019_wef_collector | default('') in hostvars
+
+- name: Read the exact native member and reject use of the managed credential for the test connection
+  ansible.windows.win_powershell:
+    script: |
+      $ErrorActionPreference = 'Stop'
+      $Ansible.Changed = $false
+      $computer = Get-CimInstance Win32_ComputerSystem
+      if ($computer.DomainRole -ne 3 -or (Get-CimInstance Win32_OperatingSystem).BuildNumber -ne '17763') { throw 'A disposable native 2019 domain member is required' }
+      $user = @(Get-LocalUser | Where-Object { $_.SID.Value -match '-500$' -and $_.Enabled })
+      if ($user.Count -ne 1 -or [Security.Principal.WindowsIdentity]::GetCurrent().User.Value -eq $user[0].SID.Value) { throw 'Use a distinct domain administrator before this owned LAPS rotation' }
+      if (-not (Get-Command Invoke-LapsPolicyProcessing -ErrorAction SilentlyContinue)) { throw 'Windows LAPS updates are required' }
+      $Ansible.Result = @{
+          DomainRole = 3; InstallationType = (Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').InstallationType
+          domain = $computer.Domain; computer = $env:COMPUTERNAME; sid = $user[0].SID.Value; name = $user[0].Name
+          password_last_set_utc = $user[0].PasswordLastSet.ToUniversalTime().ToString('o')
+      }
+  register: stig_2019_laps_context
+  changed_when: false
+
+- name: Require the designated disposable test domain
+  ansible.builtin.assert:
+    that:
+      - stig_2019_laps_context.result.domain | lower == stig_2019_domain_fixture_dns_name | lower
+
+- name: Snapshot the exact native LAPS policy key
+  ansible.windows.win_reg_stat:
+    path: HKLM:\Software\Microsoft\Windows\CurrentVersion\Policies\LAPS
+  register: stig_2019_laps_key_before
+
+- name: Snapshot only the five policy values this fixture can reconcile
+  ansible.windows.win_reg_stat:
+    path: HKLM:\Software\Microsoft\Windows\CurrentVersion\Policies\LAPS
+    name: "{{ item }}"
+  loop: [BackupDirectory, PasswordAgeDays, PasswordLength, PasswordComplexity, AdministratorAccountName]
+  register: stig_2019_laps_values_before
+
+- name: Exercise native LAPS and actual recovery without retaining a plaintext secret
+  block:
+    - name: Run the source-bound LAPS check, apply and no-op cases
+      ansible.builtin.include_tasks: 2019/domain_laps_run.yml
+      loop:
+        - {phase: check, check_mode: true, status: FAIL, changed: false}
+        - {phase: apply, check_mode: false, status: PASS, changed: true}
+        - {phase: noop, check_mode: false, status: PASS, changed: false}
+      loop_control:
+        loop_var: stig_2019_laps_case
+
+    - name: Recover the real owned member password through the prepared AD recovery path
+      ansible.windows.win_powershell:
+        script: |
+          param([string]$Computer, [string]$Domain)
+          $ErrorActionPreference = 'Stop'
+          $Ansible.Changed = $false
+          if ((Get-ADDomain -Server $env:COMPUTERNAME).DNSRoot -ine $Domain) { throw 'Wrong disposable recovery domain' }
+          $proof = Get-LapsADPassword -Identity $Computer -AsPlainText
+          if ([string]::IsNullOrWhiteSpace($proof.Password)) { throw 'No recoverable current LAPS password' }
+          $Ansible.Result = @{ password = [string]$proof.Password }
+        parameters:
+          Computer: "{{ stig_2019_laps_context.result.computer }}"
+          Domain: "{{ stig_2019_domain_fixture_dns_name }}"
+      delegate_to: "{{ stig_2019_wef_collector }}"
+      register: stig_2019_laps_recovery
+      changed_when: false
+      no_log: true
+
+    - name: Bind the recovered credential only to an in-memory validation alias
+      ansible.builtin.add_host:
+        name: "stig2019_laps_recovery_{{ inventory_hostname }}"
+        ansible_host: "{{ ansible_host }}"
+        ansible_user: "{{ stig_2019_laps_context.result.computer }}\\{{ stig_2019_laps_context.result.name }}"
+        ansible_password: "{{ stig_2019_laps_recovery.result.password }}"
+        ansible_connection: winrm
+        ansible_port: "{{ ansible_port | default(5985) }}"
+        ansible_winrm_scheme: "{{ ansible_winrm_scheme | default('http') }}"
+        ansible_winrm_transport: ntlm
+        ansible_winrm_message_encryption: always
+        ansible_become: false
+      no_log: true
+
+    - name: Independently authenticate with the recovered native local credential
+      ansible.windows.win_whoami:
+      delegate_to: "stig2019_laps_recovery_{{ inventory_hostname }}"
+      register: stig_2019_laps_authenticated
+      no_log: true
+
+    - name: Require actual recovered-account authentication with the exact managed SID
+      ansible.builtin.assert:
+        that:
+          - stig_2019_laps_authenticated.account.sid == stig_2019_laps_context.result.sid
+  always:
+    - name: Restore only the five owned LAPS policy values while continuing cleanup
+      ansible.windows.win_regedit:
+        path: HKLM:\Software\Microsoft\Windows\CurrentVersion\Policies\LAPS
+        name: "{{ item.item }}"
+        state: "{{ 'present' if item.exists else 'absent' }}"
+        type: "{{ {'REG_DWORD': 'dword', 'REG_QWORD': 'qword', 'REG_SZ': 'string', 'REG_EXPAND_SZ': 'expandstring', 'REG_MULTI_SZ': 'multistring', 'REG_BINARY': 'binary', 'REG_NONE': 'none'}[item.type] if item.exists else omit }}"
+        data: "{{ item.raw_value if item.exists else omit }}"
+      loop: "{{ stig_2019_laps_values_before.results }}"
+      failed_when: false
+
+    - name: Remove a newly created policy key only when it is now empty
+      ansible.windows.win_powershell:
+        script: |
+          param([bool]$Existed)
+          $ErrorActionPreference = 'Stop'
+          $Ansible.Changed = $false
+          $path = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Policies\LAPS'
+          if (-not $Existed -and (Test-Path -LiteralPath $path)) {
+              $key = Get-Item -LiteralPath $path
+              if ($key.GetValueNames().Count -eq 0 -and $key.GetSubKeyNames().Count -eq 0) { Remove-Item -LiteralPath $path; $Ansible.Changed = $true }
+          }
+        parameters:
+          Existed: "{{ stig_2019_laps_key_before.exists }}"
+      failed_when: false
+
+    - name: Independently reread restored native LAPS policy
+      ansible.windows.win_reg_stat:
+        path: HKLM:\Software\Microsoft\Windows\CurrentVersion\Policies\LAPS
+      register: stig_2019_laps_key_after
+
+    - name: Require exact policy restoration after the owned credential rotation
+      ansible.builtin.assert:
+        that:
+          - stig_2019_laps_key_before.exists == stig_2019_laps_key_after.exists
+          - stig_2019_laps_key_before.properties | default({}) == stig_2019_laps_key_after.properties | default({})
+          - stig_2019_laps_key_before.sub_keys | default([]) == stig_2019_laps_key_after.sub_keys | default([])

@@ -1,0 +1,17 @@
+---
+- name: Exercise the real 2019 source descriptor against native integer evidence
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+    tasks_from: 2019/checks/registry_compare.yml
+  vars:
+    windows_manage_stig_2019_setting: "{{ (stig_coverage_catalogs['2019'] | selectattr('stig_id', 'equalto', stig_coverage_registry.vid) | first).settings[0] }}"
+    windows_manage_stig_2019_registry_read:
+      exists: true
+      type: REG_DWORD
+      value: "{{ stig_coverage_registry.value }}"
+
+- name: Require every allowed alternative and reject forbidden values
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_2019_registry_compliant is boolean
+      - windows_manage_stig_2019_registry_compliant == stig_coverage_registry.compliant
