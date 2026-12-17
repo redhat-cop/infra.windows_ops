@@ -1,0 +1,5 @@
+---
+- name: Install the archive tools required by production unarchive tasks
+  ansible.builtin.package:
+    name: unzip
+    state: present

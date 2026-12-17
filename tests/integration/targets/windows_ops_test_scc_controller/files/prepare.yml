@@ -1,0 +1,48 @@
+---
+- name: Exercise production preparation using inert acquisition fixtures
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Read the private fixture manifest
+      ansible.builtin.include_vars: "{{ fixture_root }}/manifest.json"
+
+    - name: Inject an integrity failure at the requested layer
+      ansible.builtin.set_fact:
+        scc_artifacts: >-
+          {{ scc_artifacts | combine({'scanner': {failure_field: '0' * 64}}, recursive=true) }}
+      when: failure_field | default('') | length > 0
+
+    - name: Use actual preparation and owned cleanup
+      block:
+        - name: Invoke production preparation
+          ansible.builtin.include_tasks: "{{ collection_root }}/playbooks/tasks/scc/prepare.yml"
+
+        - name: Require a current isolated and verified workspace
+          ansible.builtin.assert:
+            that:
+              - _scc_prepared | bool
+              - _scc_run_id | length > 0
+              - _scc_workspace.path | dirname == fetch_dest_dir
+          when: not ansible_check_mode
+
+        - name: Require check mode to avoid creating preparation state
+          ansible.builtin.assert:
+            that:
+              - not _scc_prepared
+              - _scc_workspace.path is not defined
+          when: ansible_check_mode
+
+      rescue:
+        - name: Report the exact integrity boundary that rejected the artifact
+          ansible.builtin.fail:
+            msg: "integrity_failure_layer={{ _scc_preparation_failure_task | regex_replace('^SCC [|] ', '') }}"
+
+      always:
+        - name: Remove only the owned successful fixture workspace
+          ansible.builtin.file:
+            path: "{{ _scc_workspace.path }}"
+            state: absent
+          when:
+            - _scc_workspace.path is defined
+            - _scc_prepared | default(false) | bool

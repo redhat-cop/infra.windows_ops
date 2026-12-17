@@ -1,0 +1,100 @@
+---
+- name: SCC | Verify completion, normalize per host and always release local staging
+  when: not ansible_check_mode
+  block:
+    - name: SCC | Initialize this run's verified host set
+      ansible.builtin.set_fact:
+        _scc_successful_hosts: []
+
+    - name: SCC | Select only hosts with verified current-run results and cleanup
+      ansible.builtin.set_fact:
+        _scc_successful_hosts: "{{ _scc_successful_hosts + [item] }}"
+      loop: "{{ _scc_expected_hosts }}"
+      when:
+        - hostvars[item]['_scc_completed'] | default(false) | bool
+        - hostvars[item]['_scc_completed_run'] | default('') == _scc_run_id
+
+    - name: SCC | Record full versus partial execution without inventing compliance
+      ansible.builtin.set_fact:
+        _scc_all_hosts_complete: "{{ _scc_successful_hosts | length == _scc_expected_hosts | length }}"
+        _scc_failed_hosts: "{{ _scc_expected_hosts | difference(_scc_successful_hosts) }}"
+
+    - name: SCC | Validate explicit ingestion configuration
+      ansible.builtin.assert:
+        that:
+          - backstage_api_url is match('^https://')
+          - scan_id | default('') | length > 0
+          - ingest_token | default('') | length > 0
+        fail_msg: Ingestion requires an HTTPS endpoint, scan ID and per-scan authorization token.
+      when: backstage_api_url | default('') | length > 0
+      no_log: true
+
+    - name: SCC | Create an isolated evidence directory when requested
+      ansible.builtin.tempfile:
+        state: directory
+        path: "{{ scc_evidence_dir }}"
+        prefix: "{{ _scc_run_id }}-"
+      register: _scc_evidence
+      when: scc_evidence_dir is defined
+
+    - name: SCC | Retain only result XML and provenance, never scanner binaries or authorization
+      when: scc_evidence_dir is defined
+      block:
+        - name: SCC | Retain each fetched current-run result for review
+          ansible.builtin.copy:
+            src: "{{ hostvars[item]['_scc_result_path'] }}"
+            dest: "{{ _scc_evidence.path }}/{{ hostvars[item]['_scc_host_key'] }}.xml"
+            mode: '0600'
+          loop: "{{ _scc_successful_hosts }}"
+
+        - name: SCC | Retain exact package and outcome provenance
+          ansible.builtin.copy:
+            dest: "{{ _scc_evidence.path }}/provenance.json"
+            mode: '0600'
+            content: >-
+              {{ {'scanner': scc_artifacts.scanner, 'benchmarks': scc_artifacts.benchmarks,
+                  'run': _scc_run_id, 'profile': scc_mac_level | default('MAC-1_Classified'),
+                  'completed_hosts': _scc_successful_hosts, 'failed_hosts': _scc_failed_hosts} | to_nice_json }}
+
+    - name: SCC | Normalize and optionally stream each verified host separately
+      ansible.builtin.include_tasks: normalize_host.yml
+      loop: "{{ _scc_successful_hosts }}"
+      loop_control:
+        loop_var: _scc_normalize_host
+        index_var: _scc_normalize_index
+
+    - name: SCC | Require every selected host to complete successfully
+      ansible.builtin.assert:
+        that:
+          - _scc_successful_hosts | length > 0
+          - _scc_all_hosts_complete | bool
+        fail_msg: "SCC assessment is incomplete; these hosts failed or were unreachable: {{ _scc_failed_hosts }}"
+
+    - name: SCC | Report verified source coverage and the evidence location
+      ansible.builtin.debug:
+        msg:
+          completed_hosts: "{{ _scc_successful_hosts }}"
+          scanner: "{{ scc_artifacts.scanner.version }}"
+          evidence_directory: "{{ _scc_evidence.path | default('Not retained; set scc_evidence_dir to an existing private directory') }}"
+          coverage: Executable SCAP coverage only; the full manual STIG catalog and human evidence remain separate.
+
+  always:
+    - name: SCC | Attempt removal of only the owned execution-node staging directory
+      ansible.builtin.file:
+        path: "{{ _scc_workspace.path }}"
+        state: absent
+      register: _scc_local_remove
+      failed_when: false
+      when:
+        - not ansible_check_mode
+        - _scc_workspace.path is defined
+
+    - name: SCC | Independently verify local staging cleanup
+      ansible.builtin.stat:
+        path: "{{ _scc_workspace.path }}"
+        follow: false
+      register: _scc_local_cleanup
+      failed_when: _scc_local_cleanup.stat.exists
+      when:
+        - not ansible_check_mode
+        - _scc_workspace.path is defined
