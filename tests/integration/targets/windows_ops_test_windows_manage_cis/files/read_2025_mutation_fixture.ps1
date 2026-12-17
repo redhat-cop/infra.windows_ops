@@ -4,11 +4,16 @@ $ErrorActionPreference = 'Stop'
 $Ansible.Changed = $false
 $path = [System.IO.Path]::GetTempFileName()
 try {
-    $exportArgs = @('/export', '/cfg', $path, '/areas', 'SECURITYPOLICY', 'USER_RIGHTS', '/quiet')
-    if ((Get-CimInstance Win32_ComputerSystem).PartOfDomain) { $exportArgs += '/mergedpolicy' }
-    & secedit.exe @exportArgs | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw 'Independent fixture export failed' }
-    $lines = @(Get-Content -LiteralPath $path -Encoding Unicode)
+    $lines = @()
+    # Native secedit can omit SECURITYPOLICY when combined with USER_RIGHTS.
+    foreach ($area in @('SECURITYPOLICY', 'USER_RIGHTS')) {
+        Set-Content -LiteralPath $path -Value '' -Encoding Unicode
+        $exportArgs = @('/export', '/cfg', $path, '/areas', $area, '/quiet')
+        if ((Get-CimInstance Win32_ComputerSystem).PartOfDomain) { $exportArgs += '/mergedpolicy' }
+        & secedit.exe @exportArgs | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw 'Independent fixture export failed' }
+        $lines += @(Get-Content -LiteralPath $path -Encoding Unicode)
+    }
     $rights = @{}
     foreach ($name in @('SeRemoteInteractiveLogonRight', 'SeNetworkLogonRight')) {
         $entry = @($lines | Where-Object { $_ -match ('^' + $name + '\s*=') })

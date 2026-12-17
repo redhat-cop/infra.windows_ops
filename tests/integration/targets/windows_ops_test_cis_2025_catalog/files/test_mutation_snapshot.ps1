@@ -35,12 +35,18 @@ $results = foreach ($case in @(
             $areaIndex = [Array]::IndexOf($Arguments, '/areas')
             $end = [Array]::IndexOf($Arguments, '/quiet')
             $areas = @($Arguments[($areaIndex + 1)..($end - 1)])
-            if (($areas | Sort-Object) -join ',' -ne 'SECURITYPOLICY,USER_RIGHTS') { throw 'Missing native export areas' }
-            $capture.Areas += $areas
+            # Reproduce the observed native combined-export omission: only the
+            # last requested policy area appears in the exported template.
+            $effectiveArea = $areas[-1]
+            $capture.Areas += $effectiveArea
             $capture.Path = [string]$Arguments[[Array]::IndexOf($Arguments, '/cfg') + 1]
             if (('/mergedpolicy' -in $Arguments) -ne [bool]$Fixture.Domain) { throw 'Wrong native policy scope' }
-            $lines = @('[Privilege Rights]', 'SeRemoteInteractiveLogonRight = *S-1-5-32-544',
-                'SeNetworkLogonRight = *S-1-5-32-545,*S-1-5-32-544', '[System Access]', "LSAAnonymousNameLookup = $($Fixture.Option)")
+            $lines = if ($effectiveArea -eq 'USER_RIGHTS') {
+                @('[Privilege Rights]', 'SeRemoteInteractiveLogonRight = *S-1-5-32-544',
+                    'SeNetworkLogonRight = *S-1-5-32-545,*S-1-5-32-544')
+            }
+            elseif ($effectiveArea -eq 'SECURITYPOLICY') { @('[System Access]', "LSAAnonymousNameLookup = $($Fixture.Option)") }
+            else { throw 'Unexpected native policy area' }
             Set-Content -LiteralPath $capture.Path -Encoding Unicode -Value $lines
             $global:LASTEXITCODE = 0
         }
