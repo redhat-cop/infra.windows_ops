@@ -1,190 +1,1117 @@
 ---
-# =============================================================================
-# DISA STIG V-278015 through V-278022 - System Services
-# Windows Server 2025 Service Installation Controls
-# Enterprise Implementation using Windows Feature Management
-# =============================================================================
+# DISA V1R4 category implementations; applicability is handled by rule.yml.
 
-# =============================================================================
-# STRUCTURED SYSTEM SERVICES CONFIGURATION - Data-driven approach
-# =============================================================================
+- name: STIG 2025 | system_services | tpm
+  when: windows_manage_stig_2025_control.kind == 'tpm'
+  block:
+    - name: STIG | TPM | Read native TPM presence, specification and readiness
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/tpm.ps1"
+      register: windows_manage_stig__2025_tpm_before
+      check_mode: false
+      changed_when: false
 
-- name: STIG System Services | SETUP | Define Windows features to remove/disable
-  ansible.builtin.set_fact:
-    windows_manage_stig_features_to_remove:
-      # Windows Server 2025 simplified service model
-      # Only 7 controls for service installation (down from 48 in 2022)
-      - name: Fax-Server
-        stig_id: V-278015
-        severity: CAT II
-        description: Fax Server role must not be installed
-        feature_name: Fax
-      - name: Web-Ftp-Server
-        stig_id: V-278016
-        severity: CAT II
-        description: FTP service must not be installed unless required
-        feature_name: Web-Ftp-Server
-      - name: Wireless-Networking
-        stig_id: V-278017
-        severity: CAT II
-        description: Wi-Fi must not be enabled unless required
-        feature_name: Wireless-Networking
-      - name: Bluetooth
-        stig_id: V-278018
-        severity: CAT II
-        description: Bluetooth must not be enabled unless required
-        feature_name: Bluetooth
-      - name: SimpleTcp
-        stig_id: V-278020
-        severity: CAT II
-        description: Simple TCP/IP Services must not be installed
-        feature_name: Simple-TCPIP
-      - name: Telnet-Client
-        stig_id: V-278021
-        severity: CAT II
-        description: Telnet Client must not be installed
-        feature_name: Telnet-Client
-      - name: TFTP-Client
-        stig_id: V-278022
-        severity: CAT II
-        description: TFTP Client must not be installed
-        feature_name: TFTP-Client
-      - name: SMB-v1
-        stig_id: V-278023
-        severity: CAT II
-        description: SMB v1 protocol must not be installed
-        feature_name: FS-SMB1
-      - name: PowerShell-2
-        stig_id: V-278026
-        severity: CAT II
-        description: PowerShell 2.0 must not be installed
-        feature_name: PowerShell-V2
-  tags:
-    - system_services
-    - setup
+    - name: STIG | TPM | Compare initial native source evidence
+      ansible.builtin.include_tasks: 2025/checks/tpm_compare.yml
+      vars:
+        windows_manage_stig__2025_tpm_read: "{{ windows_manage_stig__2025_tpm_before }}"
 
-# =============================================================================
-# AUDIT-THEN-REMEDIATE PHASE
-# =============================================================================
+    - name: STIG | TPM | Initialize only an existing source-compatible unready TPM
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/tpm.ps1"
+        parameters:
+          Action: Initialize
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - windows_manage_stig__2025_tpm_before.result.state.present
+        - windows_manage_stig__2025_tpm_before.result.state.version == '2.0'
+        - not windows_manage_stig__2025_tpm_before.result.state.ready
+      register: windows_manage_stig__2025_tpm_apply
 
-- name: STIG System Services | AUDIT | Check if features are installed
-  ansible.windows.win_shell: |
-    $features = @()
-    $featureList = @('Fax', 'Web-Ftp-Server', 'Simple-TCPIP', 'Telnet-Client', 'TFTP-Client', 'FS-SMB1', 'PowerShell-V2', 'Wireless-Networking')
-    
-    # Bluetooth is a service, not a feature, but we track it here for consistency
-    # Wireless-Networking is the feature for Wi-Fi support
-    
-    $availableFeatures = @(Get-WindowsFeature -ErrorAction Stop)
-    if ($availableFeatures.Count -eq 0) { throw 'Native feature inventory is empty; absence cannot be established' }
-    foreach ($feature in $featureList) {
-      $state = @($availableFeatures | Where-Object Name -EQ $feature)
-      if ($state.Count -gt 0) {
-        $features += @{
-          Name = $feature
-          Installed = $state[0].Installed
-        }
-      }
-    }
-    
-    # Check Bluetooth service
-    $btService = Get-Service -Name "bthserv" -ErrorAction SilentlyContinue
-    $btInstalled = ($btService -ne $null)
-    $features += @{
-      Name = "Bluetooth"
-      Installed = $btInstalled
-    }
-    
-    ConvertTo-Json -InputObject @($features)
-  register: windows_manage_stig_features_audit
-  when:
-    - windows_manage_stig_features_to_remove | selectattr('stig_id', 'in', windows_manage_stig_only_rules) | list | length > 0 or windows_manage_stig_only_rules | length == 0
-  changed_when: false
-  check_mode: false
-  tags:
-    - system_services
-    - audit
+    - name: STIG | TPM | Perform an explicitly requested provisioning restart
+      ansible.windows.win_reboot:
+        reboot_timeout: "{{ windows_manage_stig_2025_reboot_timeout }}"
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - not ansible_check_mode
+        - windows_manage_stig_2025_reboot | bool
+        - windows_manage_stig__2025_tpm_apply.result.restart_required | default(false)
+        - not (windows_manage_stig__2025_tpm_apply.result.shutdown_required | default(false))
+      register: windows_manage_stig__2025_tpm_reboot
 
-- name: STIG System Services | SCORED | Remove prohibited Windows features
-  ansible.windows.win_feature:
-    name: "{{ item.feature_name }}"
-    state: absent
-  register: windows_manage_stig_features_results
-  loop: "{{ windows_manage_stig_features_to_remove }}"
-  when:
-    - item.stig_id not in windows_manage_stig_skip_rules
-    - windows_manage_stig_only_rules | length == 0 or item.stig_id in windows_manage_stig_only_rules
-    - item.feature_name != 'Bluetooth' # Bluetooth is handled separately as a service
-    - item.feature_name in (windows_manage_stig_features_audit.stdout | from_json | map(attribute='Name') | list)
+    - name: STIG | TPM | Independently read actual state after any initialization or reboot
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/tpm.ps1"
+      register: windows_manage_stig__2025_tpm_after
+      check_mode: false
+      changed_when: false
 
-- name: STIG System Services | SCORED | Disable Bluetooth service
-  ansible.windows.win_service:
-    name: bthserv
-    state: stopped
-    start_mode: disabled
-  register: windows_manage_stig_bluetooth_result
-  when:
-    - "'V-278018' not in windows_manage_stig_skip_rules"
-    - windows_manage_stig_only_rules | length == 0 or 'V-278018' in windows_manage_stig_only_rules
-    - (windows_manage_stig_features_audit.stdout | from_json | selectattr('Name', 'equalto', 'Bluetooth') | first).Installed | default(false)
-  tags:
-    - system_services
-    - bluetooth
-    - scored
-    - remediation
+    - name: STIG | TPM | Compare observed state without promoting a provisioning prediction
+      ansible.builtin.include_tasks: 2025/checks/tpm_compare.yml
+      vars:
+        windows_manage_stig__2025_tpm_read: "{{ windows_manage_stig__2025_tpm_after }}"
 
-# =============================================================================
-# COMPLIANCE TRACKING
-# =============================================================================
+    - name: STIG | TPM | Record actual compliance and any remaining platform procedure
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: "{{ 'PASS' if windows_manage_stig__2025_tpm_compliant | bool else 'FAIL' }}"
+          scored: true
+          current_value: "{{ windows_manage_stig__2025_tpm_after.result.state | to_json }}"
+          expected_value: TPM specification 2.0 present and ready for use
+          changed: >-
+            {{ windows_manage_stig__2025_tpm_apply.changed | default(false) and
+               windows_manage_stig__2025_tpm_before.result.state != windows_manage_stig__2025_tpm_after.result.state }}
+          reboot_required: "{{ windows_manage_stig__2025_tpm_apply.result.restart_required | default(false) and not windows_manage_stig__2025_tpm_after.result.state.ready }}"
+          provisioning_requirements:
+            shutdown_required: "{{ windows_manage_stig__2025_tpm_apply.result.shutdown_required | default(false) }}"
+            physical_presence_required: "{{ windows_manage_stig__2025_tpm_apply.result.physical_presence_required | default(false) }}"
+            clear_required: "{{ windows_manage_stig__2025_tpm_apply.result.clear_required | default(false) }}"
+          manual_remediation: "{{ not (windows_manage_stig__2025_tpm_compliant | bool) }}"
+          remediation_notes: >-
+            {{ 'Native version and readiness verified' if windows_manage_stig__2025_tpm_compliant | bool else
+               'Provision/enable a TPM 2.0 through the approved hardware or virtualization workflow, then reassess. Windows initialization is automated for an existing TPM; hardware creation, firmware enablement, physical presence and any required clearing require their documented platform procedure. No TPM is cleared and owner secrets are never returned.' }}
 
-- name: STIG System Services | AUDIT | Record compliance results
-  ansible.builtin.set_fact:
-    windows_manage_stig_results: "{{ windows_manage_stig_results | default([]) + [windows_manage_stig_current_result] }}"
-  vars:
-    windows_manage_stig_feature_state: "{{ (windows_manage_stig_features_audit.stdout | from_json | selectattr('Name', 'equalto', feature.feature_name) | first).Installed | default(false) }}"
-    windows_manage_stig_current_result:
-      stig_id: "{{ feature.stig_id }}"
-      title: "{{ feature.description }}"
-      feature_name: "{{ feature.feature_name }}"
-      severity: "{{ feature.severity }}"
-      rule_section: System Services
-      scored: true
-      current_value: "{{ 'Installed' if windows_manage_stig_feature_state else 'Not Installed' }}"
-      expected_value: Not Installed
-      status: "{{ 'FAIL' if windows_manage_stig_feature_state else 'PASS' }}"
-      changed: "{{ windows_manage_stig_bluetooth_result.changed if feature.feature_name == 'Bluetooth' else windows_manage_stig_features_results.results[ansible_loop.index0].changed | default(false) }}"
-      skip_reason: "{{ 'User configured skip' if feature.stig_id in windows_manage_stig_skip_rules else '' }}"
-      check_mode: "{{ ansible_check_mode }}"
-  when:
-    - windows_manage_stig_only_rules | length == 0 or feature.stig_id in windows_manage_stig_only_rules
-  loop: "{{ windows_manage_stig_features_to_remove }}"
-  loop_control:
-    loop_var: feature
-    extended: true
-  tags:
-    - system_services
-    - compliance
+- name: STIG 2025 | system_services | support_2025
+  when: windows_manage_stig_2025_control.kind == 'support_2025'
+  block:
+    - name: STIG 2025 | SUPPORT | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
 
-# =============================================================================
-# SECTION SUMMARY
-# =============================================================================
+    - name: STIG 2025 | SUPPORT | Validate explicit servicing options
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig__2025_options.keys() | difference(['install_updates', 'approval_reference']) | length == 0
+          - windows_manage_stig__2025_options.get('install_updates', false) is boolean
+          - not windows_manage_stig__2025_options.get('install_updates', false) or windows_manage_stig__2025_options.get('approval_reference', '') | length > 0
 
-- name: STIG System Services | Display configuration summary
-  ansible.builtin.debug:
-    msg:
-      - ==========================================
-      - STIG System Services Summary
-      - ==========================================
-      - >-
-        Windows Features Managed:
-        {{ windows_manage_stig_features_to_remove | length }} features
-      - >-
-        Note: Windows Server 2025 simplified service controls
-        from 48 (in 2022) to 7 feature-based controls
-      - ==========================================
-      - "Execution Mode: {{ 'CHECK MODE (No Changes Applied)' if ansible_check_mode else 'APPLY MODE (Changes Applied)' }}"
-      - ==========================================
-  when: not ansible_check_mode or true
-  tags:
-    - system_services
-    - summary
+    - name: STIG 2025 | SUPPORT | Read native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/read_support_2025.ps1"
+        depth: 8
+      register: windows_manage_stig__2025_read_support_2025_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | SUPPORT | Install approved security servicing without changing the OS rulebook
+      ansible.windows.win_updates:
+        category_names: [CriticalUpdates, SecurityUpdates, UpdateRollups]
+        state: installed
+        reboot: false
+      register: windows_manage_stig__2025_support_apply
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - windows_manage_stig__2025_options.get('install_updates', false)
+
+    - name: STIG 2025 | SUPPORT | Independently reread native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/read_support_2025.ps1"
+        depth: 8
+      register: windows_manage_stig__2025_read_support_2025_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | SUPPORT | Record independently verified state and pending inputs
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: >-
+            {{ 'MANUAL' if not windows_manage_stig__2025_read_support_2025_after.result.assessment_complete else
+               'NOT_APPLICABLE' if not windows_manage_stig__2025_read_support_2025_after.result.applicable else
+               'PASS' if windows_manage_stig__2025_read_support_2025_after.result.compliant else 'FAIL' }}
+          scored: "{{ windows_manage_stig__2025_read_support_2025_after.result.assessment_complete and windows_manage_stig__2025_read_support_2025_after.result.applicable }}"
+          current_value: "{{ windows_manage_stig__2025_read_support_2025_after.result.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2025_control.title }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2025_support_apply.changed | default(false)) and
+               windows_manage_stig__2025_read_support_2025_before.result.observed != windows_manage_stig__2025_read_support_2025_after.result.observed }}
+          manual_remediation: "{{ not windows_manage_stig__2025_read_support_2025_after.result.assessment_complete or not windows_manage_stig__2025_read_support_2025_after.result.compliant }}"
+          remediation_notes: >-
+            Verify native 2025 LTSC identity and Microsoft's maintained support cutoff. Optional approved servicing uses Windows Update and never reboots automatically. An unsupported OS needs an approved migration/recovery workflow and the destination OS rulebook; cumulative updates cannot extend vendor support. Lifecycle cutoff maintenance and OS migration remain separate obligations.
+
+- name: STIG 2025 | system_services | antivirus
+  when: windows_manage_stig_2025_control.kind == 'antivirus'
+  block:
+    - name: STIG | ANTIVIRUS | Reset conditional installer evidence for this invocation
+      ansible.builtin.set_fact:
+        windows_manage_stig__2025_antivirus_package_apply:
+          changed: false
+          reboot_required: false
+
+    - name: STIG | ANTIVIRUS | Read actual Defender and approved external engine state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/read_antivirus.ps1"
+        parameters:
+          ApprovedEngineServices: "{{ windows_manage_stig_2025_antivirus_services }}"
+        depth: 4
+      register: windows_manage_stig__2025_antivirus_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG | ANTIVIRUS | Compare initial source evidence
+      ansible.builtin.include_tasks: 2025/checks/antivirus_compare.yml
+      vars:
+        windows_manage_stig__2025_antivirus_read: "{{ windows_manage_stig__2025_antivirus_before }}"
+
+    - name: STIG | ANTIVIRUS | Install the explicitly selected Microsoft protection feature
+      ansible.windows.win_feature:
+        name: Windows-Defender
+        state: present
+        include_management_tools: true
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - windows_manage_stig_2025_antivirus_provider == 'defender'
+        - not (windows_manage_stig__2025_antivirus_compliant | bool)
+      register: windows_manage_stig__2025_defender_feature_apply
+
+    - name: STIG | ANTIVIRUS | Start the selected Microsoft antivirus engine
+      ansible.windows.win_service:
+        name: WinDefend
+        state: started
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - windows_manage_stig_2025_antivirus_provider == 'defender'
+        - not windows_manage_stig__2025_antivirus_before.result.defender_running
+        - not (windows_manage_stig__2025_defender_feature_apply.reboot_required | default(false))
+        - not ansible_check_mode or windows_manage_stig__2025_antivirus_before.result.defender_installed
+      register: windows_manage_stig__2025_defender_service_apply
+
+    - name: STIG | ANTIVIRUS | Install an approved external provider only from a pinned artifact
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - windows_manage_stig_2025_antivirus_provider == 'external'
+        - not (windows_manage_stig__2025_antivirus_compliant | bool)
+        - windows_manage_stig_2025_antivirus_package_path | length > 0
+      block:
+        - name: STIG | ANTIVIRUS | Run the approved installer without exposing arguments
+          ansible.windows.win_package:
+            path: "{{ windows_manage_stig_2025_antivirus_package_path }}"
+            checksum: "{{ windows_manage_stig_2025_antivirus_package_sha256 }}"
+            checksum_algorithm: sha256
+            arguments: "{{ windows_manage_stig_2025_antivirus_package_arguments }}"
+            creates_service: "{{ windows_manage_stig_2025_antivirus_services[0] }}"
+            state: present
+          no_log: true
+          register: windows_manage_stig__2025_antivirus_package_apply
+      rescue:
+        - name: STIG | ANTIVIRUS | Report a secret-free approved-installer failure
+          ansible.builtin.fail:
+            msg: "Approved antivirus installer failed; return code {{ windows_manage_stig__2025_antivirus_package_apply.rc | default('unavailable') }}. No installer arguments are copied into compliance findings."
+
+    - name: STIG | ANTIVIRUS | Read installed engines after any approved installer
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/read_antivirus.ps1"
+        parameters:
+          ApprovedEngineServices: "{{ windows_manage_stig_2025_antivirus_services }}"
+        depth: 4
+      register: windows_manage_stig__2025_antivirus_installed
+      check_mode: false
+      changed_when: false
+
+    - name: STIG | ANTIVIRUS | Start installed approved external engines
+      ansible.windows.win_service:
+        name: "{{ windows_manage_stig__2025_engine.name }}"
+        state: started
+      loop: '{{ (windows_manage_stig__2025_antivirus_installed.result.approved_engines) if windows_manage_stig_2025_control.kind == ''antivirus'' else [] }}'
+      loop_control:
+        loop_var: windows_manage_stig__2025_engine
+        label: "{{ windows_manage_stig__2025_engine.name }}"
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - windows_manage_stig_2025_antivirus_provider == 'external'
+        - windows_manage_stig__2025_engine.installed
+        - not windows_manage_stig__2025_engine.running
+      register: windows_manage_stig__2025_antivirus_services_apply
+
+    - name: STIG | ANTIVIRUS | Verify the external engine before changing competing protection
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/read_antivirus.ps1"
+        parameters:
+          ApprovedEngineServices: "{{ windows_manage_stig_2025_antivirus_services }}"
+        depth: 4
+      register: windows_manage_stig__2025_antivirus_external_ready
+      check_mode: false
+      changed_when: false
+
+    - name: STIG | ANTIVIRUS | Remove Defender only after the explicitly selected external engine is running
+      ansible.windows.win_feature:
+        name: Windows-Defender
+        state: absent
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - windows_manage_stig_2025_antivirus_provider == 'external'
+        - windows_manage_stig__2025_antivirus_external_ready.result.approved_engines | selectattr('running') | list | length > 0
+        - windows_manage_stig__2025_antivirus_external_ready.result.defender_installed
+      register: windows_manage_stig__2025_defender_remove
+
+    - name: STIG | ANTIVIRUS | Perform an explicitly enabled feature or installer restart
+      ansible.windows.win_reboot:
+        reboot_timeout: "{{ windows_manage_stig_2025_reboot_timeout }}"
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - not ansible_check_mode
+        - windows_manage_stig_2025_reboot | bool
+        - windows_manage_stig__2025_defender_feature_apply.reboot_required | default(false) or windows_manage_stig__2025_antivirus_package_apply.reboot_required | default(false) or windows_manage_stig__2025_defender_remove.reboot_required | default(false)
+      register: windows_manage_stig__2025_antivirus_reboot
+
+    - name: STIG | ANTIVIRUS | Independently read actual protection after any requested remediation
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/read_antivirus.ps1"
+        parameters:
+          ApprovedEngineServices: "{{ windows_manage_stig_2025_antivirus_services }}"
+        depth: 4
+      register: windows_manage_stig__2025_antivirus_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG | ANTIVIRUS | Compare observed source evidence after remediation
+      ansible.builtin.include_tasks: 2025/checks/antivirus_compare.yml
+      vars:
+        windows_manage_stig__2025_antivirus_read: "{{ windows_manage_stig__2025_antivirus_after }}"
+
+    - name: STIG | ANTIVIRUS | Record verified protection and unresolved configuration inputs
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: "{{ windows_manage_stig__2025_antivirus_status }}"
+          scored: "{{ windows_manage_stig__2025_antivirus_status in ['PASS', 'FAIL'] }}"
+          current_value: "{{ windows_manage_stig__2025_antivirus_after.result | to_json }}"
+          expected_value: An approved antivirus engine installed and in use
+          changed: >-
+            {{ (windows_manage_stig__2025_defender_feature_apply.changed | default(false) or
+                windows_manage_stig__2025_defender_service_apply.changed | default(false) or
+                windows_manage_stig__2025_defender_remove.changed | default(false) or
+                windows_manage_stig__2025_antivirus_package_apply.changed | default(false) or
+                windows_manage_stig__2025_antivirus_services_apply.changed | default(false)) and
+               windows_manage_stig__2025_antivirus_before.result != windows_manage_stig__2025_antivirus_after.result }}
+          reboot_required: "{{ windows_manage_stig__2025_defender_feature_apply.reboot_required | default(false) or windows_manage_stig__2025_antivirus_package_apply.reboot_required | default(false) or windows_manage_stig__2025_defender_remove.reboot_required | default(false) }}"
+          manual_remediation: "{{ not (windows_manage_stig__2025_antivirus_compliant | bool) }}"
+          remediation_notes: >-
+            {{ 'Native engine evidence independently verified; display-name matches and evidence notes alone never establish PASS' if windows_manage_stig__2025_antivirus_compliant | bool else
+               'Get-MpComputerStatus failed for a running Defender engine. Restore access to native protection status and reassess; a query failure cannot establish compliance.' if windows_manage_stig__2025_antivirus_status == 'ERROR' else
+               'Provide the approved provider and exact engine service identities. Defender installation/start and SHA-256-pinned external installation/start are automated when selected; auto mode preserves existing protection and never guesses approval or installs a competing product. Missing configuration remains pending input, not an inherently manual control.' }}
+
+- name: STIG 2025 | system_services | endpoint_2025
+  when: windows_manage_stig_2025_control.kind == 'endpoint_2025'
+  block:
+    - name: STIG 2025 | HIDS HIPS | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | HIDS HIPS | Validate a pinned approved installer before any deployment
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig__2025_options.get('package', {}) is mapping
+          - windows_manage_stig__2025_options.get('package', {}).keys() | difference(['path', 'sha256', 'arguments', 'product_id']) | length == 0
+          - windows_manage_stig__2025_options.get('package', {}).get('path', '') is string
+          - windows_manage_stig__2025_options.get('package', {}).get('product_id', '') is string
+          - windows_manage_stig__2025_options.get('package', {}).get('path', '') | length == 0 or windows_manage_stig__2025_options.package.get('sha256', '') is match('^[0-9A-Fa-f]{64}$')
+          - not windows_manage_stig__2025_options.get('package', {}).get('path', '') is match('(?i)^http://')
+          - windows_manage_stig__2025_options.get('package', {}).get('arguments', []) is sequence
+          - windows_manage_stig__2025_options.get('package', {}).get('arguments', []) is not string
+          - windows_manage_stig__2025_options.get('package', {}).get('arguments', []) is not mapping
+          - windows_manage_stig__2025_options.get('package', {}).get('arguments', []) | select('string') | list | length == windows_manage_stig__2025_options.get('package', {}).get('arguments', []) | length
+        fail_msg: An approved endpoint installer needs its SHA256, literal argument list and optional native product_id; plaintext HTTP is not accepted.
+
+    - name: STIG 2025 | HIDS HIPS | Verify actual approved service and driver binaries
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/read_endpoint_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | dict2items | rejectattr('key', 'equalto', 'package') | items2dict | to_json }}"
+        depth: 6
+      register: windows_manage_stig__2025_endpoint_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | HIDS HIPS | Install only the approved hash-pinned deployment artifact
+      ansible.windows.win_package:
+        path: "{{ windows_manage_stig__2025_options.package.path }}"
+        checksum: "{{ windows_manage_stig__2025_options.package.sha256 }}"
+        checksum_algorithm: sha256
+        arguments: "{{ windows_manage_stig__2025_options.package.get('arguments', []) }}"
+        product_id: "{{ windows_manage_stig__2025_options.package.get('product_id', omit) }}"
+        state: present
+      register: windows_manage_stig__2025_endpoint_package
+      no_log: true # Installer arguments may contain vendor enrollment/license secrets.
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - windows_manage_stig__2025_endpoint_before.result.configured
+        - not windows_manage_stig__2025_endpoint_before.result.compliant
+        - windows_manage_stig__2025_options.get('package', {}).get('path', '') | length > 0
+
+    - name: STIG 2025 | HIDS HIPS | Discover startable verified services after deployment
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/read_endpoint_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | dict2items | rejectattr('key', 'equalto', 'package') | items2dict | to_json }}"
+        depth: 6
+      register: windows_manage_stig__2025_endpoint_installed
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | HIDS HIPS | Start verified installed engines without changing driver boot modes
+      ansible.windows.win_service:
+        name: "{{ windows_manage_stig__2025_endpoint_service.name }}"
+        start_mode: "{{ omit if windows_manage_stig__2025_endpoint_service.driver else 'auto' }}"
+        state: started
+      loop: '{{ (windows_manage_stig__2025_endpoint_installed.result.start_services) if windows_manage_stig_2025_control.kind == ''endpoint_2025'' else [] }}'
+      loop_control:
+        loop_var: windows_manage_stig__2025_endpoint_service
+        label: "{{ windows_manage_stig__2025_endpoint_service.name }}"
+      register: windows_manage_stig__2025_endpoint_services
+      when: not (windows_manage_stig_2025_audit_only | bool)
+
+    - name: STIG 2025 | HIDS HIPS | Independently reread actual installed and running engine identities
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/read_endpoint_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | dict2items | rejectattr('key', 'equalto', 'package') | items2dict | to_json }}"
+        depth: 6
+      register: windows_manage_stig__2025_endpoint_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | HIDS HIPS | Record native engine proof separately from product approval
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: "{{ 'MANUAL' if not windows_manage_stig__2025_endpoint_after.result.configured else 'PASS' if windows_manage_stig__2025_endpoint_after.result.compliant else 'FAIL' }}"
+          scored: "{{ windows_manage_stig__2025_endpoint_after.result.configured }}"
+          current_value: "{{ windows_manage_stig__2025_endpoint_after.result.observed | to_json }}"
+          expected_value: Installed and running approved host IDPS or the documented same-role network IDPS exception
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2025_endpoint_package.changed | default(false) or windows_manage_stig__2025_endpoint_services.changed | default(false)) and
+               windows_manage_stig__2025_endpoint_before.result.observed != windows_manage_stig__2025_endpoint_after.result.observed }}
+          reboot_required: "{{ windows_manage_stig__2025_endpoint_package.reboot_required | default(false) }}"
+          manual_remediation: "{{ not windows_manage_stig__2025_endpoint_after.result.configured }}"
+          remediation_notes: >-
+            The security authority identifies actual product capabilities and pins each service/driver binary.
+            A vendor-looking service name or approval note alone cannot pass. Drivers retain vendor boot modes.
+            The 2025 source permits the ISSO-documented same-role network IDPS exception; verify the actual installed network provider.
+            Vendor-specific policy/health and deployment-transition qualification remain pending; no provider is invented.
+
+- name: STIG 2025 | system_services | volumes_2025
+  when: windows_manage_stig_2025_control.kind == 'volumes_2025'
+  block:
+    - name: STIG 2025 | VOLUMES | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | VOLUMES | Read native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/volumes_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2025_volumes_2025_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | VOLUMES | Reconcile only approved source-specific state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/volumes_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+          Apply: true
+        depth: 8
+      register: windows_manage_stig__2025_volumes_2025_apply
+      when: not (windows_manage_stig_2025_audit_only | bool)
+
+    - name: STIG 2025 | VOLUMES | Independently reread native state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/volumes_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 8
+      register: windows_manage_stig__2025_volumes_2025_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | VOLUMES | Record independently verified state and pending inputs
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: >-
+            {{ 'MANUAL' if not windows_manage_stig__2025_volumes_2025_after.result.assessment_complete else
+               'NOT_APPLICABLE' if not windows_manage_stig__2025_volumes_2025_after.result.applicable else
+               'PASS' if windows_manage_stig__2025_volumes_2025_after.result.compliant else 'FAIL' }}
+          scored: "{{ windows_manage_stig__2025_volumes_2025_after.result.assessment_complete and windows_manage_stig__2025_volumes_2025_after.result.applicable }}"
+          current_value: "{{ windows_manage_stig__2025_volumes_2025_after.result.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2025_control.title }}"
+          pending_inputs: "{{ windows_manage_stig__2025_volumes_2025_after.result.pending | default(windows_manage_stig__2025_volumes_2025_after.result.unknown | default([])) }}"
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2025_volumes_2025_apply.changed | default(false)) and
+               windows_manage_stig__2025_volumes_2025_before.result.observed != windows_manage_stig__2025_volumes_2025_after.result.observed }}
+          manual_remediation: "{{ not windows_manage_stig__2025_volumes_2025_after.result.assessment_complete }}"
+          remediation_notes: >-
+            Assess every local volume, including removable and unknown drive types, including unlettered volumes and source-permitted recovery/EFI exclusions. Only explicitly backed-up nonboot FAT/FAT32 data volumes may be converted to NTFS. An explicit exact-identity, size and original-filesystem approval can reformat nonboot disposable data volumes to NTFS/ReFS only when discard_existing_data=true and backup/maintenance references are supplied. Retained data must use the owner-approved migration/restore procedure; no implicit formatting or forced dismount is performed. Native conversion qualification remains pending.
+
+- name: STIG 2025 | system_services | fim_2025
+  when: windows_manage_stig_2025_control.kind == 'fim_2025'
+  block:
+    - name: STIG 2025 | FIM | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | FIM | Validate the approved baseline artifact identity
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig__2025_options.keys() | difference(['baseline_src', 'baseline_sha256']) | length == 0
+          - windows_manage_stig__2025_options.get('baseline_src', '') is string
+          - windows_manage_stig__2025_options.get('baseline_sha256', '') is string
+          - windows_manage_stig__2025_options.get('baseline_src', '') | length == 0 or windows_manage_stig__2025_options.get('baseline_sha256', '') is match('^[0-9A-Fa-f]{64}$')
+        fail_msg: Supply the approved controller-side baseline_src JSON and its SHA256; current server contents are never automatically trusted as a golden baseline.
+
+    - name: STIG 2025 | FIM | Compute the exact shipped monitoring worker identity
+      ansible.builtin.set_fact:
+        windows_manage_stig__2025_fim_worker_sha256: "{{ lookup('ansible.builtin.file', role_path ~ '/files/2025/fim_worker_2025.ps1', rstrip=false) | hash('sha256') }}"
+
+    - name: STIG 2025 | FIM | Read effective task, artifact protection and actual weekly scan evidence
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/read_fim_2025.ps1"
+        parameters:
+          BaselineSha256: "{{ windows_manage_stig__2025_options.get('baseline_sha256', '') }}"
+          WorkerSha256: "{{ windows_manage_stig__2025_fim_worker_sha256 }}"
+        depth: 6
+      register: windows_manage_stig__2025_fim_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | FIM | Deploy and run the approved source monitoring process
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - not ansible_check_mode
+        - not windows_manage_stig__2025_fim_before.result.compliant
+        - windows_manage_stig__2025_options.get('baseline_src', '') | length > 0 or windows_manage_stig__2025_fim_before.result.configured
+      block:
+        - name: STIG 2025 | FIM | Protect the collection-owned monitoring directory
+          ansible.windows.win_powershell:
+            path: "{{ role_path }}/files/2025/prepare_artifact_directory_2025.ps1"
+            parameters:
+              Purpose: FIM
+          register: windows_manage_stig__2025_fim_directory
+
+        - name: STIG 2025 | FIM | Copy only the explicitly approved baseline manifest
+          ansible.windows.win_copy:
+            src: "{{ windows_manage_stig__2025_options.baseline_src }}"
+            dest: "{{ windows_manage_stig__2025_fim_before.result.baseline }}"
+          when: windows_manage_stig__2025_options.get('baseline_src', '') | length > 0
+
+        - name: STIG 2025 | FIM | Deploy the fixed monitoring worker
+          ansible.windows.win_copy:
+            src: 2025/fim_worker_2025.ps1
+            dest: "{{ windows_manage_stig__2025_fim_before.result.worker }}"
+
+        - name: STIG 2025 | FIM | Validate manifest hash, source build and mandatory system-file roots before scheduling
+          ansible.windows.win_powershell:
+            path: "{{ role_path }}/files/2025/fim_worker_2025.ps1"
+            parameters:
+              BaselinePath: "{{ windows_manage_stig__2025_fim_before.result.baseline }}"
+              ExpectedBaselineSha256: "{{ windows_manage_stig__2025_options.get('baseline_sha256', windows_manage_stig__2025_fim_before.result.baseline_sha256) }}"
+              ReportPath: "{{ windows_manage_stig__2025_fim_before.result.report_path }}"
+              Mode: Validate
+          changed_when: false
+
+        - name: STIG 2025 | FIM | Register a weekly SYSTEM comparison with the exact pinned baseline
+          community.windows.win_scheduled_task:
+            name: "{{ windows_manage_stig__2025_fim_before.result.task_name }}"
+            path: \
+            state: present
+            enabled: true
+            username: SYSTEM
+            logon_type: service_account
+            run_level: highest
+            execution_time_limit: PT4H
+            actions:
+              - path: "{{ windows_manage_stig__2025_fim_before.result.executable }}"
+                arguments: "{{ windows_manage_stig__2025_fim_before.result.arguments }}"
+            triggers:
+              - type: weekly
+                days_of_week: Sunday
+                weeks_interval: 1
+                start_boundary: '2026-01-04T02:00:00'
+          register: windows_manage_stig__2025_fim_task
+
+        - name: STIG 2025 | FIM | Start an actual first or overdue comparison
+          ansible.windows.win_powershell:
+            script: |
+              $Ansible.Changed = $true
+              $Ansible.Result = @{ requested_utc = [DateTime]::UtcNow.ToString('o') }
+              Start-ScheduledTask -TaskName 'infra_windows_ops_stig_2025_fim' -TaskPath '\'
+          register: windows_manage_stig__2025_fim_scan
+
+        - name: STIG 2025 | FIM | Wait for the scheduled comparison to finish
+          ansible.windows.win_powershell:
+            path: "{{ role_path }}/files/2025/read_fim_2025.ps1"
+            parameters:
+              BaselineSha256: "{{ windows_manage_stig__2025_options.get('baseline_sha256', windows_manage_stig__2025_fim_before.result.baseline_sha256) }}"
+              WorkerSha256: "{{ windows_manage_stig__2025_fim_worker_sha256 }}"
+            depth: 6
+          register: windows_manage_stig__2025_fim_wait
+          changed_when: false
+          until:
+            - not windows_manage_stig__2025_fim_wait.result.running
+            - windows_manage_stig__2025_fim_wait.result.completed_utc | length > 0
+            - windows_manage_stig__2025_fim_wait.result.completed_utc >= windows_manage_stig__2025_fim_scan.result.requested_utc
+          retries: 120
+          delay: 5
+
+    - name: STIG 2025 | FIM | Independently reread actual task, manifest and completed scan proof
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/read_fim_2025.ps1"
+        parameters:
+          BaselineSha256: "{{ windows_manage_stig__2025_options.get('baseline_sha256', '') }}"
+          WorkerSha256: "{{ windows_manage_stig__2025_fim_worker_sha256 }}"
+        depth: 6
+      register: windows_manage_stig__2025_fim_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | FIM | Record monitoring health separately from detected file changes
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: "{{ 'MANUAL' if not windows_manage_stig__2025_fim_after.result.configured else 'PASS' if windows_manage_stig__2025_fim_after.result.compliant else 'FAIL' }}"
+          scored: "{{ windows_manage_stig__2025_fim_after.result.configured }}"
+          current_value: "{{ windows_manage_stig__2025_fim_after.result.observed | to_json }}"
+          expected_value: Approved complete system-file baseline and functioning comparison at least weekly
+          changed: >-
+            {{ not ansible_check_mode and (windows_manage_stig__2025_fim_task.changed | default(false) or windows_manage_stig__2025_fim_scan.changed | default(false)) and
+               windows_manage_stig__2025_fim_before.result.observed != windows_manage_stig__2025_fim_after.result.observed }}
+          manual_remediation: "{{ not windows_manage_stig__2025_fim_after.result.configured or windows_manage_stig__2025_fim_after.result.observed.findings_for_review | default(0, true) | int > 0 }}"
+          remediation_notes: >-
+            Baseline approval and complete application/system-file scope come from the system owner; live contents are not self-approved.
+            The pinned worker compares hashes, detects added/deleted files, writes a protected report and logs findings in Application.
+            Native task principal/action/weekly schedule, protected artifact identities and recent successful scans are independently checked.
+            Detected changes require owner investigation; they are separate from whether monitoring itself works.
+            Inaccessible or uncovered redirected locations produce scan failure. Native deployment/scope variants remain unqualified.
+
+- name: STIG 2025 | system_services | features_2025
+  when: windows_manage_stig_2025_control.kind == 'features_2025'
+  block:
+    - name: STIG 2025 | FEATURES | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | FEATURES | Read installed features and the approved requirements document
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/read_features_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 5
+      register: windows_manage_stig__2025_features_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | FEATURES | Document requirements and remove only unapproved installed features
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - windows_manage_stig__2025_features_before.result.configured
+        - not ansible_check_mode
+      block:
+        - name: STIG 2025 | FEATURES | Create the fixed source-versioned documentation directory
+          ansible.windows.win_file:
+            path: "{{ windows_manage_stig__2025_features_before.result.document_path | ansible.builtin.win_dirname }}"
+            state: directory
+
+        - name: STIG 2025 | FEATURES | Write the approved feature requirements
+          ansible.windows.win_copy:
+            dest: "{{ windows_manage_stig__2025_features_before.result.document_path }}"
+            content: >-
+              {{ {'benchmark': '2025 V1R4', 'rule': 'V-278011',
+                  'approval_reference': windows_manage_stig__2025_options.approval_reference,
+                  'required_features': windows_manage_stig__2025_features_before.result.required_features} | to_nice_json }}
+          register: windows_manage_stig__2025_features_document
+
+        - name: STIG 2025 | FEATURES | Remove explicitly unapproved features without rebooting
+          ansible.windows.win_feature:
+            name: "{{ windows_manage_stig__2025_features_before.result.unapproved_features }}"
+            state: absent
+            include_management_tools: false
+          register: windows_manage_stig__2025_features_apply
+          when: windows_manage_stig__2025_features_before.result.unapproved_features | length > 0
+
+    - name: STIG 2025 | FEATURES | Independently reread installed features and their requirements
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/read_features_2025.ps1"
+        parameters:
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 5
+      register: windows_manage_stig__2025_features_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | FEATURES | Record requirements evidence without inventing the system's function
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: "{{ 'MANUAL' if not windows_manage_stig__2025_features_after.result.configured else 'PASS' if windows_manage_stig__2025_features_after.result.compliant else 'FAIL' }}"
+          scored: "{{ windows_manage_stig__2025_features_after.result.configured }}"
+          current_value: "{{ windows_manage_stig__2025_features_after.result.observed | to_json }}"
+          expected_value: Document the owner-approved required features and remove unneeded installed features
+          changed: >-
+            {{ (windows_manage_stig__2025_features_document.changed | default(false) or windows_manage_stig__2025_features_apply.changed | default(false)) and
+               windows_manage_stig__2025_features_before.result.observed != windows_manage_stig__2025_features_after.result.observed }}
+          manual_remediation: "{{ not windows_manage_stig__2025_features_after.result.configured }}"
+          reboot_required: "{{ windows_manage_stig__2025_features_apply.reboot_required | default(false) }}"
+          remediation_notes: >-
+            The system owner defines required_features (including required dependencies/management tools) and approval_reference.
+            The role inventories, documents and reconciles that approved list; it cannot decide the server's business purpose.
+            No automatic reboot is performed. This control removes unrequired features and does not install missing optional workloads.
+
+- name: STIG 2025 | system_services | firewall
+  when: windows_manage_stig_2025_control.kind == 'firewall'
+  block:
+    - name: "STIG | FIREWALL | Read effective firewall profiles and service{{ windows_manage_stig__2025_junit_suffix | default('') }}"
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/read_firewall.ps1"
+        depth: 4
+      register: windows_manage_stig__2025_firewall_before
+      check_mode: false
+      changed_when: false
+
+    - name: "STIG | FIREWALL | Compare the initial effective state{{ windows_manage_stig__2025_junit_suffix | default('') }}"
+      ansible.builtin.include_tasks: 2025/checks/firewall_compare.yml
+      vars:
+        windows_manage_stig__2025_firewall_read: "{{ windows_manage_stig__2025_firewall_before }}"
+
+    - name: "STIG | FIREWALL | Start the native firewall service when required{{ windows_manage_stig__2025_junit_suffix | default('') }}"
+      ansible.windows.win_service:
+        name: MpsSvc
+        state: started
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - not windows_manage_stig__2025_firewall_before.result.service_running
+      register: windows_manage_stig__2025_firewall_service_apply
+
+    - name: "STIG | FIREWALL | Enable the native firewall without changing traffic rules{{ windows_manage_stig__2025_junit_suffix | default('') }}"
+      ansible.windows.win_firewall:
+        state: enabled
+        profiles: [Domain, Private, Public]
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - not (windows_manage_stig__2025_firewall_compliant | bool)
+      register: windows_manage_stig__2025_firewall_profile_apply
+
+    - name: STIG | FIREWALL | Correct an existing policy override that keeps the firewall disabled
+      ansible.windows.win_regedit:
+        path: "HKLM:\\SOFTWARE\\Policies\\Microsoft\\WindowsFirewall\\{{ windows_manage_stig__2025_firewall_policy.policy_key }}"
+        name: EnableFirewall
+        type: dword
+        data: 1
+        state: present
+      loop: '{{ (windows_manage_stig__2025_firewall_before.result.profiles) if windows_manage_stig_2025_control.kind == ''firewall'' else [] }}'
+      loop_control:
+        loop_var: windows_manage_stig__2025_firewall_policy
+        label: "{{ windows_manage_stig__2025_firewall_policy.name }}"
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - not (windows_manage_stig__2025_firewall_compliant | bool)
+        - windows_manage_stig__2025_firewall_policy.policy_exists
+        - windows_manage_stig__2025_firewall_policy.policy_enabled is not sameas true
+      register: windows_manage_stig__2025_firewall_policy_apply
+
+    - name: "STIG | FIREWALL | Independently read effective firewall state after remediation{{ windows_manage_stig__2025_junit_suffix | default('') }}"
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/read_firewall.ps1"
+        depth: 4
+      register: windows_manage_stig__2025_firewall_after
+      check_mode: false
+      changed_when: false
+
+    - name: "STIG | FIREWALL | Compare the independently observed final state{{ windows_manage_stig__2025_junit_suffix | default('') }}"
+      ansible.builtin.include_tasks: 2025/checks/firewall_compare.yml
+      vars:
+        windows_manage_stig__2025_firewall_read: "{{ windows_manage_stig__2025_firewall_after }}"
+
+    - name: "STIG | FIREWALL | Record actual compliance without promoting check-mode predictions{{ windows_manage_stig__2025_junit_suffix | default('') }}"
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: "{{ 'PASS' if windows_manage_stig__2025_firewall_compliant | bool else 'FAIL' }}"
+          scored: true
+          current_value: "{{ windows_manage_stig__2025_firewall_after.result | to_json }}"
+          expected_value: Native host firewall service running and all effective profiles enabled
+          changed: >-
+            {{ (windows_manage_stig__2025_firewall_service_apply.changed | default(false) or
+                windows_manage_stig__2025_firewall_profile_apply.changed | default(false) or
+                windows_manage_stig__2025_firewall_policy_apply.changed | default(false)) and
+               windows_manage_stig__2025_firewall_before.result != windows_manage_stig__2025_firewall_after.result }}
+          manual_remediation: false
+          remediation_notes: Effective ActiveStore read-back; traffic rules and the separate firewall STIG remain independently governed
+
+- name: STIG 2025 | system_services | ftp_2025
+  when: windows_manage_stig_2025_control.kind == 'ftp_2025'
+  block:
+    - name: STIG 2025 | FTP | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | FTP | Read native feature and effective FTP site configuration
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/ftp_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+        depth: 6
+      register: windows_manage_stig__2025_ftp_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | FTP | Reconcile the selected FTP requirement
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/ftp_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+          OptionsJson: "{{ windows_manage_stig__2025_options | to_json }}"
+          Apply: true
+        depth: 6
+      register: windows_manage_stig__2025_ftp_apply
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - windows_manage_stig__2025_ftp_before.result.applicable
+        - not windows_manage_stig__2025_ftp_before.result.compliant
+
+    - name: STIG 2025 | FTP | Independently reopen native FTP configuration
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/ftp_2025.ps1"
+        parameters:
+          RuleId: "{{ windows_manage_stig_2025_control.stig_id }}"
+        depth: 6
+      register: windows_manage_stig__2025_ftp_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | FTP | Record actual applicability and directory/authentication state
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: "{{ 'NOT_APPLICABLE' if not windows_manage_stig__2025_ftp_after.result.applicable else 'PASS' if windows_manage_stig__2025_ftp_after.result.compliant else 'FAIL' }}"
+          scored: "{{ windows_manage_stig__2025_ftp_after.result.applicable }}"
+          current_value: "{{ windows_manage_stig__2025_ftp_after.result.observed | to_json }}"
+          expected_value: "{{ windows_manage_stig_2025_control.title }}"
+          changed: >-
+            {{ windows_manage_stig__2025_ftp_apply.changed | default(false) and
+               windows_manage_stig__2025_ftp_before.result.observed != windows_manage_stig__2025_ftp_after.result.observed }}
+          pending_inputs: "{{ windows_manage_stig__2025_ftp_after.result.pending_inputs }}"
+          manual_remediation: false
+          remediation_notes: >-
+            FTP feature absence is the source applicability exception. Server defaults and each FTP site's anonymous
+            setting are inspected. Local shared folders on the system drive are permitted outside system areas;
+            roots, Windows and Program Files are prohibited. Redirected/remote trees need a qualified path backend;
+            this implementation does not certify them safe or silently follow them into a system area.
+
+- name: STIG 2025 | system_services | time_2025
+  when: windows_manage_stig_2025_control.kind == 'time_2025'
+  block:
+    - name: STIG 2025 | TIME | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | TIME | Validate the approved DoD time hierarchy
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig__2025_options.keys() | difference(['approved_peers', 'approval_reference']) | length == 0
+          - windows_manage_stig__2025_options.get('approved_peers', []) is sequence
+          - windows_manage_stig__2025_options.get('approved_peers', []) is not string
+          - windows_manage_stig__2025_options.get('approved_peers', []) is not mapping
+          - windows_manage_stig__2025_options.get('approved_peers', []) | select('string') | list | length == windows_manage_stig__2025_options.get('approved_peers', []) | length
+          - windows_manage_stig__2025_options.get('approval_reference', '') is string
+          - windows_manage_stig__2025_options.get('approved_peers', []) | length == 0 or windows_manage_stig__2025_options.get('approval_reference', '') | trim | length > 0
+        fail_msg: Supply approved_peers and its DoD hierarchy approval_reference; a public peer is never assumed to be authorized.
+
+    - name: STIG 2025 | TIME | Read effective service configuration and PDC identity
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/read_time_2025.ps1"
+        parameters:
+          ApprovedPeers: "{{ windows_manage_stig__2025_options.get('approved_peers', []) }}"
+      register: windows_manage_stig__2025_time_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | TIME | Apply only source-required NTP client policy values
+      ansible.windows.win_regedit:
+        path: HKLM:\SOFTWARE\Policies\Microsoft\W32Time\TimeProviders\NtpClient
+        name: "{{ windows_manage_stig__2025_time_setting.name }}"
+        data: "{{ windows_manage_stig__2025_time_setting.data }}"
+        type: string
+        state: present
+      loop: "{{ ([{'name': 'Type', 'data': 'NT5DS'}] if windows_manage_stig__2025_time_before.result.requires_domain_hierarchy else\n   [{'name': 'Type', 'data': 'NTP'}, {'name': 'NtpServer', 'data': windows_manage_stig__2025_options.get('approved_peers', []) | join(' ')}]) if windows_manage_stig_2025_control.kind == 'time_2025' else [] }}"
+      loop_control:
+        loop_var: windows_manage_stig__2025_time_setting
+        label: "{{ windows_manage_stig__2025_time_setting.name }}"
+      register: windows_manage_stig__2025_time_apply
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - not ansible_check_mode
+        - not windows_manage_stig__2025_time_before.result.compliant
+        - windows_manage_stig__2025_time_before.result.pending_inputs | length == 0
+
+    - name: STIG 2025 | TIME | Reload changed service configuration without forcing a clock jump
+      ansible.windows.win_command:
+        argv: [w32tm.exe, /config, /update]
+      changed_when: true
+      when:
+        - not ansible_check_mode
+        - windows_manage_stig__2025_time_apply.changed | default(false)
+
+    - name: STIG 2025 | TIME | Independently query effective configuration again
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/read_time_2025.ps1"
+        parameters:
+          ApprovedPeers: "{{ windows_manage_stig__2025_options.get('approved_peers', []) }}"
+      register: windows_manage_stig__2025_time_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | TIME | Record actual hierarchy and approved-peer state
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: "{{ 'PASS' if windows_manage_stig__2025_time_after.result.compliant else 'FAIL' }}"
+          scored: true
+          current_value: "{{ windows_manage_stig__2025_time_after.result.observed | to_json }}"
+          expected_value: NT5DS for domain members except the PDC; otherwise NTP with an approved DoD hierarchy
+          changed: >-
+            {{ windows_manage_stig__2025_time_apply.changed | default(false) and
+               windows_manage_stig__2025_time_before.result.observed != windows_manage_stig__2025_time_after.result.observed }}
+          pending_inputs: "{{ windows_manage_stig__2025_time_after.result.pending_inputs }}"
+          manual_remediation: "{{ not windows_manage_stig__2025_time_after.result.compliant }}"
+          remediation_notes: Effective w32tm configuration is queried independently. Peer authorization requires the time authority's approval reference; service registry values alone do not establish effective configuration.
+
+- name: STIG 2025 | system_services | firmware_2025
+  when: windows_manage_stig_2025_control.kind == 'firmware_2025'
+  block:
+    - name: STIG 2025 | FIRMWARE | Load source-bound options
+      ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+
+    - name: STIG 2025 | FIRMWARE | Validate explicit platform and maintenance options
+      ansible.builtin.assert:
+        that:
+          - windows_manage_stig__2025_options.keys() | difference(['redfish', 'maintenance_reference', 'backup_reference', 'reboot']) | length == 0
+          - windows_manage_stig__2025_options.get('redfish', {}) is mapping
+          - windows_manage_stig__2025_options.get('reboot', false) is boolean
+          - windows_manage_stig__2025_options.get('redfish', {}) | length == 0 or (windows_manage_stig__2025_options.get('maintenance_reference', '') | length > 0 and windows_manage_stig__2025_options.get('backup_reference', '') | length > 0)
+      no_log: true
+
+    - name: STIG 2025 | FIRMWARE | Reset per-control platform change tracking
+      ansible.builtin.set_fact:
+        windows_manage_stig__2025_redfish_apply: {changed: false}
+
+    - name: STIG 2025 | FIRMWARE | Read actual guest firmware and platform identity
+      ansible.windows.win_powershell:
+        script: |
+          $ErrorActionPreference = 'Stop'
+          $Ansible.Changed = $false
+          $mode = [string](Get-ComputerInfo -Property BiosFirmwareType).BiosFirmwareType
+          if ([string]::IsNullOrWhiteSpace($mode)) { throw 'No native firmware identity returned' }
+          $secure = $false
+          if ($mode -eq 'Uefi') { $secure = Confirm-SecureBootUEFI }
+          $boot = @(Get-Partition | Where-Object IsBoot)
+          if ($boot.Count -ne 1) { throw 'The OS boot partition is ambiguous' }
+          $disk = $boot[0] | Get-Disk
+          $Ansible.Result = @{
+              uuid = (Get-CimInstance Win32_ComputerSystemProduct).UUID
+              mode = $mode; secure_boot = [bool]$secure
+              gpt_boot_disk = $disk.PartitionStyle -eq 'GPT'
+              efi_system_partition = @(Get-Partition -DiskNumber $disk.Number | Where-Object { $_.GptType -eq '{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}' }).Count -gt 0
+          }
+      register: windows_manage_stig__2025_firmware_before
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | FIRMWARE | Configure only the identity-matched approved Redfish system
+      ansible.builtin.include_tasks: 2025/checks/firmware_redfish_2025.yml
+      when:
+        - not (windows_manage_stig_2025_audit_only | bool)
+        - not ansible_check_mode
+        - windows_manage_stig__2025_options.get('redfish', {}) | length > 0
+        - (windows_manage_stig_2025_control.stig_id == 'V-278031' and windows_manage_stig__2025_firmware_before.result.mode != 'Uefi') or (windows_manage_stig_2025_control.stig_id == 'V-278032' and not windows_manage_stig__2025_firmware_before.result.secure_boot)
+
+    - name: STIG 2025 | FIRMWARE | Independently reread effective OS firmware state
+      ansible.windows.win_powershell:
+        path: "{{ role_path }}/files/2025/read_probe.ps1"
+        parameters:
+          Probe: "{{ 'uefi' if windows_manage_stig_2025_control.stig_id == 'V-278031' else 'secure_boot' }}"
+      register: windows_manage_stig__2025_firmware_after
+      check_mode: false
+      changed_when: false
+
+    - name: STIG 2025 | FIRMWARE | Record actual boot state separately from pending firmware changes
+      ansible.builtin.set_fact:
+        windows_manage_stig_2025_result:
+          status: "{{ 'PASS' if windows_manage_stig__2025_firmware_after.result.compliant else 'FAIL' }}"
+          scored: true
+          current_value: "{{ windows_manage_stig__2025_firmware_after.result.value }}"
+          expected_value: "{{ windows_manage_stig_2025_control.title }}"
+          changed: >-
+            {{ not ansible_check_mode and windows_manage_stig__2025_redfish_apply.changed | default(false) and windows_manage_stig__2025_firmware_after.result.compliant }}
+          manual_remediation: "{{ not windows_manage_stig__2025_firmware_after.result.compliant }}"
+          remediation_notes: >-
+            Redfish requires verified TLS, an exact native UUID match and backup/maintenance approvals.
+            UEFI switching additionally requires a GPT boot disk and EFI system partition; no boot-disk conversion is attempted.
+            Native post-boot evidence determines compliance, not a pending BIOS job or API response.
+            Platforms without supported remote firmware management require documented vendor-console steps or approved replacement/migration.
+            Secure Boot key enrollment and platform/reboot qualification remain pending; no unverified platform is silently accepted.
+
+- name: STIG 2025 | system_services | feature
+  when: windows_manage_stig_2025_control.kind == 'feature'
+  block:
+    - name: STIG 2025 | Execute source-specific feature configuration and evidence
+      ansible.builtin.include_tasks: 2025/checks/feature.yml
+
+- name: STIG 2025 | system_services | openssh
+  when: windows_manage_stig_2025_control.kind == 'openssh'
+  block:
+    - name: STIG 2025 | Execute source-specific openssh configuration and evidence
+      ansible.builtin.include_tasks: 2025/checks/openssh.yml
+
+- name: STIG 2025 | system_services | service_start_mode
+  when: windows_manage_stig_2025_control.kind == 'service_start_mode'
+  block:
+    - name: STIG 2025 | Execute source-specific service_start_mode configuration and evidence
+      ansible.builtin.include_tasks: 2025/checks/service_start_mode.yml
+
+- name: STIG 2025 | system_services | wifi
+  when: windows_manage_stig_2025_control.kind == 'wifi'
+  block:
+    - name: STIG 2025 | Execute source-specific wifi configuration and evidence
+      ansible.builtin.include_tasks: 2025/checks/wifi.yml
+
+- name: STIG 2025 | system_services | hardware_2025
+  when: windows_manage_stig_2025_control.kind == 'hardware_2025'
+  block:
+  - name: STIG 2025 | Load exact source-bound owner options
+    ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+  - name: STIG 2025 | Read hardware_before
+    ansible.windows.win_powershell:
+      path: '{{ role_path }}/files/2025/hardware_2025.ps1'
+      parameters:
+        OptionsJson: '{{ windows_manage_stig__2025_options | to_json }}'
+      depth: 8
+    register: windows_manage_stig__2025_hardware_before
+    check_mode: false
+    changed_when: false
+  - name: STIG 2025 | Apply hardware_apply
+    ansible.windows.win_powershell:
+      path: '{{ role_path }}/files/2025/hardware_2025.ps1'
+      parameters:
+        OptionsJson: '{{ windows_manage_stig__2025_options | to_json }}'
+        Apply: true
+      depth: 8
+    register: windows_manage_stig__2025_hardware_apply
+    when: not (windows_manage_stig_2025_audit_only | bool)
+  - name: STIG 2025 | Read hardware_after
+    ansible.windows.win_powershell:
+      path: '{{ role_path }}/files/2025/hardware_2025.ps1'
+      parameters:
+        OptionsJson: '{{ windows_manage_stig__2025_options | to_json }}'
+      depth: 8
+    register: windows_manage_stig__2025_hardware_after
+    check_mode: false
+    changed_when: false
+  - name: STIG 2025 | Record independently verified hardware
+    ansible.builtin.set_fact:
+      windows_manage_stig_2025_result:
+        status: '{{ ''MANUAL'' if not windows_manage_stig__2025_hardware_after.result.assessment_complete else ''NOT_APPLICABLE'' if not windows_manage_stig__2025_hardware_after.result.applicable
+          else ''PASS'' if windows_manage_stig__2025_hardware_after.result.compliant else ''FAIL'' }}'
+        scored: '{{ windows_manage_stig__2025_hardware_after.result.assessment_complete and windows_manage_stig__2025_hardware_after.result.applicable }}'
+        current_value: '{{ windows_manage_stig__2025_hardware_after.result.observed | to_json }}'
+        expected_value: '{{ windows_manage_stig_2025_control.title }}'
+        changed: '{{ not ansible_check_mode and (windows_manage_stig__2025_hardware_apply.changed | default(false)) and windows_manage_stig__2025_hardware_before.result.observed
+          != windows_manage_stig__2025_hardware_after.result.observed }}'
+        manual_remediation: '{{ not windows_manage_stig__2025_hardware_after.result.assessment_complete or windows_manage_stig__2025_hardware_after.result.pending
+          | length > 0 }}'
+        remediation_notes: Enforce only the ISSO/ISSM-approved device inventory. Critical hardware removal, conflicting device policies and inventory approval require
+          the manual procedure in README.md.
+
+- name: STIG 2025 | system_services | patches_2025
+  when: windows_manage_stig_2025_control.kind == 'patches_2025'
+  block:
+  - name: STIG 2025 | Load exact source-bound owner options
+    ansible.builtin.include_tasks: 2025/checks/options_2025.yml
+  - name: STIG 2025 | Validate approved patch-management configuration
+    ansible.builtin.assert:
+      that:
+      - windows_manage_stig__2025_options.keys() | difference(['approval_reference', 'scan', 'install_updates', 'deadline_days', 'deadline_reference', 'wsus_url',
+        'reboot']) | length == 0
+      - windows_manage_stig__2025_options.get('scan', false) is boolean
+      - windows_manage_stig__2025_options.get('install_updates', false) is boolean
+      - windows_manage_stig__2025_options.get('reboot', false) is boolean
+      - not windows_manage_stig__2025_options.get('install_updates', false) or (windows_manage_stig__2025_options.get('scan', false) and windows_manage_stig__2025_options.get('approval_reference',
+        '') | trim | length > 0)
+      - windows_manage_stig__2025_options.get('wsus_url', '') == '' or windows_manage_stig__2025_options.wsus_url is match('^https://[A-Za-z0-9.-]+(:[0-9]+)?/?$')
+  - name: STIG 2025 | Read patches_before
+    ansible.windows.win_powershell:
+      path: '{{ role_path }}/files/2025/patches_2025.ps1'
+      parameters:
+        OptionsJson: '{{ windows_manage_stig__2025_options | to_json }}'
+      depth: 8
+    register: windows_manage_stig__2025_patches_before
+    check_mode: false
+    changed_when: false
+  - name: STIG 2025 | Configure the approved automatic security-update schedule
+    ansible.windows.win_regedit:
+      path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU
+      name: '{{ windows_manage_stig__2025_patch_setting.name }}'
+      data: '{{ windows_manage_stig__2025_patch_setting.data }}'
+      type: dword
+      state: present
+    loop:
+    - name: NoAutoUpdate
+      data: 0
+    - name: AUOptions
+      data: 4
+    - name: ScheduledInstallDay
+      data: 0
+    - name: ScheduledInstallTime
+      data: 3
+    loop_control:
+      loop_var: windows_manage_stig__2025_patch_setting
+    when:
+    - not (windows_manage_stig_2025_audit_only | bool)
+    - windows_manage_stig__2025_options.get('install_updates', false)
+  - name: STIG 2025 | Configure only the explicitly approved WSUS server
+    ansible.windows.win_regedit:
+      path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate
+      name: '{{ item }}'
+      data: '{{ windows_manage_stig__2025_options.wsus_url }}'
+      type: string
+      state: present
+    loop:
+    - WUServer
+    - WUStatusServer
+    when:
+    - not (windows_manage_stig_2025_audit_only | bool)
+    - windows_manage_stig__2025_options.get('install_updates', false)
+    - windows_manage_stig__2025_options.get('wsus_url', '') | length > 0
+  - name: STIG 2025 | Use the approved managed update service when supplied
+    ansible.windows.win_regedit:
+      path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU
+      name: UseWUServer
+      data: 1
+      type: dword
+      state: present
+    when:
+    - not (windows_manage_stig_2025_audit_only | bool)
+    - windows_manage_stig__2025_options.get('install_updates', false)
+    - windows_manage_stig__2025_options.get('wsus_url', '') | length > 0
+  - name: STIG 2025 | Install approved security updates with explicit reboot ownership
+    ansible.windows.win_updates:
+      category_names:
+      - CriticalUpdates
+      - SecurityUpdates
+      - UpdateRollups
+      state: installed
+      reboot: '{{ windows_manage_stig__2025_options.get(''reboot'', false) }}'
+    register: windows_manage_stig__2025_patches_apply
+    when:
+    - not (windows_manage_stig_2025_audit_only | bool)
+    - windows_manage_stig__2025_options.get('install_updates', false)
+  - name: STIG 2025 | Read patches_after
+    ansible.windows.win_powershell:
+      path: '{{ role_path }}/files/2025/patches_2025.ps1'
+      parameters:
+        OptionsJson: '{{ windows_manage_stig__2025_options | to_json }}'
+      depth: 8
+    register: windows_manage_stig__2025_patches_after
+    check_mode: false
+    changed_when: false
+  - name: STIG 2025 | Record independently verified patches
+    ansible.builtin.set_fact:
+      windows_manage_stig_2025_result:
+        status: '{{ ''MANUAL'' if not windows_manage_stig__2025_patches_after.result.assessment_complete else ''NOT_APPLICABLE'' if not windows_manage_stig__2025_patches_after.result.applicable
+          else ''PASS'' if windows_manage_stig__2025_patches_after.result.compliant else ''FAIL'' }}'
+        scored: '{{ windows_manage_stig__2025_patches_after.result.assessment_complete and windows_manage_stig__2025_patches_after.result.applicable }}'
+        current_value: '{{ windows_manage_stig__2025_patches_after.result.observed | to_json }}'
+        expected_value: '{{ windows_manage_stig_2025_control.title }}'
+        changed: '{{ not ansible_check_mode and (windows_manage_stig__2025_patches_apply.changed | default(false) or windows_manage_stig__2025_patch_policy_apply.changed | default(false)) and windows_manage_stig__2025_patches_before.result.observed
+          != windows_manage_stig__2025_patches_after.result.observed }}'
+        manual_remediation: '{{ not windows_manage_stig__2025_patches_after.result.assessment_complete or windows_manage_stig__2025_patches_after.result.pending |
+          length > 0 }}'
+        remediation_notes: Approve the patch service, network scan and deadline before deployment; retain authoritative alternate deadlines. A partial update scan
+          cannot establish PASS. Unsupported-release migration remains a manual recovery workflow.

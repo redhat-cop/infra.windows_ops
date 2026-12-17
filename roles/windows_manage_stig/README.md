@@ -14,7 +14,7 @@ Requirements
 **Supported STIG Versions:**
 * Windows Server 2019: V3R9 (282 source rules; DISA sunset publication)
 * Windows Server 2022: V2R11 (277 canonical source rules)
-* Windows Server 2025: V1R1 (295 controls)
+* Windows Server 2025: V1R4 (291 source rules)
 
 Role Variables
 --------------
@@ -419,16 +419,32 @@ The role automatically detects the Windows Server version and applies appropriat
 **Windows Server 2019:**
 * **windows_manage_stig_laps_msi_path**: Path to LAPS MSI installer. Default: **C:\\temp\\LAPS.x64.msi**
 
-**Windows Server 2025 optional hardening (outside the 2022 V2R11 workflow):**
+**Optional hardening outside the canonical STIG workflows:**
 * **windows_manage_stig_dns_over_https_enabled**: Enable DNS-over-HTTPS. Default: **true**
 * **windows_manage_stig_dns_over_https_mode**: DoH mode (2=automatic, 3=enforce). Default: **2**
 * **windows_manage_stig_smb_over_quic_required**: Enable SMB over QUIC (edge scenarios). Default: **false**
 
-**Windows Server 2025:**
-* **windows_manage_stig_hotpatching_enabled**: Enable hotpatching (requires Azure Arc). Default: **true**
-* **windows_manage_stig_credential_guard_enabled**: Enable Next-Gen Credential Guard. Default: **true**
+**Windows Server 2025 V1R4:**
 
-**Note:** The role automatically selects the correct implementation method based on detected OS version. No manual configuration required for version-specific features.
+The independent 291-rule catalog uses `tasks/2025/` and `files/2025/`. Native
+Server product type and build 26100 select this implementation. Existing
+2019/2022 implementations retain their own catalogs and handlers.
+
+* **windows_manage_stig_2025_audit_only**: Assess selected rules without security writes. Default: **false**. Ansible check mode also prevents remediation.
+* **windows_manage_stig_2025_allow_disruptive**: Approve supported disruptive actions explicitly. Default: **false**.
+* **windows_manage_stig_2025_manual_evidence**: Map rule IDs to review references. Evidence remains unverified and never establishes PASS by itself.
+* **windows_manage_stig_2025_manual_review_rules**: Request manual review for specified rules with nonempty evidence. Default: **[]**.
+* **windows_manage_stig_2025_security_log_size_kb**: Supply measured retention capacity with **windows_manage_stig_2025_security_log_sizing_evidence**. Zero retains manual sizing review.
+* **windows_manage_stig_2025_legal_notice_text**: Preserve the complete source USG banner; organization-defined captions retain manual equivalence review.
+
+Source check/fix instructions and applicability accompany every finding. Domain,
+physical and organization-owned requirements retain explicit MANUAL or
+NOT_APPLICABLE outcomes according to the selected source and host context.
+Transcription ACLs and SSH configuration/ACL requirements require the documented
+source procedures. VBS/Credential Guard require coherent runtime evidence as well
+as compliant configuration.
+
+**Note:** Version selection follows the native OS context. Review each finding's source instructions and unresolved manual requirements before claiming compliance.
 
 Tags
 ----
@@ -552,19 +568,17 @@ Example Playbook
           - "V-254290"  # Minimum password age
 ```
 
-### Windows Server 2025 with Advanced Features
+### Windows Server 2025 source-bound audit
 
 ```yaml
 - hosts: windows_2025_servers
   tasks:
-    - name: Apply STIG with 2025 features
+    - name: Assess the Windows Server 2025 source catalog
       ansible.builtin.include_role:
         name: infra.windows_ops.windows_manage_stig
       vars:
         windows_manage_stig_generate_report: true
-        windows_manage_stig_hotpatching_enabled: true
-        windows_manage_stig_credential_guard_enabled: true
-        windows_manage_stig_dns_over_https_enabled: true
+        windows_manage_stig_2025_audit_only: true
 ```
 
 License
@@ -578,3 +592,412 @@ Author Information
 ------------------
 
 - Ansible Ecosystem Engineering team (@eco-ansible-content)
+
+#### Windows Server 2025 operating inputs and manual responsibilities
+
+##### Execution
+
+The existing role selects Windows Server 2025 from native OS identity. Set `windows_manage_stig_only_rules` to exact V1R4 IDs. Leave `windows_manage_stig_skip_rules` empty when validating complete coverage. Select all seven categories for the complete catalog: `account_policies`, `audit_policies`, `user_rights`, `security_options`, `registry_settings`, `system_services`, `manual_controls`.
+
+`windows_manage_stig_2025_audit_only: true` reads actual configuration. Actual Ansible check mode also avoids security mutations and reports observed noncompliance rather than a predicted PASS. Apply uses `windows_manage_stig_2025_audit_only: false`; controls marked disruptive additionally require `windows_manage_stig_2025_allow_disruptive: true`. A withheld remediation still assesses actual state and explains the guard.
+
+Expanded configuration lives under `windows_manage_stig_2025_rule_options`, keyed by exact rule ID. Options are typed mappings, reject unknown keys, and never accept arbitrary remediation commands. Target-accessible artifact paths must refer to approved files. Secrets belong in Vault/inventory secret stores, not committed examples.
+
+| Rules / mechanism | Required configuration | Automated actions | Human/physical remainder |
+|---|---|---|---|
+| V-277985 / V-277988 duty separation | `pairs` with `privileged_sid`, `ordinary_name`, `owner_reference`; `inventory_reference`; optional `ordinary_accounts` with approved `name`/Vault `password` | Recursive privilege and SID inventory, missing ordinary-account creation, actual separation checks; local and AD account backends | Actual person/role ownership and use review |
+| V-277991 shared identities | Complete `accounts` with `sid`, `owners` and any source-complete `application_exception`; `inventory_reference`; exact reviewed `remove_sids` | Discover actual users and remove only explicitly reviewed unapproved shared identities; protect active/built-in identities | ISSO sharing necessity, accessor list, mitigation and monitoring approval |
+| V-277986 / V-277989 / V-277990 password lifecycle | Classified `accounts`, `inventory_reference`; SID-keyed `rotations` containing Vault `password`, `version`, `approval_reference`; application `dependency_review_reference`, applicable `departure_utc`, and V-277989 `password_policy_reference` | Native age checks, local/AD rotation, protected length/version receipt bound to actual PasswordLastSet | Classification, personnel events, credential dependency and recovery ownership |
+| V-277986 Windows LAPS member portion | `laps` with `approval_reference`, `domain_preparation_reference`, optional `process_policy: true`; alternate administrator | AD backup, SID-500 policy, 14-character/complexity-4/180-day bounds, native processing and actual successful operational events | Forest/OU preparation, recovery delegation and approval of domain-wide changes |
+| V-277987 / V-277992 AppLocker | Approved target `policy_path`, `sha256`, `approval_reference`, positive and negative `tests` (`path`, `user`, `decision`); V-277987 also `admin_policy_reference`, complete application inventory reference and `restricted_applications` (`path`, `sha256`, `kind: browser/mail`) | Pinned policy preflight/deployment, effective collection enforcement, Application Identity service; actual administrator-group SHA256 denial checks | Organizational policy issuance, actual use and specific ISSO/AO exception review; V-277987 retains MANUAL for this human portion |
+| V-277993 TPM | Existing source-compatible TPM; public `windows_manage_stig_2025_reboot` and timeout if activation is approved | Initialize TPM 2.0 without clear/physical-presence requests, optional reboot, actual readiness read-back | Absent hardware/vTPM provisioning, physical presence, key custody and platform-only actions |
+| V-277995 antivirus | Public `windows_manage_stig_2025_antivirus_*` inputs: provider, exact services/approval, optional pinned package path/SHA256/arguments | Native Defender or approved external installation/start and observed protection | Product selection, licensing/enrollment and authority approval |
+| V-277996 HIDS/HIPS | `providers` with actual capabilities, services/drivers and `binary_sha256`; `approval_reference`; optional pinned `package`; source-complete NID exception inputs | Approved product installation, binary verification and service activation/read-back | Security authority confirms capabilities; ISSO documents the same-role network IDPS exception allowed by the 2025 source |
+| V-277997 filesystems | `conversions`: exact `volume_id`, `backup_reference`, `maintenance_reference`; or `reformats`: exact volume, `expected_filesystem`, `expected_size`, desired `filesystem`, `discard_existing_data: true`, backup/maintenance references | All-local-volume enumeration including removable/unknown/unlettered volumes; NTFS/ReFS/CSV checks; only recovery/EFI exclusions; approved nonboot FAT conversion or explicit disposable-data reformat | Recoverable backup, downtime/data-discard approval, physical replacement or retained-data migration/restore ownership |
+| V-277998-V-278001 / V-278138-V-278142 ACLs | Optional source-permitted additional SID/delegation approvals supported by the specific reader | Discover source filesystem/registry/GPO/OU scope; decode inherited/generic rights; reconcile bounded prohibited ACEs | Necessity of additional application/delegated access; owner-approved recovery for damaged/inaccessible stores |
+| V-278002 printers | Optional `privileged_sids` plus responsibility `approval_reference`; offline queues may use `start_spooler: true` with `maintenance_reference` | Enumerate shared queues, verify DACLs, restrict excessive standard-user rights; inspect stored queues when Spooler is stopped | Additional administrator responsibility and offline queue maintenance |
+| V-278003 / V-278013 / V-278014 lifecycle | Source-specific account classifications, UTC issue/crisis dates and approved retained/disabled SIDs | Age/state assessment and approved local/domain disabling | Personnel/account purpose, crisis resolution and ISSO retention decisions |
+| V-278004 / V-278005 account flags | Optional public application-account SID exemptions with approval evidence for expiration only | Enforce password-required and expiration flags on existing source-eligible local/AD users; preserve source exclusions | Application-purpose and ISSO exception decisions |
+| V-278006 integrity monitoring | Approved complete path scope and known-good baseline inputs supported by the FIM handler | Deploy protected worker, schedule actual hashes, verify fresh execution and changes | Baseline approval, incident investigation and authorized replacement |
+| V-278007 shares | `shares` with exact `name`, `path` and SID/right-bound `principals`; data-owner `approval_reference` | Inspect and reconcile actual share plus underlying filesystem rights | Business/data access necessity |
+| V-278008 installation certificates | Exact path/SHA256 `remove` list and `approval_reference`; source-permitted `.p12` `exceptions` with reason/ISSO reference | Scan local filesystems including unlettered paths, verify actual hashes and delete only approved identities; reparse/denied scope remains unresolved | Required/noncertificate `.p12` classification, ISSO approval and inaccessible-store investigation |
+| V-278009 data at rest | Complete volume decisions and `data_owner_reference`; required-volume recovery/escrow/SID/maintenance inputs plus Vault `recovery_passwords`; optional `install_feature`; unlettered remediation may need approved `temporary_drive_letter`; excluded volumes need `not_required_reason` and `exception_approval_reference` | Actual local-volume encryption/activation inspection, native tooling and software encryption/resume, off-host recovery verification, temporary-letter cleanup; preserve already approved AES/XTS-AES 128/256 encryption | Data sensitivity, source-approved external/physical exception, key custody, recovery exercise and external platform assurance |
+| V-278010 data in transit | `required`, `data_owner_reference`, complete flow inventory; exact SMB `shares` and/or `ipsec_flows` with literal endpoints, exact ports, TCP/UDP, machine Kerberos or pinned CA certificate authentication | Enforce SMB encryption or exact Windows IPsec ESP AES256/SHA256; read effective policies and actual encrypted SAs | Complete multi-hop inventory, authentication/trust approval and application exercise; external network equipment ownership |
+| V-278011 unnecessary features | `required_features`, `approval_reference` | Inventory/document required features and remove unapproved installed features | Actual business function and dependency decisions |
+| V-278012 firewall | Native source state; disruptive guard as recorded | Start/enable service and required profiles, independently read effective policy | Only genuine authority-approved exceptions |
+| V-278027 / V-278028 FTP | Source required/unrequired decision, approved site/user/path/permission inputs when retained | Remove unnecessary FTP or configure supported IIS FTP site/security scope | Required functionality and exception approval |
+| V-278029 time | Approved external peer list for standalone/PDC; domain hierarchy otherwise | Native W32Time reconciliation and effective configuration query | Time-source authority and dependency approval |
+| V-278030 orphan rights | Exact reviewed orphan SID removal approvals | Enumerate actual rights and resolve identities, remove only approved orphan entries | Verify trust/replication is healthy before declaring a SID orphaned |
+| V-278031 / V-278032 firmware | Exact UUID-bound `redfish` endpoint/credentials, backup/maintenance reference and explicit reboot choice | Supported remote BIOS/Secure Boot changes; validate actual post-boot UEFI/GPT/EFI/Secure Boot evidence | Vendor-console-only changes, physical/VM provisioning, signing-key custody and required migration/rebuild |
+| V-278041 / V-278042 audit offload | HTTPS archive `base_uri`, mTLS `client_thumbprint`, complete `channels`, approval/scope references; or V-278042 `realtime` with existing inventory `collector`, actual `collector_fqdn`, channels/approval and optional issued collector certificate thumbprint | Weekly actual EVTX export with destination PUT/GET/hash; exact-source HTTPS WEF configuration, channel access and actual off-host event plus fresh heartbeat verification | Retention/destination protection, PKI issuance, restore exercises and approved network/collector access |
+| V-278043-V-278046 event log ACLs | Source-permitted operational/privileged exceptions only | Discover actual files and reconcile source file/directory DACL limits | Necessity of additional access |
+| V-278106 retention capacity | Existing public `windows_manage_stig_2025_security_log_size_kb` and measured sizing evidence | Read/configure actual source log capacity | Measure/approve the required retention rate and review destination/restore policy |
+| V-278131 transcription | `directory`, `approval_reference`, optional standard `writer_sids` | Enable actual policy/location, secure directory and every existing transcript with standard write-only and Admin/SYSTEM full control | Location/identity approval, remote storage authentication and historical-log retention ownership |
+| V-278132 / V-278177 administrators | `approved_sids`, responsibility `approval_reference` | Actual local/AD group reconciliation; require a member-server admin group and prohibit Domain Admins on domain members | Who is responsible for system administration |
+| V-278133-V-278137 Kerberos | Healthy Default Domain Policy, authorized writable-domain/GPO credentials and appropriate approved maintenance | Exact source key/unit/bounds, backup/import preserving unrelated settings, concurrent-version check and effective DC read-back | Domain-wide change approval; damaged-policy recovery and replication/RODC qualification |
+| V-278143 DC data partitions | Approved ordinary-share `relocations` with exact source/destination, backup/maintenance and explicit original-data deletion | Compare actual volume IDs, quiesce, preserve share settings/security, copy and verify every file/security descriptor, recreate share, delete verified approved original | Backup/maintenance/storage ownership; coordinated clustered/reparse/overlapping application migration plan |
+| V-278144 dedicated DC | Complete required role/product IDs, approved removal lists and approval reference | Native role/product inventory and explicit unnecessary-role/product uninstall | Business necessity, dependency/data and reboot review |
+| V-278145 Type 1 | Network classification decision/reference; actual equipment/diagram review | Discover DC replication partners; never accept Windows TLS/IPsec as Type 1 | Classification authority and physical approved NSA Type 1 equipment installation/verification |
+| V-278146-V-278153 LDAP and AD SACLs | Source-specific LDAP/LDAPS certificate/authority and AD audit/delegation inputs | Native policy/transport validation and source object audit ACE reconciliation | PKI issuance, interoperability and delegation approval |
+| V-278159 / V-278160 DC PKI | Issued identity `thumbprint`, approved DoW/ECA `approved_root_thumbprints`, approval reference; optional pinned PFX path/SHA256/Vault password | Validate actual server identity/private key/validity/chain and import only approved issued artifact | Authorized CA issuance and trust decisions; Component CIO-only exception retains source finding |
+| V-278161 / V-278162 user PKI | Exact SID-to-UPN `upns`, global PKI `approval_reference`, and SID-keyed `certificate_profiles` with actual `kind`, `authority` and `review_reference`; standard NIPR identities require ten-digit EDI-PI at mil; Component CIO-only authority retains CAT II | Actual user PKI/smartcard-related attribute assessment and approved reconciliation | Personnel/PKI issuance and source exception decisions |
+| V-278176 krbtgt | Approved phase 1; phase 2 additionally exact returned `first_reset_utc`; approval reference | Pin domain RID 502/PDC, check every writable DC's replication and PasswordLastSet, enforce ticket-lifetime wait, perform each explicit reset with generated secrets, repeat no-op | Domain maintenance scheduling and recording the first native timestamp; no rapid second reset |
+| V-278192-V-278194 trust stores | Complete current `required_thumbprints`, PKI approval, hash-pinned public `certificate_files`; exact optional retirement; FBCA pinned tool/signer and limited current-user credentials; source-permitted classified alternate network needs its authority reference | Validate/import actual non-exhaustive 2025 identities, expiry/class/stores, approved retirement and administrator/current-user FBCA runs, independently reread both stores | PKI authority determines complete current manifest and issues artifacts; current-user authorization and genuine network/classification decisions |
+| V-278197 / V-278198 built-in names | Exact approved nondefault `name` | SID-bound local/AD account/policy rename and read-back | Downstream account-name dependency approval; active connection protection |
+| V-278240 zone information | No profile exclusions or arbitrary hive inputs | Loaded/unloaded/default-profile discovery, private audit hive copies and source-violating value removal | Investigate inaccessible profile evidence |
+| V-278173 KDC certificate mapping | Actual DC; approved CA/OID/name-match `tuples` and PKI `approval_reference` | Apply Enabled=1 and the validated multiline mapping policy, independently bound to Microsoft's ADMX fixture and official named policy | PKI approval and real certificate-authentication qualification on a matching DC/GPO fixture |
+
+##### Example: one bounded rule
+
+```yaml
+- name: Reconcile an explicitly approved Windows Server 2025 filesystem conversion
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_stig
+  vars:
+    windows_manage_stig_only_rules: [V-277997]
+    windows_manage_stig_skip_rules: []
+    windows_manage_stig_categories: [security_options]
+    windows_manage_stig_2025_audit_only: false
+    windows_manage_stig_2025_allow_disruptive: true
+    windows_manage_stig_2025_rule_options:
+      V-277997:
+        conversions:
+          - volume_id: "{{ approved_native_data_volume_id }}"
+            backup_reference: "{{ approved_recoverable_backup_reference }}"
+            maintenance_reference: "{{ approved_maintenance_reference }}"
+```
+
+Use actual discovered volume identities. The converter refuses boot/system volumes, does not authorize forced dismount or schedule boot conversion, and independently rereads the filesystem. Destructive reformatting requires its separate explicit disposable-data approval fields.
+
+##### Domain and physical qualification
+
+Qualify domain members, writable DCs, multiple-DC replication and RODCs separately. Do not join/promote the existing standalone fixtures. An untested domain path remains pending until actual apply, effective read-back, idempotence, source applicability and cleanup are demonstrated on the matching domain/DC/forest/RODC contexts.
+
+The 2025 benchmark's certificate examples are **not** an exhaustive pinned list. Never substitute the 2019 thumbprints or obsolete root examples. The approved complete current manifest comes from the PKI authority. FBCA documented command options and dual-context requirements are described in the [DoD PKE user guide](https://dl.dod.cyber.mil/wp-content/uploads/pki-pke/pdf/unclass-fbca_crosscert_remover_user_guide_115.pdf). Obtain and approve the current authentic tool rather than assuming the old guide's executable is current.
+
+
+##### Windows 2025-specific actions and decisions
+
+- **V-277982:** approve the update service/network window and set `scan: true`, `install_updates: true`, and `approval_reference` under its rule options. The role configures daily automatic installation and installs Security/Critical/rollup updates. `wsus_url` must be HTTPS if supplied. The default deadline is 30 days; a longer `deadline_days` requires `deadline_reference` from the authoritative directive. A failed/incomplete update scan stays unresolved. Set `reboot: true` only in the approved maintenance window. Verify downstream update reports and any product-specific deadlines.
+- **V-277983:** provide the complete ISSO/ISSM-approved `approved_instance_ids` and `inventory_reference`. The role enforces the installation allowlist; only explicitly listed `disable_instance_ids` for noncritical peripherals may be disabled. Physically remove unapproved critical hardware during approved maintenance. Reconcile conflicting device-class/admin allow policies before enforcement. Never invent a production hardware inventory from whatever happens to be attached.
+- **V-277989:** the 2025 application-password requirement is **15 characters**, unlike the 2022 requirement. Supply SID-bound Vault rotation secrets and review the organizational password policy; existing password length cannot be recovered from Windows hashes.
+- **V-277986:** the source check excludes the LAPS portion for standalone servers, while the fix prescribes Windows LAPS. Use approved LAPS on domain members with prepared schema/permissions/recovery access. The AO must resolve any standalone operational limitation/equivalent capability and retain the decision; local password age alone does not establish domain-member LAPS compliance.
+- **V-278145:** install and independently verify NSA-approved Type 1 equipment where classified replication crosses a lower-cleared network. Record classification authority, replication paths, equipment approval and physical/network verification. Windows TLS/IPsec/BitLocker cannot satisfy this physical requirement. The automation inventories replication partners and retains MANUAL for applicable physical assurance.
+- **V-278173:** provide `tuples` (list of `CA_SHA1_THUMBPRINT;OID,OID;IssuerSubject,UPNSuffix=example.mil`) and PKI `approval_reference`. Each CA thumbprint occurs once. The role writes Enabled **and** the validated multiline tuple policy. PKI owners approve CA identities/OIDs/name mappings and test real certificate authentication. The registry policy is defined by [Microsoft's KDC ADMX](https://github.com/microsoft/ActiveDirectoryTierModel/blob/main/config/admx/kdc.admx).
+- **V-278090 / V-278190:** existing policy writes are followed by actual Device Guard runtime assessment. Optional rule options `activate: true`, `maintenance_reference` and `reboot: true`, together with `allow_disruptive: true`, enable hypervisor launch and perform an approved reboot. Firmware virtualization/Secure Boot/DMA and VM-host settings require the approved platform interface or administrator console. Read runtime again after boot; a registry-only change never establishes PASS.
+- **V-278031 / V-278032:** use the UUID-bound Redfish adapter only on supported physical platforms, with backup/maintenance approval. For VM firmware or vendor-console-only systems, enable UEFI/Secure Boot using the approved management console, preserve recovery keys, reboot and rerun the native checks. Legacy-to-UEFI conversion without proven GPT/EFI boot readiness requires backup/migration/rebuild planning.
+- **V-289259:** native LTSC identity/build and the maintained [Microsoft servicing table](https://learn.microsoft.com/en-us/windows/release-health/windows-server-release-info) are checked. Supported 2025 LTSC build is 26100; support cutoff is 2034-11-14. Optional approved servicing cannot upgrade an unsupported release into support. Plan and execute a backed-up OS migration/rebuild manually, then select the destination OS rulebook. Review lifecycle metadata at benchmark updates.
+- **V-285313–V-285323:** when OpenSSH is applicable, the role starts/enables its service and reconciles the selected directive/banner or source file ACLs, syntax-validates configuration changes and reloads the service. All explicit Match overrides of the selected directive are reconciled. Custom executable/`-f` service configuration and Include trees require an owner-reviewed adapter or manual source procedure: inspect the effective file tree, apply the named directive in all applicable contexts, run `sshd -t`, reload, then test real connections. Verify the full mandatory banner is emitted **before authentication**. Review approved alternate MFA for V-285315 via an explicit evidence-backed manual override. Keep host keys and authentication recovery access protected; never substitute operator attestation for execution evidence.
+- **V-278105 / V-278106 / V-278107:** supplied direct-audit-server evidence alone retains MANUAL, rather than claiming an applicability exclusion. Verify that the actual source exception applies; WEF copying locally buffered events alone does not establish direct off-host writing. Measured Security-log capacity remains a required owner input.
+
+##### Complete Windows 2025 control treatment matrix
+
+Every entry retains the exact DISA V1R4 check and fix in the generated finding. "Owner action" means execute that source procedure and retain independent verification whenever required inputs, external interfaces or approvals are absent. A handler path denotes implemented execution, not successful qualification. No domain fixture is created or promoted by the tests.
+
+| Control | Implementation | Owner/manual action |
+|---|---|---|
+| V-277982 | `patches_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-277983 | `hardware_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-277985 | `identity_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-277986 | `passwords_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-277987 | `applocker_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-277988 | `identity_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-277989 | `passwords_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-277990 | `passwords_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-277991 | `identity_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-277992 | `applocker_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-277993 | `tpm` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-277995 | `antivirus` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-277996 | `endpoint_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-277997 | `volumes_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-277998 | `filesystem_acl_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-277999 | `filesystem_acl_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278000 | `filesystem_acl_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278001 | `registry_acl_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278002 | `printers_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278003 | `lifecycle_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278004 | `account_flags` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278005 | `account_flags` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278006 | `fim_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278007 | `shares_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278008 | `certificate_files_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278009 | `bitlocker_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278010 | `transport_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278011 | `features_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278012 | `firewall` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278013 | `lifecycle_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278014 | `lifecycle_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278015 | `feature` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278016 | `feature` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278017 | `wifi` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278018 | `service_start_mode` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278019 | `feature` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278020 | `feature` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278021 | `feature` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278022 | `feature` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278023 | `feature` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278024 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278025 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278026 | `feature` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278027 | `ftp_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278028 | `ftp_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278029 | `time_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278030 | `orphan_rights_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278031 | `firmware_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278032 | `firmware_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278033 | `account_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278034 | `account_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278035 | `account_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278036 | `account_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278037 | `account_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278038 | `account_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278039 | `account_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278040 | `account_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278041 | `audit_archive_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278042 | `audit_archive_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278043 | `event_file_acl_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278044 | `event_file_acl_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278045 | `event_file_acl_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278046 | `event_file_acl_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278047 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278048 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278049 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278050 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278051 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278052 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278053 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278054 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278055 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278056 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278057 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278058 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278059 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278060 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278061 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278062 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278063 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278064 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278065 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278066 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278067 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278068 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278069 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278070 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278071 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278072 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278073 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278074 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278075 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278076 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278077 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278078 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278079 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278080 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278082 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278083 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278084 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278085 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278086 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278087 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278088 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278089 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278090 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278091 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278092 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278093 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278094 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278095 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278096 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278097 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278098 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278099 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278100 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278101 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278102 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278103 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278104 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278105 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278106 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278107 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278108 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278109 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278110 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278111 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278112 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278113 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278114 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278115 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278116 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278117 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278118 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278119 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278120 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278121 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278122 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278123 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278124 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278125 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278126 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278127 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278128 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278129 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278130 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278131 | `transcription_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278132 | `administrators_2025` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278133 | `kerberos_gpo_2025` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278134 | `kerberos_gpo_2025` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278135 | `kerberos_gpo_2025` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278136 | `kerberos_gpo_2025` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278137 | `kerberos_gpo_2025` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278138 | `filesystem_acl_2025` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278139 | `filesystem_acl_2025` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278140 | `directory_acl_2025` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278141 | `directory_acl_2025` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278142 | `directory_acl_2025` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278143 | `dc_storage_2025` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278144 | `dc_dedicated_2025` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278145 | `type1_2025` | Install/verify physical NSA Type 1 protection and classification/replication evidence. |
+| V-278146 | `ldap_2025` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278147 | `ldap_2025` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278148 | `directory_audit_2025` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278149 | `directory_audit_2025` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278150 | `directory_audit_2025` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278151 | `directory_audit_2025` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278152 | `directory_audit_2025` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278153 | `directory_audit_2025` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278154 | `audit_policy` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278155 | `audit_policy` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278156 | `audit_policy` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278157 | `audit_policy` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278158 | `audit_policy` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278159 | `dc_certificate_2025` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278160 | `dc_certificate_2025` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278161 | `user_pki_2025` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278162 | `user_pki_2025` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278163 | `registry` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278164 | `registry` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278165 | `user_right` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278166 | `user_right` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278167 | `user_right` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278168 | `user_right` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278169 | `user_right` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278170 | `user_right` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278171 | `user_right` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278173 | `strong_mapping_2025` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278174 | `user_right` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278175 | `user_right` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278176 | `krbtgt_2025` | Approve domain/DC changes and execute source checks on a matching DC; retain PKI/ownership decisions. |
+| V-278177 | `administrators_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278178 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278179 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278180 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278181 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278182 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278183 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278184 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278185 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278186 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278187 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278188 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278189 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278190 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278192 | `certificates_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278193 | `certificates_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278194 | `certificates_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278195 | `probe` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278196 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278197 | `rename_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278198 | `rename_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278199 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278200 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278201 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278202 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278203 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278204 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278205 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278206 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278207 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278209 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278210 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278211 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278212 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278213 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278214 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278215 | `account_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278216 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278217 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278218 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278219 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278220 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278221 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278222 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278223 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278225 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278226 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278227 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278228 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278229 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278230 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278231 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278232 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278233 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278234 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278235 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278236 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278237 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278238 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278239 | `registry` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278240 | `zone_2025` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-278241 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278242 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278243 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278244 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278245 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278246 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278247 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278248 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278249 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278250 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278251 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278252 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278253 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278254 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278255 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278256 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278257 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278258 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278259 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278260 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278261 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-278262 | `user_right` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-279918 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-279920 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-279921 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-279922 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-279923 | `audit_policy` | Review applicable exceptions and effective readback; investigate any unresolved finding. |
+| V-285313 | `openssh` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-285314 | `openssh` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-285315 | `openssh` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-285316 | `openssh` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-285317 | `openssh` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-285318 | `openssh` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-285319 | `openssh` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-285320 | `openssh` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-285321 | `openssh` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-285322 | `openssh` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-285323 | `openssh` | Follow the source check/fix; approve required inputs and review actual evidence. |
+| V-289259 | `support_2025` | Approve servicing; migrate/rebuild an unsupported release and verify the destination OS. |
+
+##### Test execution and platform skips
+
+`windows_ops_test_stig_2025_catalog` compares all 291 entries against the independently captured DISA XML, checks every category/handler and manual procedure, exercises source comparisons, and evaluates all rules across standalone/member/DC, Core/Desktop and classification contexts. These controller tests do not establish native host compliance.
+
+`windows_ops_test_windows_manage_stig` selects the native 2025 suite by OS build. It audits all 291 rules in actual check mode, verifies nonmutation, and runs owned account/password/share/transcription/volume/registry/audit remediation, readback, idempotence and restoration cases. Scoped provider tests exercise real domain-password, krbtgt and source-scope code without directory mutations; the OpenSSH fixture uses only temporary configuration/key files and never changes the host service.
+
+The suite emits a separate qualification-skips receipt with exact control IDs and missing platform/input reasons. A skipped environment-dependent test is not a PASS. The current standalone fixture cannot qualify domain-member/DC/forest/RODC behavior, production PKI/smartcards and approved FBCA artifacts, off-host collectors/archive/escrow, external encryption/IDPS policy, physical Type 1 equipment or managed firmware interfaces. Supply matching disposable fixtures and approved rule options before running those live remediation tests. Do not join/promote the existing standalone VMs.
+
+The domain-default password backend changes only the selected AD password-policy property, then independently reads it. It requires `allow_disruptive: true` and a writable DC; RODC writes are rejected. Domain owners must reconcile competing GPO/fine-grained policy and test effective account behavior on their disposable domain.
+
+To run supplemental apply/readback/idempotence tests for any of the 291 rules, supply `stig_2025_live_qualification_cases` to the native target, keyed by exact V-ID. Each fixture entry requires `fixture_reference` (approved disposable environment), typed `rule_options`, and `restore_tasks` (trusted test task list that restores **and verifies** the captured original fixture). Matching host role is checked before execution. Missing recipes/context produce explicit SKIPPED receipts; they never become compliance PASS. This supplemental matrix is separate from the focused owned-resource tests that run by default. The live matrix may require additional approved global role inputs (for example antivirus and measured retention settings) from the test inventory.
+
+Windows 2025 credential rotation uses `Set-LocalUser`/`Set-ADAccountPassword` with a SID-bound secure-string parameter after the version/age/dependency preflight. Password comparison by trial logon would consume failed-authentication attempts and can lock an account under the STIG threshold, including during check mode. The native writer makes no credential-validation logons; the protected receipt and independent PasswordLastSet establish the applied version. Tests require unchanged native credentials in check mode and no account lockout across both length and departure-triggered rotations.

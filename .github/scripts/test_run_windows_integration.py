@@ -14,7 +14,8 @@ SCRIPT = Path(__file__).with_name('run-windows-integration.sh').resolve()
 
 class RunnerTests(unittest.TestCase):
     def run_fixture(self, *, selection='fixture', status=0, results=True,
-                    target='fixture', version='2022', diagnostic_status=0):
+                    target='fixture', version='2022', fail_phase='',
+                    missing_phase='', diagnostic_status=0):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             collection = root / 'ansible_collections/infra/windows_ops'
@@ -33,11 +34,19 @@ class RunnerTests(unittest.TestCase):
                 f'  printf "%s\\n" {shlex.quote(selection)}\n'
                 '  exit 0\n'
                 'fi\n'
-                'touch executed\n'
                 'printf "%s\\n" "$@" > invocation\n'
+                '[[ -f tests/integration/inventory.winrm ]] || exit 99\n'
+                'phase=default\n'
+                '[[ " $* " != *stig_2025_catalog_only* ]] || phase=catalog\n'
+                '[[ " $* " != *stig_2025_fixtures_only* ]] || phase=fixtures\n'
+                'printf "%s\\n" "$phase" >> executed\n'
                 + ('mkdir -p tests/output/junit\n'
-                   'echo "<testsuite/>" > tests/output/junit/result.xml\n'
+                   f'if [[ "$phase" != {shlex.quote(missing_phase)} ]]; then\n'
+                   '  printf \'<testsuite name="%s"/>\\n\' "$phase" '
+                   '> tests/output/junit/result.xml\n'
+                   'fi\n'
                    if results else '')
+                + f'[[ "$phase" != {shlex.quote(fail_phase)} ]] || exit 7\n'
                 + f'exit {status}\n')
             fake.chmod(0o755)
             for command in ('free', 'dmesg', 'ps'):
@@ -61,6 +70,13 @@ class RunnerTests(unittest.TestCase):
             self.diagnostics = {
                 p.name: p.read_text() for p in
                 (workspace / 'controller-diagnostics').glob('*.log')}
+
+            self.phases = ((collection / 'executed').read_text().splitlines()
+                           if (collection / 'executed').exists() else [])
+            self.artifacts = {
+                path.name: path.read_text()
+                for path in (workspace / 'integration-results').glob('*.xml')
+            }
             return (result.returncode, inventory.exists(),
                     (workspace / 'integration-results/result.xml').exists(),
                     (collection / 'executed').exists())
@@ -101,7 +117,7 @@ class RunnerTests(unittest.TestCase):
 
     def test_other_stig_versions_keep_their_explicit_fixture_tags(self):
         target = 'windows_ops_test_windows_manage_stig'
-        for version in ('2019', '2025'):
+        for version in ('2019',):
             with self.subTest(version=version):
                 self.assertEqual(self.run_fixture(
                     target=target, selection=target, version=version),
@@ -125,3 +141,40 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(self.run_fixture(
             target=target, selection=target, status=7, diagnostic_status=9),
             (7, False, True, True))
+
+    def test_2025_stig_uses_fresh_processes_and_retains_both_results(self):
+        target = 'windows_ops_test_windows_manage_stig'
+        result = self.run_fixture(selection=target, target=target,
+                                  version='2025')
+        self.assertEqual(result, (0, False, False, True))
+        self.assertEqual(self.phases, ['catalog', 'fixtures'])
+        self.assertEqual(self.artifacts, {
+            'catalog-result.xml': '<testsuite name="catalog"/>\n',
+            'fixtures-result.xml': '<testsuite name="fixtures"/>\n',
+        })
+
+    def test_2025_stig_stops_on_failure_and_preserves_completed_results(self):
+        target = 'windows_ops_test_windows_manage_stig'
+        for phase, expected in [('catalog', ['catalog']),
+                                ('fixtures', ['catalog', 'fixtures'])]:
+            with self.subTest(phase=phase):
+                result = self.run_fixture(selection=target, target=target,
+                                          version='2025', fail_phase=phase)
+                self.assertEqual(result[0:2], (7, False))
+                self.assertEqual(self.phases, expected)
+                self.assertEqual(set(self.artifacts),
+                                 {f'{item}-result.xml' for item in expected})
+
+    def test_prior_phase_junit_cannot_mask_missing_later_results(self):
+        target = 'windows_ops_test_windows_manage_stig'
+        result = self.run_fixture(selection=target, target=target,
+                                  version='2025', missing_phase='fixtures')
+        self.assertEqual(result[0:2], (1, False))
+        self.assertEqual(self.phases, ['catalog', 'fixtures'])
+        self.assertEqual(set(self.artifacts), {'catalog-result.xml'})
+
+    def test_other_stig_versions_run_once(self):
+        target = 'windows_ops_test_windows_manage_stig'
+        self.assertEqual(self.run_fixture(selection=target, target=target),
+                         (0, False, True, True))
+        self.assertEqual(self.phases, ['default'])

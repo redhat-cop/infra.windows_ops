@@ -106,14 +106,26 @@ for version in ["2019", "2022", "2025"]:
                                 paths.append(env.from_string(
                                     implementation
                                 ).render(values))
+                    elif path == f"{version}/initialize.yml":
+                        paths.append(path)
+                        initialization = yaml.safe_load(
+                            (role / "tasks" / path).read_text()
+                        )
+                        for prerequisite in initialization:
+                            condition = prerequisite.get("when", "true")
+                            if env.compile_expression(condition)(**context):
+                                key = "ansible.builtin.include_tasks"
+                                paths.append(prerequisite[key])
                     else:
                         paths.append(path)
             order = list(categories)
-            if canonical and version in ["2022", "2025"]:
+            if canonical:
                 order.remove("security_options")
                 order.insert(1, "security_options")
             expected = ["validate_system.yml"]
             if canonical:
+                if version == "2019":
+                    expected.append(f"{version}/initialize.yml")
                 expected.append(f"{version}/prepare.yml")
             expected.extend(
                 f"{version}/{category_files[c]}.yml"
