@@ -11,7 +11,12 @@
   when: "ansible_facts['distribution_version'] is match('^10\\.0\\.17763(?:\\.|$)')"
   tags: always
 
+- name: CIS | Execute the source-pinned Windows Server 2022 benchmark
+  ansible.builtin.include_tasks: 2022/main.yml
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.20348(?:\\.|$)')"
+  tags: always
+
 - name: CIS | Retain the existing execution path for other operating systems
   ansible.builtin.include_tasks: execute.yml
-  when: "ansible_facts['distribution_version'] is not match('^10\\.0\\.17763(?:\\.|$)')"
+  when: "ansible_facts['distribution_version'] is not match('^10\\.0\\.(?:17763|20348)(?:\\.|$)')"
   tags: always

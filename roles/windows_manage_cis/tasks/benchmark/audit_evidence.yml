@@ -1,0 +1,20 @@
+---
+- name: "CIS | Reject missing or ambiguous audit-policy evidence{{ windows_manage_cis__junit_suffix | default('') }}"
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis__audit_observed is mapping
+      - windows_manage_cis__audit_observed | length == 1
+      - windows_manage_cis__audit_observed.keys() | map('lower') | list == [windows_manage_cis__control.subcategory | lower]
+      - windows_manage_cis__audit_observed.values() | list | first | lower in ['no auditing', 'success', 'failure', 'success and failure']
+    fail_msg: The audit-policy module must return one recognized effective subcategory. Missing, localized or malformed output cannot establish compliance.
+
+- name: CIS | Resolve observed flags and publisher comparison semantics
+  ansible.builtin.set_fact:
+    windows_manage_cis__audit_flags: "{{ windows_manage_cis__audit_observed.values() | list | first | lower | regex_findall('success|failure') | sort }}"
+
+- name: CIS | Assess exact flags separately from required included flags
+  ansible.builtin.set_fact:
+    windows_manage_cis__audit_compliant: >-
+      {{ windows_manage_cis__audit_flags | sort == windows_manage_cis__control.required_flags | sort
+         if windows_manage_cis__control.comparator == 'equal' else
+         windows_manage_cis__control.required_flags | difference(windows_manage_cis__audit_flags) | length == 0 }}

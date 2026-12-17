@@ -1,0 +1,230 @@
+---
+- name: Load the actual 2022 source descriptors without executing controls
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2022/prepare.yml
+    public: true
+  vars:
+    windows_manage_cis_profile: Level 1
+    windows_manage_cis_only_rules: []
+    windows_manage_cis_skip_rules: []
+    windows_manage_cis_categories: [password_policies, account_lockout, advanced_audit_policies]
+
+- name: Retain independent registry fixture source paths and policy keys
+  ansible.builtin.set_fact:
+    cis_registry_role_path: "{{ windows_manage_cis__role_path }}"
+    cis_registry_account_keys: "{{ windows_manage_cis__account_keys }}"
+    cis_registry_audit_guids: "{{ windows_manage_cis__audit_controls | map(attribute='subcategory_guid') | list }}"
+    cis_registry_audit_reader: "{{ role_path }}/files/read_audit_flags.ps1"
+
+- name: Snapshot the original password-length relaxation registry value
+  ansible.windows.win_reg_stat:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SAM
+    name: RelaxMinimumPasswordLengthLimits
+  register: cis_registry_original
+
+- name: Require a restorable original registry value before mutation
+  ansible.builtin.assert:
+    that:
+      - not cis_registry_original.exists or cis_registry_original.type == 'REG_DWORD'
+      - not cis_registry_original.exists or cis_registry_original.value is integer
+    fail_msg: The fixture requires an absent or DWORD original value so restoration can be verified. No registry mutation has started.
+
+- name: Retain the non-sensitive original registry value for recovery
+  ansible.builtin.debug:
+    msg:
+      exists: "{{ cis_registry_original.exists }}"
+      type: "{{ cis_registry_original.type | default(none) }}"
+      value: "{{ cis_registry_original.value | default(none) }}"
+
+- name: Independently snapshot all account policy before registry execution
+  ansible.windows.win_powershell:
+    path: "{{ cis_registry_role_path }}/files/read_account_policies.ps1"
+    parameters:
+      Keys: "{{ cis_registry_account_keys }}"
+  register: cis_registry_accounts_before
+
+- name: Retain the original account-policy vector for owned-length recovery
+  ansible.builtin.debug:
+    var: cis_registry_accounts_before.result
+
+- name: Independently snapshot all source audit GUIDs before registry execution
+  ansible.windows.win_powershell:
+    path: "{{ cis_registry_audit_reader }}"
+    parameters:
+      Guids: "{{ cis_registry_audit_guids }}"
+  register: cis_registry_audits_before
+
+- name: Exercise the new source registry policy with verified original-state restoration
+  ignore_unreachable: true # Keep the host active for restoration attempts.
+  block:
+    - name: Seed only the noncompliant registry value owned by this fixture
+      ansible.windows.win_regedit:
+        path: HKLM:\SYSTEM\CurrentControlSet\Control\SAM
+        name: RelaxMinimumPasswordLengthLimits
+        type: dword
+        data: 0
+        state: present
+
+    - name: Reject an unsupported longer-password change before any account write
+      when: cis_registry_accounts_before.result.policies.MinimumPasswordLength | int < 15
+      block:
+        - name: Request longer passwords without selecting or enabling relaxation
+          ansible.builtin.include_role:
+            name: infra.windows_ops.windows_manage_cis
+          vars:
+            windows_manage_cis__junit_suffix: ' EXPECTED FAILURE'
+            windows_manage_cis_profile: Level 1
+            windows_manage_cis_categories: [password_policies]
+            windows_manage_cis_only_rules: ['1.1.4']
+            windows_manage_cis_skip_rules: []
+            windows_manage_cis_minimum_password_length: 15
+            windows_manage_cis_audit_only: false
+            windows_manage_cis_generate_report: false
+            windows_manage_cis_fail_on_non_compliance: false
+
+        - name: Fail if unsupported longer-password remediation was allowed
+          ansible.builtin.fail:
+            msg: Unsupported longer-password remediation was accepted.
+
+      rescue:
+        - name: Require the actual dependency guard to reject the request
+          ansible.builtin.assert:
+            that:
+              - ansible_failed_task.name == 'CIS | Require the native policy enabling longer local passwords EXPECTED FAILURE'
+
+        - name: Independently read every account value after the rejected request
+          ansible.windows.win_powershell:
+            path: "{{ cis_registry_role_path }}/files/read_account_policies.ps1"
+            parameters:
+              Keys: "{{ cis_registry_account_keys }}"
+          register: cis_registry_rejected_accounts
+
+        - name: Require the rejected request to leave every account policy unchanged
+          ansible.builtin.assert:
+            that:
+              - cis_registry_rejected_accounts.result == cis_registry_accounts_before.result
+
+    - name: Exercise audit, caller check mode, apply, no-op repeat and skip behavior
+      ansible.builtin.include_tasks: 2022/registry_case.yml
+      loop:
+        - {name: audit, audit: true, check: false, changed: false, value: 0, skip: [], expected: ['1.1.6']}
+        - {name: check, audit: false, check: true, changed: false, value: 0, skip: [], expected: ['1.1.6']}
+        - {name: apply, audit: false, check: false, changed: true, value: 1, skip: [], expected: ['1.1.6']}
+        - {name: repeat, audit: false, check: false, changed: false, value: 1, skip: [], expected: ['1.1.6']}
+        - {name: skip, audit: false, check: false, changed: false, value: 1, skip: ['1.1.6'], expected: []}
+      loop_control:
+        loop_var: cis_registry_case
+        label: "{{ cis_registry_case.name }}"
+
+    - name: Apply a supported stronger password length with effective relaxation enabled
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_cis
+      vars:
+        windows_manage_cis_profile: Level 1
+        windows_manage_cis_categories: [password_policies]
+        windows_manage_cis_only_rules: ['1.1.4']
+        windows_manage_cis_skip_rules: []
+        windows_manage_cis_minimum_password_length: 15
+        windows_manage_cis_audit_only: false
+        windows_manage_cis_generate_report: false
+        windows_manage_cis_fail_on_non_compliance: false
+
+    - name: Independently read the actual stronger password length
+      ansible.windows.win_powershell:
+        path: "{{ cis_registry_role_path }}/files/read_account_policies.ps1"
+        parameters:
+          Keys: "{{ cis_registry_account_keys }}"
+      register: cis_registry_longer_accounts
+
+    - name: Require source identity and actual supported stronger-value read-back
+      ansible.builtin.assert:
+        that:
+          - windows_manage_cis_results | map(attribute='rule_id') | list == ['1.1.4']
+          - windows_manage_cis_results[0].configuration_status == 'PASS'
+          - cis_registry_longer_accounts.result.policies.MinimumPasswordLength | int >= 15
+          - windows_manage_cis_results[0].current_value | int == cis_registry_longer_accounts.result.policies.MinimumPasswordLength | int
+          - windows_manage_cis_results[0].changed == (cis_registry_accounts_before.result.policies.MinimumPasswordLength | int < 15)
+
+    - name: Restore the original password length before comparing unselected policy
+      community.windows.win_security_policy:
+        section: System Access
+        key: MinimumPasswordLength
+        value: "{{ cis_registry_accounts_before.result.policies.MinimumPasswordLength }}"
+
+    - name: Independently read every account setting after registry execution
+      ansible.windows.win_powershell:
+        path: "{{ cis_registry_role_path }}/files/read_account_policies.ps1"
+        parameters:
+          Keys: "{{ cis_registry_account_keys }}"
+      register: cis_registry_accounts_after
+
+    - name: Independently read all audit GUIDs after registry execution
+      ansible.windows.win_powershell:
+        path: "{{ cis_registry_audit_reader }}"
+        parameters:
+          Guids: "{{ cis_registry_audit_guids }}"
+      register: cis_registry_audits_after
+
+    - name: Require registry selection to preserve every unselected account and audit setting
+      ansible.builtin.assert:
+        that:
+          - cis_registry_accounts_before.result == cis_registry_accounts_after.result
+          - cis_registry_audits_before.result == cis_registry_audits_after.result
+
+  always:
+    - name: Restore the test-owned original minimum password length after any failure
+      community.windows.win_security_policy:
+        section: System Access
+        key: MinimumPasswordLength
+        value: "{{ cis_registry_accounts_before.result.policies.MinimumPasswordLength }}"
+      failed_when: false
+
+    - name: Restore the original DWORD when this value existed before the fixture
+      ansible.windows.win_regedit:
+        path: HKLM:\SYSTEM\CurrentControlSet\Control\SAM
+        name: RelaxMinimumPasswordLengthLimits
+        type: dword
+        data: "{{ cis_registry_original.value }}"
+        state: present
+      when: cis_registry_original.exists
+      failed_when: false
+
+    - name: Remove only the named fixture value when it was originally absent
+      ansible.windows.win_regedit:
+        path: HKLM:\SYSTEM\CurrentControlSet\Control\SAM
+        name: RelaxMinimumPasswordLengthLimits
+        state: absent
+      when: not cis_registry_original.exists
+      failed_when: false
+
+    - name: Independently read the registry value after restoration
+      ansible.windows.win_reg_stat:
+        path: HKLM:\SYSTEM\CurrentControlSet\Control\SAM
+        name: RelaxMinimumPasswordLengthLimits
+      register: cis_registry_restored
+
+    - name: Require exact restoration of the original value without deleting its parent key
+      ansible.builtin.assert:
+        that:
+          - not (cis_registry_restored.unreachable | default(false))
+          - cis_registry_restored.exists is defined
+          - cis_registry_restored.exists == cis_registry_original.exists
+          - cis_registry_restored.type | default(none) == cis_registry_original.type | default(none)
+          - cis_registry_restored.value | default(none) == cis_registry_original.value | default(none)
+        fail_msg: Original relaxation policy restoration could not be verified. Reconnect and restore only the retained original named value before any further mutation tests.
+
+    - name: Independently read all account settings after final fixture restoration
+      ansible.windows.win_powershell:
+        path: "{{ cis_registry_role_path }}/files/read_account_policies.ps1"
+        parameters:
+          Keys: "{{ cis_registry_account_keys }}"
+      register: cis_registry_restored_accounts
+
+    - name: Require exact original account-state restoration after any failure
+      ansible.builtin.assert:
+        that:
+          - not (cis_registry_restored_accounts.unreachable | default(false))
+          - cis_registry_restored_accounts.result is defined
+          - cis_registry_restored_accounts.result == cis_registry_accounts_before.result
+        fail_msg: Original account-state restoration is unverified. Reconnect the fixture and restore the retained minimum password length before further mutations.

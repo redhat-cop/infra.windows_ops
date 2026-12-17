@@ -1,0 +1,46 @@
+---
+- name: Execute only the source-pinned relaxation control in the requested mode
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    apply:
+      check_mode: "{{ cis_registry_case.check }}"
+  vars:
+    windows_manage_cis_profile: Level 1
+    windows_manage_cis_categories: [password_policies]
+    windows_manage_cis_only_rules: ['1.1.6']
+    windows_manage_cis_skip_rules: "{{ cis_registry_case.skip }}"
+    windows_manage_cis_audit_only: "{{ cis_registry_case.audit }}"
+    windows_manage_cis_generate_report: false
+    windows_manage_cis_fail_on_non_compliance: false
+
+- name: Independently read the actual typed registry value after execution
+  ansible.windows.win_reg_stat:
+    path: HKLM:\SYSTEM\CurrentControlSet\Control\SAM
+    name: RelaxMinimumPasswordLengthLimits
+  register: cis_registry_observed
+
+- name: Require exact source selection and actual mutation behavior
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis_results | map(attribute='rule_id') | list == cis_registry_case.expected
+      - windows_manage_cis_results | selectattr('changed') | list | length == (1 if cis_registry_case.changed else 0)
+      - windows_manage_cis__check_mode == cis_registry_case.check
+      - windows_manage_cis__benchmark.version == '5.1.0'
+      - cis_registry_observed.exists
+      - cis_registry_observed.type == 'REG_DWORD'
+      - cis_registry_observed.value | int == cis_registry_case.value
+
+- name: Require every source result to agree with independent typed native read-back
+  ansible.builtin.assert:
+    that:
+      - cis_registry_result.rule_id == '1.1.6'
+      - cis_registry_result.name == 'RelaxMinimumPasswordLengthLimits'
+      - cis_registry_result.current_type == cis_registry_observed.type
+      - cis_registry_result.current_value | int == cis_registry_observed.value | int
+      - cis_registry_result.configuration_status == ('PASS' if cis_registry_observed.value | int == 1 else 'FAIL')
+      - cis_registry_result.scored == windows_manage_cis__member_server
+      - windows_manage_cis__member_server or cis_registry_result.status == 'AUDITED'
+  loop: "{{ windows_manage_cis_results }}"
+  loop_control:
+    loop_var: cis_registry_result
+    label: "{{ cis_registry_result.rule_id }}"
