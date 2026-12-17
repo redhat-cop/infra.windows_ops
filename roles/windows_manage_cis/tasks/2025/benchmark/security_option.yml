@@ -1,0 +1,42 @@
+---
+- name: CIS 2025 | Read the effective source security option
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/read_2025_security_options.ps1"
+    parameters:
+      Keys: ["{{ windows_manage_cis__control.key }}"]
+  register: windows_manage_cis__option_before
+  check_mode: false
+  changed_when: false
+
+- name: CIS 2025 | Reconcile the selected approved security option
+  community.windows.win_security_policy:
+    section: "{{ windows_manage_cis__control.section }}"
+    key: "{{ windows_manage_cis__control.key }}"
+    value: "{{ windows_manage_cis__control.value }}"
+  register: windows_manage_cis__option_apply
+  when:
+    - not windows_manage_cis__check_mode
+    - not (windows_manage_cis_audit_only | bool)
+    - windows_manage_cis_allow_disruptive | bool
+    - windows_manage_cis__option_before.result.policies[windows_manage_cis__control.key] | int != windows_manage_cis__control.value
+
+- name: CIS 2025 | Independently read back the effective security option
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/read_2025_security_options.ps1"
+    parameters:
+      Keys: ["{{ windows_manage_cis__control.key }}"]
+  register: windows_manage_cis__option_after
+  check_mode: false
+  changed_when: false
+
+- name: CIS 2025 | Retain one independently verified security option outcome
+  no_log: true
+  ansible.builtin.set_fact:
+    windows_manage_cis_results: >-
+      {{ windows_manage_cis_results + [windows_manage_cis__control | combine({
+         'status': ('PASS' if windows_manage_cis__option_after.result.policies[windows_manage_cis__control.key] | int == windows_manage_cis__control.value else 'FAIL') if windows_manage_cis__member_server else 'AUDITED',
+         'configuration_status': 'PASS' if windows_manage_cis__option_after.result.policies[windows_manage_cis__control.key] | int == windows_manage_cis__control.value else 'FAIL',
+         'scored': windows_manage_cis__member_server,
+         'current_value': windows_manage_cis__option_after.result.policies[windows_manage_cis__control.key],
+         'changed': windows_manage_cis__option_apply.changed | default(false) and windows_manage_cis__option_before.result != windows_manage_cis__option_after.result,
+         'manual_remediation': false, 'assessment_scope': 'effective_host_security_policy'})] }}

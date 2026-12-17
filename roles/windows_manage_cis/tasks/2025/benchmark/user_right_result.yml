@@ -1,0 +1,20 @@
+---
+- name: CIS 2025 | Retain one effective SID-based outcome
+  no_log: true
+  ansible.builtin.set_fact:
+    windows_manage_cis_results: >-
+      {{ windows_manage_cis_results + [windows_manage_cis__control | combine({
+         'status': 'MANUAL' if windows_manage_cis__right_after.result.review_required else (('PASS' if windows_manage_cis__right_compliant else 'FAIL') if windows_manage_cis__member_server else 'AUDITED'),
+         'configuration_status': 'UNASSESSED' if windows_manage_cis__right_after.result.review_required else ('PASS' if windows_manage_cis__right_compliant else 'FAIL'),
+         'scored': windows_manage_cis__member_server and not windows_manage_cis__right_after.result.review_required,
+         'current_value': windows_manage_cis__right_after.result.actual,
+         'expected_value': windows_manage_cis__right_after.result.expected,
+         'changed': windows_manage_cis__right_apply.changed | default(false) and
+                    windows_manage_cis__right_before.result.actual != windows_manage_cis__right_after.result.actual,
+         'manual_remediation': windows_manage_cis__right_after.result.review_required,
+         'implementation_status': 'workload_review_required' if windows_manage_cis__right_after.result.review_required else 'implemented',
+         'workloads': windows_manage_cis__right_after.result.workloads,
+         'manual_reason': 'Review required service principals using windows_manage_cis_user_right_exceptions before remediation.' if windows_manage_cis__right_after.result.review_required else '',
+         'policy_scope': windows_manage_cis__right_after.result.policy_scope,
+         'assessment_scope': 'effective_host_user_rights',
+         'scope_note': 'GPO persistence and workload-specific exceptions require independent review.'})] }}

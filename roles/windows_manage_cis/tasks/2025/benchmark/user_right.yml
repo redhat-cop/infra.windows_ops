@@ -1,0 +1,43 @@
+---
+- name: CIS 2025 | Read effective native rights and resolve source principals to SIDs
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/read_2025_user_right.ps1"
+    parameters:
+      Right: "{{ windows_manage_cis__control.right }}"
+      Principals: "{{ windows_manage_cis__control.principals }}"
+      ReviewWorkloads: "{{ windows_manage_cis__control.review_workloads | default([]) }}"
+      ExceptionPrincipals: "{{ windows_manage_cis_user_right_exceptions.get(windows_manage_cis__control.rule_id, []) }}"
+      ExceptionsReviewed: "{{ windows_manage_cis__control.rule_id in windows_manage_cis_user_right_exceptions }}"
+  register: windows_manage_cis__right_before
+  check_mode: false
+  changed_when: false
+
+- name: CIS 2025 | Plan the selected user right without broadening whitelist access
+  ansible.builtin.include_tasks: 2025/benchmark/user_right_plan.yml
+
+- name: CIS 2025 | Reconcile only the selected approved user right
+  ansible.windows.win_user_right:
+    name: "{{ windows_manage_cis__control.right }}"
+    users: "{{ windows_manage_cis__right_target }}"
+    action: "{{ windows_manage_cis__right_action }}"
+  register: windows_manage_cis__right_apply
+  when: windows_manage_cis__right_allowed
+
+- name: CIS 2025 | Independently read the actual effective rights after execution
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/read_2025_user_right.ps1"
+    parameters:
+      Right: "{{ windows_manage_cis__control.right }}"
+      Principals: "{{ windows_manage_cis__control.principals }}"
+      ReviewWorkloads: "{{ windows_manage_cis__control.review_workloads | default([]) }}"
+      ExceptionPrincipals: "{{ windows_manage_cis_user_right_exceptions.get(windows_manage_cis__control.rule_id, []) }}"
+      ExceptionsReviewed: "{{ windows_manage_cis__control.rule_id in windows_manage_cis_user_right_exceptions }}"
+  register: windows_manage_cis__right_after
+  check_mode: false
+  changed_when: false
+
+- name: CIS 2025 | Compare the independent rights read-back
+  ansible.builtin.include_tasks: 2025/benchmark/user_right_compare.yml
+
+- name: CIS 2025 | Retain the independently verified rights result
+  ansible.builtin.include_tasks: 2025/benchmark/user_right_result.yml

@@ -1,0 +1,73 @@
+---
+- name: Snapshot the selected source policy and its parent before the fixture
+  ansible.windows.win_reg_stat:
+    path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Personalization
+    name: NoLockScreenCamera
+  register: cis_extended_original
+
+- name: Snapshot whether the fixture parent originally existed
+  ansible.windows.win_reg_stat:
+    path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Personalization
+  register: cis_extended_parent
+
+- name: Require an exactly restorable original source value
+  ansible.builtin.assert:
+    that:
+      - not cis_extended_original.exists or cis_extended_original.type == 'REG_DWORD'
+
+- name: Verify source-pinned policy safety with independent native observations
+  block:
+    - name: Establish a deliberately noncompliant disposable fixture value
+      ansible.windows.win_regedit:
+        path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Personalization
+        name: NoLockScreenCamera
+        type: dword
+        data: 0
+
+    - name: Verify audit, caller check mode, approval, apply, repeat and skip
+      ansible.builtin.include_tasks: 2025/benchmark/extended_case.yml
+      loop:
+        - {audit: true, check: false, approved: true, skip: [], value: 0, changed: false}
+        - {audit: false, check: true, approved: true, skip: [], value: 0, changed: false}
+        - {audit: false, check: false, approved: false, skip: [], value: 0, changed: false}
+        - {audit: false, check: false, approved: true, skip: [], value: 1, changed: true}
+        - {audit: false, check: false, approved: true, skip: [], value: 1, changed: false}
+        - {audit: false, check: false, approved: true, skip: ['18.1.1.1'], value: 1, changed: false}
+      loop_control:
+        loop_var: cis_extended_case
+
+  always:
+    - name: Restore only the original named policy value
+      ansible.windows.win_regedit:
+        path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Personalization
+        name: NoLockScreenCamera
+        type: dword
+        data: "{{ cis_extended_original.value | default(0) }}"
+        state: "{{ 'present' if cis_extended_original.exists else 'absent' }}"
+
+    - name: Remove the fixture-created parent only if it remains completely empty
+      ansible.windows.win_powershell:
+        script: |
+          $Ansible.Changed = $false
+          $parent = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey('SOFTWARE\Policies\Microsoft\Windows', $true)
+          try {
+              $key = $parent.OpenSubKey('Personalization')
+              try {
+                  $empty = $null -ne $key -and $key.ValueCount -eq 0 -and $key.SubKeyCount -eq 0
+              } finally { if ($null -ne $key) { $key.Dispose() } }
+              if ($empty) { $parent.DeleteSubKey('Personalization'); $Ansible.Changed = $true }
+          } finally { $parent.Dispose() }
+      when: not cis_extended_parent.exists
+
+    - name: Independently verify exact original named-value restoration
+      ansible.windows.win_reg_stat:
+        path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Personalization
+        name: NoLockScreenCamera
+      register: cis_extended_restored
+
+    - name: Require exact restoration before further fixture mutation
+      ansible.builtin.assert:
+        that:
+          - cis_extended_restored.exists == cis_extended_original.exists
+          - cis_extended_restored.type | default(none) == cis_extended_original.type | default(none)
+          - cis_extended_restored.value | default(none) == cis_extended_original.value | default(none)

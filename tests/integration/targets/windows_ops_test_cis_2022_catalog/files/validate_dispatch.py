@@ -17,6 +17,7 @@ native = repo / ('tests/integration/targets/'
 expected = {
     '2019': ['2019/main.yml'],
     '2022': ['2022/main.yml'],
+    '2025': ['2025/main.yml'],
     'legacy': ['execute.yml'],
 }
 native_expected = {
@@ -25,10 +26,15 @@ native_expected = {
     '2022': ['2022/assessments.yml', 'benchmark/password_policies.yml',
              'benchmark/audit_policies.yml', 'benchmark/reports.yml',
              '2022/registry.yml'],
+    '2025': ['2025/benchmark/native_readers.yml',
+             '2025/benchmark/password_policies.yml',
+             '2025/benchmark/audit_policies.yml',
+             '2025/benchmark/reports.yml', '2025/benchmark/registry.yml',
+             '2025/benchmark/extended.yml', '2025/benchmark/mutations.yml'],
     'legacy': ['legacy.yml'],
 }
 cases = [('10.0.17763.1', '2019'), ('10.0.20348.1', '2022'),
-         ('10.0.26100.1', 'legacy'), ('10.0.14393.1', 'legacy'),
+         ('10.0.26100.1', '2025'), ('10.0.14393.1', 'legacy'),
          ('10.0.203480.1', 'legacy')]
 plays = []
 for path, selections in [(role, expected), (native, native_expected)]:

@@ -1,0 +1,14 @@
+---
+- name: Exercise the source policy comparator with independent observations
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2025/benchmark/policy_compare.yml
+  vars:
+    windows_manage_cis__setting: "{{ cis_policy_case.setting }}"
+    windows_manage_cis__setting_observed: "{{ cis_policy_case.observed }}"
+
+- name: Require a real boolean and the independently expected policy decision
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis__setting_compliant is boolean
+      - windows_manage_cis__setting_compliant == cis_policy_case.compliant

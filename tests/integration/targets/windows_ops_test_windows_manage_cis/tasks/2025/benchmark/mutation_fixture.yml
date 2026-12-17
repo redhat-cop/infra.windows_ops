@@ -1,0 +1,42 @@
+---
+- name: Seed a noncompliant RDP whitelist without adding a member to the test group
+  ansible.windows.win_user_right:
+    name: SeRemoteInteractiveLogonRight
+    users: "{{ cis_mutation_fixture.seed }}"
+    action: set
+  when: cis_mutation_fixture.key == 'right'
+
+- name: Seed a noncompliant anonymous lookup security option
+  community.windows.win_security_policy:
+    section: System Access
+    key: LSAAnonymousNameLookup
+    value: "{{ cis_mutation_fixture.seed }}"
+  when: cis_mutation_fixture.key == 'option'
+
+- name: Seed noncompliant startup without changing the running service state
+  ansible.windows.win_service:
+    name: Spooler
+    start_mode: "{{ cis_mutation_fixture.seed }}"
+  when: cis_mutation_fixture.key == 'start_mode'
+
+- name: Independently snapshot the selected fixture and unrelated policy state
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/read_2025_mutation_fixture.ps1"
+  register: cis_mutation_baseline_read
+  changed_when: false
+
+- name: Retain an immutable baseline across role execution
+  ansible.builtin.set_fact:
+    cis_mutation_baseline: "{{ cis_mutation_baseline_read.result }}"
+
+- name: Verify audit, caller check, approval refusal, apply, repeat and exact skip
+  ansible.builtin.include_tasks: 2025/benchmark/mutation_case.yml
+  loop:
+    - {audit: true, check: false, approved: true, skip: false, applied: false, changed: false}
+    - {audit: false, check: true, approved: true, skip: false, applied: false, changed: false}
+    - {audit: false, check: false, approved: false, skip: false, applied: false, changed: false}
+    - {audit: false, check: false, approved: true, skip: false, applied: true, changed: true}
+    - {audit: false, check: false, approved: true, skip: false, applied: true, changed: false}
+    - {audit: false, check: false, approved: true, skip: true, applied: true, changed: false}
+  loop_control:
+    loop_var: cis_mutation_case

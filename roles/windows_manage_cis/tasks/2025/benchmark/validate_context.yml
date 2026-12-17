@@ -1,0 +1,9 @@
+---
+- name: "CIS | Require native product and build evidence matching the pinned source{{ windows_manage_cis__junit_suffix | default('') }}"
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis__context.result.DomainRole | int in [2, 3]
+      - windows_manage_cis__context.result.ProductType | int == 3
+      - windows_manage_cis__context.result.Build | string == windows_manage_cis__benchmark.os_build
+      - windows_manage_cis__context.result.CheckMode is boolean
+    fail_msg: Native CIM identity does not match this source-pinned Member Server build or check-mode context. No policy changes are authorized.
