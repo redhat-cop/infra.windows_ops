@@ -1,0 +1,11 @@
+---
+- name: "STIG 2025 | VALIDATE | Require the qualified Windows Server product and build{{ windows_manage_stig_2025__junit_suffix | default('') }}"
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_system_info.ProductType | string in ['2', '3']
+      - windows_manage_stig_system_info.BuildNumber | string == '26100'
+    fail_msg: The Windows Server 2025 V1R4 benchmark requires Server or Domain Controller product type on build 26100. Client Windows and other build families are unsupported by this catalog.
+
+- name: STIG 2025 | VALIDATE | Select the native server catalog
+  ansible.builtin.set_fact:
+    windows_manage_stig_detected_version: '2025'

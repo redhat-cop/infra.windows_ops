@@ -1,0 +1,29 @@
+---
+- name: Validate the explicit supplemental fixture inventory
+  ansible.builtin.assert:
+    that:
+      - stig_2025_live_qualification_cases is mapping
+      - stig_2025_live_qualification_cases.keys() | difference(windows_manage_stig_2025_catalog | map(attribute='stig_id') | list) | length == 0
+
+- name: Initialize separate supplemental qualification receipts
+  ansible.builtin.set_fact:
+    _stig_2025_qualification_receipts: []
+
+- name: Qualify every source control where the matching restorable fixture is available
+  ansible.builtin.include_tasks: "{{ _stig_2025_target_path }}/tasks/2025/qualification_case.yml"
+  loop: "{{ windows_manage_stig_2025_catalog }}"
+  loop_control:
+    loop_var: stig_2025_qualification_control
+    label: "{{ stig_2025_qualification_control.stig_id }}"
+
+- name: Require one explicit qualification outcome per source control
+  ansible.builtin.assert:
+    that:
+      - _stig_2025_qualification_receipts | length == 291
+      - _stig_2025_qualification_receipts | map(attribute='stig_id') | unique | length == 291
+
+- name: Emit supplemental qualification skips independently of focused test and compliance results
+  ansible.builtin.debug:
+    msg:
+      scope: Supplemental per-rule apply/readback/idempotence qualification; source and focused owned-resource tests are separate
+      receipts: "{{ _stig_2025_qualification_receipts }}"

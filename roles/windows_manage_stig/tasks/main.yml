@@ -41,7 +41,7 @@
       - "Profile: {{ windows_manage_stig_profile }}"
       - "Classification: {{ windows_manage_stig_classification }}"
       - "Target System: {{ inventory_hostname }}"
-      - "Execution Mode: {{ 'AUDIT ONLY' if ansible_check_mode or (windows_manage_stig_detected_version == '2019' and windows_manage_stig_2019_audit_only | bool) or (windows_manage_stig_detected_version == '2022' and windows_manage_stig_2022_audit_only | bool) else 'APPLY CHANGES' }}"
+      - "Execution Mode: {{ 'AUDIT ONLY' if ansible_check_mode or (windows_manage_stig_detected_version == '2019' and windows_manage_stig_2019_audit_only | bool) or (windows_manage_stig_detected_version == '2022' and windows_manage_stig_2022_audit_only | bool) or (windows_manage_stig_detected_version == '2025' and windows_manage_stig_2025_audit_only | bool) else 'APPLY CHANGES' }}"
       - "Execution ID: {{ windows_manage_stig_execution_id }}"
       - "Started: {{ windows_manage_stig_execution_start }}"
       - ==========================================================
@@ -65,6 +65,20 @@
   when: windows_manage_stig_detected_version == '2022'
   tags: always
 
+- name: STIG 2025 | Prepare canonical rule selection
+  ansible.builtin.include_tasks: 2025/prepare.yml
+  when: windows_manage_stig_detected_version == '2025'
+  tags: always
+
+- name: STIG 2025 | Validate selected benchmark labels
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_benchmark_version == windows_manage_stig_benchmark_metadata.version
+      - windows_manage_stig_benchmark_name == windows_manage_stig_benchmark_metadata.name
+    fail_msg: Benchmark labels must match the loaded 2025 source; a label override cannot select another benchmark.
+  when: windows_manage_stig_detected_version == '2025'
+  tags: always
+
 # =============================================================================
 # STIG CONTROL IMPLEMENTATION BY CATEGORY
 # =============================================================================
@@ -82,10 +96,16 @@
     - manual_controls
     - stig
 
+- name: STIG 2025 | Execute selected source categories
+  ansible.builtin.include_tasks: 2025/main.yml
+  when: windows_manage_stig_detected_version == '2025'
+  tags: [account_policies, security_options, audit_policies, user_rights, registry_settings, system_services, manual_controls, stig]
+
 - name: STIG | Apply account policies controls (version-specific)
   ansible.builtin.include_tasks: "{{ windows_manage_stig_detected_version }}/account_policies.yml"
   when:
     - windows_manage_stig_detected_version != '2022'
+    - windows_manage_stig_detected_version != '2025'
     - windows_manage_stig_detected_version is defined
     - "'account_policies' in windows_manage_stig_categories and windows_manage_stig_detected_version != '2019'"
   tags:
@@ -96,6 +116,7 @@
   ansible.builtin.include_tasks: "{{ windows_manage_stig_detected_version }}/audit_policies.yml"
   when:
     - windows_manage_stig_detected_version != '2022'
+    - windows_manage_stig_detected_version != '2025'
     - windows_manage_stig_detected_version is defined
     - "'audit_policies' in windows_manage_stig_categories"
   tags:
@@ -106,6 +127,7 @@
   ansible.builtin.include_tasks: "{{ windows_manage_stig_detected_version }}/user_rights_assignment.yml"
   when:
     - windows_manage_stig_detected_version != '2022'
+    - windows_manage_stig_detected_version != '2025'
     - windows_manage_stig_detected_version is defined
     - "'user_rights' in windows_manage_stig_categories"
   tags:
@@ -116,6 +138,7 @@
   ansible.builtin.include_tasks: "{{ windows_manage_stig_detected_version }}/security_options.yml"
   when:
     - windows_manage_stig_detected_version != '2022'
+    - windows_manage_stig_detected_version != '2025'
     - windows_manage_stig_detected_version is defined
     - "'security_options' in windows_manage_stig_categories and windows_manage_stig_detected_version != '2019'"
   tags:
@@ -126,6 +149,7 @@
   ansible.builtin.include_tasks: "{{ windows_manage_stig_detected_version }}/registry_settings.yml"
   when:
     - windows_manage_stig_detected_version != '2022'
+    - windows_manage_stig_detected_version != '2025'
     - windows_manage_stig_detected_version is defined
     - "'registry_settings' in windows_manage_stig_categories"
   tags:
@@ -136,6 +160,7 @@
   ansible.builtin.include_tasks: "{{ windows_manage_stig_detected_version }}/system_services.yml"
   when:
     - windows_manage_stig_detected_version != '2022'
+    - windows_manage_stig_detected_version != '2025'
     - windows_manage_stig_detected_version is defined
     - "'system_services' in windows_manage_stig_categories"
   tags:
@@ -146,9 +171,10 @@
   ansible.builtin.include_tasks: "{{ windows_manage_stig_detected_version }}/manual_controls.yml"
   when:
     - windows_manage_stig_detected_version != '2022'
+    - windows_manage_stig_detected_version != '2025'
     - windows_manage_stig_detected_version is defined
     - windows_manage_stig_detected_version in ['2019', '2022', '2025']
-    - windows_manage_stig_detected_version not in ['2019', '2022'] or 'manual_controls' in windows_manage_stig_categories
+    - windows_manage_stig_detected_version not in ['2019', '2022', '2025'] or 'manual_controls' in windows_manage_stig_categories
   tags:
     - manual_controls
     - documentation
@@ -162,7 +188,7 @@
   ansible.builtin.include_tasks: "{{ windows_manage_stig_detected_version }}/advanced_features.yml"
   when:
     - windows_manage_stig_detected_version is defined
-    - windows_manage_stig_detected_version == '2025'
+    - windows_manage_stig_detected_version not in ['2019', '2022', '2025']
   tags:
     - advanced_features
     - version_specific
@@ -190,6 +216,15 @@
     fail_msg: Canonical findings must match the exact selected source-rule set without duplicate or unrelated IDs.
   when: windows_manage_stig_detected_version == '2022'
 
+- name: STIG 2025 | Validate complete unique selected-rule reporting
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_results | length == windows_manage_stig_2025_selected_rules | length
+      - windows_manage_stig_results | map(attribute='stig_id') | unique | length == windows_manage_stig_results | length
+      - windows_manage_stig_results | map(attribute='stig_id') | sort == windows_manage_stig_2025_selected_rules | map(attribute='stig_id') | sort
+    fail_msg: Canonical findings must match the exact selected 2025 source-rule set without duplicate or unrelated IDs.
+  when: windows_manage_stig_detected_version == '2025'
+
 - name: STIG | Calculate control totals from results
   ansible.builtin.set_fact:
     windows_manage_stig_total_controls: "{{ windows_manage_stig_results | length }}"
@@ -216,6 +251,10 @@
 - name: STIG | CATALOG | Calculate canonical applicable outcome metrics
   ansible.builtin.include_tasks: 2022/metrics.yml
   when: windows_manage_stig_detected_version == '2022'
+
+- name: STIG 2025 | Calculate canonical applicable outcome metrics
+  ansible.builtin.include_tasks: 2025/metrics.yml
+  when: windows_manage_stig_detected_version == '2025'
 
 - name: STIG | Construct failed controls message list
   ansible.builtin.set_fact:
@@ -289,7 +328,7 @@
 
 - name: STIG | Add footer to manual controls message list
   ansible.builtin.set_fact:
-    windows_manage_stig_manual_msg_lines: "{{ windows_manage_stig_manual_msg_lines + [('For Windows Server 2022 procedures, follow check_content and fix_text in each finding and roles/windows_manage_stig/README.md' if windows_manage_stig_detected_version == '2022' else 'For detailed procedures, see MANUAL_CONTROLS.md documentation'), '=========================================================='] }}"
+    windows_manage_stig_manual_msg_lines: "{{ windows_manage_stig_manual_msg_lines + [('For Windows Server 2022 procedures, follow check_content and fix_text in each finding and roles/windows_manage_stig/README.md' if windows_manage_stig_detected_version == '2022' else 'For Windows Server 2025 owner inputs and manual actions, see roles/windows_manage_stig/README.md and each finding check_content/fix_text' if windows_manage_stig_detected_version == '2025' else 'For detailed procedures, see MANUAL_CONTROLS.md documentation'), '=========================================================='] }}"
   when: windows_manage_stig_manual_controls | length > 0
 
 - name: STIG | Display manual controls requiring user action
@@ -311,7 +350,7 @@
       - "Controls Passed: {{ windows_manage_stig_passed_controls }}"
       - "Controls Failed: {{ windows_manage_stig_failed_controls_count }}"
       - "Compliance Score: {{ windows_manage_stig_compliance_score }}%"
-      - "Execution Mode: {{ 'Audit Only' if ansible_check_mode or (windows_manage_stig_detected_version == '2019' and windows_manage_stig_2019_audit_only | bool) or (windows_manage_stig_detected_version == '2022' and windows_manage_stig_2022_audit_only | bool) else 'Remediation Applied' }}"
+      - "Execution Mode: {{ 'Audit Only' if ansible_check_mode or (windows_manage_stig_detected_version == '2019' and windows_manage_stig_2019_audit_only | bool) or (windows_manage_stig_detected_version == '2022' and windows_manage_stig_2022_audit_only | bool) or (windows_manage_stig_detected_version == '2025' and windows_manage_stig_2025_audit_only | bool) else 'Remediation Applied' }}"
       - ==========================================================
 
 - name: STIG | Generate compliance report
