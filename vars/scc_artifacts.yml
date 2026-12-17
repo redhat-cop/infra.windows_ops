@@ -1,0 +1,45 @@
+---
+# Official SCC checksum source:
+# https://dl.dod.cyber.mil/wp-content/uploads/stigs/txt/SCC_5.16_Checksums.txt
+# Benchmark hashes pin the exact official HTTPS downloads, not manual catalogs.
+scc_artifacts:
+  scanner:
+    version: '5.16'
+    url: https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/scc-5.16_Windows_bundle.zip
+    filename: scc-5.16_Windows_bundle.zip
+    sha256: 5574693e560121b7b668f4952d9d349f020dfa9c0cf8584bad7b44c87601f84f
+    portable_archive: scc-5.16_Windows/scc-5.16_Windows.zip
+    portable_sha256: 0857c5e3a6367b4e402896eb181ea415e0cc400c40edc71946b7cf5b477cc181
+    portable_directory: scc_5.16
+    executable_sha256: 0e3c95f6da4c4a61153a23ca586af0f9d289d49f88fe69e34d167164286f0b1a
+  benchmarks:
+    '17763':
+      os: '2019'
+      manual_version: V3R9
+      version: '003.009'
+      benchmark_id: xccdf_mil.disa.stig_benchmark_Windows_Server_2019_STIG
+      scanner_id: Windows_Server_2019_STIG
+      filename: U_MS_Windows_Server_2019_V3R9_STIG_SCAP_1-3_Benchmark.zip
+      url: https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_MS_Windows_Server_2019_V3R9_STIG_SCAP_1-3_Benchmark.zip
+      sha256: a964fb6932032fd850266545680c05d33b658f10492cda76baf20db487eed652
+      rules: 220
+    '20348':
+      os: '2022'
+      manual_version: V2R11
+      version: '002.011'
+      benchmark_id: xccdf_mil.disa.stig_benchmark_MS_Windows_Server_2022_STIG
+      scanner_id: MS_Windows_Server_2022_STIG
+      filename: U_MS_Windows_Server_2022_V2R11_STIG_SCAP_1-3_Benchmark.zip
+      url: https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_MS_Windows_Server_2022_V2R11_STIG_SCAP_1-3_Benchmark.zip
+      sha256: 09c00097a2c66b2138c7bec4fc1d91e27575931584415f6ceb42a9bbba143517
+      rules: 216
+    '26100':
+      os: '2025'
+      manual_version: V1R4
+      version: '001.002'
+      benchmark_id: xccdf_mil.disa.stig_benchmark_MS_Windows_Server_2025_STIG
+      scanner_id: MS_Windows_Server_2025_STIG
+      filename: U_MS_Windows_Server_2025_V1R2_STIG_SCAP_1-3_Benchmark.zip
+      url: https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_MS_Windows_Server_2025_V1R2_STIG_SCAP_1-3_Benchmark.zip
+      sha256: 49bbc541f24faaa89e80aa00e56d232bc02db00148730421c067ba69a56fbdb8
+      rules: 226

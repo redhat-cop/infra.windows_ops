@@ -1,0 +1,139 @@
+---
+- name: SCC | Reject play limits before acquiring artifacts
+  ansible.builtin.assert:
+    that: ansible_limit | default('') | length == 0
+    fail_msg: SCC does not support --limit. Use compliance_target_hosts to select Windows hosts.
+  tags: always
+
+- name: SCC | Validate scanner configuration and explicit target selection
+  ansible.builtin.assert:
+    that:
+      - scc_version | default(scc_artifacts.scanner.version) == scc_artifacts.scanner.version
+      - scc_bundle_checksum | default('sha256:' ~ scc_artifacts.scanner.sha256) == 'sha256:' ~ scc_artifacts.scanner.sha256
+      - scc_download_url | default(scc_artifacts.scanner.url) is match('^https://')
+      - scc_mac_level | default('MAC-1_Classified') is match('^[A-Za-z0-9_-]+$')
+      - query('ansible.builtin.inventory_hostnames', compliance_target_hosts | default('all:!localhost:!127.0.0.1')) | length > 0
+      - "'localhost' not in query('ansible.builtin.inventory_hostnames', compliance_target_hosts | default('all:!localhost:!127.0.0.1'))"
+      - "'127.0.0.1' not in query('ansible.builtin.inventory_hostnames', compliance_target_hosts | default('all:!localhost:!127.0.0.1'))"
+    fail_msg: Use a supported pinned scanner manifest, HTTPS acquisition, a source profile and a nonempty Windows target selection.
+
+- name: SCC | Record expected hosts before transport failures can remove them
+  ansible.builtin.set_fact:
+    _scc_expected_hosts: "{{ query('ansible.builtin.inventory_hostnames', compliance_target_hosts | default('all:!localhost:!127.0.0.1')) }}"
+    _scc_prepared: false
+    _scc_workspace: {}
+    _scc_run_id: ''
+    _scc_evidence: {}
+
+- name: SCC | Prepare artifacts outside check mode
+  when: not ansible_check_mode
+  block:
+    - name: SCC | Create a private workspace unique to this scan
+      ansible.builtin.tempfile:
+        state: directory
+        prefix: compliance-scc-
+        path: "{{ fetch_dest_dir | default(omit) }}"
+      register: _scc_workspace
+
+    - name: SCC | Enforce private execution-node workspace permissions
+      ansible.builtin.file:
+        path: "{{ _scc_workspace.path }}"
+        state: directory
+        mode: '0700'
+
+    - name: SCC | Inspect the optional pre-staged scanner bundle
+      ansible.builtin.stat:
+        path: "{{ scc_bundle_path | default((scc_cache_dir | default('/tmp/compliance-scc')) ~ '/' ~ scc_artifacts.scanner.filename) }}"
+        follow: false
+        get_checksum: true
+        checksum_algorithm: sha256
+      register: _scc_staged_bundle
+
+    - name: SCC | Require an intact regular file for explicit or discovered offline staging
+      ansible.builtin.assert:
+        that:
+          - _scc_staged_bundle.stat.isreg | default(false)
+          - not (_scc_staged_bundle.stat.islnk | default(false))
+          - _scc_staged_bundle.stat.checksum | default('') == scc_artifacts.scanner.sha256
+        fail_msg: Pre-staged SCC is missing, is not a regular file or has the wrong pinned SHA256. It will not be executed.
+      when: _scc_staged_bundle.stat.exists or scc_bundle_path is defined or scc_offline | default(false) | bool
+
+    - name: SCC | Copy the verified pre-staged bundle without changing its source
+      ansible.builtin.copy:
+        src: "{{ _scc_staged_bundle.stat.path }}"
+        dest: "{{ _scc_workspace.path }}/{{ scc_artifacts.scanner.filename }}"
+        mode: '0600'
+      when: _scc_staged_bundle.stat.exists
+
+    - name: SCC | Download the pinned bundle into this run's workspace
+      ansible.builtin.get_url:
+        url: "{{ scc_download_url | default(scc_artifacts.scanner.url) }}"
+        dest: "{{ _scc_workspace.path }}/{{ scc_artifacts.scanner.filename }}"
+        checksum: "sha256:{{ scc_artifacts.scanner.sha256 }}"
+        validate_certs: true
+        mode: '0600'
+        timeout: 300
+      when: not _scc_staged_bundle.stat.exists
+
+    - name: SCC | Verify the owned bundle immediately before extraction
+      ansible.builtin.stat:
+        path: "{{ _scc_workspace.path }}/{{ scc_artifacts.scanner.filename }}"
+        checksum_algorithm: sha256
+      register: _scc_owned_bundle
+      failed_when: _scc_owned_bundle.stat.checksum | default('') != scc_artifacts.scanner.sha256
+
+    - name: SCC | Extract the verified bundle into the owned workspace
+      ansible.builtin.unarchive:
+        src: "{{ _scc_workspace.path }}/{{ scc_artifacts.scanner.filename }}"
+        dest: "{{ _scc_workspace.path }}"
+        remote_src: true
+
+    - name: SCC | Verify the portable archive independently of the outer bundle
+      ansible.builtin.stat:
+        path: "{{ _scc_workspace.path }}/{{ scc_artifacts.scanner.portable_archive }}"
+        checksum_algorithm: sha256
+      register: _scc_portable_archive
+      failed_when: _scc_portable_archive.stat.checksum | default('') != scc_artifacts.scanner.portable_sha256
+
+    - name: SCC | Extract the verified portable scanner
+      ansible.builtin.unarchive:
+        src: "{{ _scc_workspace.path }}/{{ scc_artifacts.scanner.portable_archive }}"
+        dest: "{{ _scc_workspace.path }}"
+        remote_src: true
+
+    - name: SCC | Verify the exact scanner executable
+      ansible.builtin.stat:
+        path: "{{ _scc_workspace.path }}/{{ scc_artifacts.scanner.portable_directory }}/cscc.exe"
+        checksum_algorithm: sha256
+      register: _scc_executable
+      failed_when: _scc_executable.stat.checksum | default('') != scc_artifacts.scanner.executable_sha256
+
+    - name: SCC | Publish preparation identity only after all integrity checks pass
+      ansible.builtin.set_fact:
+        _scc_prepared: true
+        _scc_run_id: "{{ _scc_workspace.path | basename }}"
+        cscc_exe_dir: "{{ _scc_workspace.path }}/{{ scc_artifacts.scanner.portable_directory }}"
+
+  rescue:
+    - name: SCC | Retain original failure boundary before cleanup
+      ansible.builtin.set_fact:
+        _scc_preparation_failure_task: "{{ ansible_failed_task.name }}"
+        _scc_preparation_failure_msg: "{{ ansible_failed_result.msg | default('artifact integrity or acquisition failure') }}"
+
+    - name: SCC | Remove only the workspace owned by failed preparation
+      ansible.builtin.file:
+        path: "{{ _scc_workspace.path }}"
+        state: absent
+      when: _scc_workspace.path is defined
+
+    - name: SCC | Independently verify failed preparation cleanup
+      ansible.builtin.stat:
+        path: "{{ _scc_workspace.path }}"
+        follow: false
+      register: _scc_failed_preparation_cleanup
+      failed_when: _scc_failed_preparation_cleanup.stat.exists
+      when: _scc_workspace.path is defined
+
+    - name: SCC | Preserve preparation failure
+      ansible.builtin.fail:
+        msg: "SCC preparation failed before target deployment: {{ _scc_preparation_failure_msg }}"

@@ -1,0 +1,169 @@
+---
+- name: Create caller-owned test parents
+  ansible.builtin.tempfile:
+    state: directory
+    prefix: scc-controller-test-
+  register: scc_test_root
+
+- name: Test actual acquisition, failure propagation and owned cleanup
+  block:
+    - name: Generate inert integrity fixtures
+      ansible.builtin.command:
+        argv: ["{{ ansible_playbook_python }}", "{{ role_path }}/files/artifacts.py", "{{ scc_test_root.path }}"]
+      changed_when: true
+
+    - name: Create an unrelated sibling that cleanup must preserve
+      ansible.builtin.copy:
+        dest: "{{ scc_test_root.path }}/keep.txt"
+        content: caller-owned
+        mode: '0600'
+
+    - name: Create a symlink staging fixture that must be rejected
+      ansible.builtin.file:
+        src: "{{ scc_test_root.path }}/bundle.zip"
+        dest: "{{ scc_test_root.path }}/symlink.zip"
+        state: link
+
+    - name: Execute actual production tasks for every integrity boundary
+      environment:
+        JUNIT_OUTPUT_DIR: "{{ scc_test_root.path }}/child-junit"
+      ansible.builtin.command:
+        argv:
+          - ansible-playbook
+          - "{{ role_path }}/files/prepare.yml"
+          - -i
+          - fixture,
+          - -e
+          - >-
+            {{ {'fixture_root': scc_test_root.path, 'collection_root': role_path ~ '/../../../../',
+                'compliance_target_hosts': 'fixture', 'scc_offline': true,
+                'scc_bundle_path': scc_test_root.path ~ '/' ~ (item.bundle | default('bundle.zip')),
+                'fetch_dest_dir': scc_test_root.path,
+                'failure_field': item.field} | to_json }}
+          - "{{ '--check' if item.check else '--diff' }}"
+      loop:
+        - {field: '', check: false, rc: 0, expected: 'Publish preparation identity'}
+        - {field: '', check: true, rc: 0, expected: 'Require check mode to avoid creating preparation state'}
+        - {field: sha256, check: false, rc: 2, expected: 'Require an intact regular file'}
+        - {field: portable_sha256, check: false, rc: 2, expected: 'Verify the portable archive independently'}
+        - {field: executable_sha256, check: false, rc: 2, expected: 'Verify the exact scanner executable'}
+        - {field: '', check: false, rc: 2, bundle: missing.zip, expected: 'Require an intact regular file'}
+        - {field: '', check: false, rc: 2, bundle: symlink.zip, expected: 'Require an intact regular file'}
+      loop_control:
+        label: "{{ item }}"
+      register: scc_test_prepare
+      changed_when: false
+      failed_when: >-
+        scc_test_prepare.rc != item.rc or
+        item.expected not in scc_test_prepare.stdout or
+        (item.rc != 0 and 'integrity_failure_layer=' ~ item.expected not in scc_test_prepare.stdout)
+
+    - name: Write an unreachable fixture with no Windows changes
+      ansible.builtin.copy:
+        dest: "{{ scc_test_root.path }}/inventory.yml"
+        mode: '0600'
+        content: |
+          all:
+            hosts:
+              localhost:
+                ansible_connection: local
+                ansible_python_interpreter: "{{ ansible_playbook_python }}"
+              unreachable_fixture:
+                ansible_host: 127.0.0.1
+                ansible_port: 1
+                ansible_connection: ssh
+                ansible_connect_timeout: 1
+
+    - name: Reject unsupported builds, workstation editions and other OS families before deployment
+      environment:
+        JUNIT_OUTPUT_DIR: "{{ scc_test_root.path }}/child-junit"
+      ansible.builtin.command:
+        argv:
+          - ansible-playbook
+          - "{{ role_path }}/files/unsupported.yml"
+          - -i
+          - localhost,
+          - -e
+          - >-
+            {{ {'collection_root': role_path ~ '/../../../../', 'case_facts': item} | to_json }}
+      loop:
+        - {os_family: Windows, os_product_type: server, kernel: '10.0.99999'}
+        - {os_family: Windows, os_product_type: workstation, kernel: '10.0.26100'}
+        - {os_family: Linux, os_product_type: server, kernel: '10.0.26100'}
+      register: scc_test_unsupported
+      changed_when: false
+      failed_when: >-
+        scc_test_unsupported.rc != 2 or
+        'No pinned native SCC benchmark supports this OS/build' not in scc_test_unsupported.stdout
+
+    - name: Require all-host failure to reach final reconciliation and cleanup
+      environment:
+        JUNIT_OUTPUT_DIR: "{{ scc_test_root.path }}/child-junit"
+      ansible.builtin.command:
+        argv:
+          - ansible-playbook
+          - "{{ role_path }}/../../../../playbooks/run_scc.yml"
+          - -i
+          - "{{ scc_test_root.path }}/inventory.yml"
+          - -e
+          - "@{{ scc_test_root.path }}/manifest.json"
+          - -e
+          - >-
+            {{ {'scc_offline': true, 'scc_bundle_path': scc_test_root.path ~ '/bundle.zip',
+                'fetch_dest_dir': scc_test_root.path} | to_json }}
+          - "{{ '--check' if item else '--diff' }}"
+      loop: [false, true]
+      register: scc_test_unreachable
+      changed_when: false
+      failed_when: >-
+        scc_test_unreachable.rc != 2 or
+        ('SCC check mode requires' if item else 'SCC assessment is incomplete') not in scc_test_unreachable.stdout or
+        (not item and 'Independently verify local staging cleanup' not in scc_test_unreachable.stdout)
+
+    - name: Reject limits before any preparation or host assessment in both modes
+      environment:
+        JUNIT_OUTPUT_DIR: "{{ scc_test_root.path }}/child-junit"
+      ansible.builtin.command:
+        argv:
+          - ansible-playbook
+          - "{{ role_path }}/../../../../playbooks/run_scc.yml"
+          - -i
+          - "{{ scc_test_root.path }}/inventory.yml"
+          - --limit
+          - "{{ item.0 }}"
+          - "{{ '--check' if item.1 else '--diff' }}"
+      loop: "{{ ['unreachable_fixture', 'localhost', 'unreachable_fixture,localhost'] | product([false, true]) | list }}"
+      register: scc_test_limits
+      changed_when: false
+      failed_when: >-
+        scc_test_limits.rc != 2 or
+        'SCC does not support --limit' not in scc_test_limits.stdout or
+        'Create a private workspace' in scc_test_limits.stdout
+
+    - name: Verify no scan workspace was left in the caller-owned parent
+      ansible.builtin.find:
+        paths: "{{ scc_test_root.path }}"
+        patterns: compliance-scc-*
+        file_type: directory
+      register: scc_test_remaining
+      failed_when: scc_test_remaining.matched != 0
+
+    - name: Independently verify the caller-owned sibling is unchanged
+      ansible.builtin.slurp:
+        src: "{{ scc_test_root.path }}/keep.txt"
+      register: scc_test_sibling
+      failed_when: scc_test_sibling.content | b64decode != 'caller-owned'
+
+  always:
+    - name: Remove the test-owned parent
+      ansible.builtin.file:
+        path: "{{ scc_test_root.path }}"
+        state: absent
+      register: scc_test_remove
+      failed_when: false
+
+    - name: Independently verify test-owned parent cleanup
+      ansible.builtin.stat:
+        path: "{{ scc_test_root.path }}"
+      register: scc_test_parent_cleanup
+      failed_when: scc_test_parent_cleanup.stat.exists
