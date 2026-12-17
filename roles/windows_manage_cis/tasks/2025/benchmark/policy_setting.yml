@@ -8,7 +8,7 @@
   changed_when: false
 
 - name: CIS 2025 | Compare actual before-state with the source descriptor
-  ansible.builtin.include_tasks: benchmark/policy_compare.yml
+  ansible.builtin.include_tasks: 2025/benchmark/policy_compare.yml
   vars:
     windows_manage_cis__setting_observed: "{{ windows_manage_cis__setting_before }}"
 
@@ -39,7 +39,7 @@
   changed_when: false
 
 - name: CIS 2025 | Compare actual read-back without trusting mutation predictions
-  ansible.builtin.include_tasks: benchmark/policy_compare.yml
+  ansible.builtin.include_tasks: 2025/benchmark/policy_compare.yml
   vars:
     windows_manage_cis__setting_observed: "{{ windows_manage_cis__setting_after }}"
 

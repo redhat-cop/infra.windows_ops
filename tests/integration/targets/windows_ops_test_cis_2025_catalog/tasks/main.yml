@@ -92,7 +92,7 @@
 - name: Exercise the actual current 1.2.3 recommendation without changing reset time
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_cis
-    tasks_from: benchmark/manual.yml
+    tasks_from: 2025/benchmark/manual.yml
   vars:
     windows_manage_cis__control: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', '1.2.3') | first }}"
 
@@ -146,7 +146,7 @@
 - name: Exercise the actual coverage and metric calculations
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_cis
-    tasks_from: benchmark/metrics.yml
+    tasks_from: 2025/benchmark/metrics.yml
 
 - name: Reject inflated compliance from counting only implemented controls
   ansible.builtin.assert:
@@ -167,7 +167,7 @@
 - name: Prepare the actual serializable report data
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_cis
-    tasks_from: benchmark/report_prepare.yml
+    tasks_from: 2025/benchmark/report_prepare.yml
 
 - name: Verify exact report identity and preserve every unresolved finding
   ansible.builtin.assert:
@@ -217,7 +217,7 @@
 - name: Serialize actual-context report mode with audit-only disabled
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_cis
-    tasks_from: benchmark/report_prepare.yml
+    tasks_from: 2025/benchmark/report_prepare.yml
   vars:
     windows_manage_cis_audit_only: false
 
@@ -243,7 +243,7 @@
 - name: Exercise production metrics with no selected recommendations
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_cis
-    tasks_from: benchmark/metrics.yml
+    tasks_from: 2025/benchmark/metrics.yml
 
 - name: Verify empty selection has no invented compliance credit
   ansible.builtin.assert:

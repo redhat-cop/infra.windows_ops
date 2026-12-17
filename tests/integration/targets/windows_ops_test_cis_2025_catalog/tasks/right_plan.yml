@@ -2,7 +2,7 @@
 - name: Exercise production privilege plan with independent expected removals
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_cis
-    tasks_from: benchmark/user_right_plan.yml
+    tasks_from: 2025/benchmark/user_right_plan.yml
   vars:
     windows_manage_cis__control: {comparator: whitelist}
     windows_manage_cis__right_before:

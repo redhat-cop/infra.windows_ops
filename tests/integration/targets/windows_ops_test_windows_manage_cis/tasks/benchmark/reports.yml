@@ -2,7 +2,7 @@
 - name: Load source metadata independently of the mutation fixtures
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_cis
-    tasks_from: "{{ cis_native_year }}/prepare.yml"
+    tasks_from: "2022/prepare.yml"
     public: true
   vars:
     windows_manage_cis_profile: Level 1
@@ -30,12 +30,11 @@
       Guids: "{{ cis_report_audit_guids }}"
   register: cis_report_original_audits
 
-- name: Snapshot the additional native registry recommendation before report execution
+- name: Snapshot the additional 2022 registry recommendation before report execution
   ansible.windows.win_reg_stat:
     path: HKLM:\SYSTEM\CurrentControlSet\Control\SAM
     name: RelaxMinimumPasswordLengthLimits
   register: cis_report_original_registry
-  when: cis_native_year == '2025'
 
 - name: Create a test-owned directory for real Windows report verification
   ansible.windows.win_tempfile:
@@ -91,6 +90,9 @@
           - cis_native_report_json.coverage.profile_recommendations | int == cis_native_profile_total
           - cis_native_report_json.coverage.configuration_assessed | int == cis_native_report_ids | length - 1
           - cis_native_report_json.coverage.manual_or_unimplemented | int == 1
+          - cis_native_report_json.coverage.documented_source_recommendations | int == 408
+          - cis_native_report_json.coverage.documented_selected_recommendations | int == cis_native_report_ids | length
+          - cis_native_report_json.control_results | selectattr('documentation', 'defined') | list | length == cis_native_report_ids | length
           - not cis_native_report_json.coverage.full_benchmark_automation_qualified
           - cis_native_version in cis_native_report_html
           - "'MANUAL' in cis_native_report_html"
@@ -126,7 +128,6 @@
         path: HKLM:\SYSTEM\CurrentControlSet\Control\SAM
         name: RelaxMinimumPasswordLengthLimits
       register: cis_native_report_registry
-      when: cis_native_year == '2025'
 
     - name: Require the reported registry policy to remain unchanged
       ansible.builtin.assert:
@@ -134,7 +135,6 @@
           - cis_native_report_registry.exists == cis_report_original_registry.exists
           - cis_native_report_registry.type | default(none) == cis_report_original_registry.type | default(none)
           - cis_native_report_registry.value | default(none) == cis_report_original_registry.value | default(none)
-      when: cis_native_year == '2025'
 
   always:
     - name: Remove only the test-owned report directory and its contents

@@ -30,7 +30,7 @@
     cis_mutation_baseline: "{{ cis_mutation_baseline_read.result }}"
 
 - name: Verify audit, caller check, approval refusal, apply, repeat and exact skip
-  ansible.builtin.include_tasks: benchmark/mutation_case.yml
+  ansible.builtin.include_tasks: 2025/benchmark/mutation_case.yml
   loop:
     - {audit: true, check: false, approved: true, skip: false, applied: false, changed: false}
     - {audit: false, check: true, approved: true, skip: false, applied: false, changed: false}

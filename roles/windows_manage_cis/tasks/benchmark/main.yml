@@ -58,33 +58,9 @@
     loop_var: windows_manage_cis__control
     label: "{{ windows_manage_cis__control.rule_id }}"
 
-- name: CIS 2025 | Assess and reconcile selected machine registry policies
-  ansible.builtin.include_tasks: benchmark/policy_registry.yml
-  loop: "{{ windows_manage_cis__policy_controls }}"
-  loop_control:
-    loop_var: windows_manage_cis__control
-    label: "{{ windows_manage_cis__control.rule_id }}"
-
-- name: CIS 2025 | Assess and reconcile selected user rights
-  ansible.builtin.include_tasks: benchmark/user_right.yml
-  loop: "{{ windows_manage_cis__right_controls }}"
-  loop_control:
-    loop_var: windows_manage_cis__control
-    label: "{{ windows_manage_cis__control.rule_id }}"
-
-- name: CIS 2025 | Assess selected native security options
-  ansible.builtin.include_tasks: benchmark/security_option.yml
-  loop: "{{ windows_manage_cis__option_controls }}"
-  loop_control:
-    loop_var: windows_manage_cis__control
-    label: "{{ windows_manage_cis__control.rule_id }}"
-
-- name: CIS 2025 | Assess selected service startup policy
-  ansible.builtin.include_tasks: benchmark/service.yml
-  loop: "{{ windows_manage_cis__service_controls }}"
-  loop_control:
-    loop_var: windows_manage_cis__control
-    label: "{{ windows_manage_cis__control.rule_id }}"
+- name: CIS 2022 | Assess selected host policy without changing it
+  ansible.builtin.include_tasks: 2022/host_assessment.yml
+  when: windows_manage_cis__host_controls | length > 0
 
 - name: CIS | Preserve unimplemented and source-manual requirements honestly
   ansible.builtin.include_tasks: benchmark/manual.yml
@@ -109,11 +85,6 @@
     - windows_manage_cis_generate_report | bool
     - not (windows_manage_cis__check_mode or windows_manage_cis_audit_only | bool) or windows_manage_cis_report_in_check_mode | bool
 
-- name: CIS | Require assessed passing outcomes when failure enforcement is enabled
-  ansible.builtin.assert:
-    that:
-      - windows_manage_cis_total_controls | int > 0
-      - windows_manage_cis_results | rejectattr('status', 'equalto', 'PASS') | list | length == 0
-      - windows_manage_cis_compliance_score | float >= windows_manage_cis_compliance_threshold | float
-    fail_msg: Selected CIS recommendations include failed or unassessed findings; unimplemented or standalone-only evidence cannot certify this profile.
+- name: CIS | Enforce the configured compliance threshold when requested
+  ansible.builtin.include_tasks: benchmark/enforce.yml
   when: windows_manage_cis_fail_on_non_compliance | bool

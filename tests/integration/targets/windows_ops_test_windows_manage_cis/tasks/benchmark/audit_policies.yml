@@ -2,7 +2,7 @@
 - name: Load the source-pinned audit catalog without changing host policy
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_cis
-    tasks_from: "{{ cis_native_year }}/prepare.yml"
+    tasks_from: "2022/prepare.yml"
     public: true
   vars:
     windows_manage_cis_profile: Level 1

@@ -2,7 +2,7 @@
 - name: Compare the real 2025 registry descriptor with observed native evidence
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_cis
-    tasks_from: benchmark/registry_compare.yml
+    tasks_from: 2025/benchmark/registry_compare.yml
   vars:
     windows_manage_cis__control: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', '1.1.6') | first }}"
     windows_manage_cis__registry_observed: "{{ cis_registry_case.observed }}"

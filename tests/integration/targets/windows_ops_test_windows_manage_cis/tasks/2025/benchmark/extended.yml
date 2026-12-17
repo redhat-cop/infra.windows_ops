@@ -25,7 +25,7 @@
         data: 0
 
     - name: Verify audit, caller check mode, approval, apply, repeat and skip
-      ansible.builtin.include_tasks: benchmark/extended_case.yml
+      ansible.builtin.include_tasks: 2025/benchmark/extended_case.yml
       loop:
         - {audit: true, check: false, approved: true, skip: [], value: 0, changed: false}
         - {audit: false, check: true, approved: true, skip: [], value: 0, changed: false}

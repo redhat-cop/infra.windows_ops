@@ -13,7 +13,7 @@
   changed_when: false
 
 - name: CIS 2025 | Plan the selected user right without broadening whitelist access
-  ansible.builtin.include_tasks: benchmark/user_right_plan.yml
+  ansible.builtin.include_tasks: 2025/benchmark/user_right_plan.yml
 
 - name: CIS 2025 | Reconcile only the selected approved user right
   ansible.windows.win_user_right:
@@ -37,7 +37,7 @@
   changed_when: false
 
 - name: CIS 2025 | Compare the independent rights read-back
-  ansible.builtin.include_tasks: benchmark/user_right_compare.yml
+  ansible.builtin.include_tasks: 2025/benchmark/user_right_compare.yml
 
 - name: CIS 2025 | Retain the independently verified rights result
-  ansible.builtin.include_tasks: benchmark/user_right_result.yml
+  ansible.builtin.include_tasks: 2025/benchmark/user_right_result.yml

@@ -7,7 +7,7 @@
 - name: Exercise the actual audit evidence and remediation plan
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_cis
-    tasks_from: benchmark/audit_plan.yml
+    tasks_from: 2025/benchmark/audit_plan.yml
   vars:
     windows_manage_cis__control: "{{ cis_audit_control }}"
 

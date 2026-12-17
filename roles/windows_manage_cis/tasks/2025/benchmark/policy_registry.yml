@@ -4,7 +4,7 @@
     windows_manage_cis__policy_findings: []
 
 - name: CIS 2025 | Reconcile every value required by the selected recommendation
-  ansible.builtin.include_tasks: benchmark/policy_setting.yml
+  ansible.builtin.include_tasks: 2025/benchmark/policy_setting.yml
   loop: "{{ windows_manage_cis__control.settings }}"
   loop_control:
     loop_var: windows_manage_cis__setting

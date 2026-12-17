@@ -17,7 +17,7 @@
 - name: Exercise actual user-right evidence reporting
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_cis
-    tasks_from: benchmark/user_right_result.yml
+    tasks_from: 2025/benchmark/user_right_result.yml
   vars:
     windows_manage_cis__control: {rule_id: '2.2.30'}
 

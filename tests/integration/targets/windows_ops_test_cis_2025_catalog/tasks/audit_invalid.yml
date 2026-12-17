@@ -8,7 +8,7 @@
     - name: Exercise the actual audit evidence validator with invalid data
       ansible.builtin.include_role:
         name: infra.windows_ops.windows_manage_cis
-        tasks_from: benchmark/audit_evidence.yml
+        tasks_from: 2025/benchmark/audit_evidence.yml
       vars:
         windows_manage_cis__junit_suffix: ' EXPECTED FAILURE'
         windows_manage_cis__control: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', '17.8.1') | first }}"

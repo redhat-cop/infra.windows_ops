@@ -8,7 +8,7 @@
     - name: Require source-pinned native identity
       ansible.builtin.include_role:
         name: infra.windows_ops.windows_manage_cis
-        tasks_from: benchmark/validate_context.yml
+        tasks_from: 2025/benchmark/validate_context.yml
 
     - name: Require only supported native identity to pass
       ansible.builtin.assert:

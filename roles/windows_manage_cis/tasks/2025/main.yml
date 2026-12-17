@@ -3,4 +3,4 @@
   ansible.builtin.include_tasks: 2025/prepare.yml
 
 - name: CIS 2025 | Execute the shared source-pinned policy engine
-  ansible.builtin.include_tasks: benchmark/main.yml
+  ansible.builtin.include_tasks: 2025/benchmark/main.yml

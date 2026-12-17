@@ -2,7 +2,7 @@
 - name: Exercise the source policy comparator with independent observations
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_cis
-    tasks_from: benchmark/policy_compare.yml
+    tasks_from: 2025/benchmark/policy_compare.yml
   vars:
     windows_manage_cis__setting: "{{ cis_policy_case.setting }}"
     windows_manage_cis__setting_observed: "{{ cis_policy_case.observed }}"

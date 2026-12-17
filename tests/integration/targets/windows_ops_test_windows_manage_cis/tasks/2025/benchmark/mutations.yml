@@ -45,14 +45,14 @@
         action: set
 
     - name: Preserve administrator-only RDP access without adding Remote Desktop Users
-      ansible.builtin.include_tasks: benchmark/mutation_case.yml
+      ansible.builtin.include_tasks: 2025/benchmark/mutation_case.yml
       vars:
         cis_mutation_fixture: {rule: '2.2.10', key: right, target: [S-1-5-32-544]}
         cis_mutation_case: {audit: false, check: false, approved: true, skip: false, applied: true, changed: false}
         cis_mutation_baseline: "{{ cis_mutation_original.result | combine({'right': ['S-1-5-32-544']}) }}"
 
     - name: Exercise each native mutation implementation and nonmutation modes
-      ansible.builtin.include_tasks: benchmark/mutation_fixture.yml
+      ansible.builtin.include_tasks: 2025/benchmark/mutation_fixture.yml
       loop:
         - {rule: '2.2.10', key: right, seed: "{{ ['S-1-5-32-544', cis_mutation_group.result] | sort }}", target: [S-1-5-32-544]}
         - {rule: '2.3.10.1', key: option, seed: 1, target: 0}

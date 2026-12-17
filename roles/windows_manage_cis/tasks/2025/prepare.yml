@@ -6,7 +6,7 @@
   ansible.builtin.include_vars: "{{ role_path }}/vars/cis_2025_v2_1_1.yml"
 
 - name: CIS 2025 | Prepare exact source selection and execution descriptors
-  ansible.builtin.include_tasks: benchmark/prepare.yml
+  ansible.builtin.include_tasks: 2025/benchmark/prepare.yml
 
 - name: "CIS 2025 | Validate approved user-right exception identities{{ windows_manage_cis__junit_suffix | default('') }}"
   ansible.builtin.assert:

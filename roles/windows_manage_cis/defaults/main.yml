@@ -41,7 +41,7 @@ windows_manage_cis_supported_versions:
 # Benchmark version mapping (auto-loaded based on detected OS)
 windows_manage_cis_benchmark_versions:
   "2019": "v5.0.1"
-  "2022": "v3.0.0"
+  "2022": "v5.1.0"
   "2025": "v2.1.1"
 
 # Version-specific feature flags (overridden by var files)
@@ -116,7 +116,7 @@ windows_manage_cis_account_lockout_duration: 15
 # Recommendation: 5 or fewer invalid attempts (0 = disabled)
 windows_manage_cis_account_lockout_threshold: 5
 
-# CIS 1.2.4 in 2019 v5.0.1 (legacy other OS catalogs: 1.2.3) - Reset account lockout counter
+# CIS 1.2.4 in 2019 v5.0.1 and 2022 v5.1.0 (legacy 2025: 1.2.3) - Reset account lockout counter
 # Recommendation: 15 or more minutes
 windows_manage_cis_reset_account_lockout_counter: 15
 

@@ -1,0 +1,7 @@
+---
+- name: CIS 2022 | Combine native batch evidence without losing recommendations
+  ansible.builtin.set_fact:
+    windows_manage_cis__host_observed:
+      result:
+        findings: "{{ windows_manage_cis__host_observed.results | map(attribute='result.findings') | list | combine }}"
+        count: "{{ windows_manage_cis__host_observed.results | map(attribute='result.count') | map('int') | sum }}"

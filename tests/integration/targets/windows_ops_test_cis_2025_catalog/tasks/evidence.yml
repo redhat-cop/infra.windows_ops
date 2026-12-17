@@ -4,7 +4,7 @@
     - name: Exercise the actual complete-evidence guard
       ansible.builtin.include_role:
         name: infra.windows_ops.windows_manage_cis
-        tasks_from: benchmark/validate_read.yml
+        tasks_from: 2025/benchmark/validate_read.yml
       vars:
         windows_manage_cis__junit_suffix: ' EXPECTED FAILURE'
         windows_manage_cis__observed: "{{ cis_bad_evidence }}"
