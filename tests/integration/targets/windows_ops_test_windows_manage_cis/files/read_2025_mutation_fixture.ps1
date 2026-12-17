@@ -11,7 +11,7 @@ try {
     $lines = @(Get-Content -LiteralPath $path -Encoding Unicode)
     $rights = @{}
     foreach ($name in @('SeRemoteInteractiveLogonRight', 'SeNetworkLogonRight')) {
-        $entry = @($lines | Where-Object { $_ -match ('^' + $name + 's*=') })
+        $entry = @($lines | Where-Object { $_ -match ('^' + $name + '\s*=') })
         if ($entry.Count -gt 1) { throw 'Ambiguous independent privilege evidence' }
         $rights[$name] = @()
         if ($entry.Count -eq 1) {
@@ -25,7 +25,7 @@ try {
             }
         }
     }
-    $option = @($lines | Where-Object { $_ -match '^LSAAnonymousNameLookups*=' })
+    $option = @($lines | Where-Object { $_ -match '^LSAAnonymousNameLookup\s*=' })
     if ($option.Count -ne 1) { throw 'Missing independent anonymous lookup evidence' }
     $service = Get-CimInstance Win32_Service -Filter "Name='Spooler'" -ErrorAction Stop
     if ($null -eq $service) { throw 'Missing independent Spooler evidence' }

@@ -397,3 +397,22 @@
     - {review: false, member: false, compliant: true, status: AUDITED, configuration: PASS}
   loop_control:
     loop_var: cis_right_result
+
+- name: Exercise independent native fixture parsing and exact startup snapshots
+  ansible.builtin.command:
+    argv:
+      - pwsh
+      - -NoProfile
+      - -NonInteractive
+      - -File
+      - "{{ role_path }}/files/test_mutation_snapshot.ps1"
+      - -SourceScript
+      - "{{ windows_manage_cis__role_path }}/../../tests/integration/targets/windows_ops_test_windows_manage_cis/files/read_2025_mutation_fixture.ps1"
+  register: cis_mutation_snapshot_contract
+  changed_when: false
+
+- name: Require every independent snapshot and cleanup contract
+  ansible.builtin.assert:
+    that:
+      - (cis_mutation_snapshot_contract.stdout | from_json).count == 4
+      - (cis_mutation_snapshot_contract.stdout | from_json).cases | rejectattr('passed') | list | length == 0
