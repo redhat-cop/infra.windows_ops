@@ -3,6 +3,7 @@
 # Shared dispatchers execute only the implementation for their selected OS.
 schema: 1
 targets:
+  windows_ops_test_cis_registry: ['2019', '2022']
   windows_ops_test_windows_manage_accounts: ['2019', '2022', '2025']
   windows_ops_test_windows_manage_audit: ['2019', '2022', '2025']
   windows_ops_test_windows_manage_boot: ['2019', '2022', '2025']

@@ -27,6 +27,7 @@
   when:
     - not windows_manage_cis__check_mode
     - not (windows_manage_cis_audit_only | bool)
+    - not (windows_manage_cis__control.requires_disruption_approval | default(false) | bool) or windows_manage_cis_allow_disruptive | bool
     - not windows_manage_cis__registry_compliant
 
 - name: CIS | Independently read the actual registry after-state
