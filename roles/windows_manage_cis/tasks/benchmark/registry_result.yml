@@ -18,7 +18,11 @@
          'publisher_profile': windows_manage_cis__benchmark.profile_names[windows_manage_cis_profile],
          'current_value': windows_manage_cis__registry_state.value,
          'current_type': windows_manage_cis__registry_state.type,
-         'expected_value': windows_manage_cis__control.value,
+         'expected_value': ({'minimum': windows_manage_cis__control.minimum, 'maximum': windows_manage_cis__control.maximum,
+                             'type': windows_manage_cis__control.expected_type}
+                            if windows_manage_cis__control.comparison | default('equal') == 'range' else
+                            {'options': windows_manage_cis__control.options, 'type': windows_manage_cis__control.expected_type}
+                            if windows_manage_cis__control.comparison | default('equal') == 'one_of' else windows_manage_cis__control.value),
          'policy_scope': 'effective_registry',
          'assessment_scope': 'effective_host_policy' if windows_manage_cis__member_server else 'standalone_configuration_only',
          'changed': windows_manage_cis__registry_apply.changed | default(false) and

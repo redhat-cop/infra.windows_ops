@@ -154,8 +154,8 @@
       - windows_manage_cis__coverage.documented_source_recommendations | int == 408
       - windows_manage_cis__coverage.documented_selected_recommendations | int == 299
       - windows_manage_cis_total_controls | int == 299
-      - windows_manage_cis_passed_controls | int == 200
-      - windows_manage_cis_compliance_score | float == 66.89
+      - windows_manage_cis_passed_controls | int == 235
+      - windows_manage_cis_compliance_score | float == 78.6
       - not windows_manage_cis__coverage.full_benchmark_automation_qualified
       - windows_manage_cis__coverage.manual_or_unimplemented | int == 16
 
@@ -291,6 +291,12 @@
   loop_control:
     loop_var: cis_registry_case
 
+- name: Preserve source ranges, alternatives and string types
+  ansible.builtin.include_tasks: registry_case.yml
+  loop: "{{ lookup('ansible.builtin.file', role_path ~ '/files/registry_bounds.yml') | from_yaml }}"
+  loop_control:
+    loop_var: cis_registry_case
+
 - name: Reject missing and malformed registry observations
   ansible.builtin.include_tasks: registry_invalid.yml
   loop:
@@ -303,6 +309,18 @@
   loop_control:
     loop_var: cis_bad_registry
 
+- name: Reject malformed native string evidence before any write
+  ansible.builtin.include_tasks: registry_invalid.yml
+  vars:
+    cis_registry_invalid_rule: '2.3.7.6'
+  loop:
+    - {exists: true, type: REG_SZ, value: 4}
+    - {exists: true, type: REG_SZ, value: true}
+    - {exists: true, type: REG_SZ, value: ['4']}
+    - {exists: true, type: REG_DWORD, value: true}
+  loop_control:
+    loop_var: cis_bad_registry
+
 - name: Distinguish actual typed registry changes from predictions
   ansible.builtin.include_tasks: registry_result.yml
   loop:
@@ -312,6 +330,11 @@
     - {before: {exists: true, type: REG_SZ, value: '1'}, after: {exists: true, type: REG_DWORD, value: 1}, predicted: true, member: true, status: PASS, configuration: PASS, changed: true}
     - {before: {exists: true, type: REG_DWORD, value: 1}, after: {exists: false}, predicted: true, member: true, status: FAIL, configuration: FAIL, changed: true}
     - {before: {exists: true, type: REG_DWORD, value: 1}, after: {exists: true, type: REG_DWORD, value: 1}, predicted: false, member: false, status: AUDITED, configuration: PASS, changed: false}
+    - {rule: '2.3.7.6', name: CachedLogonsCount, before: {exists: true, type: REG_SZ, value: '5'}, after: {exists: true, type: REG_SZ, value: '4'}, predicted: true, member: false, status: AUDITED, configuration: PASS, changed: true, expectation: {minimum: 0, maximum: 4, type: REG_SZ}}
+    - {rule: '2.3.7.6', name: CachedLogonsCount, before: {exists: true, type: REG_SZ, value: '2'}, after: {exists: true, type: REG_SZ, value: '2'}, predicted: false, member: true, status: PASS, configuration: PASS, changed: false, expectation: {minimum: 0, maximum: 4, type: REG_SZ}}
+    - {rule: '2.3.7.9', name: ScRemoveOption, before: {exists: true, type: REG_SZ, value: '3'}, after: {exists: true, type: REG_SZ, value: '3'}, predicted: true, member: true, status: PASS, configuration: PASS, changed: false, expectation: {options: ['1', '2', '3'], type: REG_SZ}}
+    - {rule: '2.3.7.7', name: PasswordExpiryWarning, before: {exists: true, type: REG_DWORD, value: 15}, after: {exists: true, type: REG_DWORD, value: 15}, predicted: true, member: true, status: FAIL, configuration: FAIL, changed: false, expectation: {minimum: 5, maximum: 14, type: REG_DWORD}}
+    - {rule: '2.3.17.2', name: ConsentPromptBehaviorAdmin, before: {exists: true, type: REG_DWORD, value: 1}, after: {exists: true, type: REG_DWORD, value: 2}, predicted: true, member: true, status: PASS, configuration: PASS, changed: true, expectation: {options: [1, 2], type: REG_DWORD}}
   loop_control:
     loop_var: cis_registry_result
 

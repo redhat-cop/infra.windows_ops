@@ -13,15 +13,18 @@
     name: infra.windows_ops.windows_manage_cis
     tasks_from: benchmark/registry_result.yml
   vars:
-    windows_manage_cis__control: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', '1.1.6') | first }}"
+    windows_manage_cis__control: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', cis_registry_result.rule | default('1.1.6')) | first }}"
 
 - name: Require source identity and actual registry state to determine the finding
   ansible.builtin.assert:
     that:
       - windows_manage_cis_results | length == 1
-      - windows_manage_cis_results[0].rule_id == '1.1.6'
-      - windows_manage_cis_results[0].name == 'RelaxMinimumPasswordLengthLimits'
+      - windows_manage_cis_results[0].rule_id == cis_registry_result.rule | default('1.1.6')
+      - windows_manage_cis_results[0].name == cis_registry_result.name | default('RelaxMinimumPasswordLengthLimits')
       - windows_manage_cis_results[0].status == cis_registry_result.status
       - windows_manage_cis_results[0].configuration_status == cis_registry_result.configuration
       - windows_manage_cis_results[0].changed == cis_registry_result.changed
       - windows_manage_cis_results[0].scored == cis_registry_result.member
+      - windows_manage_cis_results[0].expected_value == cis_registry_result.expectation | default(1)
+      - windows_manage_cis_results[0].current_value == cis_registry_result.after.value | default(none)
+      - windows_manage_cis_results[0].current_type == cis_registry_result.after.type | default(none)

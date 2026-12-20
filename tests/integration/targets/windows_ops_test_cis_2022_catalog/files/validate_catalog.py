@@ -3,8 +3,8 @@
 import gzip
 import hashlib
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import yaml
 
@@ -53,17 +53,29 @@ for control in actual:
             assert original['mechanism'] == 'registry'
             assert len(original['settings']) == 1
             setting = original['settings'][0]
-            assert setting['type'] == 'REG_DWORD'
-            assert setting['comparison'] == 'equal'
-            assert isinstance(setting['value'], int)
-            assert not isinstance(setting['value'], bool)
+            assert setting['type'] in ('REG_DWORD', 'REG_SZ')
+            assert setting['comparison'] in ('equal', 'range', 'one_of')
+            if setting['type'] == 'REG_DWORD':
+                assert isinstance(setting['value'], int)
+                assert not isinstance(setting['value'], bool)
+            else:
+                assert isinstance(setting['value'], str)
             assert not (setting['name'].lower() == 'start' and
                         '\\services\\' in setting['path'].lower())
             assert control['requires_disruption_approval'] is True
             assert control['remediation_scope'] == 'configured_host_registry'
-            reviewed = dict(path=setting['path'], name=setting['name'],
-                            registry_type='dword', expected_type='REG_DWORD',
-                            value=setting['value'])
+            reviewed = {
+                'path': setting['path'], 'name': setting['name'],
+                'registry_type': ('dword' if setting['type'] == 'REG_DWORD'
+                                  else 'string'),
+                'expected_type': setting['type'], 'value': setting['value'],
+            }
+            if 'comparison' in control:
+                assert control['comparison'] == setting['comparison']
+            else:
+                assert setting['comparison'] == 'equal'
+            for bound in ('minimum', 'maximum', 'options'):
+                assert control.get(bound) == setting.get(bound)
         for field in ['path', 'name', 'registry_type', 'expected_type',
                       'value']:
             assert control[field] == reviewed[field], control['rule_id']
@@ -105,7 +117,9 @@ print(json.dumps({'source_rules': 408, 'l1_member': 299, 'l2_member': 371,
 assert controls['1.1.6']['kind'] == 'registry'
 assert controls['1.1.6']['name'] == 'RelaxMinimumPasswordLengthLimits'
 assert controls['1.1.7']['key'] == 'ClearTextPassword'
-assert sum(r['kind'] == 'registry' for r in actual) == 225
+assert sum(r['kind'] == 'registry' for r in actual) == 261
+assert metadata['implemented_registry_rules'] == 261
+assert metadata['implemented_read_only_assessments'] == 54
 
 # Procedures cover the pinned source, rather than merely counting headings.
 coverage_root = repo / 'roles/windows_manage_cis/docs/windows-server-2022'
@@ -152,7 +166,7 @@ print(json.dumps({'documented_source_rules': len(entries),
 host_data = yaml.safe_load((repo / 'roles/windows_manage_cis/vars'
                            / 'assessment_2022.yml').read_text())
 descriptors = host_data['windows_manage_cis__host_descriptors']
-assert len(descriptors) == len({d['rule_id'] for d in descriptors}) == 90
+assert len(descriptors) == len({d['rule_id'] for d in descriptors}) == 54
 assert {d['rule_id'] for d in descriptors} == {
     c['rule_id'] for c in actual if c['kind'] == 'host_assessment'}
 for descriptor in descriptors:

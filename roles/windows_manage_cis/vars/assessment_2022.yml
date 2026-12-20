@@ -1,78 +1,5 @@
 ---
 windows_manage_cis__host_descriptors:
-- rule_id: 2.3.6.5
-  mechanism: registry
-  settings:
-  - path: HKLM:\System\CurrentControlSet\Services\Netlogon\Parameters
-    name: MaximumPasswordAge
-    type: REG_DWORD
-    comparison: range
-    value: 30
-    minimum: 1
-    maximum: 30
-- rule_id: 2.3.7.3
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
-    name: InactivityTimeoutSecs
-    type: REG_DWORD
-    comparison: range
-    value: 900
-    minimum: 1
-    maximum: 900
-- rule_id: 2.3.7.6
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon
-    name: CachedLogonsCount
-    type: REG_SZ
-    comparison: range
-    value: '4'
-    minimum: 0
-    maximum: 4
-- rule_id: 2.3.7.7
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon
-    name: PasswordExpiryWarning
-    type: REG_DWORD
-    comparison: range
-    value: 5
-    minimum: 5
-    maximum: 14
-- rule_id: 2.3.7.9
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon
-    name: ScRemoveOption
-    type: REG_SZ
-    comparison: one_of
-    value: '1'
-    options:
-    - '1'
-    - '2'
-    - '3'
-- rule_id: 2.3.9.1
-  mechanism: registry
-  settings:
-  - path: HKLM:\SYSTEM\CurrentControlSet\Services\LanManServer\Parameters
-    name: AutoDisconnect
-    type: REG_DWORD
-    comparison: range
-    value: 15
-    minimum: 0
-    maximum: 15
-- rule_id: 2.3.9.4
-  mechanism: registry
-  settings:
-  - path: HKLM:\SYSTEM\CurrentControlSet\Services\LanManServer\Parameters
-    name: SMBServerNameHardeningLevel
-    type: REG_DWORD
-    comparison: one_of
-    value: 1
-    options:
-    - 1
-    - 2
 - rule_id: 2.3.10.7
   mechanism: registry
   settings:
@@ -117,14 +44,6 @@ windows_manage_cis__host_descriptors:
     conditional_services:
       CertSvc: System\CurrentControlSet\Services\CertSvc
       WINS: System\CurrentControlSet\Services\WINS
-- rule_id: 2.3.10.11
-  mechanism: registry
-  settings:
-  - path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
-    name: restrictremotesam
-    type: REG_SZ
-    comparison: equal
-    value: O:BAG:BAD:(A;;RC;;;BA)
 - rule_id: 2.3.10.12
   mechanism: registry
   settings:
@@ -133,39 +52,6 @@ windows_manage_cis__host_descriptors:
     type: REG_MULTI_SZ
     comparison: set
     value: []
-- rule_id: 2.3.11.8
-  mechanism: registry
-  settings:
-  - path: HKLM:\SYSTEM\CurrentControlSet\Services\LDAP
-    name: LDAPClientIntegrity
-    type: REG_DWORD
-    comparison: one_of
-    value: 1
-    options:
-    - 1
-    - 2
-- rule_id: 2.3.11.13
-  mechanism: registry
-  settings:
-  - path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa\MSV1_0
-    name: RestrictSendingNTLMTraffic
-    type: REG_DWORD
-    comparison: one_of
-    value: 1
-    options:
-    - 1
-    - 2
-- rule_id: 2.3.17.2
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
-    name: ConsentPromptBehaviorAdmin
-    type: REG_DWORD
-    comparison: one_of
-    value: 1
-    options:
-    - 1
-    - 2
 - rule_id: '5.2'
   mechanism: registry
   settings:
@@ -174,36 +60,6 @@ windows_manage_cis__host_descriptors:
     type: REG_DWORD
     comparison: equal
     value: 4
-- rule_id: 9.1.5
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\DomainProfile\Logging
-    name: LogFileSize
-    type: REG_DWORD
-    comparison: range
-    value: 16384
-    minimum: 16384
-    maximum: 4294967295
-- rule_id: 9.2.5
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\PrivateProfile\Logging
-    name: LogFileSize
-    type: REG_DWORD
-    comparison: range
-    value: 16384
-    minimum: 16384
-    maximum: 4294967295
-- rule_id: 9.3.7
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\PublicProfile\Logging
-    name: LogFileSize
-    type: REG_DWORD
-    comparison: range
-    value: 16384
-    minimum: 16384
-    maximum: 4294967295
 - rule_id: 18.4.2
   mechanism: registry
   settings:
@@ -225,35 +81,6 @@ windows_manage_cis__host_descriptors:
     type: REG_DWORD
     comparison: dword_or_string
     value: 1
-- rule_id: 18.5.1
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon
-    name: AutoAdminLogon
-    type: REG_SZ
-    comparison: equal
-    value: '0'
-- rule_id: 18.5.11
-  mechanism: registry
-  settings:
-  - path: HKLM:\SYSTEM\CurrentControlSet\Services\Eventlog\Security
-    name: WarningLevel
-    type: REG_DWORD
-    comparison: range
-    value: 90
-    minimum: 0
-    maximum: 90
-- rule_id: 18.6.4.2
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient
-    name: EnableNetbios
-    type: REG_DWORD
-    comparison: one_of
-    value: 0
-    options:
-    - 0
-    - 2
 - rule_id: 18.6.9.1
   mechanism: registry
   settings:
@@ -341,17 +168,6 @@ windows_manage_cis__host_descriptors:
     type: REG_DWORD
     comparison: equal
     value: 0
-- rule_id: 18.7.6
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Printers\RPC
-    name: ForceKerberosForRpc
-    type: REG_DWORD
-    comparison: one_of
-    value: 0
-    options:
-    - 0
-    - 1
 - rule_id: 18.9.19.5
   mechanism: registry
   settings:
@@ -386,163 +202,6 @@ windows_manage_cis__host_descriptors:
     type: REG_DWORD
     comparison: equal
     value: 1
-- rule_id: 18.9.26.1
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\LAPS
-    name: BackupDirectory
-    type: REG_DWORD
-    comparison: one_of
-    value: 1
-    options:
-    - 1
-    - 2
-- rule_id: 18.9.26.5
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\LAPS
-    name: PasswordLength
-    type: REG_DWORD
-    comparison: range
-    value: 15
-    minimum: 15
-    maximum: 4294967295
-- rule_id: 18.9.26.6
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\LAPS
-    name: PasswordAgeDays
-    type: REG_DWORD
-    comparison: range
-    value: 30
-    minimum: 1
-    maximum: 30
-- rule_id: 18.9.26.7
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\LAPS
-    name: PostAuthenticationResetDelay
-    type: REG_DWORD
-    comparison: range
-    value: 8
-    minimum: 1
-    maximum: 8
-- rule_id: 18.9.26.8
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\LAPS
-    name: PostAuthenticationActions
-    type: REG_DWORD
-    comparison: one_of
-    value: 3
-    options:
-    - 3
-    - 5
-    - 11
-- rule_id: 18.10.14.1
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Connect
-    name: RequirePinForPairing
-    type: REG_DWORD
-    comparison: one_of
-    value: 1
-    options:
-    - 1
-    - 2
-- rule_id: 18.10.16.1
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection
-    name: AllowTelemetry
-    type: REG_DWORD
-    comparison: one_of
-    value: 0
-    options:
-    - 0
-    - 1
-- rule_id: 18.10.26.1.1
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\Application
-    name: Retention
-    type: REG_SZ
-    comparison: equal
-    value: '0'
-- rule_id: 18.10.26.1.2
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\Application
-    name: MaxSize
-    type: REG_DWORD
-    comparison: range
-    value: 32768
-    minimum: 32768
-    maximum: 4294967295
-- rule_id: 18.10.26.2.1
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\Security
-    name: Retention
-    type: REG_SZ
-    comparison: equal
-    value: '0'
-- rule_id: 18.10.26.2.2
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\Security
-    name: MaxSize
-    type: REG_DWORD
-    comparison: range
-    value: 196608
-    minimum: 196608
-    maximum: 4294967295
-- rule_id: 18.10.26.3.1
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\Setup
-    name: Retention
-    type: REG_SZ
-    comparison: equal
-    value: '0'
-- rule_id: 18.10.26.3.2
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\Setup
-    name: MaxSize
-    type: REG_DWORD
-    comparison: range
-    value: 32768
-    minimum: 32768
-    maximum: 4294967295
-- rule_id: 18.10.26.4.1
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\System
-    name: Retention
-    type: REG_SZ
-    comparison: equal
-    value: '0'
-- rule_id: 18.10.26.4.2
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\System
-    name: MaxSize
-    type: REG_DWORD
-    comparison: range
-    value: 32768
-    minimum: 32768
-    maximum: 4294967295
-- rule_id: 18.10.57.3.10.1
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services
-    name: MaxIdleTime
-    type: REG_DWORD
-    comparison: range
-    value: 900000
-    minimum: 1
-    maximum: 900000
 - rule_id: 18.10.77.2.1
   mechanism: registry
   settings:
@@ -556,17 +215,6 @@ windows_manage_cis__host_descriptors:
     type: REG_SZ
     comparison: equal
     value: Block
-- rule_id: 18.10.81.2
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsInkWorkspace
-    name: AllowWindowsInkWorkspace
-    type: REG_DWORD
-    comparison: one_of
-    value: 0
-    options:
-    - 0
-    - 1
 - rule_id: 18.10.94.4.2
   mechanism: registry
   settings:
@@ -580,17 +228,6 @@ windows_manage_cis__host_descriptors:
     type: REG_DWORD
     comparison: equal
     value: 0
-- rule_id: 18.11.2
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings
-    name: DisableProxyAuthenticationSchemes
-    type: REG_DWORD
-    comparison: one_of
-    value: 256
-    options:
-    - 256
-    - 287
 - rule_id: 2.2.1
   mechanism: user_right
   key: SeTrustedCredManAccessPrivilege

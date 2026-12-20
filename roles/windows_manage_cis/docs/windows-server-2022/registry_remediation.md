@@ -1,8 +1,8 @@
 # Windows Server 2022 machine registry remediation
 
-The v5.1.0 catalog enables 224 additional single-value DWORD recommendations
+The v5.1.0 catalog enables 260 additional single-value DWORD/string recommendations
 through the existing registry transaction. Each path, name, type and required
-value matches the independently pinned source mapping. Service startup controls
+value and permitted bounds/alternatives match the independently pinned source mapping. Service startup controls
 remain with their existing assessments until service-aware remediation is added.
 
 Select exact rule IDs with `windows_manage_cis_only_rules`. Review each selected
@@ -10,7 +10,10 @@ recommendation's impact and source procedure before applying it. The new control
 require `windows_manage_cis_allow_disruptive: true` as well as
 `windows_manage_cis_audit_only: false`. Without approval, the role reads and reports
 the actual value. Audit and caller check mode perform no policy writes. A repeat
-application leaves a compliant value unchanged.
+application leaves a compliant value unchanged. Values inside a permitted range or
+source alternative set are preserved, including stronger settings. Strings retain
+their source registry type. Reports show the full accepted bounds or alternatives,
+separately from the selected remediation target.
 
 For example, after reviewing the intended Windows Server 2022 inventory:
 
