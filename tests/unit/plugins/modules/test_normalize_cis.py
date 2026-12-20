@@ -1,5 +1,6 @@
 """CIS source semantics, CFF parity and private publication regressions."""
 
+from contextlib import ExitStack
 import copy
 import json
 from pathlib import Path
@@ -590,12 +591,15 @@ def test_check_mode_predicts_changes_without_writing(tmp_path, existing):
 
 def test_public_module_wires_shared_contract():
     module = MagicMock()
-    with (
-        patch.object(
-            normalize_cis, "AnsibleModule", return_value=module
-        ) as construct,
-        patch.object(cis, "run_normalize") as run,
-    ):
+    with ExitStack() as stack:
+        construct = stack.enter_context(
+            patch.object(
+                normalize_cis,
+                "AnsibleModule",
+                return_value=module,
+            )
+        )
+        run = stack.enter_context(patch.object(cis, "run_normalize"))
         normalize_cis.main()
     construct.assert_called_once_with(
         argument_spec=cis.ARGUMENT_SPEC, supports_check_mode=True
