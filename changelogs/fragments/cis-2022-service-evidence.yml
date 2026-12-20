@@ -1,3 +1,3 @@
 ---
 bugfixes:
-  - windows_manage_cis - fail closed when Windows Server 2022 conditional service evidence is unavailable, empty or ambiguous instead of treating a lookup failure as service absence for CIS 2.3.10.7 and 2.3.10.9.
+  - windows_manage_cis - fail closed when Windows Server 2022 conditional service evidence is unavailable, empty or ambiguous instead of treating a lookup failure as service absence for CIS 2.3.10.7 and 2.3.10.9 (https://github.com/redhat-cop/infra.windows_ops/pull/139).
