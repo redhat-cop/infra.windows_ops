@@ -21,7 +21,27 @@ $cases = @(
         Lines = @('[System Access]', 'PasswordHistorySize = invalid')
         Failure = 'Missing or malformed effective policy'
     },
-    @{ Name = 'failed export'; Domain = $false; Lines = @(); Exit = 1; Failure = 'secedit export failed' }
+    @{
+        Name = 'guest account policy'; Domain = $false; Exit = 0; Key = 'EnableGuestAccount'; Expected = '0'
+        Lines = @('[System Access]', 'EnableGuestAccount = 0')
+    },
+    @{
+        Name = 'anonymous lookup policy'; Domain = $true; Exit = 0; Key = 'LSAAnonymousNameLookup'; Expected = '0'
+        Lines = @('[System Access]', 'LSAAnonymousNameLookup = 0')
+    },
+    @{
+        Name = 'duplicate selected policy'; Domain = $false; Exit = 0; Failure = 'Duplicate effective policy'
+        Lines = @('[System Access]', 'PasswordHistorySize = 24', 'PasswordHistorySize = 0')
+    },
+    @{
+        Name = 'missing selected security option'; Domain = $false; Exit = 0; Key = 'EnableGuestAccount'
+        Failure = 'Missing or malformed effective policy'; Lines = @('[System Access]', 'PasswordHistorySize = 24')
+    },
+    @{
+        Name = 'malformed selected security option'; Domain = $false; Exit = 0; Key = 'LSAAnonymousNameLookup'
+        Failure = 'Missing or malformed effective policy'; Lines = @('[System Access]', 'LSAAnonymousNameLookup = invalid')
+    },
+    @{ Name = 'failed export' ; Domain = $false; Lines = @(); Exit = 1; Failure = 'secedit export failed' }
 )
 $results = foreach ($case in $cases) {
     & {
@@ -46,7 +66,8 @@ $results = foreach ($case in $cases) {
             $global:LASTEXITCODE = $Fixture.Exit
         }
         $failure = $null
-        try { & $ScriptPath -Keys @('PasswordHistorySize') }
+        $selectedKey = if ($Fixture.ContainsKey('Key')) { $Fixture.Key } else { 'PasswordHistorySize' }
+        try { & $ScriptPath -Keys @($selectedKey) }
         catch { $failure = $_.Exception.Message }
         if ($Fixture.ContainsKey('Failure')) {
             if (-not $failure -or $failure -notlike ($Fixture.Failure + '*')) {
@@ -55,7 +76,8 @@ $results = foreach ($case in $cases) {
         }
         else {
             if ($failure) { throw $failure }
-            if ($Ansible.Result.policies.PasswordHistorySize -ne '24') { throw 'Incorrect parsed value' }
+            $expectedValue = if ($Fixture.ContainsKey('Expected')) { $Fixture.Expected } else { '24' }
+            if ($Ansible.Result.policies[$selectedKey] -ne $expectedValue) { throw 'Incorrect parsed value' }
             $expectedScope = if ($Fixture.Domain) { 'merged_domain_and_local' } else { 'standalone_local' }
             if ($Ansible.Result.policy_scope -ne $expectedScope) { throw 'Incorrect effective policy scope' }
         }

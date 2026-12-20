@@ -13,14 +13,15 @@ windows_manage_cis__benchmark:
   os_build: '20348'
   build_pattern: ^10\.0\.20348(?:\.|$)
   implemented_registry_rules: 264
-  implemented_read_only_assessments: 44
+  implemented_read_only_assessments: 42
   implemented_registry_groups: 7
+  implemented_security_policy_rules: 2
   profile_names:
     Level 1: Level 1 - Member Server
     Level 2: Level 2 - Member Server
   implemented_account_policy_rules: 9
   implemented_audit_policy_rules: 27
-  qualification: 'Complete Member Server source mapping; 264 single-value and 7 grouped machine registry handlers require source-specific selection and approval. Preserve permitted types, ranges, alternatives, set ordering and named-value absence. 44 host assessments remain read-only. Domain policy persistence, source-location effects, post-restart behavior and full compliance qualification remain partial.'
+  qualification: 'Complete Member Server source mapping; 264 single-value and 7 grouped machine registry handlers require source-specific selection and approval. Preserve permitted types, ranges, alternatives, set ordering and named-value absence. 42 host assessments remain read-only. Domain policy persistence, source-location effects, post-restart behavior and full compliance qualification remain partial.'
 windows_manage_cis__catalog:
 - rule_id: 1.1.1
   title: Ensure 'Enforce password history' is set to '24 or more password(s)'
@@ -812,9 +813,17 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: security_options
   source_pdf_page: 163
-  kind: host_assessment
+  kind: security_policy
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  section: System Access
+  key: EnableGuestAccount
+  value: 0
+  comparator: equal
+  source_bound: 0
+  minimum: 0
+  requires_disruption_approval: true
+  remediation_scope: configured_host_security_policy
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/security_options.md#cis-2-3-1-1
 - rule_id: 2.3.1.2
   title: 'Ensure ''Accounts: Limit local account use of blank passwords to console logon only'' is set to ''Enabled'''
@@ -1409,9 +1418,17 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: security_options
   source_pdf_page: 239
-  kind: host_assessment
+  kind: security_policy
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  section: System Access
+  key: LSAAnonymousNameLookup
+  value: 0
+  comparator: equal
+  source_bound: 0
+  minimum: 0
+  requires_disruption_approval: true
+  remediation_scope: configured_host_security_policy
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/security_options.md#cis-2-3-10-1
 - rule_id: 2.3.10.2
   title: 'Ensure ''Network access: Do not allow anonymous enumeration of SAM accounts'' is set to ''Enabled'' (MS only)'

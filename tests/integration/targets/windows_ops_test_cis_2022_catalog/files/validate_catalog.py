@@ -32,13 +32,24 @@ for control in actual:
     assert control['benchmark_mapping_verified']
     assert control['kind'] in ['manual', 'account_policy', 'audit_policy',
                                'registry', 'host_assessment',
-                               'registry_group']
+                               'registry_group', 'security_policy']
     if control['kind'] == 'account_policy':
         reviewed = source['reviewed_account_settings'][control['rule_id']]
         assert control['key'] == reviewed['key']
         assert control['comparator'] == reviewed['comparator']
         assert control['source_bound'] == reviewed['bound']
         assert control['assessment'] == 'Automated'
+    elif control['kind'] == 'security_policy':
+        reviewed = source['reviewed_host_assessments'][control['rule_id']]
+        assert reviewed['mechanism'] == 'security_policy'
+        for field in ['key', 'value']:
+            assert control[field] == reviewed[field]
+        assert control['section'] == 'System Access'
+        assert control['comparator'] == 'equal'
+        assert control['source_bound'] == 0
+        assert control['requires_disruption_approval'] is True
+        assert control['remediation_scope'] == (
+            'configured_host_security_policy')
     elif control['kind'] == 'audit_policy':
         reviewed = source['reviewed_audit_settings'][control['rule_id']]
         for field in ['subcategory', 'subcategory_guid', 'comparator',
@@ -145,8 +156,10 @@ assert controls['1.1.6']['name'] == 'RelaxMinimumPasswordLengthLimits'
 assert controls['1.1.7']['key'] == 'ClearTextPassword'
 assert sum(r['kind'] == 'registry' for r in actual) == 264
 assert metadata['implemented_registry_rules'] == 264
-assert metadata['implemented_read_only_assessments'] == 44
+assert metadata['implemented_read_only_assessments'] == 42
 assert metadata['implemented_registry_groups'] == 7
+assert metadata['implemented_security_policy_rules'] == 2
+assert sum(r['kind'] == 'security_policy' for r in actual) == 2
 assert sum(r['kind'] == 'registry_group' for r in actual) == 7
 
 # Procedures cover the pinned source, rather than merely counting headings.
@@ -194,7 +207,7 @@ print(json.dumps({'documented_source_rules': len(entries),
 host_data = yaml.safe_load((repo / 'roles/windows_manage_cis/vars'
                            / 'assessment_2022.yml').read_text())
 descriptors = host_data['windows_manage_cis__host_descriptors']
-assert len(descriptors) == len({d['rule_id'] for d in descriptors}) == 44
+assert len(descriptors) == len({d['rule_id'] for d in descriptors}) == 42
 assert {d['rule_id'] for d in descriptors} == {
     c['rule_id'] for c in actual if c['kind'] == 'host_assessment'}
 for descriptor in descriptors:

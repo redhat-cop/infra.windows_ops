@@ -73,6 +73,14 @@
   when: "ansible_facts['distribution_version'] is match('^10\\.0\\.20348(?:\\.|$)')"
   tags: cis_2022_registry_absence
 
+- name: Verify selected Server 2022 security-option execution and restoration
+  ansible.builtin.include_tasks:
+    file: 2022/security_options.yml
+    apply:
+      tags: cis_2022_security_options
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.20348(?:\\.|$)')"
+  tags: cis_2022_security_options
+
 - name: Verify Windows Server 2022 CIS password safety and restoration
   ansible.builtin.include_tasks:
     file: benchmark/password_policies.yml

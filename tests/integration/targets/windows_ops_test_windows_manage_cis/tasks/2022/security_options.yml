@@ -1,0 +1,139 @@
+---
+- name: Read actual native identity and caller mode before security-option fixtures
+  ansible.windows.win_powershell:
+    script: |
+      [CmdletBinding(SupportsShouldProcess)]
+      param()
+      $ErrorActionPreference = 'Stop'
+      $Ansible.Changed = $false
+      $os = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
+      $system = Get-CimInstance Win32_ComputerSystem -ErrorAction Stop
+      $Ansible.Result = @{
+          build = [string]$os.BuildNumber
+          product_type = [int]$os.ProductType
+          domain_role = [int]$system.DomainRole
+          check_mode = $Ansible.CheckMode
+      }
+  register: cis_security_native_identity
+  changed_when: false
+
+- name: Require the approved standalone Server 2022 fixture before any policy change
+  ansible.builtin.assert:
+    that:
+      - cis_security_native_identity.result.build == '20348'
+      - cis_security_native_identity.result.product_type | int == 3
+      - cis_security_native_identity.result.domain_role | int in [0, 2]
+      - not cis_security_native_identity.result.check_mode
+    fail_msg: These mutation fixtures require a disposable standalone Server 2022 in normal CLI mode; internal cases verify actual caller check mode.
+
+- name: Load source descriptors without executing security controls
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2022/prepare.yml
+    public: true
+  vars:
+    windows_manage_cis_categories: [security_options]
+    windows_manage_cis_only_rules: ['2.3.1.1', '2.3.10.1']
+    windows_manage_cis_skip_rules: []
+
+- name: Preserve source paths and independent native verification descriptors
+  ansible.builtin.set_fact:
+    cis_security_native_role_path: "{{ windows_manage_cis__role_path }}"
+    cis_security_native_keys: "{{ windows_manage_cis__account_keys }}"
+    cis_security_native_descriptors:
+      - {rule_id: '2.3.1.1', mechanism: security_policy, key: EnableGuestAccount, value: 0}
+      - {rule_id: '2.3.10.1', mechanism: security_policy, key: LSAAnonymousNameLookup, value: 0}
+
+- name: Read every original effective account and security policy for exact restoration
+  ansible.windows.win_powershell:
+    path: "{{ cis_security_native_role_path }}/files/read_account_policies.ps1"
+    parameters:
+      Keys: "{{ cis_security_native_keys }}"
+  register: cis_security_native_original
+  changed_when: false
+
+- name: Verify Guest status independently through its immutable RID before any changes
+  ansible.windows.win_powershell:
+    script: |
+      [CmdletBinding()]
+      param()
+      $ErrorActionPreference = 'Stop'
+      $Ansible.Changed = $false
+      $localAccounts = Get-CimInstance Win32_UserAccount -Filter 'LocalAccount = True' -ErrorAction Stop
+      $guests = @($localAccounts | Where-Object { $_.SID -match '-501$' })
+      if ($guests.Count -ne 1 -or $guests[0].Disabled -isnot [bool]) {
+          throw 'Missing or ambiguous built-in Guest account evidence.'
+      }
+      $Ansible.Result = @{ disabled = [bool]$guests[0].Disabled }
+  register: cis_security_native_guest
+  changed_when: false
+
+- name: Require complete independent original security-option evidence
+  ansible.builtin.assert:
+    that:
+      - cis_security_native_keys | difference(cis_security_native_original.result.policies.keys() | list) | length == 0
+      - cis_security_native_original.result.policies.EnableGuestAccount | int in [0, 1]
+      - cis_security_native_original.result.policies.LSAAnonymousNameLookup | int in [0, 1]
+      - cis_security_native_guest.result.disabled == (cis_security_native_original.result.policies.EnableGuestAccount | int == 0)
+
+- name: Exercise exact selected security options with owned-state restoration
+  ignore_unreachable: true # Leave always recovery available after a transient connection failure.
+  block:
+    - name: Seed only the test-owned anonymous SID/name lookup setting
+      community.windows.win_security_policy:
+        section: System Access
+        key: LSAAnonymousNameLookup
+        value: 1
+
+    - name: Exercise audit, actual check, unapproved, apply, repeat and skip modes
+      ansible.builtin.include_tasks: 2022/security_option_case.yml
+      loop:
+        - {name: lookup_audit, rule: '2.3.10.1', key: LSAAnonymousNameLookup, audit: true, check: false, approved: true, expected: 1, changed: false, skip: []}
+        - {name: lookup_check, rule: '2.3.10.1', key: LSAAnonymousNameLookup, audit: false, check: true, approved: true, expected: 1, changed: false, skip: []}
+        - {name: lookup_unapproved, rule: '2.3.10.1', key: LSAAnonymousNameLookup, audit: false, check: false, approved: false, expected: 1, changed: false, skip: []}
+        - {name: lookup_apply, rule: '2.3.10.1', key: LSAAnonymousNameLookup, audit: false, check: false, approved: true, expected: 0, changed: true, skip: []}
+        - {name: lookup_repeat, rule: '2.3.10.1', key: LSAAnonymousNameLookup, audit: false, check: false, approved: true, expected: 0, changed: false, skip: []}
+        - {name: lookup_skip, rule: '2.3.10.1', key: LSAAnonymousNameLookup, audit: false, check: false, approved: true, expected: 0, changed: false, skip: ['2.3.10.1']}
+        - {name: guest_audit, rule: '2.3.1.1', key: EnableGuestAccount, audit: true, check: false, approved: true, expected: "{{ cis_security_native_original.result.policies.EnableGuestAccount | int }}", changed: false, skip: []}
+        - {name: guest_check, rule: '2.3.1.1', key: EnableGuestAccount, audit: false, check: true, approved: true, expected: "{{ cis_security_native_original.result.policies.EnableGuestAccount | int }}", changed: false, skip: []}
+        - {name: guest_unapproved, rule: '2.3.1.1', key: EnableGuestAccount, audit: false, check: false, approved: false, expected: "{{ cis_security_native_original.result.policies.EnableGuestAccount | int }}", changed: false, skip: []}
+      loop_control:
+        loop_var: cis_security_native_case
+        label: "{{ cis_security_native_case.name }}"
+
+    - name: Verify compliant Guest apply is a no-op without enabling the account
+      ansible.builtin.include_tasks: 2022/security_option_case.yml
+      vars:
+        cis_security_native_case: {name: guest_compliant_apply, rule: '2.3.1.1', key: EnableGuestAccount, audit: false, check: false, approved: true, expected: 0, changed: false, skip: []}
+      when: cis_security_native_original.result.policies.EnableGuestAccount | int == 0
+
+    - name: Identify the deliberate Guest transition qualification boundary
+      ansible.builtin.debug:
+        msg: Guest was not enabled to manufacture drift. Native enable-to-disable transition qualification is pending an isolated identity fixture; controller routing/approval/read-back tests cover both outcomes.
+
+  always:
+    - name: Restore only the original test-owned anonymous lookup policy
+      community.windows.win_security_policy:
+        section: System Access
+        key: LSAAnonymousNameLookup
+        value: "{{ cis_security_native_original.result.policies.LSAAnonymousNameLookup }}"
+      register: cis_security_native_restore
+      failed_when: false # The independent assertion below decides whether restoration succeeded.
+      check_mode: false
+
+    - name: Independently read every original account and security setting after cleanup
+      ansible.windows.win_powershell:
+        path: "{{ cis_security_native_role_path }}/files/read_account_policies.ps1"
+        parameters:
+          Keys: "{{ cis_security_native_keys }}"
+      register: cis_security_native_restored
+      changed_when: false
+      check_mode: false
+
+    - name: Require exact restoration and unchanged unselected settings
+      ansible.builtin.assert:
+        that:
+          - not (cis_security_native_restored.unreachable | default(false))
+          - cis_security_native_restored.result is defined
+          - cis_security_native_restored.result == cis_security_native_original.result
+        fail_msg: Security-policy restoration could not be independently verified. Reconnect and inspect the retained original policy before further mutations.

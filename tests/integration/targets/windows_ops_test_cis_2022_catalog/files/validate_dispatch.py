@@ -23,9 +23,7 @@ expected = {
 native_expected = {
     '2019': ['2019/password_policies.yml', '2019/audit_policies.yml',
              '2019/reports.yml', '2019/registry.yml'],
-    '2022': ['2022/assessments.yml', '2022/registry_groups.yml',
-             '2022/registry_sets.yml',
-             '2022/registry_absence.yml',
+    '2022': ['2022/assessments.yml', '2022/registry_groups.yml', '2022/registry_sets.yml', '2022/registry_absence.yml', '2022/security_options.yml',
              'benchmark/password_policies.yml',
              'benchmark/audit_policies.yml', 'benchmark/reports.yml',
              '2022/registry.yml'],

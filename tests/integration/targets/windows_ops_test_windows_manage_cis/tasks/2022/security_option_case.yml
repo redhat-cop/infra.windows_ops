@@ -1,0 +1,65 @@
+---
+- name: Execute only the source-mapped security option in the requested native mode
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    apply:
+      check_mode: "{{ cis_security_native_case.check }}"
+  vars:
+    windows_manage_cis_categories: [security_options]
+    windows_manage_cis_profile: Level 1
+    windows_manage_cis_only_rules: "{{ [cis_security_native_case.rule] }}"
+    windows_manage_cis_skip_rules: "{{ cis_security_native_case.skip }}"
+    windows_manage_cis_audit_only: "{{ cis_security_native_case.audit }}"
+    windows_manage_cis_allow_disruptive: "{{ cis_security_native_case.approved }}"
+    windows_manage_cis_generate_report: false
+
+- name: Independently read both security options through the existing native host reader
+  ansible.windows.win_powershell:
+    path: "{{ cis_security_native_role_path }}/files/2022/assess_host.ps1"
+    depth: 10
+    parameters:
+      DescriptorsJson: "{{ cis_security_native_descriptors | to_json }}"
+  register: cis_security_native_observed
+  changed_when: false
+
+- name: Independently read all other account policies after selected execution
+  ansible.windows.win_powershell:
+    path: "{{ cis_security_native_role_path }}/files/read_account_policies.ps1"
+    parameters:
+      Keys: "{{ cis_security_native_keys }}"
+  register: cis_security_native_all_after
+  changed_when: false
+
+- name: Require exact source routing, native state and actual change accounting
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis__check_mode == cis_security_native_case.check
+      - windows_manage_cis_results | map(attribute='rule_id') | list == ([] if cis_security_native_case.skip | length > 0 else [cis_security_native_case.rule])
+      - windows_manage_cis_results | selectattr('changed') | list | length == (1 if cis_security_native_case.changed else 0)
+      - windows_manage_cis_results | selectattr('scored') | list | length == 0
+      - windows_manage_cis_results | rejectattr('status', 'equalto', 'AUDITED') | list | length == 0
+      - cis_security_native_observed.result.count == 2
+      - cis_security_native_observed.result.findings[cis_security_native_case.rule].observations[0].observed | int == cis_security_native_case.expected | int
+      - cis_security_native_observed.result.findings[cis_security_native_case.rule].compliant == (cis_security_native_case.expected | int == 0)
+      - cis_security_native_all_after.result.policies[cis_security_native_case.key] | int == cis_security_native_case.expected | int
+      - cis_security_native_observed.result.findings['2.3.1.1'].observations[0].observed | int == cis_security_native_original.result.policies.EnableGuestAccount | int
+
+- name: Require each emitted result to agree with independent native policy state
+  ansible.builtin.assert:
+    that:
+      - cis_security_native_finding.kind == 'security_policy'
+      - cis_security_native_finding.configuration_status == ('PASS' if cis_security_native_observed.result.findings[cis_security_native_finding.rule_id].compliant else 'FAIL')
+      - cis_security_native_finding.current_value | string == cis_security_native_observed.result.findings[cis_security_native_finding.rule_id].observations[0].observed | string
+      - cis_security_native_finding.manual_remediation == (cis_security_native_case.expected | int != 0 and not cis_security_native_case.approved)
+  loop: "{{ windows_manage_cis_results }}"
+  loop_control:
+    loop_var: cis_security_native_finding
+    label: "{{ cis_security_native_finding.rule_id }}"
+
+- name: Require all unselected account and security settings to remain unchanged
+  ansible.builtin.assert:
+    that:
+      - cis_security_native_all_after.result.policies[cis_security_native_untouched] == cis_security_native_original.result.policies[cis_security_native_untouched]
+  loop: "{{ cis_security_native_keys | difference(['LSAAnonymousNameLookup']) }}"
+  loop_control:
+    loop_var: cis_security_native_untouched
