@@ -589,6 +589,33 @@ def test_check_mode_predicts_changes_without_writing(tmp_path, existing):
     assert {p.name: p.read_bytes() for p in tmp_path.iterdir()} == before
 
 
+def test_check_mode_rejects_regular_file_output_parent(tmp_path):
+    module = module_for(tmp_path)
+    blocker = tmp_path / "parent"
+    blocker.write_text("not a directory")
+    module.params["output_file"] = str(blocker / "output.json")
+    module.check_mode = True
+
+    message = execute(module, failed=True)
+
+    assert "Output parent path must be a directory" in message
+    assert blocker.read_text() == "not a directory"
+
+
+def test_missing_output_parent_is_created_only_outside_check_mode(tmp_path):
+    module = module_for(tmp_path)
+    output_parent = tmp_path / "nested"
+    module.params["output_file"] = str(output_parent / "output.json")
+
+    module.check_mode = True
+    assert execute(module)["changed"]
+    assert not output_parent.exists()
+
+    module.check_mode = False
+    assert execute(module)["changed"]
+    assert output_parent.is_dir()
+
+
 def test_public_module_wires_shared_contract():
     module = MagicMock()
     with ExitStack() as stack:
@@ -940,3 +967,36 @@ def test_count_string_coercion_cannot_accept_malformed_or_wrong_values(
         lambda r: r["coverage"].update(selected_recommendations=value),
     )
     execute(module, failed=True)
+
+
+def test_native_fixture_integrity_does_not_follow_edited_observations(
+    tmp_path,
+):
+    import shutil
+    import subprocess
+    import sys
+
+    root = Path(__file__).parents[4]
+    source = (
+        root
+        / "tests/integration/targets/windows_ops_test_normalize_cis/files"
+    )
+    copied = tmp_path / "fixtures"
+    shutil.copytree(source, copied)
+    receipt = copied / "cis/2019-l1.json"
+    receipt.write_bytes(receipt.read_bytes() + b"\n")
+    output = tmp_path / "output"
+    output.mkdir()
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(copied / "prepare.py"),
+            str(root),
+            str(output),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode != 0
+    assert "capture hash mismatch" in result.stderr

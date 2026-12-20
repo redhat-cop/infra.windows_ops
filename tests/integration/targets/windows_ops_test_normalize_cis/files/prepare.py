@@ -1,5 +1,6 @@
 """Prepare offline fixtures without duplicating licensed publication text."""
 
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -8,6 +9,10 @@ import yaml
 
 
 root, output = map(Path, sys.argv[1:])
+capture_root = Path(__file__).parent / "cis"
+capture_manifest = json.loads(
+    (capture_root / "capture-manifest.json").read_text()
+)
 versions = {"2019": "5_0_1", "2022": "5_1_0", "2025": "2_1_1"}
 for year, version in versions.items():
     source = yaml.safe_load(
@@ -46,7 +51,11 @@ for year, version in versions.items():
     )
     (output / f"{year}-metadata.json").write_text(json.dumps(metadata))
     for level in (1, 2):
-        receipt = (
-            Path(__file__).parent / "cis" / f"{year}-l{level}.json"
-        )
-        (output / receipt.name).write_bytes(receipt.read_bytes())
+        receipt = Path(__file__).parent / "cis" / f"{year}-l{level}.json"
+        raw = receipt.read_bytes()
+        if (
+            hashlib.sha256(raw).hexdigest()
+            != capture_manifest["receipts"][receipt.name]
+        ):
+            raise ValueError("Native receipt capture hash mismatch")
+        (output / receipt.name).write_bytes(raw)

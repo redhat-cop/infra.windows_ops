@@ -130,9 +130,10 @@ options:
     - The retained recommendations.json extractions use this format.
       Provision the appropriate licensed metadata to the execution
       environment; the local docs directory is not packaged.
-    - Rule profiles use the exact publisher names Level 1 - Member
-      Server and Level 2 - Member Server. L2 inherits L1; DC-only
-      and Next Generation rows are excluded.
+    - Rule profiles may contain other publisher labels. Only the exact
+      Level 1 - Member Server and Level 2 - Member Server labels make a
+      recommendation eligible. L2 inherits L1; DC-only and Next
+      Generation rows are excluded from Member Server coverage.
     - Inputs with duplicate benchmark identities, missing instructions
       or invalid recommendation IDs fail before publication.
     - YAML metadata rejects duplicate keys and aliases. Host result
@@ -167,8 +168,8 @@ notes:
 - Finding evidence values are CFF strings; structured role observations
   are preserved as JSON strings. The source status and assessment
   limits remain visible.
-  - Accepts the exact numeric count strings emitted by core 2.18 and
-    validates them before converting required coverage counts to integers.
+- Accepts the exact numeric count strings emitted by core 2.18 and
+  validates them before converting required coverage counts to integers.
 requirements:
 - PyYAML (only for .yml/.yaml rules metadata)
 """
@@ -213,6 +214,31 @@ summary:
   description: Total and counts for all five CFF assessment statuses.
   returned: always
   type: dict
+  contains:
+    total:
+      description: Total number of normalized findings.
+      returned: always
+      type: int
+    pass:
+      description: Number of findings with a pass status.
+      returned: always
+      type: int
+    fail:
+      description: Number of findings with a fail status.
+      returned: always
+      type: int
+    error:
+      description: Number of findings with an error status.
+      returned: always
+      type: int
+    not_applicable:
+      description: Number of findings that are not applicable.
+      returned: always
+      type: int
+    not_checked:
+      description: Number of findings that were not checked.
+      returned: always
+      type: int
 output_file:
   description: Path to the written output file
   returned: always
