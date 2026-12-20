@@ -16,9 +16,13 @@
          'scored': windows_manage_cis__member_server,
          'benchmark_version': windows_manage_cis__benchmark.version,
          'publisher_profile': windows_manage_cis__benchmark.profile_names[windows_manage_cis_profile],
-         'current_value': windows_manage_cis__registry_state.value,
+         'current_value': (windows_manage_cis__registry_state
+                           if windows_manage_cis__control.comparison | default('equal') == 'absent' else
+                           windows_manage_cis__registry_state.value),
          'current_type': windows_manage_cis__registry_state.type,
-         'expected_value': ({'minimum': windows_manage_cis__control.minimum, 'maximum': windows_manage_cis__control.maximum,
+         'expected_value': ({'state': 'absent'}
+                            if windows_manage_cis__control.comparison | default('equal') == 'absent' else
+                            {'minimum': windows_manage_cis__control.minimum, 'maximum': windows_manage_cis__control.maximum,
                              'type': windows_manage_cis__control.expected_type}
                             if windows_manage_cis__control.comparison | default('equal') == 'range' else
                             {'options': windows_manage_cis__control.options, 'type': windows_manage_cis__control.expected_type}

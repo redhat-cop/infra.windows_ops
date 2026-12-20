@@ -200,8 +200,8 @@
       - windows_manage_cis__coverage.documented_source_recommendations | int == 408
       - windows_manage_cis__coverage.documented_selected_recommendations | int == 299
       - windows_manage_cis_total_controls | int == 299
-      - windows_manage_cis_passed_controls | int == 237
-      - windows_manage_cis_compliance_score | float == 79.26
+      - windows_manage_cis_passed_controls | int == 238
+      - windows_manage_cis_compliance_score | float == 79.6
       - not windows_manage_cis__coverage.full_benchmark_automation_qualified
       - windows_manage_cis__coverage.manual_or_unimplemented | int == 16
 
@@ -259,6 +259,48 @@
     that:
       - (cis_reader_contract.stdout | from_json).count == 6
       - (cis_reader_contract.stdout | from_json).cases | rejectattr('passed') | list | length == 0
+
+- name: Exercise exact source-required absence instead of substituting zero
+  ansible.builtin.include_tasks: registry_case.yml
+  loop:
+    - {rule: '18.9.19.5', observed: {exists: false}, compliant: true}
+    - {rule: '18.9.19.5', observed: {exists: false, type: null, value: null}, compliant: true}
+    - {rule: '18.9.19.5', observed: {exists: true, type: REG_DWORD, value: 0}, compliant: false}
+    - {rule: '18.9.19.5', observed: {exists: true, type: REG_DWORD, value: 1}, compliant: false}
+    - {rule: '18.9.19.5', observed: {exists: true, type: REG_SZ, value: '0'}, compliant: false}
+    - {rule: '18.9.19.5', observed: {exists: true, type: REG_BINARY, value: [1]}, compliant: false}
+  loop_control:
+    loop_var: cis_registry_case
+
+- name: Reject ambiguous absence evidence before authorizing removal
+  ansible.builtin.include_tasks: registry_invalid.yml
+  vars:
+    cis_registry_invalid_rule: '18.9.19.5'
+  loop:
+    - {exists: false, type: REG_DWORD, value: 0}
+    - {exists: false, value: 0}
+    - {exists: true, type: REG_DWORD, value: false}
+    - {exists: true}
+    - {exists: 'false'}
+  loop_control:
+    loop_var: cis_bad_registry
+
+- name: Reject a missing named target before any value-removal plan
+  ansible.builtin.include_tasks: registry_invalid.yml
+  vars:
+    cis_registry_invalid_rule: '18.9.19.5'
+    cis_registry_invalid_control_patch: {name: ''}
+    cis_bad_registry: {exists: true, type: REG_DWORD, value: 0}
+
+- name: Verify absence outcomes use actual read-back rather than predicted deletion
+  ansible.builtin.include_tasks: registry_result.yml
+  loop:
+    - {rule: '18.9.19.5', name: DisableBkGndGroupPolicy, before: {exists: true, type: REG_DWORD, value: 0}, after: {exists: true, type: REG_DWORD, value: 0}, predicted: true, member: true, status: FAIL, configuration: FAIL, changed: false, expectation: {state: absent}, current_expectation: {"exists": true, "type": "REG_DWORD", "value": 0}}
+    - {rule: '18.9.19.5', name: DisableBkGndGroupPolicy, before: {exists: true, type: REG_DWORD, value: 0}, after: {exists: false}, predicted: true, member: true, status: PASS, configuration: PASS, changed: true, expectation: {state: absent}, current_expectation: {"exists": false, "type": null, "value": null}}
+    - {rule: '18.9.19.5', name: DisableBkGndGroupPolicy, before: {exists: false, type: null, value: null}, after: {exists: false}, predicted: true, member: false, status: AUDITED, configuration: PASS, changed: false, expectation: {state: absent}, current_expectation: {"exists": false, "type": null, "value": null}}
+    - {rule: '18.9.19.5', name: DisableBkGndGroupPolicy, before: {exists: true, type: REG_SZ, value: '0'}, after: {exists: false}, predicted: false, member: false, status: AUDITED, configuration: PASS, changed: false, expectation: {state: absent}, current_expectation: {"exists": false, "type": null, "value": null}}
+  loop_control:
+    loop_var: cis_registry_result
 
 - name: Model caller check mode independently of the CLI mode
   ansible.builtin.set_fact:

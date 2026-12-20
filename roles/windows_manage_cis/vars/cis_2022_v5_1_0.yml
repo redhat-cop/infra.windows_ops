@@ -12,15 +12,15 @@ windows_manage_cis__benchmark:
   os_version: '2022'
   os_build: '20348'
   build_pattern: ^10\.0\.20348(?:\.|$)
-  implemented_registry_rules: 261
-  implemented_read_only_assessments: 47
+  implemented_registry_rules: 262
+  implemented_read_only_assessments: 46
   implemented_registry_groups: 7
   profile_names:
     Level 1: Level 1 - Member Server
     Level 2: Level 2 - Member Server
   implemented_account_policy_rules: 9
   implemented_audit_policy_rules: 27
-  qualification: 'Complete Member Server source mapping; 260 additional single-value machine registry remediations require explicit disruption approval and preserve permitted ranges and alternatives. Seven additional multi-setting recommendations reuse the registry transaction; 47 host assessments remain read-only. Domain policy persistence, post-restart effects and full compliance qualification remain partial.'
+  qualification: 'Complete Member Server source mapping; 261 additional single-value machine registry remediations require explicit disruption approval and preserve permitted ranges and alternatives. Seven additional multi-setting recommendations reuse the registry transaction; Named-value absence preserves its parent key and neighbors; 46 host assessments remain read-only. Domain policy persistence, post-restart effects and full compliance qualification remain partial.'
 windows_manage_cis__catalog:
 - rule_id: 1.1.1
   title: Ensure 'Enforce password history' is set to '24 or more password(s)'
@@ -4500,9 +4500,17 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: administrative_templates
   source_pdf_page: 637
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+  name: DisableBkGndGroupPolicy
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: absent
+  value: null
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-9-19-5
 - rule_id: 18.9.20.1.1
   title: Ensure 'Turn off downloading of print drivers over HTTP' is set to 'Enabled'

@@ -57,6 +57,14 @@
   when: "ansible_facts['distribution_version'] is match('^10\\.0\\.20348(?:\\.|$)')"
   tags: cis_2022_registry_groups
 
+- name: Verify source-required Windows 2022 registry-value absence and exact restoration
+  ansible.builtin.include_tasks:
+    file: 2022/registry_absence.yml
+    apply:
+      tags: cis_2022_registry_absence
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.20348(?:\\.|$)')"
+  tags: cis_2022_registry_absence
+
 - name: Verify Windows Server 2022 CIS password safety and restoration
   ansible.builtin.include_tasks:
     file: benchmark/password_policies.yml

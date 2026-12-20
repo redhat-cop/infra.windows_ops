@@ -94,14 +94,6 @@ windows_manage_cis__host_descriptors:
     type: REG_SZ
     comparison: hardened_unc
     value: RequireMutualAuthentication=1,RequireIntegrity=1,RequirePrivacy=1
-- rule_id: 18.9.19.5
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
-    name: DisableBkGndGroupPolicy
-    type: REG_DWORD
-    comparison: absent
-    value: null
 - rule_id: 2.2.1
   mechanism: user_right
   key: SeTrustedCredManAccessPrivilege

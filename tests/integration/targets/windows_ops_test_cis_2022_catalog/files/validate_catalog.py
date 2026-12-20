@@ -55,8 +55,11 @@ for control in actual:
             assert len(original['settings']) == 1
             setting = original['settings'][0]
             assert setting['type'] in ('REG_DWORD', 'REG_SZ')
-            assert setting['comparison'] in ('equal', 'range', 'one_of')
-            if setting['type'] == 'REG_DWORD':
+            assert setting['comparison'] in (
+                'equal', 'range', 'one_of', 'absent')
+            if setting['comparison'] == 'absent':
+                assert setting['value'] is None
+            elif setting['type'] == 'REG_DWORD':
                 assert isinstance(setting['value'], int)
                 assert not isinstance(setting['value'], bool)
             else:
@@ -133,9 +136,9 @@ print(json.dumps({'source_rules': 408, 'l1_member': 299, 'l2_member': 371,
 assert controls['1.1.6']['kind'] == 'registry'
 assert controls['1.1.6']['name'] == 'RelaxMinimumPasswordLengthLimits'
 assert controls['1.1.7']['key'] == 'ClearTextPassword'
-assert sum(r['kind'] == 'registry' for r in actual) == 261
-assert metadata['implemented_registry_rules'] == 261
-assert metadata['implemented_read_only_assessments'] == 47
+assert sum(r['kind'] == 'registry' for r in actual) == 262
+assert metadata['implemented_registry_rules'] == 262
+assert metadata['implemented_read_only_assessments'] == 46
 assert metadata['implemented_registry_groups'] == 7
 assert sum(r['kind'] == 'registry_group' for r in actual) == 7
 
@@ -184,7 +187,7 @@ print(json.dumps({'documented_source_rules': len(entries),
 host_data = yaml.safe_load((repo / 'roles/windows_manage_cis/vars'
                            / 'assessment_2022.yml').read_text())
 descriptors = host_data['windows_manage_cis__host_descriptors']
-assert len(descriptors) == len({d['rule_id'] for d in descriptors}) == 47
+assert len(descriptors) == len({d['rule_id'] for d in descriptors}) == 46
 assert {d['rule_id'] for d in descriptors} == {
     c['rule_id'] for c in actual if c['kind'] == 'host_assessment'}
 for descriptor in descriptors:

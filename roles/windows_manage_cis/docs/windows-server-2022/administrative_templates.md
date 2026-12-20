@@ -2370,9 +2370,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **637**.
 
-Implementation: **implemented_assessment**.
+Implementation: **implemented**.
 
-Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
+Handler: `registry` with `comparison: absent`. The source explicitly requires that this named value not exist; a present zero is not substituted for absence. With explicit disruption approval the role removes only `DisableBkGndGroupPolicy`, preserves the containing key and neighboring values, and independently verifies absence. Audit and caller check mode never write; standalone findings remain unscored. GPO placement and persistence require owner verification.
 
 Audit (pinned source):
 

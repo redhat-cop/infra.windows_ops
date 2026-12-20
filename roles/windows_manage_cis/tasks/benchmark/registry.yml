@@ -21,8 +21,9 @@
     path: "{{ windows_manage_cis__control.path }}"
     name: "{{ windows_manage_cis__control.name }}"
     type: "{{ windows_manage_cis__control.registry_type }}"
-    data: "{{ windows_manage_cis__control.value }}"
-    state: present
+    data: "{{ omit if windows_manage_cis__control.comparison | default('equal') == 'absent' else windows_manage_cis__control.value }}"
+    state: "{{ 'absent' if windows_manage_cis__control.comparison | default('equal') == 'absent' else 'present' }}"
+    delete_key: false
   register: windows_manage_cis__registry_apply
   when:
     - not windows_manage_cis__check_mode

@@ -76,3 +76,20 @@ at least 65,536 KB for selected rule `18.10.26.1.2`, preserving a larger existin
 value. A value outside the source limits is rejected; manage an approved
 exception by explicitly skipping that rule. Reports retain the publisher bound
 separately from the resolved target.
+
+## Source-required absence
+
+Recommendation `18.9.19.5` explicitly requires `DisableBkGndGroupPolicy` not to
+exist. A present zero is not treated as absence. Approved apply removes only this
+named value, preserves its key and neighboring values, and independently verifies
+removal. Audit, caller check mode and unapproved apply leave the value unchanged.
+The result records `expected_value: {state: absent}` and an explicit observed
+`{exists, type, value}` state, so a missing value cannot be confused with a blank
+string. GPO persistence remains an
+owner qualification responsibility.
+
+Microsoft documents a restart for changes to this policy to take effect
+([policy reference](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-grouppolicy#disablebackgroundpolicy)).
+The transaction verifies configured registry state. Coordinate an approved restart
+using the existing [reboot role](../../../windows_manage_reboot/README.md) and
+verify behavior after startup; that qualification is separate from these configured-state tests.
