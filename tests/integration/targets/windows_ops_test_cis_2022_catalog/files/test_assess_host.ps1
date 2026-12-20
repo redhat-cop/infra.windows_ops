@@ -162,14 +162,37 @@ Assert-Case 'rights inclusion preserves other denials' (Test-CisSet -Actual @('S
 Assert-Case 'exact rights reject surplus grants' (-not (Test-CisSet @('S-1-5-32-544', 'S-1-5-11') @('S-1-5-32-544')))
 Assert-Case 'no-one rights support empty assignment' (Test-CisSet @() @())
 Assert-Case 'star-prefixed exported SID canonicalized' ((ConvertTo-CisSid '*S-1-5-32-544') -eq 'S-1-5-32-544')
-$script:browserEnabled = $false
+$script:serviceRows = @([pscustomobject]@{ Name = 'WinRM'; StartMode = 'Auto' })
+$script:serviceError = $false
+function New-CisFixtureServiceError {
+    return [System.Management.Automation.ErrorRecord]::new(
+        [UnauthorizedAccessException]::new('Fixture service inventory denied.'),
+        'FixtureServiceInventoryDenied', [System.Management.Automation.ErrorCategory]::PermissionDenied, 'services')
+}
+function Get-CimInstance {
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidOverwritingBuiltInCmdlets', '',
+        Justification = 'Test-only CIM double verifies inventory errors and merged-policy export without Windows.')]
+    [CmdletBinding()]
+    param([string]$ClassName, [string[]]$Property)
+    if ($ClassName -eq 'Win32_ComputerSystem') { return @{ PartOfDomain = $true } }
+    if ($ClassName -ne 'Win32_Service' -or $Property.Count -ne 2 -or
+        'Name' -notin $Property -or 'StartMode' -notin $Property) {
+        throw 'Unexpected or excessive native service query.'
+    }
+    if ($script:serviceError) { $PSCmdlet.WriteError((New-CisFixtureServiceError)) }
+    return $script:serviceRows
+}
+# Retain the legacy cmdlet double so regressions fail at the policy evidence
+# assertion, rather than a missing Windows cmdlet on a Linux controller.
 function Get-Service {
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidOverwritingBuiltInCmdlets', '',
-        Justification = 'Test-only service mock verifies conditional source semantics without native services.')]
+        Justification = 'Test-only legacy service double proves the prior swallowed-error failure boundary.')]
     [CmdletBinding()]
     param($Name)
-    if ($Name -eq 'Browser' -and $script:browserEnabled) { return [pscustomobject]@{ StartType = 'Automatic' } }
-    return $null
+    if ($script:serviceError) { $PSCmdlet.WriteError((New-CisFixtureServiceError)) }
+    foreach ($row in @($script:serviceRows | Where-Object { $_.Name -eq $Name })) {
+        [pscustomobject]@{ StartType = $(if ($row.StartMode -eq 'Auto') { 'Automatic' } else { $row.StartMode }) }
+    }
 }
 Test-RegistryFixture `
     -Name 'empty anonymous pipe list permitted' `
@@ -181,7 +204,7 @@ Test-RegistryFixture `
     -Spec @{ type = 'REG_MULTI_SZ'; comparison = 'anonymous_pipes' } `
     -Observed @{ exists = $true; type = 'REG_MULTI_SZ'; value = @('BROWSER') } `
     -Expected $false
-$script:browserEnabled = $true
+$script:serviceRows += [pscustomobject]@{ Name = 'Browser'; StartMode = 'Auto' }
 Test-RegistryFixture `
     -Name 'browser pipe allowed with enabled service' `
     -Spec @{ type = 'REG_MULTI_SZ'; comparison = 'anonymous_pipes' } `
@@ -197,16 +220,55 @@ Test-RegistryFixture `
 } `
     -Observed @{ exists = $true; type = 'REG_MULTI_SZ'; value = @('A') } `
     -Expected $true
+# The actual predicates must reject provider errors instead of authorizing an exception.
+$conditional = @{ type = 'REG_MULTI_SZ'; comparison = 'set'; value = @('A', 'CertPath'); conditional_services = @{ CertSvc = 'CertPath' } }
+$pipe = @{ type = 'REG_MULTI_SZ'; comparison = 'anonymous_pipes' }
+foreach ($spec in @($conditional, $pipe)) {
+    $script:serviceError = $true
+    $rejected = $false
+    try {
+        $values = @('A')
+        if ($spec.comparison -ne 'set') { $values = @('BROWSER') }
+        $observed = @{ exists = $true; type = 'REG_MULTI_SZ'; value = $values }
+        $null = Test-CisRegistryValue ($spec | ConvertTo-Json -Depth 10 | ConvertFrom-Json) $observed
+    }
+    catch { $rejected = $_.Exception.Message -like '*Fixture service inventory denied*' }
+    finally { $script:serviceError = $false }
+    Assert-Case "provider denial fails closed: $($spec.comparison)" $rejected
+}
+$script:serviceRows = @([pscustomobject]@{ Name = 'WinRM'; StartMode = 'Auto' },
+    [pscustomobject]@{ Name = 'Browser'; StartMode = 'Disabled' })
+Test-RegistryFixture -Name 'disabled Browser cannot authorize a named pipe' -Spec $pipe `
+    -Observed @{ exists = $true; type = 'REG_MULTI_SZ'; value = @('BROWSER') } -Expected $false
+$script:serviceRows[1].StartMode = 'Manual'
+Test-RegistryFixture -Name 'manual Browser retains the supported service exception' -Spec $pipe `
+    -Observed @{ exists = $true; type = 'REG_MULTI_SZ'; value = @('BROWSER') } -Expected $true
+$script:serviceRows = @([pscustomobject]@{ Name = 'WinRM'; StartMode = 'Auto' },
+    [pscustomobject]@{ Name = 'CertSvc'; StartMode = 'Auto' })
+Test-RegistryFixture -Name 'installed CertSvc requires its source registry path' -Spec $conditional `
+    -Observed @{ exists = $true; type = 'REG_MULTI_SZ'; value = @('A') } -Expected $false
+Test-RegistryFixture -Name 'installed CertSvc accepts its complete source paths' -Spec $conditional `
+    -Observed @{ exists = $true; type = 'REG_MULTI_SZ'; value = @('A', 'CertPath') } -Expected $true
+foreach ($rows in @(
+        @{ name = 'empty'; rows = @() },
+        @{ name = 'missing-name'; rows = @([pscustomobject]@{ StartMode = 'Auto' }) },
+        @{ name = 'unknown-mode'; rows = @([pscustomobject]@{ Name = 'Browser'; StartMode = 'Unknown' }) },
+        @{ name = 'non-string-mode'; rows = @([pscustomobject]@{ Name = 'Browser'; StartMode = @('Auto', 'Disabled') }) },
+        @{
+            name = 'duplicate'
+            rows = @([pscustomobject]@{ Name = 'Browser'; StartMode = 'Auto' },
+                [pscustomobject]@{ Name = 'Browser'; StartMode = 'Disabled' })
+        })) {
+    $script:serviceRows = $rows.rows
+    $rejected = $false
+    try { $null = Get-CisOptionalService -Name Browser }
+    catch { $rejected = $_.Exception.Message -match '^Missing or (malformed|ambiguous) native service' }
+    Assert-Case "unusable native service evidence rejected: $($rows.name)" $rejected
+}
+$script:serviceRows = @([pscustomobject]@{ Name = 'WinRM'; StartMode = 'Auto' })
 # Exercise the actual export function and cleanup using controlled native-command fixtures.
 $script:exportMode = 'valid'
 $script:exportPath = ''
-function Get-CimInstance {
-    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidOverwritingBuiltInCmdlets', '',
-        Justification = 'Test-only CIM mock verifies merged-policy export and cleanup without a Windows host.')]
-    [CmdletBinding()]
-    param($ClassName)
-    return @{ PartOfDomain = $true }
-}
 function secedit.exe {
     $script:exportPath = $args[[array]::IndexOf($args, '/cfg') + 1]
     if ('/mergedpolicy' -notin $args -or 'USER_RIGHTS' -notin $args) { throw 'Incomplete native export scope.' }

@@ -39,6 +39,25 @@ function Get-CisRegistryValue {
     }
 }
 
+function Get-CisOptionalService {
+    param([Parameter(Mandatory = $true)][string]$Name)
+    # Get-Service can flatten a query failure into a not-found result. Require
+    # a successful native inventory before treating a conditional service as absent.
+    $inventory = @(Get-CimInstance -ClassName Win32_Service -Property Name, StartMode -ErrorAction Stop)
+    if ($inventory.Count -eq 0 -or @($inventory | Where-Object {
+                $_.Name -isnot [string] -or [string]::IsNullOrWhiteSpace($_.Name)
+            }).Count -gt 0) {
+        throw 'Missing or malformed native service inventory.'
+    }
+    $matchingServices = @($inventory | Where-Object { $_.Name -eq $Name })
+    if ($matchingServices.Count -eq 0) { return $null }
+    if ($matchingServices.Count -ne 1 -or $matchingServices[0].StartMode -isnot [string] -or
+        $matchingServices[0].StartMode -notin @('Boot', 'System', 'Auto', 'Manual', 'Disabled')) {
+        throw "Missing or ambiguous native service state: $Name"
+    }
+    return $matchingServices[0]
+}
+
 function Test-CisSet {
     param([object[]]$Actual, [object[]]$Expected, [bool]$Includes = $false)
     $left = @($Actual | ForEach-Object { ([string]$_).ToLowerInvariant() } | Sort-Object -Unique)
@@ -75,7 +94,7 @@ function Test-CisRegistryValue {
             $expected = @($Spec.value)
             if ($Spec.conditional_services) {
                 foreach ($entry in $Spec.conditional_services.PSObject.Properties) {
-                    $service = Get-Service -Name $entry.Name -ErrorAction SilentlyContinue
+                    $service = Get-CisOptionalService -Name $entry.Name
                     if ($null -eq $service) { $expected = @($expected | Where-Object { $_ -ne $entry.Value }) }
                 }
             }
@@ -83,8 +102,8 @@ function Test-CisRegistryValue {
         }
         'anonymous_pipes' {
             if (@($Observed.value).Count -eq 0) { return $true }
-            $browser = Get-Service -Name Browser -ErrorAction SilentlyContinue
-            return $null -ne $browser -and $browser.StartType -ne 'Disabled' -and
+            $browser = Get-CisOptionalService -Name Browser
+            return $null -ne $browser -and $browser.StartMode -ne 'Disabled' -and
             (Test-CisSet @($Observed.value) @('BROWSER'))
         }
         'hardened_unc' {

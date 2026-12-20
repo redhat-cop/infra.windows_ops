@@ -10,6 +10,29 @@
     windows_manage_cis_only_rules: []
     windows_manage_cis_skip_rules: []
 
+- name: Verify production service presence and genuine absence against native Windows APIs
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/service_evidence.ps1"
+    parameters:
+      SourceScriptText: "{{ lookup('ansible.builtin.file', windows_manage_cis__role_path ~ '/files/2022/assess_host.ps1') }}"
+  check_mode: "{{ cis_service_probe_check }}"
+  loop: [false, true]
+  loop_control:
+    loop_var: cis_service_probe_check
+  register: cis_service_native_contract
+
+- name: Require real API agreement and no service-state changes in either mode
+  ansible.builtin.assert:
+    that:
+      - not item.changed
+      - item.result.build == '20348'
+      - item.result.check_mode == item.cis_service_probe_check
+      - item.result.name_matches
+      - item.result.mode_matches
+      - item.result.genuine_absence
+      - item.result.original_state_preserved
+  loop: "{{ cis_service_native_contract.results }}"
+
 - name: Preserve the complete read-only selection and script path
   ansible.builtin.set_fact:
     cis_host_assessment_ids: "{{ windows_manage_cis__host_controls | map(attribute='rule_id') | list }}"
