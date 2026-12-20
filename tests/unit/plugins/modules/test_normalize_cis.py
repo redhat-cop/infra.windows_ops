@@ -884,3 +884,59 @@ def test_one_expected_host_cannot_relabel_multiple_reports(tmp_path):
     )
     assert "requires exactly one result" in execute(module, failed=True)
     assert not Path(module.params["output_file"]).exists()
+
+
+def test_classic_controller_count_strings_are_validated_then_normalized(
+    tmp_path,
+):
+    module = module_for(tmp_path)
+
+    def classic(report):
+        for section, keys in {
+            "coverage": [
+                "source_recommendations",
+                "profile_recommendations",
+                "selected_recommendations",
+            ],
+            "compliance_summary": [
+                "total_controls",
+                "passed_controls",
+                "failed_controls",
+            ],
+        }.items():
+            for key in keys:
+                report[section][key] = str(report[section][key])
+
+    mutate(module.params["results_files"][0], classic)
+    assert execute(module)["summary"]["total"] == 2
+    report = json.loads(Path(module.params["output_file"]).read_text())
+    coverage = report["scan_metadata"]["source_reports"][0]["coverage"]
+    assert coverage["source_recommendations"] == 5
+    assert coverage["profile_recommendations"] == 2
+    assert coverage["selected_recommendations"] == 2
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "02",
+        "2.0",
+        " 2",
+        "+2",
+        "2e0",
+        "2\n",
+        "True",
+        "",
+        "3",
+    ],
+)
+def test_count_string_coercion_cannot_accept_malformed_or_wrong_values(
+    tmp_path,
+    value,
+):
+    module = module_for(tmp_path)
+    mutate(
+        module.params["results_files"][0],
+        lambda r: r["coverage"].update(selected_recommendations=value),
+    )
+    execute(module, failed=True)

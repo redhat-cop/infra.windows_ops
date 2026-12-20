@@ -114,6 +114,10 @@ def _bool(obj, key):
 
 def _count(obj, key, expected):
     value = obj.get(key)
+    # Classic templating on core 2.18 emits counts as strings. Accept only
+    # the exact canonical representation of the independently derived count.
+    if isinstance(value, str) and value == str(expected):
+        return
     if (
         isinstance(value, bool)
         or not isinstance(value, int)
@@ -352,9 +356,13 @@ def _parse_report(path, sources, requested_level):
             )
         seen.add(key)
         findings.append(_finding(row, rules[key], metadata, level))
-    _count(coverage, "source_recommendations", len(rules))
-    _count(coverage, "profile_recommendations", len(eligible))
-    _count(coverage, "selected_recommendations", len(findings))
+    for key, expected in (
+        ("source_recommendations", len(rules)),
+        ("profile_recommendations", len(eligible)),
+        ("selected_recommendations", len(findings)),
+    ):
+        _count(coverage, key, expected)
+        coverage[key] = expected
     if _bool(coverage, "complete_profile_selected") != (seen == eligible):
         raise ValueError(
             "Complete-profile claim contradicts selected results"

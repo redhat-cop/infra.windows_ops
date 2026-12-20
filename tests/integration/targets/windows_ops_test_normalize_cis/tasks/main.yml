@@ -39,6 +39,9 @@
       loop_control:
         loop_var: cis_normalize_case
 
+    - name: Verify actual producer serialization on this controller version
+      ansible.builtin.include_tasks: producer.yml
+
   always:
     - name: Remove only the owned CIS fixtures and token-bearing outputs
       ansible.builtin.file:

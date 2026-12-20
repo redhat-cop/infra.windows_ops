@@ -167,6 +167,8 @@ notes:
 - Finding evidence values are CFF strings; structured role observations
   are preserved as JSON strings. The source status and assessment
   limits remain visible.
+  - Accepts the exact numeric count strings emitted by core 2.18 and
+    validates them before converting required coverage counts to integers.
 requirements:
 - PyYAML (only for .yml/.yaml rules metadata)
 """
