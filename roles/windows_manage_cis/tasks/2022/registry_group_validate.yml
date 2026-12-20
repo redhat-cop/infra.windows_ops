@@ -1,0 +1,33 @@
+---
+- name: CIS 2022 | Require a complete fixed-value source registry group before any write
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis__registry_group.kind == 'registry_group'
+      - windows_manage_cis__registry_group.requires_disruption_approval is sameas true
+      - windows_manage_cis__registry_group.settings is sequence
+      - windows_manage_cis__registry_group.settings is not string
+      - windows_manage_cis__registry_group.settings is not mapping
+      - windows_manage_cis__registry_group.settings | length > 1
+      - windows_manage_cis__registry_group.settings | map(attribute='path') | zip(windows_manage_cis__registry_group.settings | map(attribute='name')) | unique | length == windows_manage_cis__registry_group.settings | length
+    fail_msg: Select a source-pinned registry group with complete distinct machine settings and mandatory disruption approval.
+
+- name: CIS 2022 | Validate every source setting before the first group write
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis__registry_group_spec.path is string
+      - windows_manage_cis__registry_group_spec.path is match('^HKLM:\\\\')
+      - windows_manage_cis__registry_group_spec.name is string
+      - windows_manage_cis__registry_group_spec.name | length > 0
+      - windows_manage_cis__registry_group_spec.type in ['REG_DWORD', 'REG_SZ']
+      - windows_manage_cis__registry_group_spec.comparison == 'equal'
+      - >-
+        (windows_manage_cis__registry_group_spec.value is integer and
+         windows_manage_cis__registry_group_spec.value >= 0 and
+         windows_manage_cis__registry_group_spec.value <= 4294967295)
+        if windows_manage_cis__registry_group_spec.type == 'REG_DWORD' else
+        windows_manage_cis__registry_group_spec.value is string
+    fail_msg: This source handler requires correctly typed fixed DWORD/string machine values; other registry mechanisms need their own reviewed implementation.
+  loop: "{{ windows_manage_cis__registry_group.settings }}"
+  loop_control:
+    loop_var: windows_manage_cis__registry_group_spec
+    label: "{{ windows_manage_cis__registry_group_spec.name | default('missing name') }}"

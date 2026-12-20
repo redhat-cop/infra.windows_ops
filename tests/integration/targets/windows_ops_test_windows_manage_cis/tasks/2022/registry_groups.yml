@@ -1,0 +1,142 @@
+---
+- name: Read native identity and actual caller mode before registry-group fixtures
+  ansible.windows.win_powershell:
+    script: |
+      [CmdletBinding(SupportsShouldProcess)]
+      param()
+      $ErrorActionPreference = 'Stop'
+      $Ansible.Changed = $false
+      $os = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
+      $system = Get-CimInstance Win32_ComputerSystem -ErrorAction Stop
+      $Ansible.Result = @{
+          build = [string]$os.BuildNumber
+          product_type = [int]$os.ProductType
+          domain_role = [int]$system.DomainRole
+          check_mode = $Ansible.CheckMode
+          suffix = [guid]::NewGuid().ToString('N')
+      }
+  register: cis_registry_group_identity
+  changed_when: false
+
+- name: Require native Server 2022 and normal CLI mode before owned-key mutation tests
+  ansible.builtin.assert:
+    that:
+      - cis_registry_group_identity.result.build == '20348'
+      - cis_registry_group_identity.result.product_type | int == 3
+      - cis_registry_group_identity.result.domain_role | int in [0, 2]
+      - not cis_registry_group_identity.result.check_mode
+    fail_msg: Run these owned-key fixtures on disposable Server 2022 in normal CLI mode; internal cases exercise actual caller check mode.
+
+- name: Load the actual mixed-type source group without applying policy
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2022/prepare.yml
+    public: true
+  vars:
+    windows_manage_cis_profile: Level 2
+    windows_manage_cis_only_rules: ['18.10.77.2.1']
+    windows_manage_cis_skip_rules: []
+
+- name: Retain exact source metadata and an independently owned test path
+  ansible.builtin.set_fact:
+    cis_registry_group_root: "HKLM:\\SOFTWARE\\AnsibleCIS2022Groups{{ cis_registry_group_identity.result.suffix }}"
+    cis_registry_group_source: "{{ windows_manage_cis__registry_groups | first }}"
+    cis_registry_group_settings: []
+
+- name: Require both expected native types in the actual source rule
+  ansible.builtin.assert:
+    that:
+      - cis_registry_group_source.rule_id == '18.10.77.2.1'
+      - cis_registry_group_source.settings | map(attribute='type') | list == ['REG_DWORD', 'REG_SZ']
+      - cis_registry_group_source.settings | map(attribute='name') | list == ['EnableSmartScreen', 'ShellSmartScreenLevel']
+
+- name: Retarget the complete actual source descriptor into the owned test key
+  ansible.builtin.set_fact:
+    cis_registry_group_settings: "{{ cis_registry_group_settings + [cis_registry_group_setting | combine({'path': cis_registry_group_root})] }}"
+  loop: "{{ cis_registry_group_source.settings }}"
+  loop_control:
+    loop_var: cis_registry_group_setting
+    label: "{{ cis_registry_group_setting.name }}"
+
+- name: Preserve source identity and targets while isolating only registry locations
+  ansible.builtin.set_fact:
+    cis_registry_group_control: "{{ cis_registry_group_source | combine({'settings': cis_registry_group_settings}) }}"
+
+- name: Independently establish that the test key is unowned before use
+  ansible.windows.win_reg_stat:
+    path: "{{ cis_registry_group_root }}"
+  register: cis_registry_group_initial
+
+- name: Refuse to modify an existing registry key
+  ansible.builtin.assert:
+    that:
+      - not cis_registry_group_initial.exists
+
+- name: Verify grouped registry execution with independent owned-key cleanup
+  ignore_unreachable: true # Allow always to attempt cleanup after a transient disconnect.
+  block:
+    - name: Seed one compliant setting, one failing setting and an unselected sentinel
+      ansible.windows.win_regedit:
+        path: "{{ cis_registry_group_root }}"
+        name: "{{ cis_registry_group_seed.name }}"
+        type: "{{ cis_registry_group_seed.type }}"
+        data: "{{ cis_registry_group_seed.value }}"
+        state: present
+      loop:
+        - {name: EnableSmartScreen, type: dword, value: 1}
+        - {name: ShellSmartScreenLevel, type: string, value: Warn}
+        - {name: UnselectedSentinel, type: dword, value: 71}
+      loop_control:
+        loop_var: cis_registry_group_seed
+        label: "{{ cis_registry_group_seed.name }}"
+
+    - name: Verify partial failure, actual check mode, approval, apply and repeat
+      ansible.builtin.include_tasks: 2022/registry_group_case.yml
+      loop:
+        - {name: audit, audit: true, check: false, approved: true, text: Warn, changed: false, configuration: FAIL}
+        - {name: check, audit: false, check: true, approved: true, text: Warn, changed: false, configuration: FAIL}
+        - {name: unapproved, audit: false, check: false, approved: false, text: Warn, changed: false, configuration: FAIL}
+        - {name: apply, audit: false, check: false, approved: true, text: Block, changed: true, configuration: PASS}
+        - {name: repeat, audit: false, check: false, approved: true, text: Block, changed: false, configuration: PASS}
+      loop_control:
+        loop_var: cis_registry_group_case
+        label: "{{ cis_registry_group_case.name }}"
+
+    - name: Verify real source skip precedence in audit-only mode
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_cis
+      vars:
+        windows_manage_cis_profile: Level 2
+        windows_manage_cis_only_rules: ['18.10.77.2.1']
+        windows_manage_cis_skip_rules: ['18.10.77.2.1']
+        windows_manage_cis_audit_only: true
+        windows_manage_cis_allow_disruptive: false
+        windows_manage_cis_generate_report: false
+
+    - name: Require an exactly empty execution and no invented group finding
+      ansible.builtin.assert:
+        that:
+          - windows_manage_cis__registry_groups | length == 0
+          - windows_manage_cis_results | length == 0
+
+  always:
+    - name: Remove only the owned registry test subtree
+      ansible.windows.win_regedit:
+        path: "{{ cis_registry_group_root }}"
+        state: absent
+      check_mode: false
+      failed_when: false # Independent absence below decides whether cleanup succeeded.
+
+    - name: Independently verify owned registry-key removal
+      ansible.windows.win_reg_stat:
+        path: "{{ cis_registry_group_root }}"
+      register: cis_registry_group_removed
+      check_mode: false
+
+    - name: Require complete test-fixture cleanup
+      ansible.builtin.assert:
+        that:
+          - not (cis_registry_group_removed.unreachable | default(false))
+          - cis_registry_group_removed.exists is defined
+          - not cis_registry_group_removed.exists
+        fail_msg: Owned registry fixture cleanup could not be independently verified; reconnect and remove only the retained owned key before another mutation run.

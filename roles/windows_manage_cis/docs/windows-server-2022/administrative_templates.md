@@ -971,9 +971,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **527**.
 
-Implementation: **implemented_assessment**.
+Implementation: **implemented**.
 
-Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
+Handler: `registry_group`. The role reconciles all source-required DWORD/string values through the existing selected registry transaction with explicit disruption approval, independently reads each value and emits one combined rule finding. Every required setting must pass. Audit and caller check mode never write. Standalone findings remain unscored; GPO placement, persistence and post-restart behavior require owner verification. A later value-write failure stops the role with partial configuration; retry only after reviewing the failed operation.
 
 Audit (pinned source):
 
@@ -1009,9 +1009,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **529**.
 
-Implementation: **implemented_assessment**.
+Implementation: **implemented**.
 
-Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
+Handler: `registry_group`. The role reconciles all source-required DWORD/string values through the existing selected registry transaction with explicit disruption approval, independently reads each value and emits one combined rule finding. Every required setting must pass. Audit and caller check mode never write. Standalone findings remain unscored; GPO placement, persistence and post-restart behavior require owner verification. A later value-write failure stops the role with partial configuration; retry only after reviewing the failed operation.
 
 Audit (pinned source):
 
@@ -1257,9 +1257,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **554**.
 
-Implementation: **implemented_assessment**.
+Implementation: **implemented**.
 
-Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
+Handler: `registry_group`. The role reconciles all source-required DWORD/string values through the existing selected registry transaction with explicit disruption approval, independently reads each value and emits one combined rule finding. Every required setting must pass. Audit and caller check mode never write. Standalone findings remain unscored; GPO placement, persistence and post-restart behavior require owner verification. A later value-write failure stops the role with partial configuration; retry only after reviewing the failed operation.
 
 Audit (pinned source):
 
@@ -2796,9 +2796,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **665**.
 
-Implementation: **implemented_assessment**.
+Implementation: **implemented**.
 
-Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
+Handler: `registry_group`. The role reconciles all source-required DWORD/string values through the existing selected registry transaction with explicit disruption approval, independently reads each value and emits one combined rule finding. Every required setting must pass. Audit and caller check mode never write. Standalone findings remain unscored; GPO placement, persistence and post-restart behavior require owner verification. A later value-write failure stops the role with partial configuration; retry only after reviewing the failed operation.
 
 Audit (pinned source):
 
@@ -2831,9 +2831,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 2 - Domain Controller, Level 2 - Member Server. Source assessment: **Automated**. Physical PDF page: **669**.
 
-Implementation: **implemented_assessment**.
+Implementation: **implemented**.
 
-Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
+Handler: `registry_group`. The role reconciles all source-required DWORD/string values through the existing selected registry transaction with explicit disruption approval, independently reads each value and emits one combined rule finding. Every required setting must pass. Audit and caller check mode never write. Standalone findings remain unscored; GPO placement, persistence and post-restart behavior require owner verification. A later value-write failure stops the role with partial configuration; retry only after reviewing the failed operation.
 
 Audit (pinned source):
 
@@ -5909,9 +5909,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **937**.
 
-Implementation: **implemented_assessment**.
+Implementation: **implemented**.
 
-Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
+Handler: `registry_group`. The role reconciles all source-required DWORD/string values through the existing selected registry transaction with explicit disruption approval, independently reads each value and emits one combined rule finding. Every required setting must pass. Audit and caller check mode never write. Standalone findings remain unscored; GPO placement, persistence and post-restart behavior require owner verification. A later value-write failure stops the role with partial configuration; retry only after reviewing the failed operation.
 
 Audit (pinned source):
 
@@ -6694,9 +6694,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **995**.
 
-Implementation: **implemented_assessment**.
+Implementation: **implemented**.
 
-Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
+Handler: `registry_group`. The role reconciles all source-required DWORD/string values through the existing selected registry transaction with explicit disruption approval, independently reads each value and emits one combined rule finding. Every required setting must pass. Audit and caller check mode never write. Standalone findings remain unscored; GPO placement, persistence and post-restart behavior require owner verification. A later value-write failure stops the role with partial configuration; retry only after reviewing the failed operation.
 
 Audit (pinned source):
 

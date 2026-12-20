@@ -43,6 +43,46 @@
     windows_manage_cis_skip_rules: []
     windows_manage_cis_profile: Level 1
 
+- name: Verify every multi-setting source rule and deny partial compliance credit
+  ansible.builtin.include_tasks: registry_group.yml
+  loop: "{{ windows_manage_cis__catalog | selectattr('kind', 'equalto', 'registry_group') | list }}"
+  loop_control:
+    loop_var: cis_group_control
+    label: "{{ cis_group_control.rule_id }}"
+
+- name: Preserve a source group for fail-before-write contracts
+  ansible.builtin.set_fact:
+    cis_group_invalid_control: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', '18.6.9.1') | first }}"
+
+- name: Reject unsupported group types, ambiguous targets and invalid values before execution
+  ansible.builtin.include_tasks: registry_group_invalid.yml
+  loop:
+    - {group: {kind: registry}}
+    - {group: {requires_disruption_approval: false}}
+    - {group: {settings: []}}
+    - {setting: {type: REG_BINARY}}
+    - {setting: {comparison: one_of}}
+    - {setting: {path: 'HKCU:\Software\Unowned'}}
+    - {setting: {value: true}}
+    - {setting: {value: 4294967296}}
+  loop_control:
+    loop_var: cis_group_bad_case
+
+- name: Reject missing, duplicated or malformed group evidence
+  ansible.builtin.include_tasks: registry_group_evidence_invalid.yml
+  loop:
+    - missing
+    - duplicate
+    - {rule_id: unrelated}
+    - {path: 'HKLM:\Software\Unrelated'}
+    - {name: Unrelated}
+    - {expected_type: REG_SZ}
+    - {expected_value: 99}
+    - {configuration_status: UNKNOWN}
+    - {changed: 'false'}
+  loop_control:
+    loop_var: cis_group_bad_evidence
+
 - name: Supply independent effective-state fixtures and member context
   ansible.builtin.set_fact:
     windows_manage_cis__account_before:
@@ -146,7 +186,7 @@
 
 - name: Build a full-profile metric fixture with every unimplemented rule retained
   ansible.builtin.set_fact:
-    windows_manage_cis_results: "{{ (windows_manage_cis__account_controls | map('combine', {'status': 'PASS', 'changed': false}) | list) + (windows_manage_cis__audit_controls | map('combine', {'status': 'PASS', 'changed': false}) | list) + (windows_manage_cis__registry_controls | map('combine', {'status': 'PASS', 'changed': false}) | list) + (windows_manage_cis__host_controls | map('combine', {'status': 'AUDITED', 'changed': false}) | list) + (windows_manage_cis__manual_controls | map('combine', {'status': 'MANUAL', 'changed': false}) | list) }}"
+    windows_manage_cis_results: "{{ (windows_manage_cis__account_controls | map('combine', {'status': 'PASS', 'changed': false}) | list) + (windows_manage_cis__audit_controls | map('combine', {'status': 'PASS', 'changed': false}) | list) + (windows_manage_cis__registry_controls | map('combine', {'status': 'PASS', 'changed': false}) | list) + (windows_manage_cis__registry_groups | map('combine', {'status': 'PASS', 'changed': false}) | list) + (windows_manage_cis__host_controls | map('combine', {'status': 'AUDITED', 'changed': false}) | list) + (windows_manage_cis__manual_controls | map('combine', {'status': 'MANUAL', 'changed': false}) | list) }}"
     windows_manage_cis__member_server: true
 
 - name: Exercise the actual coverage and metric calculations
@@ -160,8 +200,8 @@
       - windows_manage_cis__coverage.documented_source_recommendations | int == 408
       - windows_manage_cis__coverage.documented_selected_recommendations | int == 299
       - windows_manage_cis_total_controls | int == 299
-      - windows_manage_cis_passed_controls | int == 235
-      - windows_manage_cis_compliance_score | float == 78.6
+      - windows_manage_cis_passed_controls | int == 237
+      - windows_manage_cis_compliance_score | float == 79.26
       - not windows_manage_cis__coverage.full_benchmark_automation_qualified
       - windows_manage_cis__coverage.manual_or_unimplemented | int == 16
 

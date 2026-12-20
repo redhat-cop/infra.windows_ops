@@ -57,6 +57,7 @@
     windows_manage_cis__account_controls: "{{ windows_manage_cis__selected | selectattr('kind', 'equalto', 'account_policy') | list }}"
     windows_manage_cis__audit_controls: "{{ windows_manage_cis__selected | selectattr('kind', 'equalto', 'audit_policy') | list }}"
     windows_manage_cis__registry_controls: "{{ windows_manage_cis__selected | selectattr('kind', 'equalto', 'registry') | list }}"
+    windows_manage_cis__registry_groups: "{{ windows_manage_cis__selected | selectattr('kind', 'equalto', 'registry_group') | list }}"
     windows_manage_cis__host_controls: "{{ windows_manage_cis__selected | selectattr('kind', 'equalto', 'host_assessment') | list }}"
     windows_manage_cis__manual_controls: "{{ windows_manage_cis__selected | selectattr('kind', 'equalto', 'manual') | list }}"
     windows_manage_cis__account_keys: "{{ windows_manage_cis__catalog | selectattr('kind', 'equalto', 'account_policy') | map(attribute='key') | list }}"

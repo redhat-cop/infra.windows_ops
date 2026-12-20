@@ -1,0 +1,62 @@
+---
+- name: Obtain actual caller check mode for this grouped execution
+  ansible.windows.win_powershell:
+    script: |
+      [CmdletBinding(SupportsShouldProcess)]
+      param()
+      $Ansible.Changed = $false
+      $Ansible.Result = @{ check_mode = $Ansible.CheckMode }
+  register: cis_registry_group_mode
+  check_mode: "{{ cis_registry_group_case.check }}"
+  changed_when: false
+
+- name: Initialize actual mode, standalone scope and an unselected existing finding
+  ansible.builtin.set_fact:
+    windows_manage_cis__check_mode: "{{ cis_registry_group_mode.result.check_mode }}"
+    windows_manage_cis__member_server: false
+    windows_manage_cis_results: [{rule_id: unselected_finding, status: AUDITED, changed: false}]
+
+- name: Execute the actual mixed-type group through the maintained registry transaction
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2022/registry_group.yml
+    apply:
+      check_mode: "{{ cis_registry_group_case.check }}"
+  vars:
+    windows_manage_cis__registry_group: "{{ cis_registry_group_control }}"
+    windows_manage_cis_profile: Level 2
+    windows_manage_cis_audit_only: "{{ cis_registry_group_case.audit }}"
+    windows_manage_cis_allow_disruptive: "{{ cis_registry_group_case.approved }}"
+
+- name: Independently inspect both actual values and the unselected sentinel
+  ansible.windows.win_reg_stat:
+    path: "{{ cis_registry_group_root }}"
+    name: "{{ item }}"
+  loop: [EnableSmartScreen, ShellSmartScreenLevel, UnselectedSentinel]
+  register: cis_registry_group_observed
+
+- name: Require one complete finding from actual independently read native state
+  ansible.builtin.assert:
+    that:
+      - cis_registry_group_mode.result.check_mode == cis_registry_group_case.check
+      - windows_manage_cis_results | length == 2
+      - windows_manage_cis_results[0].rule_id == 'unselected_finding'
+      - not windows_manage_cis_results[0].changed
+      - windows_manage_cis_results[1].rule_id == '18.10.77.2.1'
+      - windows_manage_cis_results[1].status == 'AUDITED'
+      - windows_manage_cis_results[1].configuration_status == cis_registry_group_case.configuration
+      - windows_manage_cis_results[1].changed == cis_registry_group_case.changed
+      - not windows_manage_cis_results[1].scored
+      - windows_manage_cis_results[1].current_value | length == 2
+      - windows_manage_cis_results[1].current_value[0].type == 'REG_DWORD'
+      - windows_manage_cis_results[1].current_value[0].value == 1
+      - windows_manage_cis_results[1].current_value[1].type == 'REG_SZ'
+      - windows_manage_cis_results[1].current_value[1].value == cis_registry_group_case.text
+      - windows_manage_cis_results[1].expected_value == cis_registry_group_control.settings
+      - cis_registry_group_observed.results[0].type == 'REG_DWORD'
+      - cis_registry_group_observed.results[0].value == 1
+      - cis_registry_group_observed.results[1].type == 'REG_SZ'
+      - cis_registry_group_observed.results[1].value == cis_registry_group_case.text
+      - cis_registry_group_observed.results[2].value == 71
+      - windows_manage_cis__registry_group_prior_results | length == 0
+      - windows_manage_cis__registry_group_observations | length == 0

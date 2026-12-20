@@ -8,8 +8,8 @@ or an explicit manual assessment boundary:
 | Coverage | L1 Member Server | L2 Member Server including L1 |
 | --- | ---: | ---: |
 | Source recommendations | 299 | 371 |
-| Assessment and selected remediation handlers | 235 | 297 |
-| Additional automated read-only assessments | 48 | 54 |
+| Assessment and selected remediation handlers | 237 | 304 |
+| Additional automated read-only assessments | 46 | 47 |
 | Manual/owner-input findings | 16 | 20 |
 | Unmapped source IDs | 0 | 0 |
 
@@ -22,7 +22,10 @@ qualification. Audit and caller check mode remain read-only; standalone findings
 remain unscored. Service startup recommendations retain their existing treatment
 until service-aware remediation is implemented.
 
-The 54 remaining L2 host assessments cover 16 registry recommendations,
+Seven multi-setting registry recommendations additionally use the existing selected
+transaction with one combined source-rule result. All required values must pass.
+
+The 47 remaining L2 host assessments cover nine registry recommendations,
 36 privilege assignments and two security options. They use typed native evidence,
 source bounds/alternatives, complete multi-value requirements and conditional
 service/feature principals. They perform no policy writes, even in apply mode.

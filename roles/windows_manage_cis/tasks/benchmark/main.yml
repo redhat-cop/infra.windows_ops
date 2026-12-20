@@ -47,6 +47,13 @@
     loop_var: windows_manage_cis__control
     label: "{{ windows_manage_cis__control.rule_id }}"
 
+- name: CIS 2022 | Reconcile every required setting and emit one finding per registry group
+  ansible.builtin.include_tasks: 2022/registry_group.yml
+  loop: "{{ windows_manage_cis__registry_groups }}"
+  loop_control:
+    loop_var: windows_manage_cis__registry_group
+    label: "{{ windows_manage_cis__registry_group.rule_id }}"
+
 - name: CIS | Assess and selectively reconcile implemented account controls
   ansible.builtin.include_tasks: benchmark/account.yml
   when: windows_manage_cis__account_controls | length > 0
