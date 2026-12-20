@@ -8,20 +8,27 @@ or an explicit manual assessment boundary:
 | Coverage | L1 Member Server | L2 Member Server including L1 |
 | --- | ---: | ---: |
 | Source recommendations | 299 | 371 |
-| Assessment and selected remediation handlers | 37 | 37 |
-| Additional automated read-only assessments | 246 | 314 |
-| Documented manual assessments | 16 | 20 |
-| Unmapped or automation-pending recommendations | 0 | 0 |
+| Assessment and selected remediation handlers | 200 | 261 |
+| Additional automated read-only assessments | 83 | 90 |
+| Manual/owner-input findings | 16 | 20 |
+| Unmapped source IDs | 0 | 0 |
 
-The 37 existing remediation handlers cover nine account policies, 27 audit policies
-and one typed registry setting. The 314 additional L2 assessments cover **276
-registry recommendations, 36 privilege assignments and two security options**.
-They use typed native evidence, source bounds/alternatives, complete multi-value
-requirements and conditional service/feature principals. They perform **no policy
-writes**, even in apply mode. Their results remain unscored **AUDITED** with a
-separate configuration PASS/FAIL outcome; they do not certify policy persistence,
-post-restart application, domain/backend prerequisites or full benchmark compliance.
-Use the linked remediation runbook through the approved policy owner for drift.
+The remediation handlers cover nine account policies, 27 audit policies and 225
+registry recommendations at L2. This update adds configured-value remediation
+for 224 single-value DWORD recommendations through the existing transaction.
+[Registry remediation](registry_remediation.md) requires explicit disruption
+approval and documents selection, read-back and the remaining domain/persistence
+qualification. Audit and caller check mode remain read-only; standalone findings
+remain unscored. Service startup recommendations retain their existing treatment
+until service-aware remediation is implemented.
+
+The 90 remaining L2 host assessments cover 52 registry recommendations,
+36 privilege assignments and two security options. They use typed native evidence,
+source bounds/alternatives, complete multi-value requirements and conditional
+service/feature principals. They perform no policy writes, even in apply mode.
+Their results remain unscored AUDITED with a separate configuration outcome.
+Their feasible remediation, policy persistence, post-restart effects and
+backend/domain qualification remain open work.
 
 The 20 L2 manual controls comprise two publisher-manual recommendations, two
 organization-approved account names, two approved legal-banner values, three
@@ -29,7 +36,9 @@ organization-defined firewall log destinations and eleven user-policy controls
 requiring an explicit user population/GPO scope. These decisions cannot be inferred
 from the remote management account or a nonempty registry string. All have specific
 audit/remediation procedures, an owner and evidence requirements. Manual findings
-remain unresolved rather than receiving automated compliance credit.
+remain unresolved rather than receiving automated compliance credit. These are current
+finding classifications; requiring approved inputs does not make the technical
+changes inherently manual. Input-driven automation remains open where feasible.
 
 The other **37** source recommendations are outside the executor's Member Server
 profiles (DC-only or Next Generation). They are documented with explicit exclusions;
@@ -80,7 +89,7 @@ profile exclusion or exception does not increase the automated pass count.
 User policies require the intended user population and an approved user GPO; HKCU
 of the WinRM account cannot establish policy for other users. Identity names, legal
 text and log destinations require approved organizational values. Read-only host
-assessments report configured state; the policy owner confirms successful application
+assessments and registry transactions report configured state; the policy owner confirms successful application
 and persistence, including LAPS backend prerequisites and restart-dependent settings.
 
 Microsoft references clarify native representations used by the assessment reader:

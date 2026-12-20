@@ -154,8 +154,8 @@
       - windows_manage_cis__coverage.documented_source_recommendations | int == 408
       - windows_manage_cis__coverage.documented_selected_recommendations | int == 299
       - windows_manage_cis_total_controls | int == 299
-      - windows_manage_cis_passed_controls | int == 37
-      - windows_manage_cis_compliance_score | float == 12.37
+      - windows_manage_cis_passed_controls | int == 200
+      - windows_manage_cis_compliance_score | float == 66.89
       - not windows_manage_cis__coverage.full_benchmark_automation_qualified
       - windows_manage_cis__coverage.manual_or_unimplemented | int == 16
 
@@ -416,7 +416,7 @@
   ansible.builtin.assert:
     that:
       - (cis_packaged_runbooks.stdout | from_json).documented_source_rules == 408
-      - (cis_packaged_runbooks.stdout | from_json).packaged_documents == 12
+      - (cis_packaged_runbooks.stdout | from_json).packaged_documents == 13
 
 - name: Verify exclusive production OS and fixture routing after merging main
   ansible.builtin.command:

@@ -107,6 +107,8 @@
 
     - name: Exercise audit, caller check mode, apply, no-op repeat and skip behavior
       ansible.builtin.include_tasks: 2022/registry_case.yml
+      vars:
+        cis_registry_control: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', '1.1.6') | first }}"
       loop:
         - {name: audit, audit: true, check: false, changed: false, value: 0, skip: [], expected: ['1.1.6']}
         - {name: check, audit: false, check: true, changed: false, value: 0, skip: [], expected: ['1.1.6']}
@@ -228,3 +230,6 @@
           - cis_registry_restored_accounts.result is defined
           - cis_registry_restored_accounts.result == cis_registry_accounts_before.result
         fail_msg: Original account-state restoration is unverified. Reconnect the fixture and restore the retained minimum password length before further mutations.
+
+- name: Qualify additional 2022 registry routing with exact original-state restoration
+  ansible.builtin.include_tasks: 2022/registry_controls.yml
