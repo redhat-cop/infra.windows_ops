@@ -16,7 +16,9 @@ Domain policy, full remediation and AAP ingestion are not qualified here.
 The JSON files retain their production evidence and exact source identities.
 The 2025 L2 receipt requires the separately reviewed report-evidence correction
 that supplies registry-policy identity and expected values. The capture manifest
-records source revisions/file hashes and receipt hashes.
+records source revisions/file hashes and receipt hashes. Preparation enforces
+each receipt hash; source hashes describe capture context rather than silently
+regenerating expected observations when implementation files change.
 
 `windows_ops_test_normalize_cis/files/prepare.py` builds test metadata from the
 existing shipped catalogs and **independently authored test-only instructions**.

@@ -940,3 +940,36 @@ def test_count_string_coercion_cannot_accept_malformed_or_wrong_values(
         lambda r: r["coverage"].update(selected_recommendations=value),
     )
     execute(module, failed=True)
+
+
+def test_native_fixture_integrity_does_not_follow_edited_observations(
+    tmp_path,
+):
+    import shutil
+    import subprocess
+    import sys
+
+    root = Path(__file__).parents[4]
+    source = (
+        root
+        / "tests/integration/targets/windows_ops_test_normalize_cis/files"
+    )
+    copied = tmp_path / "fixtures"
+    shutil.copytree(source, copied)
+    receipt = copied / "cis/2019-l1.json"
+    receipt.write_bytes(receipt.read_bytes() + b"\n")
+    output = tmp_path / "output"
+    output.mkdir()
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(copied / "prepare.py"),
+            str(root),
+            str(output),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode != 0
+    assert "capture hash mismatch" in result.stderr
