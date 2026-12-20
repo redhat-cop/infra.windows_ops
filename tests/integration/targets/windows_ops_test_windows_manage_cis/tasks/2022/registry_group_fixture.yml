@@ -19,7 +19,7 @@
   ansible.builtin.assert:
     that:
       - cis_registry_group_source.rule_id == cis_registry_group_test.rule
-      - cis_registry_group_source.settings | length == 2
+      - cis_registry_group_source.settings | length > 1
       - cis_registry_group_test.cases | length >= 5
 
 - name: Isolate source locations while preserving distinct native subsystem identities

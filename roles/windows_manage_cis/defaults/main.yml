@@ -11,7 +11,7 @@
 
 # Audit selected controls without applying security policy changes.
 windows_manage_cis_audit_only: false
-# 2019 lockout and registry changes can affect access and require explicit approval.
+# 2019/2022 lockout, registry and security-policy changes can affect access and require explicit approval.
 windows_manage_cis_allow_disruptive: false
 
 # Report generation settings

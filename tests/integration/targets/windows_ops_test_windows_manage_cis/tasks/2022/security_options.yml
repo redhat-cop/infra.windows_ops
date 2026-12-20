@@ -101,15 +101,67 @@
         loop_var: cis_security_native_case
         label: "{{ cis_security_native_case.name }}"
 
+    - name: Seed the real Guest account into the noncompliant enabled state
+      community.windows.win_security_policy:
+        section: System Access
+        key: EnableGuestAccount
+        value: 1
+
+    - name: Verify the immutable Guest identity is enabled before remediation
+      ansible.windows.win_powershell:
+        script: |
+          [CmdletBinding()]
+          param()
+          $ErrorActionPreference = 'Stop'
+          $Ansible.Changed = $false
+          $localAccounts = Get-CimInstance Win32_UserAccount -Filter 'LocalAccount = True' -ErrorAction Stop
+          $guests = @($localAccounts | Where-Object { $_.SID -match '-501$' })
+          if ($guests.Count -ne 1 -or $guests[0].Disabled -isnot [bool]) {
+              throw 'Missing or ambiguous built-in Guest account evidence.'
+          }
+          $Ansible.Result = @{ disabled = [bool]$guests[0].Disabled }
+      register: cis_security_native_guest_enabled
+      changed_when: false
+
+    - name: Require the native Guest account to be enabled before apply
+      ansible.builtin.assert:
+        that: not cis_security_native_guest_enabled.result.disabled
+
+    - name: Exercise the native Guest enable-to-disable transition
+      ansible.builtin.include_tasks: 2022/security_option_case.yml
+      vars:
+        cis_security_native_case: {name: guest_transition_apply, rule: '2.3.1.1', key: EnableGuestAccount, audit: false, check: false, approved: true, expected: 0, changed: true, skip: []}
+
+    - name: Verify the immutable Guest identity is disabled after remediation
+      ansible.windows.win_powershell:
+        script: |
+          [CmdletBinding()]
+          param()
+          $ErrorActionPreference = 'Stop'
+          $Ansible.Changed = $false
+          $localAccounts = Get-CimInstance Win32_UserAccount -Filter 'LocalAccount = True' -ErrorAction Stop
+          $guests = @($localAccounts | Where-Object { $_.SID -match '-501$' })
+          if ($guests.Count -ne 1 -or $guests[0].Disabled -isnot [bool]) {
+              throw 'Missing or ambiguous built-in Guest account evidence.'
+          }
+          $Ansible.Result = @{ disabled = [bool]$guests[0].Disabled }
+      register: cis_security_native_guest_disabled
+      changed_when: false
+
+    - name: Require the native Guest account to be disabled after apply
+      ansible.builtin.assert:
+        that: cis_security_native_guest_disabled.result.disabled
+
+    - name: Verify the Guest disable transition is idempotent
+      ansible.builtin.include_tasks: 2022/security_option_case.yml
+      vars:
+        cis_security_native_case: {name: guest_transition_repeat, rule: '2.3.1.1', key: EnableGuestAccount, audit: false, check: false, approved: true, expected: 0, changed: false, skip: []}
+
     - name: Verify compliant Guest apply is a no-op without enabling the account
       ansible.builtin.include_tasks: 2022/security_option_case.yml
       vars:
         cis_security_native_case: {name: guest_compliant_apply, rule: '2.3.1.1', key: EnableGuestAccount, audit: false, check: false, approved: true, expected: 0, changed: false, skip: []}
       when: cis_security_native_original.result.policies.EnableGuestAccount | int == 0
-
-    - name: Identify the deliberate Guest transition qualification boundary
-      ansible.builtin.debug:
-        msg: Guest was not enabled to manufacture drift. Native enable-to-disable transition qualification is pending an isolated identity fixture; controller routing/approval/read-back tests cover both outcomes.
 
   always:
     - name: Restore only the original test-owned anonymous lookup policy

@@ -42,7 +42,10 @@
       - cis_security_native_observed.result.findings[cis_security_native_case.rule].observations[0].observed | int == cis_security_native_case.expected | int
       - cis_security_native_observed.result.findings[cis_security_native_case.rule].compliant == (cis_security_native_case.expected | int == 0)
       - cis_security_native_all_after.result.policies[cis_security_native_case.key] | int == cis_security_native_case.expected | int
-      - cis_security_native_observed.result.findings['2.3.1.1'].observations[0].observed | int == cis_security_native_original.result.policies.EnableGuestAccount | int
+      - >-
+        cis_security_native_observed.result.findings['2.3.1.1'].observations[0].observed | int ==
+        (cis_security_native_case.expected | int if cis_security_native_case.rule == '2.3.1.1' else
+         cis_security_native_original.result.policies.EnableGuestAccount | int)
 
 - name: Require each emitted result to agree with independent native policy state
   ansible.builtin.assert:
@@ -60,6 +63,6 @@
   ansible.builtin.assert:
     that:
       - cis_security_native_all_after.result.policies[cis_security_native_untouched] == cis_security_native_original.result.policies[cis_security_native_untouched]
-  loop: "{{ cis_security_native_keys | difference(['LSAAnonymousNameLookup']) }}"
+  loop: "{{ cis_security_native_keys | difference([cis_security_native_case.key]) }}"
   loop_control:
     loop_var: cis_security_native_untouched
