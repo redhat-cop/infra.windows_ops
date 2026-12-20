@@ -1,2 +1,2 @@
 minor_changes:
-  - normalize_cis - add source-bound CFF 1.0 JSON and private ingestion bodies for Windows CIS L1/L2 reports, retaining unscored observations, source identity, coverage and evidence with check-mode and idempotent output handling (https://github.com/redhat-cop/infra.windows_ops/pull/XXXX).
+  - normalize_cis - add source-bound CFF 1.0 JSON and private ingestion bodies for Windows CIS L1/L2 reports, retaining unscored observations, source identity, coverage and evidence with check-mode and idempotent output handling (https://github.com/redhat-cop/infra.windows_ops/pull/136).
