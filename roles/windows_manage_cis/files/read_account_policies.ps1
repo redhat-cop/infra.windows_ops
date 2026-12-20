@@ -3,7 +3,8 @@ param(
     [Parameter(Mandatory = $true)]
     [ValidateSet('PasswordHistorySize', 'MaximumPasswordAge', 'MinimumPasswordAge',
         'MinimumPasswordLength', 'PasswordComplexity', 'ClearTextPassword',
-        'LockoutDuration', 'LockoutBadCount', 'ResetLockoutCount')]
+        'LockoutDuration', 'LockoutBadCount', 'ResetLockoutCount',
+        'EnableGuestAccount', 'LSAAnonymousNameLookup')]
     [string[]]$Keys
 )
 $ErrorActionPreference = 'Stop'
@@ -25,7 +26,10 @@ try {
         }
         if ($inSection -and $line -match '^([^=]+?)\s*=\s*(.*)$') {
             $key = $Matches[1].Trim()
-            if ($key -in $Keys) { $policies[$key] = $Matches[2].Trim() }
+            if ($key -in $Keys) {
+                if ($policies.ContainsKey($key)) { throw "Duplicate effective policy: $key" }
+                $policies[$key] = $Matches[2].Trim()
+            }
         }
     }
     foreach ($key in $Keys) {
