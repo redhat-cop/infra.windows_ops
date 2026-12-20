@@ -116,3 +116,13 @@ for a null value of the requested multi-string type. An explicit empty YAML list
 can be dropped during the vendor module's list conversion (reproduced with
 `ansible.windows` 3.9.2). Independent native tests require a present, empty
 `REG_MULTI_SZ` after apply; a no-op module result cannot earn a passing finding.
+
+## Certificate-padding alternatives
+
+Recommendation `18.4.4` requires both retained source locations to contain DWORD
+`1` or string `1`. Approved apply preserves either compliant type and repairs
+only drifted values with DWORD `1`. Other strings, booleans, numeric types and
+partial two-location success do not pass. Group evidence retains each observed
+location, native type and value. Owned-key tests qualify both accepted types and
+partial failure; real application compatibility, source policy locations and
+GPO persistence remain separate qualification work.

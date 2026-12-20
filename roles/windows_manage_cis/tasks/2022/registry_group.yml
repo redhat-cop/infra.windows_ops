@@ -21,7 +21,7 @@
          'path': windows_manage_cis__registry_group_setting.path,
          'name': windows_manage_cis__registry_group_setting.name,
          'value': windows_manage_cis__registry_group_setting.value,
-         'comparison': 'equal',
+         'comparison': windows_manage_cis__registry_group_setting.comparison,
          'expected_type': windows_manage_cis__registry_group_setting.type,
          'registry_type': 'string' if windows_manage_cis__registry_group_setting.type == 'REG_SZ' else 'dword'}) }}
 

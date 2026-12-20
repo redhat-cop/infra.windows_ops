@@ -48,19 +48,6 @@ windows_manage_cis__host_descriptors:
     type: REG_DWORD
     comparison: equal
     value: 4
-- rule_id: 18.4.4
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Microsoft\Cryptography\Wintrust\Config
-    name: EnableCertPaddingCheck
-    type: REG_DWORD
-    comparison: dword_or_string
-    value: 1
-  - path: HKLM:\SOFTWARE\Wow6432Node\Microsoft\Cryptography\Wintrust\Config
-    name: EnableCertPaddingCheck
-    type: REG_DWORD
-    comparison: dword_or_string
-    value: 1
 - rule_id: 18.6.14.1
   mechanism: registry
   settings:

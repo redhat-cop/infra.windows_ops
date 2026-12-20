@@ -50,6 +50,12 @@
     loop_var: cis_group_control
     label: "{{ cis_group_control.rule_id }}"
 
+- name: Verify both certificate-padding locations accept only typed source alternatives
+  ansible.builtin.include_tasks: certificate_padding.yml
+  loop: "{{ lookup('ansible.builtin.file', role_path ~ '/files/certificate_padding.yml') | from_yaml }}"
+  loop_control:
+    loop_var: cis_padding_case
+
 - name: Preserve a source group for fail-before-write contracts
   ansible.builtin.set_fact:
     cis_group_invalid_control: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', '18.6.9.1') | first }}"
@@ -62,6 +68,8 @@
     - {group: {settings: []}}
     - {setting: {type: REG_BINARY}}
     - {setting: {comparison: one_of}}
+    - {setting: {comparison: dword_or_string, value: 0}}
+    - {setting: {comparison: dword_or_string, type: REG_SZ, value: '1'}}
     - {setting: {path: 'HKCU:\Software\Unowned'}}
     - {setting: {value: true}}
     - {setting: {value: 4294967296}}
@@ -216,8 +224,8 @@
       - windows_manage_cis__coverage.documented_source_recommendations | int == 408
       - windows_manage_cis__coverage.documented_selected_recommendations | int == 299
       - windows_manage_cis_total_controls | int == 299
-      - windows_manage_cis_passed_controls | int == 242
-      - windows_manage_cis_compliance_score | float == 80.94
+      - windows_manage_cis_passed_controls | int == 243
+      - windows_manage_cis_compliance_score | float == 81.27
       - not windows_manage_cis__coverage.full_benchmark_automation_qualified
       - windows_manage_cis__coverage.manual_or_unimplemented | int == 16
 

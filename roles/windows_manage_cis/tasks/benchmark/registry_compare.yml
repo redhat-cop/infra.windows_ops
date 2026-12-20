@@ -8,7 +8,7 @@
       - not windows_manage_cis__registry_observed.exists or windows_manage_cis__registry_observed.type in ['REG_SZ', 'REG_EXPAND_SZ', 'REG_MULTI_SZ', 'REG_DWORD', 'REG_QWORD', 'REG_BINARY', 'REG_NONE']
       - not windows_manage_cis__registry_observed.exists or windows_manage_cis__registry_observed.type != 'REG_DWORD' or (windows_manage_cis__registry_observed.value is integer and windows_manage_cis__registry_observed.value is not boolean)
       - not windows_manage_cis__registry_observed.exists or windows_manage_cis__registry_observed.type != 'REG_SZ' or windows_manage_cis__registry_observed.value is string
-      - windows_manage_cis__control.comparison | default('equal') in ['equal', 'range', 'one_of', 'absent', 'set']
+      - windows_manage_cis__control.comparison | default('equal') in ['equal', 'range', 'one_of', 'absent', 'set', 'dword_or_string']
       - >-
         windows_manage_cis__control.comparison | default('equal') != 'absent' or
         (windows_manage_cis__control.name is string and windows_manage_cis__control.name | length > 0)
@@ -36,6 +36,11 @@
         windows_manage_cis__registry_observed.exists or
         (windows_manage_cis__registry_observed.type | default(none) is none and
          windows_manage_cis__registry_observed.value | default(none) is none)
+      - >-
+        windows_manage_cis__control.comparison | default('equal') != 'dword_or_string' or
+        (windows_manage_cis__control.expected_type == 'REG_DWORD' and
+         windows_manage_cis__control.registry_type == 'dword' and
+         windows_manage_cis__control.value is integer and windows_manage_cis__control.value == 1)
     fail_msg: Missing or malformed registry evidence cannot establish compliance or authorize remediation.
 
 - name: CIS | Compare both registry type and value with the source
@@ -44,7 +49,10 @@
       {{ (not windows_manage_cis__registry_observed.exists)
          if windows_manage_cis__control.comparison | default('equal') == 'absent' else
          (windows_manage_cis__registry_observed.exists and
-         windows_manage_cis__registry_observed.type == windows_manage_cis__control.expected_type and
+         (((windows_manage_cis__registry_observed.type == 'REG_DWORD' and windows_manage_cis__registry_observed.value == 1) or
+           (windows_manage_cis__registry_observed.type == 'REG_SZ' and windows_manage_cis__registry_observed.value == '1'))
+          if windows_manage_cis__control.comparison | default('equal') == 'dword_or_string' else
+          (windows_manage_cis__registry_observed.type == windows_manage_cis__control.expected_type and
          ((windows_manage_cis__control.comparison | default('equal') == 'set' and
            windows_manage_cis__registry_observed.value | map('lower') | unique | sort ==
            windows_manage_cis__control.value | map('lower') | unique | sort) or
@@ -55,7 +63,7 @@
           (windows_manage_cis__control.comparison | default('equal') == 'range' and
            windows_manage_cis__registry_observed.value | string | trim is match('^[+-]?[0-9]+$') and
            windows_manage_cis__registry_observed.value | int >= windows_manage_cis__control.minimum and
-           windows_manage_cis__registry_observed.value | int <= windows_manage_cis__control.maximum))) }}
+           windows_manage_cis__registry_observed.value | int <= windows_manage_cis__control.maximum))))) }}
     windows_manage_cis__registry_state: >-
       {{ {'exists': windows_manage_cis__registry_observed.exists,
           'type': windows_manage_cis__registry_observed.type | default(none),

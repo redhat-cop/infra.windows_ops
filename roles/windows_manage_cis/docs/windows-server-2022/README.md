@@ -6,20 +6,20 @@ physical PDF references and audit/remediation procedures from the supplied sourc
 | Coverage | L1 Member Server | L2 Member Server including L1 |
 | --- | ---: | ---: |
 | Source recommendations | 299 | 371 |
-| Assessment and selected remediation handlers | 242 | 309 |
-| Additional automated read-only assessments | 41 | 42 |
+| Assessment and selected remediation handlers | 243 | 310 |
+| Additional automated read-only assessments | 40 | 41 |
 | Manual/owner-input findings | 16 | 20 |
 | Unmapped source IDs | 0 | 0 |
 
 The handlers cover 9 account policies, 2 security options and 27 audit policies,
-264 single-value registry recommendations and 7 multi-setting registry
+264 single-value registry recommendations and 8 multi-setting registry
 recommendations. [Registry remediation](registry_remediation.md) documents exact
 selection, explicit disruption approval, existing public inputs, independent
 read-back, compliant-value preservation and remaining qualification. Named-value
 absence preserves the parent key; multi-string sets retain native types. Every
 required group setting must pass for one compliant configuration outcome.
 
-The remaining 42 host assessments perform no policy writes, even in apply mode.
+The remaining 41 host assessments perform no policy writes, even in apply mode.
 They retain typed native evidence and source-specific conditions. Standalone
 results stay unscored AUDITED. Feasible remediation, winning GPO, persistence,
 source-location effects and post-refresh/restart qualification remain open;
