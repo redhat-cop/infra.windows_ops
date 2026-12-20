@@ -199,3 +199,26 @@ for offset in range(0, len(descriptors), 32):
 # Any exact-rule/category subset must also fit, not only the default ordering.
 largest = sorted(descriptors, key=lambda d: len(json.dumps(d)), reverse=True)
 assert len(json.dumps(largest[:32])) < 24000
+
+# Public input names are an interface, separate from publisher values.
+registry_guide = (coverage_root / 'registry_remediation.md').read_text()
+documented_inputs = {}
+for line in registry_guide.splitlines():
+    cells = [part.strip() for part in line.split('|')]
+    if len(cells) == 4 and cells[1] in controls:
+        documented_inputs[cells[1]] = cells[2].strip('`')
+actual_inputs = {c['rule_id']: c['override_variable'] for c in actual
+                 if 'override_variable' in c}
+assert actual_inputs == documented_inputs
+assert len(actual_inputs) == 18
+for identity in actual_inputs:
+    control = controls[identity]
+    assert control['override_kind'] in ('integer', 'boolean', 'retention')
+    assert isinstance(control['override_invert'], bool)
+    comparison = control.get('comparison', 'equal')
+    if comparison == 'range':
+        expected = ('minimum' if control['maximum'] == 4294967295
+                    else 'maximum')
+    else:
+        expected = {'equal': 'equal', 'one_of': 'allowed'}[comparison]
+    assert control['override_comparator'] == expected

@@ -16,6 +16,12 @@
       - "{{ windows_manage_cis__role_path }}/../.."
   changed_when: false
 
+- name: Preserve existing public inputs within this OS's source limits
+  ansible.builtin.include_tasks: registry_override.yml
+  loop: "{{ lookup('ansible.builtin.file', role_path ~ '/files/registry_overrides.yml') | from_yaml }}"
+  loop_control:
+    loop_var: cis_override_case
+
 - name: Exercise exact source selection and L1/L2 isolation
   ansible.builtin.include_tasks: selection.yml
   loop: "{{ lookup('ansible.builtin.file', role_path ~ '/files/selections.yml') | from_yaml }}"

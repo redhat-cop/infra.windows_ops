@@ -40,3 +40,39 @@ benchmark, selected ID, approval, before/after state and independent audit after
 required policy refresh or restart. Retain unresolved domain/persistence work as
 pending automation/qualification; missing fixtures do not make it inherently
 manual. Actual human decisions retain their separate rule-specific procedures.
+
+## Existing public inputs
+
+The following existing inputs retain their Ansible variable precedence. Selected
+inputs are checked against this OS's publisher limits before policy access;
+unselected inputs do not affect another recommendation. Stricter numeric bounds
+become the requested assessment target, while already stronger values and
+permitted source alternatives are preserved. Boolean and retention choices use
+the established registry representation. The original catalog stays unchanged.
+
+| Source ID | Existing input |
+| --- | --- |
+| 9.1.3 | `windows_manage_cis_windows_firewall_domain_settings_display_notification` |
+| 18.5.1 | `windows_manage_cis_mss_autoadminlogon` |
+| 18.5.3 | `windows_manage_cis_mss_disableipsourcerouting` |
+| 18.5.4 | `windows_manage_cis_mss_enableicmpredirect` |
+| 18.5.5 | `windows_manage_cis_mss_keepalivetime` |
+| 18.5.7 | `windows_manage_cis_mss_performrouterdiscovery` |
+| 18.5.8 | `windows_manage_cis_mss_safedllsearchmode` |
+| 18.5.10 | `windows_manage_cis_mss_tcpmaxdataretransmissions` |
+| 18.5.11 | `windows_manage_cis_mss_warningleveltcp` |
+| 18.6.8.1 | `windows_manage_cis_insecure_logons_to_smb_servers` |
+| 18.6.19.2.1 | `windows_manage_cis_ipv6_disabled_components` |
+| 18.10.26.1.1 | `windows_manage_cis_application_log_retention_method` |
+| 18.10.26.1.2 | `windows_manage_cis_application_log_maximum_size` |
+| 18.10.26.2.1 | `windows_manage_cis_security_log_retention_method` |
+| 18.10.26.2.2 | `windows_manage_cis_security_log_maximum_size` |
+| 18.10.26.4.1 | `windows_manage_cis_system_log_retention_method` |
+| 18.10.26.4.2 | `windows_manage_cis_system_log_maximum_size` |
+| 18.10.81.2 | `windows_manage_cis_allow_windows_ink_workspace` |
+
+For example, `windows_manage_cis_application_log_maximum_size: 65536` requires
+at least 65,536 KB for selected rule `18.10.26.1.2`, preserving a larger existing
+value. A value outside the source limits is rejected; manage an approved
+exception by explicitly skipping that rule. Reports retain the publisher bound
+separately from the resolved target.
