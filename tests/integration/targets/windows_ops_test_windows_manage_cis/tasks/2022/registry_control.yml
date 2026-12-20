@@ -1,0 +1,23 @@
+---
+- name: Seed only the selected noncompliant DWORD under its existing policy key
+  ansible.windows.win_regedit:
+    path: "{{ cis_registry_control.path }}"
+    name: "{{ cis_registry_control.name }}"
+    type: dword
+    data: "{{ 1 - cis_registry_control.value }}"
+    state: present
+
+- name: Exercise audit, check, approval, apply, repeat and skip through the actual role
+  ansible.builtin.include_tasks: 2022/registry_case.yml
+  vars:
+    cis_registry_fixture_profile: "{{ 'Level 1' if 'Level 1 - Member Server' in cis_registry_control.profiles else 'Level 2' }}"
+  loop:
+    - {name: audit, profile: "{{ cis_registry_fixture_profile }}", audit: true, check: false, approved: true, changed: false, value: "{{ 1 - cis_registry_control.value }}", skip: [], expected: ["{{ cis_registry_control.rule_id }}"]}
+    - {name: check, profile: "{{ cis_registry_fixture_profile }}", audit: false, check: true, approved: true, changed: false, value: "{{ 1 - cis_registry_control.value }}", skip: [], expected: ["{{ cis_registry_control.rule_id }}"]}
+    - {name: unapproved, profile: "{{ cis_registry_fixture_profile }}", audit: false, check: false, approved: false, changed: false, value: "{{ 1 - cis_registry_control.value }}", skip: [], expected: ["{{ cis_registry_control.rule_id }}"]}
+    - {name: apply, profile: "{{ cis_registry_fixture_profile }}", audit: false, check: false, approved: true, changed: true, value: "{{ cis_registry_control.value }}", skip: [], expected: ["{{ cis_registry_control.rule_id }}"]}
+    - {name: repeat, profile: "{{ cis_registry_fixture_profile }}", audit: false, check: false, approved: true, changed: false, value: "{{ cis_registry_control.value }}", skip: [], expected: ["{{ cis_registry_control.rule_id }}"]}
+    - {name: skip, profile: "{{ cis_registry_fixture_profile }}", audit: false, check: false, approved: true, changed: false, value: "{{ cis_registry_control.value }}", skip: ["{{ cis_registry_control.rule_id }}"], expected: []}
+  loop_control:
+    loop_var: cis_registry_case
+    label: "{{ cis_registry_control.rule_id }} {{ cis_registry_case.name }}"

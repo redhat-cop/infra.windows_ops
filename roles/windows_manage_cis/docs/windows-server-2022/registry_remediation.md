@@ -1,0 +1,39 @@
+# Windows Server 2022 machine registry remediation
+
+The v5.1.0 catalog enables 224 additional single-value DWORD recommendations
+through the existing registry transaction. Each path, name, type and required
+value matches the independently pinned source mapping. Service startup controls
+remain with their existing assessments until service-aware remediation is added.
+
+Select exact rule IDs with `windows_manage_cis_only_rules`. Review each selected
+recommendation's impact and source procedure before applying it. The new controls
+require `windows_manage_cis_allow_disruptive: true` as well as
+`windows_manage_cis_audit_only: false`. Without approval, the role reads and reports
+the actual value. Audit and caller check mode perform no policy writes. A repeat
+application leaves a compliant value unchanged.
+
+For example, after reviewing the intended Windows Server 2022 inventory:
+
+```yaml
+windows_manage_cis_profile: Level 2
+windows_manage_cis_only_rules: ['2.3.7.1']
+windows_manage_cis_audit_only: false
+windows_manage_cis_allow_disruptive: true
+```
+
+The transaction independently reads before and after configuration, reports the
+actual type/value and records only observed changes. It never deletes the entire
+policy key. Only selected, noncompliant named values are reconciled. Keep all
+original source/profile selection restrictions.
+
+This implements configured machine registry values. Domain GPO creation and
+persistence automation, policy-refresh/reboot effects and domain qualification
+remain open work. Standalone observations remain unscored. An installed handler
+or a successful registry write does not establish full recommendation compliance.
+
+The Windows/domain policy owner must use the rule's retained source procedure
+to review winning policy and its operational requirements. Record the target,
+benchmark, selected ID, approval, before/after state and independent audit after
+required policy refresh or restart. Retain unresolved domain/persistence work as
+pending automation/qualification; missing fixtures do not make it inherently
+manual. Actual human decisions retain their separate rule-specific procedures.

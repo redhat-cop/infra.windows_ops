@@ -46,7 +46,24 @@ for control in actual:
         assert control['assessment'] == 'Automated'
         assert 'Level 1 - Member Server' in control['profiles']
     elif control['kind'] == 'registry':
-        reviewed = source['reviewed_registry_settings'][control['rule_id']]
+        if control['rule_id'] in source['reviewed_registry_settings']:
+            reviewed = source['reviewed_registry_settings'][control['rule_id']]
+        else:
+            original = source['reviewed_host_assessments'][control['rule_id']]
+            assert original['mechanism'] == 'registry'
+            assert len(original['settings']) == 1
+            setting = original['settings'][0]
+            assert setting['type'] == 'REG_DWORD'
+            assert setting['comparison'] == 'equal'
+            assert isinstance(setting['value'], int)
+            assert not isinstance(setting['value'], bool)
+            assert not (setting['name'].lower() == 'start' and
+                        '\\services\\' in setting['path'].lower())
+            assert control['requires_disruption_approval'] is True
+            assert control['remediation_scope'] == 'configured_host_registry'
+            reviewed = dict(path=setting['path'], name=setting['name'],
+                            registry_type='dword', expected_type='REG_DWORD',
+                            value=setting['value'])
         for field in ['path', 'name', 'registry_type', 'expected_type',
                       'value']:
             assert control[field] == reviewed[field], control['rule_id']
@@ -88,7 +105,7 @@ print(json.dumps({'source_rules': 408, 'l1_member': 299, 'l2_member': 371,
 assert controls['1.1.6']['kind'] == 'registry'
 assert controls['1.1.6']['name'] == 'RelaxMinimumPasswordLengthLimits'
 assert controls['1.1.7']['key'] == 'ClearTextPassword'
-assert sum(r['kind'] == 'registry' for r in actual) == 1
+assert sum(r['kind'] == 'registry' for r in actual) == 225
 
 # Procedures cover the pinned source, rather than merely counting headings.
 coverage_root = repo / 'roles/windows_manage_cis/docs/windows-server-2022'
@@ -135,7 +152,9 @@ print(json.dumps({'documented_source_rules': len(entries),
 host_data = yaml.safe_load((repo / 'roles/windows_manage_cis/vars'
                            / 'assessment_2022.yml').read_text())
 descriptors = host_data['windows_manage_cis__host_descriptors']
-assert len(descriptors) == len({d['rule_id'] for d in descriptors}) == 314
+assert len(descriptors) == len({d['rule_id'] for d in descriptors}) == 90
+assert {d['rule_id'] for d in descriptors} == {
+    c['rule_id'] for c in actual if c['kind'] == 'host_assessment'}
 for descriptor in descriptors:
     reviewed = dict(descriptor)
     identity = reviewed.pop('rule_id')
