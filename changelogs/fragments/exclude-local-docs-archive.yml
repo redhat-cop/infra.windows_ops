@@ -1,2 +1,0 @@
-bugfixes:
-  - packaging - exclude the local root docs.zip handover archive from collection builds and version control while retaining packaged role documentation and unrelated ZIP assets.
