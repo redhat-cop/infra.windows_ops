@@ -552,3 +552,15 @@ def test_returning_fail_json_stub_cannot_fall_through_to_success(tmp_path):
     normalize.run_normalize(module)
     module.fail_json.assert_called_once()
     module.exit_json.assert_not_called()
+
+
+def test_output_cannot_overwrite_reviewed_rules_metadata(tmp_path):
+    metadata = tmp_path / "metadata.yml"
+    metadata.write_text("rules: [{id: native, fix_text: Reviewed}]\n")
+    original = metadata.read_bytes()
+    module = module_for(
+        tmp_path, [document(tmp_path)],
+        rules_metadata_file=str(metadata), output_file=str(metadata),
+    )
+    assert "must not overwrite" in execute(module, failed=True)
+    assert metadata.read_bytes() == original
