@@ -27,9 +27,9 @@ The two security-option writers reuse the independent effective-policy reader an
 `community.windows.win_security_policy`. They require exact rule selection and
 explicit disruption approval, preserve unselected settings and report only observed
 changes. Native tests exercise anonymous lookup drift, actual caller check mode,
-approval, apply and repeat with exact restoration. Guest is not enabled solely to
-manufacture test drift; its enable-to-disable transition and domain GPO persistence
-remain explicit qualification gaps, with controller routing and outcome tests retained.
+approval, apply and repeat with exact restoration. Guest enable-to-disable
+transition is exercised on a disposable standalone fixture; domain GPO
+placement/persistence remains an explicit qualification gap.
 
 The 20 L2 manual controls comprise two publisher-manual recommendations, two
 organization-approved account names, two approved legal-banner values, three

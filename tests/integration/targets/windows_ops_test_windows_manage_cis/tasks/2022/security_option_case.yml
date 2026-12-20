@@ -42,7 +42,7 @@
       - cis_security_native_observed.result.findings[cis_security_native_case.rule].observations[0].observed | int == cis_security_native_case.expected | int
       - cis_security_native_observed.result.findings[cis_security_native_case.rule].compliant == (cis_security_native_case.expected | int == 0)
       - cis_security_native_all_after.result.policies[cis_security_native_case.key] | int == cis_security_native_case.expected | int
-      - cis_security_native_observed.result.findings['2.3.1.1'].observations[0].observed | int == cis_security_native_original.result.policies.EnableGuestAccount | int
+      - cis_security_native_observed.result.findings['2.3.1.1'].observations[0].observed | int == (cis_security_native_case.expected | int if cis_security_native_case.rule == '2.3.1.1' else cis_security_native_original.result.policies.EnableGuestAccount | int)
 
 - name: Require each emitted result to agree with independent native policy state
   ansible.builtin.assert:
@@ -50,7 +50,7 @@
       - cis_security_native_finding.kind == 'security_policy'
       - cis_security_native_finding.configuration_status == ('PASS' if cis_security_native_observed.result.findings[cis_security_native_finding.rule_id].compliant else 'FAIL')
       - cis_security_native_finding.current_value | string == cis_security_native_observed.result.findings[cis_security_native_finding.rule_id].observations[0].observed | string
-      - cis_security_native_finding.manual_remediation == (cis_security_native_case.expected | int != 0 and not cis_security_native_case.approved)
+      - cis_security_native_finding.manual_remediation == (not cis_security_native_observed.result.findings[cis_security_native_finding.rule_id].compliant and not cis_security_native_case.approved)
   loop: "{{ windows_manage_cis_results }}"
   loop_control:
     loop_var: cis_security_native_finding

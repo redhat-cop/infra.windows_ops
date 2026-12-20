@@ -1,4 +1,4 @@
 minor_changes:
-  - windows_manage_cis - remediate the source-pinned Windows Server 2022 Guest account and anonymous SID/name lookup security options through the existing selected security-policy backend, with explicit disruption approval and independent effective-policy read-back.
+  - windows_manage_cis - remediated the source-pinned Windows Server 2022 Guest account and anonymous SID/name lookup security options through the existing selected security-policy backend, with explicit disruption approval and independent effective-policy read-back (https://github.com/redhat-cop/infra.windows_ops/pull/141).
 bugfixes:
-  - windows_manage_cis - reject duplicate selected keys in independent security-policy exports instead of authorizing changes from ambiguous evidence.
+  - windows_manage_cis - rejected duplicate selected keys in independent security-policy exports instead of authorizing changes from ambiguous evidence (https://github.com/redhat-cop/infra.windows_ops/pull/141).

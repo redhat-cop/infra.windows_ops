@@ -101,23 +101,44 @@
         loop_var: cis_security_native_case
         label: "{{ cis_security_native_case.name }}"
 
+    - name: Seed Guest drift only when the fixture starts compliant
+      community.windows.win_security_policy:
+        section: System Access
+        key: EnableGuestAccount
+        value: 1
+      when: cis_security_native_original.result.policies.EnableGuestAccount | int == 0
+
+    - name: Exercise approved Guest enable-to-disable remediation
+      ansible.builtin.include_tasks: 2022/security_option_case.yml
+      vars:
+        cis_security_native_case: {name: guest_drift_apply, rule: '2.3.1.1', key: EnableGuestAccount, audit: false, check: false, approved: true, expected: 0, changed: true, skip: []}
+
     - name: Verify compliant Guest apply is a no-op without enabling the account
       ansible.builtin.include_tasks: 2022/security_option_case.yml
       vars:
         cis_security_native_case: {name: guest_compliant_apply, rule: '2.3.1.1', key: EnableGuestAccount, audit: false, check: false, approved: true, expected: 0, changed: false, skip: []}
       when: cis_security_native_original.result.policies.EnableGuestAccount | int == 0
 
-    - name: Identify the deliberate Guest transition qualification boundary
+    - name: Identify the remaining Guest qualification boundary
       ansible.builtin.debug:
-        msg: Guest was not enabled to manufacture drift. Native enable-to-disable transition qualification is pending an isolated identity fixture; controller routing/approval/read-back tests cover both outcomes.
+        msg: Guest enable-to-disable transition is exercised on this disposable fixture; domain GPO placement and persistence remain explicit qualification gaps.
 
   always:
-    - name: Restore only the original test-owned anonymous lookup policy
+    - name: Restore the original anonymous lookup policy
       community.windows.win_security_policy:
         section: System Access
         key: LSAAnonymousNameLookup
         value: "{{ cis_security_native_original.result.policies.LSAAnonymousNameLookup }}"
       register: cis_security_native_restore
+      failed_when: false # The independent assertion below decides whether restoration succeeded.
+      check_mode: false
+
+    - name: Restore the original Guest account policy
+      community.windows.win_security_policy:
+        section: System Access
+        key: EnableGuestAccount
+        value: "{{ cis_security_native_original.result.policies.EnableGuestAccount }}"
+      register: cis_security_native_guest_restore
       failed_when: false # The independent assertion below decides whether restoration succeeded.
       check_mode: false
 
