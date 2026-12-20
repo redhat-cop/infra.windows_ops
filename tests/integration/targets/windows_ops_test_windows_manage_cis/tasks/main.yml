@@ -57,6 +57,14 @@
   when: "ansible_facts['distribution_version'] is match('^10\\.0\\.20348(?:\\.|$)')"
   tags: cis_2022_registry_groups
 
+- name: Verify Windows 2022 multi-string source controls in owned registry keys
+  ansible.builtin.include_tasks:
+    file: 2022/registry_sets.yml
+    apply:
+      tags: cis_2022_registry_sets
+  when: "ansible_facts['distribution_version'] is match('^10\\.0\\.20348(?:\\.|$)')"
+  tags: cis_2022_registry_sets
+
 - name: Verify source-required Windows 2022 registry-value absence and exact restoration
   ansible.builtin.include_tasks:
     file: 2022/registry_absence.yml

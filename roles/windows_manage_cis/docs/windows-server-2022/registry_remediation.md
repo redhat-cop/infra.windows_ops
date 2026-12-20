@@ -93,3 +93,26 @@ Microsoft documents a restart for changes to this policy to take effect
 The transaction verifies configured registry state. Coordinate an approved restart
 using the existing [reboot role](../../../windows_manage_reboot/README.md) and
 verify behavior after startup; that qualification is separate from these configured-state tests.
+
+## Multi-string sets
+
+Recommendations `2.3.10.8` and `2.3.10.12` use `REG_MULTI_SZ` lists. The first
+requires exactly the three registry paths in its retained source procedure;
+the second requires an explicit empty list. An absent value, scalar string or
+incorrect registry type is not accepted as an empty list. Comparison ignores
+case and ordering, preserving an already compliant list rather than rewriting it.
+Approved apply replaces only a noncompliant named value and retains its parent
+key and neighbors. Reports preserve observed existence, type and list contents;
+the expected set is separate from the chosen write order.
+
+Owned-key native tests exercise the actual source descriptors with only their
+paths isolated from policy. They verify empty-list serialization, type repair,
+case/order preservation, audit, check mode, approval, repeat and cleanup. They do
+not qualify winning domain GPO, remote-registry access behavior or post-refresh
+persistence at the real security-policy locations.
+
+The transaction uses the vendor module's documented omitted-data representation
+for a null value of the requested multi-string type. An explicit empty YAML list
+can be dropped during the vendor module's list conversion (reproduced with
+`ansible.windows` 3.9.2). Independent native tests require a present, empty
+`REG_MULTI_SZ` after apply; a no-op module result cannot earn a passing finding.

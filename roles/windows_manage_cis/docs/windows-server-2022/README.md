@@ -1,38 +1,29 @@
 # Windows Server 2022 CIS v5.1.0 coverage
 
-All **408/408** recommendations from the supplied 2022 source have exact identities,
-profile mappings, physical PDF references and audit/remediation runbooks. Every
-supported Member Server recommendation has an automated configuration assessment
-or an explicit manual assessment boundary:
+All **408/408** recommendations retain exact identities, profile memberships,
+physical PDF references and audit/remediation procedures from the supplied source.
 
 | Coverage | L1 Member Server | L2 Member Server including L1 |
 | --- | ---: | ---: |
 | Source recommendations | 299 | 371 |
-| Assessment and selected remediation handlers | 238 | 305 |
-| Additional automated read-only assessments | 45 | 46 |
+| Assessment and selected remediation handlers | 240 | 307 |
+| Additional automated read-only assessments | 43 | 44 |
 | Manual/owner-input findings | 16 | 20 |
 | Unmapped source IDs | 0 | 0 |
 
-The remediation handlers cover nine account policies, 27 audit policies and 262
-registry recommendations at L2. This update adds configured-value remediation
-for 261 single-value recommendations, including source-required named-value
-absence, through the existing transaction.
-[Registry remediation](registry_remediation.md) requires explicit disruption
-approval and documents selection, read-back and the remaining domain/persistence
-qualification. Audit and caller check mode remain read-only; standalone findings
-remain unscored. Service startup recommendations retain their existing treatment
-until service-aware remediation is implemented.
+The handlers cover 9 account policies, 27 audit policies,
+264 single-value registry recommendations and 7 multi-setting registry
+recommendations. [Registry remediation](registry_remediation.md) documents exact
+selection, explicit disruption approval, existing public inputs, independent
+read-back, compliant-value preservation and remaining qualification. Named-value
+absence preserves the parent key; multi-string sets retain native types. Every
+required group setting must pass for one compliant configuration outcome.
 
-Seven multi-setting registry recommendations additionally use the existing selected
-transaction with one combined source-rule result. All required values must pass.
-
-The 46 remaining L2 host assessments cover eight registry recommendations,
-36 privilege assignments and two security options. They use typed native evidence,
-source bounds/alternatives, complete multi-value requirements and conditional
-service/feature principals. They perform no policy writes, even in apply mode.
-Their results remain unscored AUDITED with a separate configuration outcome.
-Their feasible remediation, policy persistence, post-restart effects and
-backend/domain qualification remain open work.
+The remaining 44 host assessments perform no policy writes, even in apply mode.
+They retain typed native evidence and source-specific conditions. Standalone
+results stay unscored AUDITED. Feasible remediation, winning GPO, persistence,
+source-location effects and post-refresh/restart qualification remain open;
+handler declarations do not establish full benchmark qualification.
 
 The 20 L2 manual controls comprise two publisher-manual recommendations, two
 organization-approved account names, two approved legal-banner values, three

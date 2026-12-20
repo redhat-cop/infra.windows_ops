@@ -8,12 +8,31 @@
       - not windows_manage_cis__registry_observed.exists or windows_manage_cis__registry_observed.type in ['REG_SZ', 'REG_EXPAND_SZ', 'REG_MULTI_SZ', 'REG_DWORD', 'REG_QWORD', 'REG_BINARY', 'REG_NONE']
       - not windows_manage_cis__registry_observed.exists or windows_manage_cis__registry_observed.type != 'REG_DWORD' or (windows_manage_cis__registry_observed.value is integer and windows_manage_cis__registry_observed.value is not boolean)
       - not windows_manage_cis__registry_observed.exists or windows_manage_cis__registry_observed.type != 'REG_SZ' or windows_manage_cis__registry_observed.value is string
-      - windows_manage_cis__control.comparison | default('equal') in ['equal', 'range', 'one_of', 'absent']
+      - windows_manage_cis__control.comparison | default('equal') in ['equal', 'range', 'one_of', 'absent', 'set']
       - >-
         windows_manage_cis__control.comparison | default('equal') != 'absent' or
         (windows_manage_cis__control.name is string and windows_manage_cis__control.name | length > 0)
       - >-
         windows_manage_cis__control.comparison | default('equal') != 'absent' or
+        windows_manage_cis__registry_observed.exists or
+        (windows_manage_cis__registry_observed.type | default(none) is none and
+         windows_manage_cis__registry_observed.value | default(none) is none)
+      - >-
+        not windows_manage_cis__registry_observed.exists or windows_manage_cis__registry_observed.type != 'REG_MULTI_SZ' or
+        (windows_manage_cis__registry_observed.value is sequence and
+         windows_manage_cis__registry_observed.value is not string and
+         windows_manage_cis__registry_observed.value is not mapping and
+         windows_manage_cis__registry_observed.value | select('string') | list | length == windows_manage_cis__registry_observed.value | length)
+      - >-
+        windows_manage_cis__control.comparison | default('equal') != 'set' or
+        (windows_manage_cis__control.expected_type == 'REG_MULTI_SZ' and
+         windows_manage_cis__control.registry_type == 'multistring' and
+         windows_manage_cis__control.name is string and windows_manage_cis__control.name | length > 0 and
+         windows_manage_cis__control.value is sequence and windows_manage_cis__control.value is not string and
+         windows_manage_cis__control.value is not mapping and
+         windows_manage_cis__control.value | select('string') | list | length == windows_manage_cis__control.value | length)
+      - >-
+        windows_manage_cis__control.comparison | default('equal') != 'set' or
         windows_manage_cis__registry_observed.exists or
         (windows_manage_cis__registry_observed.type | default(none) is none and
          windows_manage_cis__registry_observed.value | default(none) is none)
@@ -26,7 +45,10 @@
          if windows_manage_cis__control.comparison | default('equal') == 'absent' else
          (windows_manage_cis__registry_observed.exists and
          windows_manage_cis__registry_observed.type == windows_manage_cis__control.expected_type and
-         ((windows_manage_cis__control.comparison | default('equal') == 'equal' and
+         ((windows_manage_cis__control.comparison | default('equal') == 'set' and
+           windows_manage_cis__registry_observed.value | map('lower') | unique | sort ==
+           windows_manage_cis__control.value | map('lower') | unique | sort) or
+          (windows_manage_cis__control.comparison | default('equal') == 'equal' and
            windows_manage_cis__registry_observed.value == windows_manage_cis__control.value) or
           (windows_manage_cis__control.comparison | default('equal') == 'one_of' and
            windows_manage_cis__registry_observed.value in windows_manage_cis__control.options) or

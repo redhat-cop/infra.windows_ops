@@ -38,7 +38,7 @@
     name: "{{ cis_host_probe.name }}"
   loop:
     - {rule_id: '5.2', path: 'HKLM:\SYSTEM\CurrentControlSet\Services\Spooler', name: Start}
-    - {rule_id: '2.3.10.8', path: 'HKLM:\SYSTEM\CurrentControlSet\Control\SecurePipeServers\Winreg\AllowedExactPaths', name: Machine}
+    - {rule_id: '2.3.10.9', path: 'HKLM:\SYSTEM\CurrentControlSet\Control\SecurePipeServers\Winreg\AllowedPaths', name: Machine}
     - {rule_id: '2.3.10.7', path: 'HKLM:\SYSTEM\CurrentControlSet\Services\LanManServer\Parameters', name: NullSessionPipes}
   loop_control:
     loop_var: cis_host_probe
@@ -47,7 +47,7 @@
 - name: Require the native registry API to agree with independent typed module evidence
   ansible.builtin.assert:
     that:
-      - cis_host_before_findings | length == 46
+      - cis_host_before_findings | length == 44
       - cis_host_before_findings[cis_host_probe_result.cis_host_probe.rule_id].observations[0].observed.exists == cis_host_probe_result.exists
       - cis_host_before_findings[cis_host_probe_result.cis_host_probe.rule_id].observations[0].observed.type == cis_host_probe_result.type | default(none)
       - cis_host_before_findings[cis_host_probe_result.cis_host_probe.rule_id].observations[0].observed.value == cis_host_probe_result.value | default(none)
@@ -75,13 +75,13 @@
 - name: Require every selected native assessment without compliance or mutation credit
   ansible.builtin.assert:
     that:
-      - cis_host_assessment_ids | length == 46
-      - windows_manage_cis_results | length == 46
+      - cis_host_assessment_ids | length == 44
+      - windows_manage_cis_results | length == 44
       - windows_manage_cis_results | map(attribute='rule_id') | sort == cis_host_assessment_ids | sort
       - windows_manage_cis_results | rejectattr('status', 'equalto', 'AUDITED') | list | length == 0
       - windows_manage_cis_results | selectattr('changed') | list | length == 0
       - windows_manage_cis_results | selectattr('scored') | list | length == 0
-      - windows_manage_cis__coverage.automated_read_only_assessments | int == 46
+      - windows_manage_cis__coverage.automated_read_only_assessments | int == 44
       - windows_manage_cis__coverage.manual_or_unimplemented | int == 0
 
 - name: Assess every remaining read-only control in actual caller check mode
@@ -113,7 +113,7 @@
   ansible.builtin.assert:
     that:
       - windows_manage_cis__check_mode
-      - windows_manage_cis_results | length == 46
+      - windows_manage_cis_results | length == 44
       - windows_manage_cis_results | selectattr('changed') | list | length == 0
       - cis_host_before_findings == (cis_host_assessment_after.results | map(attribute='result.findings') | list | combine)
       - not cis_host_assessment_before.changed

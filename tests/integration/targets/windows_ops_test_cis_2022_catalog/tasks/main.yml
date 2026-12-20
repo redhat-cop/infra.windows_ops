@@ -200,8 +200,8 @@
       - windows_manage_cis__coverage.documented_source_recommendations | int == 408
       - windows_manage_cis__coverage.documented_selected_recommendations | int == 299
       - windows_manage_cis_total_controls | int == 299
-      - windows_manage_cis_passed_controls | int == 238
-      - windows_manage_cis_compliance_score | float == 79.6
+      - windows_manage_cis_passed_controls | int == 240
+      - windows_manage_cis_compliance_score | float == 80.27
       - not windows_manage_cis__coverage.full_benchmark_automation_qualified
       - windows_manage_cis__coverage.manual_or_unimplemented | int == 16
 
@@ -259,6 +259,52 @@
     that:
       - (cis_reader_contract.stdout | from_json).count == 6
       - (cis_reader_contract.stdout | from_json).cases | rejectattr('passed') | list | length == 0
+
+- name: Verify exact typed multi-string sets including explicit empty values
+  ansible.builtin.include_tasks: registry_case.yml
+  loop: "{{ lookup('ansible.builtin.file', role_path ~ '/files/registry_sets.yml') | from_yaml }}"
+  loop_control:
+    loop_var: cis_registry_case
+
+- name: Reject malformed list evidence instead of treating it as an empty set
+  ansible.builtin.include_tasks: registry_invalid.yml
+  vars:
+    cis_registry_invalid_rule: '2.3.10.12'
+  loop:
+    - {exists: true, type: REG_MULTI_SZ, value: ''}
+    - {exists: true, type: REG_MULTI_SZ, value: {}}
+    - {exists: true, type: REG_MULTI_SZ, value: null}
+    - {exists: true, type: REG_MULTI_SZ, value: [1]}
+    - {exists: true, type: REG_MULTI_SZ, value: [false]}
+    - {exists: false, type: REG_MULTI_SZ, value: []}
+  loop_control:
+    loop_var: cis_bad_registry
+
+- name: Reject malformed source set definitions before permitting a write
+  ansible.builtin.include_tasks: registry_invalid.yml
+  vars:
+    cis_registry_invalid_rule: '2.3.10.12'
+    cis_registry_invalid_control_patch: "{{ cis_invalid_set }}"
+    cis_bad_registry: {exists: true, type: REG_MULTI_SZ, value: []}
+  loop:
+    - {value: ''}
+    - {value: {}}
+    - {value: [1]}
+    - {value: [false]}
+    - {registry_type: string}
+    - {expected_type: REG_SZ}
+    - {name: ''}
+  loop_control:
+    loop_var: cis_invalid_set
+
+- name: Require set findings to retain exact observed type and actual change evidence
+  ansible.builtin.include_tasks: registry_result.yml
+  loop:
+    - {rule: '2.3.10.12', name: NullSessionShares, before: {exists: true, type: REG_MULTI_SZ, value: [Extra]}, after: {exists: true, type: REG_MULTI_SZ, value: [Extra]}, predicted: true, member: true, status: FAIL, configuration: FAIL, changed: false, expectation: {values: [], type: REG_MULTI_SZ, comparison: set}, current_expectation: {exists: true, type: REG_MULTI_SZ, value: [Extra]}}
+    - {rule: '2.3.10.12', name: NullSessionShares, before: {exists: true, type: REG_SZ, value: ''}, after: {exists: true, type: REG_MULTI_SZ, value: []}, predicted: true, member: true, status: PASS, configuration: PASS, changed: true, expectation: {values: [], type: REG_MULTI_SZ, comparison: set}, current_expectation: {exists: true, type: REG_MULTI_SZ, value: []}}
+    - {rule: '2.3.10.12', name: NullSessionShares, before: {exists: false, type: null, value: null}, after: {exists: false}, predicted: false, member: false, status: AUDITED, configuration: FAIL, changed: false, expectation: {values: [], type: REG_MULTI_SZ, comparison: set}, current_expectation: {exists: false, type: null, value: null}}
+  loop_control:
+    loop_var: cis_registry_result
 
 - name: Exercise exact source-required absence instead of substituting zero
   ansible.builtin.include_tasks: registry_case.yml

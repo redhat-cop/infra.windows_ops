@@ -54,11 +54,16 @@ for control in actual:
             assert original['mechanism'] == 'registry'
             assert len(original['settings']) == 1
             setting = original['settings'][0]
-            assert setting['type'] in ('REG_DWORD', 'REG_SZ')
+            assert setting['type'] in ('REG_DWORD', 'REG_SZ', 'REG_MULTI_SZ')
             assert setting['comparison'] in (
-                'equal', 'range', 'one_of', 'absent')
+                'equal', 'range', 'one_of', 'absent', 'set')
             if setting['comparison'] == 'absent':
                 assert setting['value'] is None
+            elif setting['type'] == 'REG_MULTI_SZ':
+                assert setting['comparison'] == 'set'
+                assert isinstance(setting['value'], list)
+                assert all(isinstance(v, str) for v in setting['value'])
+                assert not setting.get('conditional_services')
             elif setting['type'] == 'REG_DWORD':
                 assert isinstance(setting['value'], int)
                 assert not isinstance(setting['value'], bool)
@@ -70,8 +75,10 @@ for control in actual:
             assert control['remediation_scope'] == 'configured_host_registry'
             reviewed = {
                 'path': setting['path'], 'name': setting['name'],
-                'registry_type': ('dword' if setting['type'] == 'REG_DWORD'
-                                  else 'string'),
+                'registry_type': {
+                    'REG_DWORD': 'dword', 'REG_SZ': 'string',
+                    'REG_MULTI_SZ': 'multistring',
+                }[setting['type']],
                 'expected_type': setting['type'], 'value': setting['value'],
             }
             if 'comparison' in control:
@@ -136,9 +143,9 @@ print(json.dumps({'source_rules': 408, 'l1_member': 299, 'l2_member': 371,
 assert controls['1.1.6']['kind'] == 'registry'
 assert controls['1.1.6']['name'] == 'RelaxMinimumPasswordLengthLimits'
 assert controls['1.1.7']['key'] == 'ClearTextPassword'
-assert sum(r['kind'] == 'registry' for r in actual) == 262
-assert metadata['implemented_registry_rules'] == 262
-assert metadata['implemented_read_only_assessments'] == 46
+assert sum(r['kind'] == 'registry' for r in actual) == 264
+assert metadata['implemented_registry_rules'] == 264
+assert metadata['implemented_read_only_assessments'] == 44
 assert metadata['implemented_registry_groups'] == 7
 assert sum(r['kind'] == 'registry_group' for r in actual) == 7
 
@@ -187,7 +194,7 @@ print(json.dumps({'documented_source_rules': len(entries),
 host_data = yaml.safe_load((repo / 'roles/windows_manage_cis/vars'
                            / 'assessment_2022.yml').read_text())
 descriptors = host_data['windows_manage_cis__host_descriptors']
-assert len(descriptors) == len({d['rule_id'] for d in descriptors}) == 46
+assert len(descriptors) == len({d['rule_id'] for d in descriptors}) == 44
 assert {d['rule_id'] for d in descriptors} == {
     c['rule_id'] for c in actual if c['kind'] == 'host_assessment'}
 for descriptor in descriptors:

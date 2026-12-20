@@ -1264,9 +1264,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **253**.
 
-Implementation: **implemented_assessment**.
+Implementation: **implemented**.
 
-Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
+Handler: `registry` with typed `REG_MULTI_SZ` set comparison. Approved apply reconciles only the named value using the shared registry transaction. Compliant case/order variations are preserved. An empty source list requires a present empty multi-string value; an absent value or a scalar string does not pass. Audit, caller check mode and unapproved apply never write policy. Results include independent before/after evidence; standalone findings remain unscored. The policy owner must verify winning GPO and persistence after policy refresh.
 
 Audit (pinned source):
 
@@ -1419,9 +1419,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **262**.
 
-Implementation: **implemented_assessment**.
+Implementation: **implemented**.
 
-Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
+Handler: `registry` with typed `REG_MULTI_SZ` set comparison. Approved apply reconciles only the named value using the shared registry transaction. Compliant case/order variations are preserved. An empty source list requires a present empty multi-string value; an absent value or a scalar string does not pass. Audit, caller check mode and unapproved apply never write policy. Results include independent before/after evidence; standalone findings remain unscored. The policy owner must verify winning GPO and persistence after policy refresh.
 
 Audit (pinned source):
 

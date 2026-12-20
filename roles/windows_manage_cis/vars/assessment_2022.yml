@@ -8,18 +8,6 @@ windows_manage_cis__host_descriptors:
     type: REG_MULTI_SZ
     comparison: anonymous_pipes
     value: []
-- rule_id: 2.3.10.8
-  mechanism: registry
-  settings:
-  - path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurePipeServers\Winreg\AllowedExactPaths
-    name: Machine
-    type: REG_MULTI_SZ
-    comparison: set
-    value:
-    - System\CurrentControlSet\Control\ProductOptions
-    - System\CurrentControlSet\Control\Server Applications
-    - Software\Microsoft\Windows NT\CurrentVersion
-    conditional_services: {}
 - rule_id: 2.3.10.9
   mechanism: registry
   settings:
@@ -44,14 +32,6 @@ windows_manage_cis__host_descriptors:
     conditional_services:
       CertSvc: System\CurrentControlSet\Services\CertSvc
       WINS: System\CurrentControlSet\Services\WINS
-- rule_id: 2.3.10.12
-  mechanism: registry
-  settings:
-  - path: HKLM:\SYSTEM\CurrentControlSet\Services\LanManServer\Parameters
-    name: NullSessionShares
-    type: REG_MULTI_SZ
-    comparison: set
-    value: []
 - rule_id: '5.2'
   mechanism: registry
   settings:
