@@ -17,9 +17,12 @@
       {{ windows_manage_cis_results + [windows_manage_cis__control | combine({
          'status': ('PASS' if windows_manage_cis__policy_findings | rejectattr('compliant') | list | length == 0 else 'FAIL') if windows_manage_cis__member_server else 'AUDITED',
          'configuration_status': 'PASS' if windows_manage_cis__policy_findings | rejectattr('compliant') | list | length == 0 else 'FAIL',
+         'benchmark_version': windows_manage_cis__benchmark.version,
+         'publisher_profile': windows_manage_cis__benchmark.profile_names[windows_manage_cis_profile],
          'scored': windows_manage_cis__member_server,
          'changed': windows_manage_cis__policy_findings | selectattr('changed') | list | length > 0,
          'current_value': windows_manage_cis__policy_findings,
+         'expected_value': windows_manage_cis__control.settings,
          'manual_remediation': false,
          'assessment_scope': 'configured_machine_registry',
          'scope_note': 'Configured policy values only. GPO persistence, reboot-dependent activation and operational enforcement require the documented independent checks.'})] }}

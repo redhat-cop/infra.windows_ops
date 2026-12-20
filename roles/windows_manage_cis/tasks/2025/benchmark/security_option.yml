@@ -36,7 +36,10 @@
       {{ windows_manage_cis_results + [windows_manage_cis__control | combine({
          'status': ('PASS' if windows_manage_cis__option_after.result.policies[windows_manage_cis__control.key] | int == windows_manage_cis__control.value else 'FAIL') if windows_manage_cis__member_server else 'AUDITED',
          'configuration_status': 'PASS' if windows_manage_cis__option_after.result.policies[windows_manage_cis__control.key] | int == windows_manage_cis__control.value else 'FAIL',
+         'benchmark_version': windows_manage_cis__benchmark.version,
+         'publisher_profile': windows_manage_cis__benchmark.profile_names[windows_manage_cis_profile],
          'scored': windows_manage_cis__member_server,
          'current_value': windows_manage_cis__option_after.result.policies[windows_manage_cis__control.key],
+         'expected_value': windows_manage_cis__control.value,
          'changed': windows_manage_cis__option_apply.changed | default(false) and windows_manage_cis__option_before.result != windows_manage_cis__option_after.result,
          'manual_remediation': false, 'assessment_scope': 'effective_host_security_policy'})] }}
