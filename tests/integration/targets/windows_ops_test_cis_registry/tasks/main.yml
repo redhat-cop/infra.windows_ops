@@ -1,0 +1,67 @@
+---
+- name: Require a supported native fixture before registry transaction tests
+  ansible.builtin.setup:
+
+- name: Restrict this backend fixture to its current native consumers
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['os_product_type'] == 'server'
+      - ansible_facts['distribution_version'] is match('^10\\.0\\.(17763|20348)(\\.|$)')
+
+- name: Generate an owned synthetic registry identity without security changes
+  ansible.windows.win_powershell:
+    script: |
+      [CmdletBinding(SupportsShouldProcess)]
+      param()
+      $Ansible.Changed = $false
+      $Ansible.Result = [guid]::NewGuid().ToString('N')
+  register: cis_registry_fixture_identity
+
+- name: Bind the fixture to a unique non-policy key
+  ansible.builtin.set_fact:
+    cis_registry_fixture_path: "HKLM:\\SOFTWARE\\AnsibleCisRegistryTest_{{ cis_registry_fixture_identity.result }}"
+
+- name: Independently verify this fixture does not adopt an existing key
+  ansible.windows.win_reg_stat:
+    path: "{{ cis_registry_fixture_path }}"
+  register: cis_registry_fixture_before
+
+- name: Require an unused owned registry identity
+  ansible.builtin.assert:
+    that: not cis_registry_fixture_before.exists
+
+- name: Exercise only the shared backend in an owned registry subtree
+  block:
+    - name: Verify approval, audit, check mode and real repeat behavior
+      ansible.builtin.include_tasks: case.yml
+      loop:
+        - {name: legacy-omitted, seed: 0, expected: 1, changed: true, audit: false, check: false, approved: false}
+        - {name: legacy-false, required: false, seed: 0, expected: 1, changed: true, audit: false, check: false, approved: false}
+        - {name: approval-required, required: true, seed: 0, expected: 0, changed: false, audit: false, check: false, approved: false}
+        - {name: audit, required: true, seed: 0, expected: 0, changed: false, audit: true, check: false, approved: true}
+        - {name: check, required: true, seed: 0, expected: 0, changed: false, audit: false, check: true, approved: true}
+        - {name: approved, required: true, seed: 0, expected: 1, changed: true, audit: false, check: false, approved: true}
+        - {name: repeat, required: true, expected: 1, changed: false, audit: false, check: false, approved: true}
+        - {name: compliant-unapproved, required: true, seed: 1, expected: 1, changed: false, audit: false, check: false, approved: false}
+      loop_control:
+        loop_var: cis_registry_case
+        label: "{{ cis_registry_case.name }}"
+
+  always:
+    - name: Remove only this verified owned synthetic registry subtree
+      ansible.windows.win_regedit:
+        path: "{{ cis_registry_fixture_path }}"
+        state: absent
+      register: cis_registry_fixture_removed
+      failed_when: false
+
+    - name: Independently read back fixture cleanup
+      ansible.windows.win_reg_stat:
+        path: "{{ cis_registry_fixture_path }}"
+      register: cis_registry_fixture_after
+
+    - name: Require successful cleanup without changing real security policy
+      ansible.builtin.assert:
+        that:
+          - not cis_registry_fixture_removed.failed | default(false)
+          - not cis_registry_fixture_after.exists
