@@ -1,0 +1,45 @@
+---
+- name: Invoke the real production finalization phase with verbose diagnostics
+  ansible.builtin.command:
+    argv:
+      - ansible-playbook
+      - "{{ role_path }}/files/finish.yml"
+      - -i
+      - localhost,
+      - -e
+      - >-
+        {{ {'fixture_root': cis_pipeline_test_root.path,
+            'fixture_case': cis_pipeline_case,
+            'collection_root': windows_manage_cis__role_path ~ '/../..'} | to_json }}
+      - -vvv
+  environment:
+    no_proxy: 127.0.0.1,localhost
+    NO_PROXY: 127.0.0.1,localhost
+    JUNIT_OUTPUT_DIR: "{{ cis_pipeline_test_root.path }}/child-junit"
+  register: cis_pipeline_child
+  changed_when: false
+  failed_when: false
+
+- name: Retain child output privately for secret and failure-boundary assertions
+  ansible.builtin.copy:
+    dest: "{{ cis_pipeline_test_root.path }}/{{ cis_pipeline_case }}/child.log"
+    content: "{{ cis_pipeline_child.stdout }}\n{{ cis_pipeline_child.stderr }}"
+    mode: '0600'
+  no_log: true
+
+- name: Independently verify HTTP receipts, finalization, privacy and staging cleanup
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - "{{ role_path }}/files/fixture.py"
+      - verify
+      - "{{ cis_pipeline_test_root.path }}"
+      - "{{ cis_pipeline_case }}"
+      - "{{ cis_pipeline_child.rc }}"
+      - "{{ cis_pipeline_test_root.path }}/{{ cis_pipeline_case }}/child.log"
+  register: cis_pipeline_verified
+  changed_when: false
+
+- name: Require independently verified orchestration behavior
+  ansible.builtin.assert:
+    that: (cis_pipeline_verified.stdout | from_json).verified

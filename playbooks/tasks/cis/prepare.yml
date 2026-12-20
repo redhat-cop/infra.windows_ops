@@ -1,0 +1,181 @@
+---
+- name: CIS | Reject limits before creating assessment artifacts
+  ansible.builtin.assert:
+    that:
+      - ansible_limit | default('') | length == 0
+      - ansible_run_tags | default(['all']) | list == ['all']
+      - ansible_skip_tags | default([]) | length == 0
+    fail_msg: Run the complete CIS workflow without --limit, --tags or --skip-tags. Select hosts with compliance_target_hosts.
+  tags: always
+
+- name: CIS | Validate level, source mapping and complete profile selection
+  ansible.builtin.assert:
+    that:
+      - cis_level | default(1) | string in ['1', '2']
+      - cis_level | default(1) is not boolean
+      - cis_rules_metadata_files | default({}) is mapping
+      - cis_rules_metadata_files | default({}) | length > 0
+      - cis_rules_metadata_files | list | difference(['2019', '2022', '2025']) | length == 0
+      - windows_manage_cis_audit_only | default(true) | bool
+      - not (windows_manage_cis_allow_disruptive | default(false) | bool)
+      - windows_manage_cis_generate_report | default(true) | bool
+      - windows_manage_cis_report_in_check_mode | default(true) | bool
+      - not (windows_manage_cis_fail_on_non_compliance | default(false) | bool)
+      - windows_manage_cis_profile | default('Level ' ~ (cis_level | default(1))) == 'Level ' ~ (cis_level | default(1))
+      - windows_manage_cis_only_rules | default([]) | length == 0
+      - windows_manage_cis_skip_rules | default([]) | length == 0
+    fail_msg: Use CIS level 1/2, OS-keyed source metadata and the complete audit-only profile. Remediation and selective verification use separate workflows.
+
+- name: CIS | Validate explicit Windows inventory selection
+  ansible.builtin.assert:
+    that:
+      - query('ansible.builtin.inventory_hostnames', compliance_target_hosts | default('all:!localhost:!127.0.0.1')) | length > 0
+      - "'localhost' not in query('ansible.builtin.inventory_hostnames', compliance_target_hosts | default('all:!localhost:!127.0.0.1'))"
+      - "'127.0.0.1' not in query('ansible.builtin.inventory_hostnames', compliance_target_hosts | default('all:!localhost:!127.0.0.1'))"
+    fail_msg: Select at least one Windows target and exclude the execution-node localhost aliases.
+
+- name: CIS | Validate optional ingestion before assessing any target
+  ansible.builtin.assert:
+    that:
+      - backstage_api_url is string
+      - backstage_api_url | urlsplit('scheme') == 'https'
+      - backstage_api_url | urlsplit('hostname') | default('', true) | length > 0
+      - backstage_api_url | urlsplit('username') is none
+      - backstage_api_url | urlsplit('password') is none
+      - backstage_api_url | urlsplit('query') == ''
+      - backstage_api_url | urlsplit('fragment') == ''
+      - scan_id | default('') | trim | length > 0
+      - ingest_token | default('') | length > 0
+      - aap_validate_certs | default(true) | bool
+      - compliance_ingest_timeout | default(120) | string is match('^[1-9][0-9]{0,2}$')
+      - compliance_ingest_timeout | default(120) | int <= 300
+    fail_msg: Ingestion requires HTTPS with certificate verification, a scan ID and a per-scan token.
+  when: backstage_api_url | default('') | length > 0
+  no_log: true
+
+- name: CIS | Require an explicit destination for assessment evidence
+  ansible.builtin.assert:
+    that: backstage_api_url | default('') | length > 0 or cis_evidence_dir is defined
+    fail_msg: Configure backstage_api_url or an existing private cis_evidence_dir so findings are retained.
+
+- name: CIS | Inspect each supplied metadata file without following symlinks
+  ansible.builtin.stat:
+    path: "{{ item.value }}"
+    follow: false
+    checksum_algorithm: sha256
+  loop: "{{ cis_rules_metadata_files | dict2items }}"
+  register: _cis_source_files
+
+- name: CIS | Require readable regular source metadata files
+  ansible.builtin.assert:
+    that:
+      - item.stat.isreg | default(false)
+      - not (item.stat.islnk | default(false))
+    fail_msg: CIS source metadata must be a readable regular file on the execution node.
+  loop: "{{ _cis_source_files.results }}"
+  loop_control:
+    label: "{{ item.item.key }}"
+
+- name: CIS | Inspect the caller-owned evidence parent
+  ansible.builtin.stat:
+    path: "{{ cis_evidence_dir }}"
+    follow: false
+  register: _cis_evidence_parent
+  when: cis_evidence_dir is defined
+
+- name: CIS | Require an existing evidence directory without adopting a symlink
+  ansible.builtin.assert:
+    that:
+      - _cis_evidence_parent.stat.isdir | default(false)
+      - not (_cis_evidence_parent.stat.islnk | default(false))
+    fail_msg: cis_evidence_dir must identify an existing caller-owned directory.
+  when: cis_evidence_dir is defined
+
+- name: CIS | Reset this run before transport failures can hide selected hosts
+  ansible.builtin.set_fact:
+    _cis_expected_hosts: "{{ query('ansible.builtin.inventory_hostnames', compliance_target_hosts | default('all:!localhost:!127.0.0.1')) }}"
+    _cis_level: "{{ cis_level | default(1) | int }}"
+    _cis_workspace: {}
+    _cis_evidence: {}
+    _cis_metadata_paths: {}
+    _cis_prepared: false
+    _cis_run_id: ''
+
+- name: CIS | Prepare owned artifacts outside command-line check mode
+  when: not ansible_check_mode
+  block:
+    - name: CIS | Create a unique execution-node workspace
+      ansible.builtin.tempfile:
+        state: directory
+        prefix: compliance-cis-
+        path: "{{ fetch_dest_dir | default(omit) }}"
+      register: _cis_workspace
+
+    - name: CIS | Enforce private staging permissions
+      ansible.builtin.file:
+        path: "{{ _cis_workspace.path }}"
+        state: directory
+        mode: '0700'
+
+    - name: CIS | Bind this assessment to its unique workspace identity
+      ansible.builtin.set_fact:
+        _cis_run_id: "{{ _cis_workspace.path | basename }}"
+
+    - name: CIS | Stage source metadata under distinct OS identities
+      ansible.builtin.copy:
+        src: "{{ item.value }}"
+        dest: "{{ _cis_workspace.path }}/metadata-{{ item.key }}{{ '.yml' if item.value is search('(?i)\\.ya?ml$') else '.json' }}"
+        mode: '0600'
+      loop: "{{ cis_rules_metadata_files | dict2items }}"
+      register: _cis_staged_metadata
+
+    - name: CIS | Independently verify staged metadata bytes
+      ansible.builtin.stat:
+        path: "{{ item.dest }}"
+        checksum_algorithm: sha256
+      loop: "{{ _cis_staged_metadata.results }}"
+      register: _cis_staged_source_files
+
+    - name: CIS | Require metadata to remain unchanged during staging
+      ansible.builtin.assert:
+        that:
+          - item.stat.checksum == _cis_expected_metadata_hashes[item.item.item.key]
+        fail_msg: CIS source metadata changed while it was being staged.
+      vars:
+        _cis_expected_metadata_hashes: "{{ dict(_cis_source_files.results | map(attribute='item.key') | zip(_cis_source_files.results | map(attribute='stat.checksum'))) }}"
+      loop: "{{ _cis_staged_source_files.results }}"
+      loop_control:
+        label: "{{ item.item.item.key }}"
+
+    - name: CIS | Retain only staged metadata paths for target reconciliation
+      ansible.builtin.set_fact:
+        _cis_metadata_paths: "{{ _cis_metadata_paths | combine({item.item.key: item.dest}) }}"
+      loop: "{{ _cis_staged_metadata.results }}"
+      loop_control:
+        label: "{{ item.item.key }}"
+
+    - name: CIS | Create a private evidence child without adopting the caller parent
+      ansible.builtin.tempfile:
+        state: directory
+        prefix: "{{ _cis_run_id }}-"
+        path: "{{ cis_evidence_dir }}"
+      register: _cis_evidence
+      when: cis_evidence_dir is defined
+
+    - name: CIS | Publish preparation identity only after staging succeeds
+      ansible.builtin.set_fact:
+        _cis_prepared: true
+
+  rescue:
+    - name: CIS | Retain the preparation failure boundary
+      ansible.builtin.set_fact:
+        _cis_preparation_failure: "{{ ansible_failed_task.name }}"
+
+    - name: CIS | Release only preparation artifacts owned by this failed run
+      ansible.builtin.include_tasks: cleanup_local.yml
+      vars:
+        _cis_cleanup_paths: "{{ ([_cis_workspace.path] if _cis_workspace.path is defined else []) + ([_cis_evidence.path] if _cis_evidence.path is defined else []) }}"
+
+    - name: CIS | Preserve the preparation failure
+      ansible.builtin.fail:
+        msg: "CIS preparation failed before target assessment: {{ _cis_preparation_failure }}"

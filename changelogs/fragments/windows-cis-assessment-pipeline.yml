@@ -1,0 +1,5 @@
+---
+minor_changes:
+  - Add a single-job CIS Member Server assessment pipeline for Windows Server 2019, 2022 and 2025, using the maintained role and source-bound normalizer for Level 1 or cumulative Level 2.
+  - Validate complete profile selection and native OS identity, verify fetched report integrity, retain private evidence and independently verify owned staging cleanup.
+  - Stream optional HTTPS ingestion per host, stop after failed or timed-out acknowledgements and finalize only a complete selected inventory.
