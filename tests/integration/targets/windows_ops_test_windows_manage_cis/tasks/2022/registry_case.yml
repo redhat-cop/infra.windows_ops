@@ -37,18 +37,21 @@
       - windows_manage_cis__check_mode == cis_registry_case.check
       - windows_manage_cis__benchmark.version == '5.1.0'
       - cis_registry_observed.exists
-      - cis_registry_observed.type == 'REG_DWORD'
-      - cis_registry_observed.value | int == cis_registry_case.value | int
+      - cis_registry_observed.type == cis_registry_control.expected_type
+      - cis_registry_observed.value | string == cis_registry_case.value | string
 
 - name: Require every source result to agree with independent typed native read-back
   ansible.builtin.assert:
     that:
       - cis_registry_result.rule_id == cis_registry_control.rule_id
       - cis_registry_result.name == cis_registry_control.name
-      - cis_registry_result.expected_value == cis_registry_control.value
+      - cis_registry_result.expected_value == (cis_registry_control_fixtures | default({})).get(cis_registry_control.rule_id, {}).expectation | default(cis_registry_control.value)
       - cis_registry_result.current_type == cis_registry_observed.type
-      - cis_registry_result.current_value | int == cis_registry_observed.value | int
-      - cis_registry_result.configuration_status == ('PASS' if cis_registry_observed.value | int == cis_registry_control.value | int else 'FAIL')
+      - cis_registry_result.current_value | string == cis_registry_observed.value | string
+      - >-
+        cis_registry_control.comparison | default('equal') != 'equal' or
+        cis_registry_result.configuration_status ==
+        ('PASS' if cis_registry_observed.value | string == cis_registry_control.value | string else 'FAIL')
       - cis_registry_result.scored == windows_manage_cis__member_server
       - windows_manage_cis__member_server or cis_registry_result.status == 'AUDITED'
   loop: "{{ windows_manage_cis_results }}"
@@ -71,4 +74,8 @@
       - >-
         cis_registry_neighbors_before.result.findings | dict2items | rejectattr('key', 'equalto', cis_registry_control.rule_id) | sort(attribute='key') ==
         cis_registry_neighbors_after.result.findings | dict2items | rejectattr('key', 'equalto', cis_registry_control.rule_id) | sort(attribute='key')
+      - >-
+        windows_manage_cis_results | length == 0 or
+        windows_manage_cis_results[0].configuration_status ==
+        ('PASS' if cis_registry_neighbors_after.result.findings[cis_registry_control.rule_id].compliant else 'FAIL')
   when: cis_registry_neighbor_descriptors is defined

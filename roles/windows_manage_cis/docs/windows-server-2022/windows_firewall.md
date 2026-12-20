@@ -139,9 +139,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **333**.
 
-Implementation: **implemented_assessment**.
+Implementation: **implemented**.
 
-Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
+Handler: `registry`. The existing transaction reconciles only the selected noncompliant named value after explicit disruption approval, preserving permitted ranges, alternatives and string types. Audit/check mode does not write policy. Independent read-back reports actual configuration and changes; standalone findings remain unscored. See [registry remediation scope](registry_remediation.md) for remaining domain persistence and owner verification work.
 
 Audit (pinned source):
 
@@ -364,9 +364,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **348**.
 
-Implementation: **implemented_assessment**.
+Implementation: **implemented**.
 
-Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
+Handler: `registry`. The existing transaction reconciles only the selected noncompliant named value after explicit disruption approval, preserving permitted ranges, alternatives and string types. Audit/check mode does not write policy. Independent read-back reports actual configuration and changes; standalone findings remain unscored. See [registry remediation scope](registry_remediation.md) for remaining domain persistence and owner verification work.
 
 Audit (pinned source):
 
@@ -650,9 +650,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **367**.
 
-Implementation: **implemented_assessment**.
+Implementation: **implemented**.
 
-Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
+Handler: `registry`. The existing transaction reconciles only the selected noncompliant named value after explicit disruption approval, preserving permitted ranges, alternatives and string types. Audit/check mode does not write policy. Independent read-back reports actual configuration and changes; standalone findings remain unscored. See [registry remediation scope](registry_remediation.md) for remaining domain persistence and owner verification work.
 
 Audit (pinned source):
 

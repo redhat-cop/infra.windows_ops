@@ -6,7 +6,14 @@
 
 - name: Bind exact representative source controls and independent neighbor descriptors
   ansible.builtin.set_fact:
-    cis_registry_source_controls: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'in', ['2.3.1.2', '2.3.7.1', '2.3.7.2']) | list }}"
+    cis_registry_source_controls: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'in', ['2.3.1.2', '2.3.7.1', '2.3.7.2', '2.3.7.6', '2.3.7.7', '2.3.7.9']) | list }}"
+    cis_registry_control_fixtures:
+      '2.3.1.2': {seed: 0}
+      '2.3.7.1': {seed: 1}
+      '2.3.7.2': {seed: 0}
+      '2.3.7.6': {seed: '5', permitted: '0', expectation: {minimum: 0, maximum: 4, type: REG_SZ}}
+      '2.3.7.7': {seed: 4, permitted: 14, expectation: {minimum: 5, maximum: 14, type: REG_DWORD}}
+      '2.3.7.9': {seed: '0', permitted: '3', expectation: {options: ['1', '2', '3'], type: REG_SZ}}
     cis_registry_neighbor_descriptors:
       - rule_id: '2.3.1.2'
         mechanism: registry
@@ -17,14 +24,23 @@
       - rule_id: '2.3.7.2'
         mechanism: registry
         settings: [{path: 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System', name: DontDisplayLastUserName, type: REG_DWORD, comparison: equal, value: 1}]
+      - rule_id: '2.3.7.6'
+        mechanism: registry
+        settings: [{path: 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon', name: CachedLogonsCount, type: REG_SZ, comparison: range, minimum: 0, maximum: 4}]
+      - rule_id: '2.3.7.7'
+        mechanism: registry
+        settings: [{path: 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon', name: PasswordExpiryWarning, type: REG_DWORD, comparison: range, minimum: 5, maximum: 14}]
+      - rule_id: '2.3.7.9'
+        mechanism: registry
+        settings: [{path: 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon', name: ScRemoveOption, type: REG_SZ, comparison: one_of, options: ['1', '2', '3']}]
 
-- name: Require all intended source identities and guarded DWORD mappings
+- name: Require all intended source identities and guarded typed mappings
   ansible.builtin.assert:
     that:
-      - cis_registry_source_controls | map(attribute='rule_id') | sort == ['2.3.1.2', '2.3.7.1', '2.3.7.2']
+      - cis_registry_source_controls | map(attribute='rule_id') | sort == ['2.3.1.2', '2.3.7.1', '2.3.7.2', '2.3.7.6', '2.3.7.7', '2.3.7.9']
       - cis_registry_source_controls | rejectattr('kind', 'equalto', 'registry') | list | length == 0
       - cis_registry_source_controls | rejectattr('requires_disruption_approval') | list | length == 0
-      - cis_registry_source_controls | map(attribute='value') | difference([0, 1]) | length == 0
+      - cis_registry_source_controls | map(attribute='expected_type') | difference(['REG_DWORD', 'REG_SZ']) | length == 0
 
 - name: Independently inspect the existing policy keys without adopting new parents
   ansible.windows.win_reg_stat:
@@ -50,11 +66,12 @@
     label: "{{ item.rule_id }}"
   register: cis_registry_source_original
 
-- name: Require an absent or typed DWORD original before mutation
+- name: Require an absent or correctly typed original before mutation
   ansible.builtin.assert:
     that:
-      - not item.exists or item.type == 'REG_DWORD'
-      - not item.exists or (item.value is integer and item.value is not boolean)
+      - not item.exists or item.type == item.item.expected_type
+      - not item.exists or item.type != 'REG_DWORD' or (item.value is integer and item.value is not boolean)
+      - not item.exists or item.type != 'REG_SZ' or item.value is string
   loop: "{{ cis_registry_source_original.results }}"
   loop_control:
     label: "{{ item.item.rule_id }}"
@@ -78,7 +95,7 @@
       ansible.windows.win_regedit:
         path: "{{ item.item.path }}"
         name: "{{ item.item.name }}"
-        type: dword
+        type: "{{ item.item.registry_type }}"
         data: "{{ item.value | default(0) }}"
         state: "{{ 'present' if item.exists else 'absent' }}"
       loop: "{{ cis_registry_source_original.results }}"

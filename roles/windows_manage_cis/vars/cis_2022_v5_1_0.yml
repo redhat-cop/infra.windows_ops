@@ -12,14 +12,14 @@ windows_manage_cis__benchmark:
   os_version: '2022'
   os_build: '20348'
   build_pattern: ^10\.0\.20348(?:\.|$)
-  implemented_registry_rules: 225
-  implemented_read_only_assessments: 90
+  implemented_registry_rules: 261
+  implemented_read_only_assessments: 54
   profile_names:
     Level 1: Level 1 - Member Server
     Level 2: Level 2 - Member Server
   implemented_account_policy_rules: 9
   implemented_audit_policy_rules: 27
-  qualification: 'Complete Member Server source mapping; 224 additional single-value machine registry remediations require explicit disruption approval. Ninety host assessments remain read-only. Domain policy persistence, post-restart effects and full compliance qualification remain partial.'
+  qualification: 'Complete Member Server source mapping; 260 additional single-value machine registry remediations require explicit disruption approval and preserve permitted ranges and alternatives. Fifty-four host assessments remain read-only. Domain policy persistence, post-restart effects and full compliance qualification remain partial.'
 windows_manage_cis__catalog:
 - rule_id: 1.1.1
   title: Ensure 'Enforce password history' is set to '24 or more password(s)'
@@ -1070,9 +1070,19 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: security_options
   source_pdf_page: 201
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\System\CurrentControlSet\Services\Netlogon\Parameters
+  name: MaximumPasswordAge
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: range
+  value: 30
+  minimum: 1
+  maximum: 30
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/security_options.md#cis-2-3-6-5
 - rule_id: 2.3.6.6
   title: 'Ensure ''Domain member: Require strong (Windows 2000 or later) session key'' is set to ''Enabled'''
@@ -1139,9 +1149,19 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: security_options
   source_pdf_page: 210
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+  name: InactivityTimeoutSecs
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: range
+  value: 900
+  minimum: 1
+  maximum: 900
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/security_options.md#cis-2-3-7-3
 - rule_id: 2.3.7.4
   title: 'Configure ''Interactive logon: Message text for users attempting to log on'''
@@ -1179,9 +1199,19 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: security_options
   source_pdf_page: 216
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon
+  name: CachedLogonsCount
+  registry_type: string
+  expected_type: REG_SZ
+  comparison: range
+  value: '4'
+  minimum: 0
+  maximum: 4
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/security_options.md#cis-2-3-7-6
 - rule_id: 2.3.7.7
   title: 'Ensure ''Interactive logon: Prompt user to change password before expiration'' is set to ''between 5 and 14 days'''
@@ -1191,9 +1221,19 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: security_options
   source_pdf_page: 218
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon
+  name: PasswordExpiryWarning
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: range
+  value: 5
+  minimum: 5
+  maximum: 14
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/security_options.md#cis-2-3-7-7
 - rule_id: 2.3.7.8
   title: 'Ensure ''Interactive logon: Require Domain Controller Authentication to unlock workstation'' is set to ''Enabled''
@@ -1222,9 +1262,21 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: security_options
   source_pdf_page: 222
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon
+  name: ScRemoveOption
+  registry_type: string
+  expected_type: REG_SZ
+  comparison: one_of
+  value: '1'
+  options:
+  - '1'
+  - '2'
+  - '3'
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/security_options.md#cis-2-3-7-9
 - rule_id: 2.3.8.1
   title: 'Ensure ''Microsoft network client: Digitally sign communications (always)'' is set to ''Enabled'''
@@ -1273,9 +1325,19 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: security_options
   source_pdf_page: 230
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SYSTEM\CurrentControlSet\Services\LanManServer\Parameters
+  name: AutoDisconnect
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: range
+  value: 15
+  minimum: 0
+  maximum: 15
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/security_options.md#cis-2-3-9-1
 - rule_id: 2.3.9.2
   title: 'Ensure ''Microsoft network server: Digitally sign communications (always)'' is set to ''Enabled'''
@@ -1323,9 +1385,20 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: security_options
   source_pdf_page: 236
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SYSTEM\CurrentControlSet\Services\LanManServer\Parameters
+  name: SMBServerNameHardeningLevel
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: one_of
+  value: 1
+  options:
+  - 1
+  - 2
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/security_options.md#cis-2-3-9-4
 - rule_id: 2.3.10.1
   title: 'Ensure ''Network access: Allow anonymous SID/Name translation'' is set to ''Disabled'''
@@ -1490,9 +1563,17 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: security_options
   source_pdf_page: 260
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
+  name: restrictremotesam
+  registry_type: string
+  expected_type: REG_SZ
+  comparison: equal
+  value: O:BAG:BAD:(A;;RC;;;BA)
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/security_options.md#cis-2-3-10-11
 - rule_id: 2.3.10.12
   title: 'Ensure ''Network access: Shares that can be accessed anonymously'' is set to ''None'''
@@ -1665,9 +1746,20 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: security_options
   source_pdf_page: 282
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SYSTEM\CurrentControlSet\Services\LDAP
+  name: LDAPClientIntegrity
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: one_of
+  value: 1
+  options:
+  - 1
+  - 2
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/security_options.md#cis-2-3-11-8
 - rule_id: 2.3.11.9
   title: 'Ensure ''Network security: Minimum session security for NTLM SSP based (including secure RPC) clients'' is set to
@@ -1750,9 +1842,20 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: security_options
   source_pdf_page: 292
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa\MSV1_0
+  name: RestrictSendingNTLMTraffic
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: one_of
+  value: 1
+  options:
+  - 1
+  - 2
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/security_options.md#cis-2-3-11-13
 - rule_id: 2.3.13.1
   title: 'Ensure ''Shutdown: Allow system to be shut down without having to log on'' is set to ''Disabled'''
@@ -1840,9 +1943,20 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: security_options
   source_pdf_page: 305
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+  name: ConsentPromptBehaviorAdmin
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: one_of
+  value: 1
+  options:
+  - 1
+  - 2
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/security_options.md#cis-2-3-17-2
 - rule_id: 2.3.17.3
   title: 'Ensure ''User Account Control: Behavior of the elevation prompt for standard users'' is set to ''Automatically deny
@@ -2063,9 +2177,19 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: windows_firewall
   source_pdf_page: 333
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\DomainProfile\Logging
+  name: LogFileSize
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: range
+  value: 16384
+  minimum: 16384
+  maximum: 4294967295
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/windows_firewall.md#cis-9-1-5
 - rule_id: 9.1.6
   title: 'Ensure ''Windows Firewall: Domain: Logging: Log dropped packets'' is set to ''Yes'''
@@ -2184,9 +2308,19 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: windows_firewall
   source_pdf_page: 348
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\PrivateProfile\Logging
+  name: LogFileSize
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: range
+  value: 16384
+  minimum: 16384
+  maximum: 4294967295
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/windows_firewall.md#cis-9-2-5
 - rule_id: 9.2.6
   title: 'Ensure ''Windows Firewall: Private: Logging: Log dropped packets'' is set to ''Yes'''
@@ -2343,9 +2477,19 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: windows_firewall
   source_pdf_page: 367
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\PublicProfile\Logging
+  name: LogFileSize
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: range
+  value: 16384
+  minimum: 16384
+  maximum: 4294967295
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/windows_firewall.md#cis-9-3-7
 - rule_id: 9.3.8
   title: 'Ensure ''Windows Firewall: Public: Logging: Log dropped packets'' is set to ''Yes'''
@@ -3130,9 +3274,17 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: administrative_templates
   source_pdf_page: 483
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon
+  name: AutoAdminLogon
+  registry_type: string
+  expected_type: REG_SZ
+  comparison: equal
+  value: '0'
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-5-1
 - rule_id: 18.5.2
   title: 'Ensure ''MSS: (DisableIPSourceRouting IPv6) IP source routing protection level'' is set to ''Enabled: Highest protection,
@@ -3321,9 +3473,19 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: administrative_templates
   source_pdf_page: 503
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SYSTEM\CurrentControlSet\Services\Eventlog\Security
+  name: WarningLevel
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: range
+  value: 90
+  minimum: 0
+  maximum: 90
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-5-11
 - rule_id: 18.6.4.1
   title: Ensure 'Configure multicast DNS (mDNS) protocol' is set to 'Disabled'
@@ -3352,9 +3514,20 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: administrative_templates
   source_pdf_page: 508
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient
+  name: EnableNetbios
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: one_of
+  value: 0
+  options:
+  - 0
+  - 2
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-6-4-2
 - rule_id: 18.6.4.3
   title: Ensure 'Turn off default IPv6 DNS Servers' is set to 'Enabled'
@@ -3779,9 +3952,20 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: administrative_templates
   source_pdf_page: 574
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Printers\RPC
+  name: ForceKerberosForRpc
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: one_of
+  value: 0
+  options:
+  - 0
+  - 1
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-7-6
 - rule_id: 18.7.7
   title: 'Ensure ''Configure RPC over TCP port'' is set to ''Enabled: 0'''
@@ -4481,9 +4665,20 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: administrative_templates
   source_pdf_page: 676
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\LAPS
+  name: BackupDirectory
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: one_of
+  value: 1
+  options:
+  - 1
+  - 2
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-9-26-1
 - rule_id: 18.9.26.2
   title: Ensure 'Do not allow password expiration time longer than required by policy' is set to 'Enabled' (MS only)
@@ -4547,9 +4742,19 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: administrative_templates
   source_pdf_page: 685
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\LAPS
+  name: PasswordLength
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: range
+  value: 15
+  minimum: 15
+  maximum: 4294967295
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-9-26-5
 - rule_id: 18.9.26.6
   title: 'Ensure ''Password Settings: Password Age (Days)'' is set to ''Enabled: 30 or fewer'' (MS only)'
@@ -4558,9 +4763,19 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: administrative_templates
   source_pdf_page: 688
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\LAPS
+  name: PasswordAgeDays
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: range
+  value: 30
+  minimum: 1
+  maximum: 30
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-9-26-6
 - rule_id: 18.9.26.7
   title: 'Ensure ''Post-authentication actions: Grace period (hours)'' is set to ''Enabled: 8 or fewer hours, but not 0''
@@ -4570,9 +4785,19 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: administrative_templates
   source_pdf_page: 690
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\LAPS
+  name: PostAuthenticationResetDelay
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: range
+  value: 8
+  minimum: 1
+  maximum: 8
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-9-26-7
 - rule_id: 18.9.26.8
   title: 'Ensure ''Post-authentication actions: Actions'' is set to ''Enabled: Reset the password and logoff the managed account''
@@ -4582,9 +4807,21 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: administrative_templates
   source_pdf_page: 692
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\LAPS
+  name: PostAuthenticationActions
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: one_of
+  value: 3
+  options:
+  - 3
+  - 5
+  - 11
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-9-26-8
 - rule_id: 18.9.27.1
   title: Ensure 'Allow Custom SSPs and APs to be loaded into LSASS' is set to 'Disabled' (DC only)
@@ -5221,9 +5458,20 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: administrative_templates
   source_pdf_page: 795
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Connect
+  name: RequirePinForPairing
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: one_of
+  value: 1
+  options:
+  - 1
+  - 2
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-10-14-1
 - rule_id: 18.10.15.1
   title: Ensure 'Do not display the password reveal button' is set to 'Enabled'
@@ -5272,9 +5520,20 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: administrative_templates
   source_pdf_page: 803
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection
+  name: AllowTelemetry
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: one_of
+  value: 0
+  options:
+  - 0
+  - 1
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-10-16-1
 - rule_id: 18.10.16.2
   title: 'Ensure ''Configure Authenticated Proxy usage for the Connected User Experience and Telemetry service'' is set to
@@ -5513,9 +5772,17 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: event_log
   source_pdf_page: 833
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\Application
+  name: Retention
+  registry_type: string
+  expected_type: REG_SZ
+  comparison: equal
+  value: '0'
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/event_log.md#cis-18-10-26-1-1
 - rule_id: 18.10.26.1.2
   title: 'Ensure ''Application: Specify the maximum log file size (KB)'' is set to ''Enabled: 32,768 or greater'''
@@ -5525,9 +5792,19 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: event_log
   source_pdf_page: 835
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\Application
+  name: MaxSize
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: range
+  value: 32768
+  minimum: 32768
+  maximum: 4294967295
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/event_log.md#cis-18-10-26-1-2
 - rule_id: 18.10.26.2.1
   title: 'Ensure ''Security: Control Event Log behavior when the log file reaches its maximum size'' is set to ''Disabled'''
@@ -5537,9 +5814,17 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: event_log
   source_pdf_page: 838
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\Security
+  name: Retention
+  registry_type: string
+  expected_type: REG_SZ
+  comparison: equal
+  value: '0'
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/event_log.md#cis-18-10-26-2-1
 - rule_id: 18.10.26.2.2
   title: 'Ensure ''Security: Specify the maximum log file size (KB)'' is set to ''Enabled: 196,608 or greater'''
@@ -5549,9 +5834,19 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: event_log
   source_pdf_page: 840
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\Security
+  name: MaxSize
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: range
+  value: 196608
+  minimum: 196608
+  maximum: 4294967295
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/event_log.md#cis-18-10-26-2-2
 - rule_id: 18.10.26.3.1
   title: 'Ensure ''Setup: Control Event Log behavior when the log file reaches its maximum size'' is set to ''Disabled'''
@@ -5561,9 +5856,17 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: event_log
   source_pdf_page: 843
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\Setup
+  name: Retention
+  registry_type: string
+  expected_type: REG_SZ
+  comparison: equal
+  value: '0'
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/event_log.md#cis-18-10-26-3-1
 - rule_id: 18.10.26.3.2
   title: 'Ensure ''Setup: Specify the maximum log file size (KB)'' is set to ''Enabled: 32,768 or greater'''
@@ -5573,9 +5876,19 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: event_log
   source_pdf_page: 845
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\Setup
+  name: MaxSize
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: range
+  value: 32768
+  minimum: 32768
+  maximum: 4294967295
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/event_log.md#cis-18-10-26-3-2
 - rule_id: 18.10.26.4.1
   title: 'Ensure ''System: Control Event Log behavior when the log file reaches its maximum size'' is set to ''Disabled'''
@@ -5585,9 +5898,17 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: event_log
   source_pdf_page: 848
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\System
+  name: Retention
+  registry_type: string
+  expected_type: REG_SZ
+  comparison: equal
+  value: '0'
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/event_log.md#cis-18-10-26-4-1
 - rule_id: 18.10.26.4.2
   title: 'Ensure ''System: Specify the maximum log file size (KB)'' is set to ''Enabled: 32,768 or greater'''
@@ -5597,9 +5918,19 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: event_log
   source_pdf_page: 850
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\System
+  name: MaxSize
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: range
+  value: 32768
+  minimum: 32768
+  maximum: 4294967295
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/event_log.md#cis-18-10-26-4-2
 - rule_id: 18.10.29.2
   title: Ensure 'Do not apply the Mark of the Web tag to files copied from insecure sources' is set to 'Disabled'
@@ -6028,9 +6359,19 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: administrative_templates
   source_pdf_page: 911
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services
+  name: MaxIdleTime
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: range
+  value: 900000
+  minimum: 1
+  maximum: 900000
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-10-57-3-10-1
 - rule_id: 18.10.57.3.11.1
   title: Ensure 'Do not delete temp folders upon exit' is set to 'Disabled'
@@ -6223,9 +6564,20 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: administrative_templates
   source_pdf_page: 942
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Policies\Microsoft\WindowsInkWorkspace
+  name: AllowWindowsInkWorkspace
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: one_of
+  value: 0
+  options:
+  - 0
+  - 1
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-10-81-2
 - rule_id: 18.10.82.1
   title: Ensure 'Allow user control over installs' is set to 'Disabled'
@@ -6648,9 +7000,20 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: administrative_templates
   source_pdf_page: 1001
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings
+  name: DisableProxyAuthenticationSchemes
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: one_of
+  value: 256
+  options:
+  - 256
+  - 287
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-11-2
 - rule_id: 19.5.1.1
   title: Ensure 'Turn off toast notifications on the lock screen' is set to 'Enabled'

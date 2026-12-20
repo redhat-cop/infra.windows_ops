@@ -5,23 +5,23 @@
     windows_manage_cis__host_observed:
       result:
         findings:
-          '2.3.7.7':
+          '5.2':
             compliant: "{{ cis_host_compliant }}"
             changed: false
-            observations: [{path: 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon', name: PasswordExpiryWarning, observed: {exists: true, type: REG_DWORD, value: 5}}]
+            observations: [{path: 'HKLM:\SYSTEM\CurrentControlSet\Services\Spooler', name: Start, observed: {exists: true, type: REG_DWORD, value: 4}}]
 
 - name: Retain the actual host configuration finding through production reporting
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_cis
     tasks_from: 2022/host_result.yml
   vars:
-    windows_manage_cis__control: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', '2.3.7.7') | first }}"
+    windows_manage_cis__control: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', '5.2') | first }}"
 
 - name: Require actual evidence without invented mutation or compliance credit
   ansible.builtin.assert:
     that:
       - windows_manage_cis_results | length == 1
-      - windows_manage_cis_results[0].rule_id == '2.3.7.7'
+      - windows_manage_cis_results[0].rule_id == '5.2'
       - windows_manage_cis_results[0].status == 'AUDITED'
       - windows_manage_cis_results[0].configuration_status == ('PASS' if cis_host_compliant else 'FAIL')
       - not windows_manage_cis_results[0].scored
