@@ -1,0 +1,53 @@
+---
+- name: Create an owned CIS normalizer workspace
+  ansible.builtin.tempfile:
+    state: directory
+    prefix: normalize-cis-test-
+  register: cis_normalize_test_root
+
+- name: Verify real role receipts through the public module
+  block:
+    - name: Locate the shipped catalogs through the production role
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_cis
+        tasks_from: 2019/prepare.yml
+        public: true
+      vars:
+        windows_manage_cis_profile: Level 1
+        windows_manage_cis_only_rules: []
+        windows_manage_cis_skip_rules: []
+        windows_manage_cis_audit_only: true
+
+    - name: Provision anonymized receipts and independent test instructions
+      ansible.builtin.command:
+        argv:
+          - "{{ ansible_playbook_python }}"
+          - "{{ role_path }}/files/prepare.py"
+          - "{{ windows_manage_cis__role_path }}/../.."
+          - "{{ cis_normalize_test_root.path }}"
+      changed_when: true
+
+    - name: Exercise both Member Server levels for every supported OS
+      ansible.builtin.include_tasks: case.yml
+      loop:
+        - {year: '2019', level: 1}
+        - {year: '2019', level: 2}
+        - {year: '2022', level: 1}
+        - {year: '2022', level: 2}
+        - {year: '2025', level: 1}
+        - {year: '2025', level: 2}
+      loop_control:
+        loop_var: cis_normalize_case
+
+  always:
+    - name: Remove only the owned CIS fixtures and token-bearing outputs
+      ansible.builtin.file:
+        path: "{{ cis_normalize_test_root.path }}"
+        state: absent
+      failed_when: false
+
+    - name: Independently verify cleanup even after an assertion failure
+      ansible.builtin.stat:
+        path: "{{ cis_normalize_test_root.path }}"
+      register: cis_normalize_test_cleanup
+      failed_when: cis_normalize_test_cleanup.stat.exists

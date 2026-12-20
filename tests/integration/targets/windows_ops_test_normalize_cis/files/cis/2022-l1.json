@@ -1,0 +1,102 @@
+{
+    "compliance_summary": {
+        "compliance_percentage": 0.0,
+        "failed_controls": 0,
+        "passed_controls": 0,
+        "total_controls": 2
+    },
+    "control_results": [
+        {
+            "assessment": "Automated",
+            "assessment_scope": "standalone_configuration_only",
+            "automation_status": "implemented",
+            "benchmark_mapping_verified": true,
+            "benchmark_version": "5.1.0",
+            "category": "password_policies",
+            "changed": false,
+            "comparator": "minimum",
+            "configuration_status": "PASS",
+            "current_value": "24",
+            "documentation": "roles/windows_manage_cis/docs/windows-server-2022/password_policies.md#cis-1-1-1",
+            "domain_account_policy_verified": false,
+            "expected_value": 24,
+            "key": "PasswordHistorySize",
+            "kind": "account_policy",
+            "manual_remediation": false,
+            "minimum": 0,
+            "policy_scope": "standalone_local",
+            "profiles": [
+                "Level 1 - Domain Controller",
+                "Level 1 - Member Server"
+            ],
+            "publisher_profile": "Level 1 - Member Server",
+            "requires_disruption_approval": false,
+            "rule_id": "1.1.1",
+            "rule_section": "password_policies",
+            "rule_title": "Ensure 'Enforce password history' is set to '24 or more password(s)'",
+            "scope_note": "Host policy read-back does not verify Default Domain Policy placement or domain-user PSO requirements.",
+            "scored": false,
+            "section": "System Access",
+            "source_bound": 24,
+            "source_pdf_page": 36,
+            "status": "AUDITED",
+            "title": "Ensure 'Enforce password history' is set to '24 or more password(s)'",
+            "value": 24
+        },
+        {
+            "assessment": "Manual",
+            "automation_status": "source_manual",
+            "benchmark_mapping_verified": true,
+            "benchmark_version": "5.1.0",
+            "category": "account_lockout",
+            "changed": false,
+            "current_value": "Not assessed",
+            "documentation": "roles/windows_manage_cis/docs/windows-server-2022/account_lockout.md#cis-1-2-3",
+            "expected_value": "Ensure 'Allow Administrator account lockout' is set to 'Enabled' (MS only)",
+            "implementation_status": "manual_assessment_required",
+            "kind": "manual",
+            "manual_reason": "Publisher-designated manual assessment; verify the OS policy support and effective configuration using the documented audit procedure. The role does not infer compliance from a registry declaration.",
+            "manual_remediation": true,
+            "profiles": [
+                "Level 1 - Member Server"
+            ],
+            "publisher_profile": "Level 1 - Member Server",
+            "rule_id": "1.2.3",
+            "rule_section": "account_lockout",
+            "rule_title": "Ensure 'Allow Administrator account lockout' is set to 'Enabled' (MS only)",
+            "scored": false,
+            "source_pdf_page": 59,
+            "status": "MANUAL",
+            "title": "Ensure 'Allow Administrator account lockout' is set to 'Enabled' (MS only)"
+        }
+    ],
+    "coverage": {
+        "automated_read_only_assessments": 0,
+        "complete_profile_selected": false,
+        "configuration_assessed": 1,
+        "documented_selected_recommendations": 2,
+        "documented_source_recommendations": 408,
+        "full_benchmark_automation_qualified": false,
+        "manual_or_unimplemented": 1,
+        "member_server": false,
+        "profile_recommendations": 299,
+        "selected_recommendations": 2,
+        "source_recommendations": 408
+    },
+    "report_metadata": {
+        "assessment_scope": "standalone_configuration_only",
+        "benchmark_date": "2026-07-28",
+        "benchmark_name": "CIS Microsoft Windows Server 2022 Benchmark",
+        "benchmark_version": "5.1.0",
+        "check_mode": false,
+        "domain_account_policy_verified": false,
+        "execution_id": "1797772238.27204",
+        "execution_mode": "audit",
+        "execution_start": "2026-12-20T13:10:38Z",
+        "profile": "Level 1 - Member Server",
+        "source_pdf_sha256": "81b666672e34fd9b0c2e161d1c7cfe01e02efd67eeecf7639d289a5f1a0cf759",
+        "target_build": "20348",
+        "target_host": "fixture_ws2022",
+        "target_system": "Microsoft Windows Server 2022 Standard Evaluation"
+    }
+}
