@@ -1,0 +1,127 @@
+---
+- name: Verify source string types against the installed Windows policy definitions
+  ansible.builtin.include_tasks: 2022/registry_admx.yml
+
+- name: Require reviewed fixture mode before testing guarded registry controls
+  ansible.builtin.assert:
+    that: not (windows_manage_cis_allow_disruptive | default(false) | bool)
+    fail_msg: Do not supply a global disruptive override to this test target; each selected fixture case sets its own approval.
+
+- name: Bind exact representative source controls and independent neighbor descriptors
+  ansible.builtin.set_fact:
+    cis_registry_source_controls: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'in', ['2.3.1.2', '2.3.7.1', '2.3.7.2', '2.3.7.6', '2.3.7.7', '2.3.7.9']) | list }}"
+    cis_registry_control_fixtures:
+      '2.3.1.2': {seed: 0}
+      '2.3.7.1': {seed: 1}
+      '2.3.7.2': {seed: 0}
+      '2.3.7.6': {seed: '5', permitted: '0', expectation: {minimum: 0, maximum: 4, type: REG_SZ}}
+      '2.3.7.7': {seed: 4, permitted: 14, expectation: {minimum: 5, maximum: 14, type: REG_DWORD}}
+      '2.3.7.9': {seed: '0', permitted: '3', expectation: {options: ['1', '2', '3'], type: REG_SZ}}
+    cis_registry_neighbor_descriptors:
+      - rule_id: '2.3.1.2'
+        mechanism: registry
+        settings: [{path: 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa', name: LimitBlankPasswordUse, type: REG_DWORD, comparison: equal, value: 1}]
+      - rule_id: '2.3.7.1'
+        mechanism: registry
+        settings: [{path: 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System', name: DisableCAD, type: REG_DWORD, comparison: equal, value: 0}]
+      - rule_id: '2.3.7.2'
+        mechanism: registry
+        settings: [{path: 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System', name: DontDisplayLastUserName, type: REG_DWORD, comparison: equal, value: 1}]
+      - rule_id: '2.3.7.6'
+        mechanism: registry
+        settings: [{path: 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon', name: CachedLogonsCount, type: REG_SZ, comparison: range, minimum: 0, maximum: 4}]
+      - rule_id: '2.3.7.7'
+        mechanism: registry
+        settings: [{path: 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon', name: PasswordExpiryWarning, type: REG_DWORD, comparison: range, minimum: 5, maximum: 14}]
+      - rule_id: '2.3.7.9'
+        mechanism: registry
+        settings: [{path: 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon', name: ScRemoveOption, type: REG_SZ, comparison: one_of, options: ['1', '2', '3']}]
+
+- name: Require all intended source identities and guarded typed mappings
+  ansible.builtin.assert:
+    that:
+      - cis_registry_source_controls | map(attribute='rule_id') | sort == ['2.3.1.2', '2.3.7.1', '2.3.7.2', '2.3.7.6', '2.3.7.7', '2.3.7.9']
+      - cis_registry_source_controls | rejectattr('kind', 'equalto', 'registry') | list | length == 0
+      - cis_registry_source_controls | rejectattr('requires_disruption_approval') | list | length == 0
+      - cis_registry_source_controls | map(attribute='expected_type') | difference(['REG_DWORD', 'REG_SZ']) | length == 0
+
+- name: Independently inspect the existing policy keys without adopting new parents
+  ansible.windows.win_reg_stat:
+    path: "{{ item.path }}"
+  loop: "{{ cis_registry_source_controls }}"
+  loop_control:
+    label: "{{ item.rule_id }}"
+  register: cis_registry_source_keys
+
+- name: Require existing policy parents before changing any named value
+  ansible.builtin.assert:
+    that: item.exists
+  loop: "{{ cis_registry_source_keys.results }}"
+  loop_control:
+    label: "{{ item.item.rule_id }}"
+
+- name: Snapshot every original source value for exact recovery
+  ansible.windows.win_reg_stat:
+    path: "{{ item.path }}"
+    name: "{{ item.name }}"
+  loop: "{{ cis_registry_source_controls }}"
+  loop_control:
+    label: "{{ item.rule_id }}"
+  register: cis_registry_source_original
+
+- name: Require an absent or correctly typed original before mutation
+  ansible.builtin.assert:
+    that:
+      - not item.exists or item.type == item.item.expected_type
+      - not item.exists or item.type != 'REG_DWORD' or (item.value is integer and item.value is not boolean)
+      - not item.exists or item.type != 'REG_SZ' or item.value is string
+  loop: "{{ cis_registry_source_original.results }}"
+  loop_control:
+    label: "{{ item.item.rule_id }}"
+
+- name: Retain non-secret original values for fixture recovery
+  ansible.builtin.debug:
+    var: cis_registry_source_original.results
+
+- name: Exercise selected native controls while preserving cleanup attempts
+  ignore_unreachable: true
+  block:
+    - name: Verify modes and source isolation through the existing native case helper
+      ansible.builtin.include_tasks: 2022/registry_control.yml
+      loop: "{{ cis_registry_source_controls }}"
+      loop_control:
+        loop_var: cis_registry_control
+        label: "{{ cis_registry_control.rule_id }}"
+
+  always:
+    - name: Restore every original named value without deleting policy keys
+      ansible.windows.win_regedit:
+        path: "{{ item.item.path }}"
+        name: "{{ item.item.name }}"
+        type: "{{ item.item.registry_type }}"
+        data: "{{ item.value | default(0) }}"
+        state: "{{ 'present' if item.exists else 'absent' }}"
+      loop: "{{ cis_registry_source_original.results }}"
+      loop_control:
+        label: "{{ item.item.rule_id }}"
+      failed_when: false
+
+    - name: Independently verify every original value after cleanup attempts
+      ansible.windows.win_reg_stat:
+        path: "{{ item.item.path }}"
+        name: "{{ item.item.name }}"
+      loop: "{{ cis_registry_source_original.results }}"
+      loop_control:
+        label: "{{ item.item.rule_id }}"
+      register: cis_registry_source_restored
+
+    - name: Require exact original existence, type and value after all outcomes
+      ansible.builtin.assert:
+        that:
+          - not (item.unreachable | default(false))
+          - item.exists == item.item.exists
+          - item.type | default(none) == item.item.type | default(none)
+          - item.value | default(none) == item.item.value | default(none)
+      loop: "{{ cis_registry_source_restored.results }}"
+      loop_control:
+        label: "{{ item.item.item.rule_id }}"

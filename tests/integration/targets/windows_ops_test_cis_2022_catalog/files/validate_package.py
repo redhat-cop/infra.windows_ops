@@ -10,7 +10,7 @@ import tempfile
 repo = Path(sys.argv[1]).resolve()
 runbooks = repo / 'roles/windows_manage_cis/docs/windows-server-2022'
 expected = [p for p in runbooks.iterdir() if p.is_file()]
-assert len(expected) == 12, 'Expected the coverage mapping and all 11 runbooks'
+assert len(expected) == 13, 'Expected the coverage mapping and all 12 runbooks'
 
 with tempfile.TemporaryDirectory(prefix='cis-2022-package-') as directory:
     result = subprocess.run(

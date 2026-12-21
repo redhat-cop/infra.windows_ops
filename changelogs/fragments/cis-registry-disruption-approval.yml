@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - windows_manage_cis - Honored per-control disruption approval in the shared registry writer while retaining assessment, read-back and the behavior of controls without this requirement (https://github.com/redhat-cop/infra.windows_ops/pull/143).

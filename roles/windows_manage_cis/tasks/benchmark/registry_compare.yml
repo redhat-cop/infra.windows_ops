@@ -6,7 +6,9 @@
       - windows_manage_cis__registry_observed.exists is boolean
       - not windows_manage_cis__registry_observed.exists or (windows_manage_cis__registry_observed.type is defined and windows_manage_cis__registry_observed.value is defined)
       - not windows_manage_cis__registry_observed.exists or windows_manage_cis__registry_observed.type in ['REG_SZ', 'REG_EXPAND_SZ', 'REG_MULTI_SZ', 'REG_DWORD', 'REG_QWORD', 'REG_BINARY', 'REG_NONE']
-      - not windows_manage_cis__registry_observed.exists or windows_manage_cis__registry_observed.type != windows_manage_cis__control.expected_type or (windows_manage_cis__registry_observed.value is integer and windows_manage_cis__registry_observed.value is not boolean)
+      - not windows_manage_cis__registry_observed.exists or windows_manage_cis__registry_observed.type != 'REG_DWORD' or (windows_manage_cis__registry_observed.value is integer and windows_manage_cis__registry_observed.value is not boolean)
+      - not windows_manage_cis__registry_observed.exists or windows_manage_cis__registry_observed.type != 'REG_SZ' or windows_manage_cis__registry_observed.value is string
+      - windows_manage_cis__control.comparison | default('equal') in ['equal', 'range', 'one_of']
     fail_msg: Missing or malformed registry evidence cannot establish compliance or authorize remediation.
 
 - name: CIS | Compare both registry type and value with the source
@@ -14,7 +16,14 @@
     windows_manage_cis__registry_compliant: >-
       {{ windows_manage_cis__registry_observed.exists and
          windows_manage_cis__registry_observed.type == windows_manage_cis__control.expected_type and
-         windows_manage_cis__registry_observed.value == windows_manage_cis__control.value }}
+         ((windows_manage_cis__control.comparison | default('equal') == 'equal' and
+           windows_manage_cis__registry_observed.value == windows_manage_cis__control.value) or
+          (windows_manage_cis__control.comparison | default('equal') == 'one_of' and
+           windows_manage_cis__registry_observed.value in windows_manage_cis__control.options) or
+          (windows_manage_cis__control.comparison | default('equal') == 'range' and
+           windows_manage_cis__registry_observed.value | string | trim is match('^[+-]?[0-9]+$') and
+           windows_manage_cis__registry_observed.value | int >= windows_manage_cis__control.minimum and
+           windows_manage_cis__registry_observed.value | int <= windows_manage_cis__control.maximum)) }}
     windows_manage_cis__registry_state: >-
       {{ {'exists': windows_manage_cis__registry_observed.exists,
           'type': windows_manage_cis__registry_observed.type | default(none),
