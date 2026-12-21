@@ -1,0 +1,57 @@
+---
+- name: Parse and predict CIS publication without writing
+  infra.windows_ops.normalize_cis: &cis_normalize_arguments
+    results_files:
+      - "{{ cis_normalize_test_root.path }}/{{ cis_normalize_case.year }}-l{{ cis_normalize_case.level }}.json"
+    rules_metadata_files:
+      - "{{ cis_normalize_test_root.path }}/{{ cis_normalize_case.year }}-metadata.json"
+    output_file: "{{ cis_normalize_test_root.path }}/{{ cis_normalize_case.year }}-l{{ cis_normalize_case.level }}-cff.json"
+    cis_level: "{{ cis_normalize_case.level }}"
+    target_host: "fixture_ws{{ cis_normalize_case.year }}"
+    compose_post_body: true
+    scan_id: test-cis-scan
+    ingest_token: test-only-token
+    finalize: true
+  check_mode: true
+  register: cis_normalize_prediction
+
+- name: Independently verify neither output exists after check mode
+  ansible.builtin.stat:
+    path: "{{ cis_normalize_prediction.output_file }}{{ cis_normalize_output_suffix }}"
+  loop: ['', '.ndjson']
+  loop_control:
+    loop_var: cis_normalize_output_suffix
+  register: cis_normalize_predicted_files
+
+- name: Require truthful no-write prediction
+  ansible.builtin.assert:
+    that:
+      - cis_normalize_prediction is changed
+      - cis_normalize_predicted_files.results | selectattr('stat.exists') | list | length == 0
+
+- name: Publish real CIS findings through the public module
+  infra.windows_ops.normalize_cis: *cis_normalize_arguments
+  register: cis_normalize_published
+
+- name: Independently verify source identity, all observations and private ingestion bytes
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - "{{ role_path }}/files/verify.py"
+      - "{{ cis_normalize_test_root.path }}"
+      - "{{ cis_normalize_case.year }}"
+      - "{{ cis_normalize_case.level }}"
+  register: cis_normalize_verified
+  changed_when: false
+
+- name: Repeat identical normalization
+  infra.windows_ops.normalize_cis: *cis_normalize_arguments
+  register: cis_normalize_repeat
+
+- name: Require actual findings and no repeated writes
+  ansible.builtin.assert:
+    that:
+      - cis_normalize_published is changed
+      - cis_normalize_published.total_findings == cis_normalize_case.level | int + 1
+      - (cis_normalize_verified.stdout | from_json).verified
+      - cis_normalize_repeat is not changed

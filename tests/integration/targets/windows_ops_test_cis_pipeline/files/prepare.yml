@@ -1,0 +1,53 @@
+---
+- name: Test the actual preparation boundary without Windows changes
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+    collection_root: "{{ playbook_dir }}/../../../../.."
+  tasks:
+    - name: Exercise preparation with real extra-vars precedence
+      block:
+        - name: Execute the production preparation implementation
+          ansible.builtin.import_tasks: "{{ collection_root }}/playbooks/tasks/cis/prepare.yml"
+
+      rescue:
+        - name: Record the safe original preparation failure boundary
+          ansible.builtin.debug:
+            msg: "fixture_prepare_boundary={{ _cis_preparation_failure | default(ansible_failed_task.name) }}"
+          tags: always
+
+        - name: Preserve the expected preparation failure as a nonzero result
+          ansible.builtin.fail:
+            msg: Production CIS preparation did not complete.
+          tags: always
+
+    - name: Require planning mode to avoid owned artifact creation
+      ansible.builtin.assert:
+        that:
+          - _cis_workspace.path is not defined
+          - _cis_evidence.path is not defined
+          - not _cis_prepared
+      when: ansible_check_mode
+
+    - name: Independently inspect staged metadata outside planning mode
+      ansible.builtin.stat:
+        path: "{{ _cis_metadata_paths['2019'] }}"
+        checksum_algorithm: sha256
+      register: fixture_staged
+      when: not ansible_check_mode
+
+    - name: Require successful private per-run preparation
+      ansible.builtin.assert:
+        that:
+          - _cis_prepared
+          - fixture_staged.stat.mode == '0600'
+          - fixture_staged.stat.checksum == _cis_source_files.results[0].stat.checksum
+      when: not ansible_check_mode
+
+    - name: Remove successful test preparation through production cleanup
+      ansible.builtin.include_tasks: "{{ collection_root }}/playbooks/tasks/cis/cleanup_local.yml"
+      vars:
+        _cis_cleanup_paths: "{{ [_cis_workspace.path, _cis_evidence.path] }}"
+      when: not ansible_check_mode

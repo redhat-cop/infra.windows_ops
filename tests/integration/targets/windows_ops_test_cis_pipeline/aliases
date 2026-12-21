@@ -1,0 +1,9 @@
+shippable/posix/group1
+context/controller
+needs/file/playbooks/run_cis.yml
+needs/file/playbooks/tasks/cis/prepare.yml
+needs/file/playbooks/tasks/cis/assess_host.yml
+needs/file/playbooks/tasks/cis/finish.yml
+needs/file/playbooks/tasks/cis/ingest_host.yml
+needs/file/playbooks/tasks/cis/cleanup_local.yml
+needs/file/vars/cis_assessment.yml
