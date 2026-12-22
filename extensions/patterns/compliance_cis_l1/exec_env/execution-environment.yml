@@ -10,6 +10,4 @@ dependencies:
   ansible_runner:
     package_pip: ansible-runner
   python_interpreter:
-    package_pip:
-      - pywinrm
-      - pywinrm[credssp]
+    package_pip: pywinrm
