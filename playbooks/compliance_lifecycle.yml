@@ -1,0 +1,76 @@
+---
+# Manage a compliance profile's connect/disconnect lifecycle.
+# W13 owns AAP resource creation; this playbook owns the stable
+# profile identity and backend lifecycle state transitions.
+- name: Manage the compliance profile lifecycle
+  hosts: localhost
+  connection: local
+  become: false
+  gather_facts: false
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+  tasks:
+    - name: Validate lifecycle destination and authorization
+      ansible.builtin.assert:
+        that:
+          - backstage_api_url | default('') is match('^https://')
+          - backstage_token | default('') | length > 0
+          - compliance_lifecycle_state | default('present') in ['present', 'absent']
+          - aap_validate_certs | default(true) is boolean
+          - compliance_lifecycle_timeout | default(30) | int > 0
+        fail_msg: Provide an HTTPS endpoint, authorization token and a valid lifecycle state.
+
+    - name: Validate stable profile identity
+      ansible.builtin.assert:
+        that:
+          - compliance_profile_id | default('') | length > 0
+          - compliance_profile_framework | default('') | length > 0
+        fail_msg: Provide a stable profile identity.
+
+    - name: Validate present profile identity
+      when: (compliance_lifecycle_state | default('present')) == 'present'
+      ansible.builtin.assert:
+        that:
+          - compliance_profile_version | default('') | length > 0
+          - compliance_profile_display_name | default('') | length > 0
+        fail_msg: Provide a complete profile identity for connection.
+
+    - name: Connect or reconnect this profile without losing history
+      when: (compliance_lifecycle_state | default('present')) == 'present'
+      ansible.builtin.uri:
+        url: "{{ backstage_api_url }}/api/compliance/profiles/connect"
+        method: POST
+        headers:
+          Authorization: "Bearer {{ backstage_token }}"
+          Content-Type: application/json
+        body_format: json
+        body:
+          profileId: "{{ compliance_profile_id }}"
+          framework: "{{ compliance_profile_framework }}"
+          version: "{{ compliance_profile_version }}"
+          displayName: "{{ compliance_profile_display_name }}"
+        status_code: [200, 201]
+        validate_certs: "{{ aap_validate_certs | default(true) | bool }}"
+        timeout: "{{ compliance_lifecycle_timeout | default(30) | int }}"
+      register: lifecycle_connect
+      changed_when: lifecycle_connect.status == 201
+      no_log: true
+
+    - name: Disconnect this profile while retaining read-only history
+      when: (compliance_lifecycle_state | default('present')) == 'absent'
+      ansible.builtin.uri:
+        url: "{{ backstage_api_url }}/api/compliance/profiles/disconnect"
+        method: POST
+        headers:
+          Authorization: "Bearer {{ backstage_token }}"
+          Content-Type: application/json
+        body_format: json
+        body:
+          profileId: "{{ compliance_profile_id }}"
+          framework: "{{ compliance_profile_framework }}"
+        status_code: [200, 204]
+        validate_certs: "{{ aap_validate_certs | default(true) | bool }}"
+        timeout: "{{ compliance_lifecycle_timeout | default(30) | int }}"
+      register: lifecycle_disconnect
+      changed_when: lifecycle_disconnect.status == 200
+      no_log: true
