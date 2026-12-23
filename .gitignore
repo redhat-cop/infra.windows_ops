@@ -9,3 +9,9 @@ inventory.winrm.tpl
 # Local documentation
 /docs/
 /docs.zip
+
+# Python development artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage*

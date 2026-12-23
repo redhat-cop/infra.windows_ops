@@ -6,6 +6,7 @@
     windows_manage_cis_only_rules: "{{ cis_override_case.rules | default(['18.10.26.1.2']) }}"
     windows_manage_cis_skip_rules: []
     windows_manage_cis_application_log_maximum_size: "{{ cis_override_case.value | default(32768) }}"
+    windows_manage_cis_application_log_retention_method: "{{ cis_override_case.retention | default('OverwriteAsNeeded') }}"
     windows_manage_cis_mss_warningleveltcp: "{{ cis_override_case.warning | default(80) }}"
     windows_manage_cis_mss_autoadminlogon: "{{ cis_override_case.autologon | default(false) }}"
     windows_manage_cis_allow_windows_ink_workspace: false

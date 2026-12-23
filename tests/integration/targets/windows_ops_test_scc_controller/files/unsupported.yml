@@ -1,0 +1,14 @@
+---
+- name: Reject unsupported OS identity before scanner staging
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - "{{ collection_root }}/vars/scc_artifacts.yml"
+  tasks:
+    - name: Supply the boundary-case native identity
+      ansible.builtin.set_fact:
+        ansible_facts: "{{ case_facts }}"
+
+    - name: Exercise production native selection without a cross-version fallback
+      ansible.builtin.include_tasks: "{{ collection_root }}/playbooks/tasks/scc/scan.yml"

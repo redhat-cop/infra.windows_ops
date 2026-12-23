@@ -1,0 +1,71 @@
+---
+- name: Exercise every pinned native benchmark through the actual module
+  ansible.builtin.include_tasks: source.yml
+  loop:
+    - os: '2019'
+      version: '003.009'
+      release: V3R9
+      prefix: Windows_Server_2019_STIG
+      rules: 220
+    - os: '2022'
+      version: '002.011'
+      release: V2R11
+      prefix: MS_Windows_Server_2022_STIG
+      rules: 216
+    - os: '2025'
+      version: '001.002'
+      release: V1R2
+      prefix: MS_Windows_Server_2025_STIG
+      rules: 226
+  loop_control:
+    loop_var: scap_case
+
+- name: Create an owned controller fixture workspace
+  ansible.builtin.tempfile:
+    state: directory
+  register: scap_test_workspace
+
+- name: Exercise rejected artifacts and per-host normalization
+  block:
+    - name: Verify complete result-mode contracts for each official benchmark
+      ansible.builtin.include_tasks: results.yml
+      loop:
+        - {os: '2019', release: V3R9, version: '003.009', prefix: Windows_Server_2019_STIG, rules: 220}
+        - {os: '2022', release: V2R11, version: '002.011', prefix: MS_Windows_Server_2022_STIG, rules: 216}
+        - {os: '2025', release: V1R2, version: '001.002', prefix: MS_Windows_Server_2025_STIG, rules: 226}
+      loop_control:
+        loop_var: scap_case
+
+    - name: Write a malformed source fixture
+      ansible.builtin.copy:
+        dest: "{{ scap_test_workspace.path }}/malformed.xml"
+        content: '<Benchmark'
+        mode: '0600'
+
+    - name: Require malformed source to fail visibly
+      infra.windows_ops.scap_content_info:
+        path: "{{ scap_test_workspace.path }}/malformed.xml"
+        benchmark_id: expected
+        benchmark_version: '001.002'
+      register: scap_test_malformed
+      failed_when: scap_test_malformed is not failed
+
+    - name: Verify malformed XML was rejected without a change
+      ansible.builtin.assert:
+        that:
+          - not scap_test_malformed.changed
+          - "'SCAP validation failed' in scap_test_malformed.msg"
+
+  always:
+    - name: Remove the owned controller fixture directory
+      ansible.builtin.file:
+        path: "{{ scap_test_workspace.path }}"
+        state: absent
+      register: scap_test_remove
+      failed_when: false
+
+    - name: Verify controller fixture cleanup independently
+      ansible.builtin.stat:
+        path: "{{ scap_test_workspace.path }}"
+      register: scap_test_cleanup
+      failed_when: scap_test_cleanup.stat.exists

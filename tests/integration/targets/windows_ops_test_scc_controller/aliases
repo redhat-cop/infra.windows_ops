@@ -1,0 +1,8 @@
+shippable/posix/group1
+context/controller
+needs/file/playbooks/tasks/scc/prepare.yml
+needs/file/playbooks/run_scc.yml
+needs/file/playbooks/tasks/scc/scan.yml
+needs/file/playbooks/tasks/scc/normalize.yml
+needs/file/playbooks/tasks/scc/normalize_host.yml
+needs/file/vars/scc_artifacts.yml
