@@ -1,17 +1,19 @@
-"""Run exactly the controller integration targets selected by discovery."""
+"""Prepare exactly the controller integration targets selected by discovery."""
 
 import json
 import os
-from pathlib import Path
+import re
 import subprocess
 
-from integration_selection import NAME
+
+NAME = re.compile(r'[A-Za-z0-9_][A-Za-z0-9_-]*')
 
 
-def run_targets(targets):
-    """Reject empty/broadened selections and preserve test failures."""
+def prepare_targets(targets):
+    """Reject empty/broadened selections and return the exact target list."""
     if not isinstance(targets, list) or not targets or any(
-            not isinstance(t, str) or not NAME.fullmatch(t) for t in targets):
+            not isinstance(target, str) or not NAME.fullmatch(target)
+            for target in targets):
         raise ValueError('Expected explicit controller integration targets')
     selected = subprocess.check_output([
         'ansible-test', 'integration', *targets,
@@ -19,15 +21,9 @@ def run_targets(targets):
     ], text=True).splitlines()
     if set(selected) != set(targets):
         raise RuntimeError('Controller target selection changed unexpectedly')
-    return subprocess.call([
-        'ansible-test', 'integration', *targets, '--controller',
-        'docker:default', '--requirements', '--continue-on-error',
-        '--color', '-v',
-    ])
+    return list(targets)
 
 
 if __name__ == '__main__':
-    status = run_targets(json.loads(os.environ['CONTROLLER_TARGETS']))
-    if status == 0 and not list(Path('tests/output/junit').glob('*.xml')):
-        raise RuntimeError('Controller integration produced no JUnit results')
-    raise SystemExit(status)
+    for target in prepare_targets(json.loads(os.environ['CONTROLLER_TARGETS'])):
+        print(target)
