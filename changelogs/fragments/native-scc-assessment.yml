@@ -1,0 +1,8 @@
+---
+minor_changes:
+- run_scc - add native DISA SCC assessment for Windows Server 2019, 2022 and 2025 with pinned executable benchmarks,
+  verified runtime/offline acquisition and owned-resource cleanup (https://github.com/redhat-cop/infra.windows_ops/pull/135).
+- scap_content_info - validate SCAP source and result benchmark, version, profile, target identity and complete
+  rule membership without changing the host (https://github.com/redhat-cop/infra.windows_ops/pull/135).
+- normalize_xccdf - added CFF 1.0 schema output, current DISA identifiers, complete outcome reporting, private atomic
+  files, fail-closed input validation and idempotent/check-mode behavior (https://github.com/redhat-cop/infra.windows_ops/pull/135).

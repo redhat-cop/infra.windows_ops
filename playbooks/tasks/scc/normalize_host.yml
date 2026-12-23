@@ -1,0 +1,44 @@
+---
+- name: SCC | Normalize one validated result through the maintained shared normalizer
+  infra.windows_ops.normalize_xccdf:
+    results_files: ["{{ hostvars[_scc_normalize_host]['_scc_result_path'] }}"]
+    output_file: "{{ _scc_workspace.path }}/{{ hostvars[_scc_normalize_host]['_scc_host_key'] }}.json"
+    target_host: "{{ _scc_normalize_host }}"
+    profile_name: "DISA STIG Windows Server {{ hostvars[_scc_normalize_host]['_scc_benchmark']['os'] }}"
+    framework: DISA_STIG
+    scanner_name: scc
+    scanner_version: "{{ scc_artifacts.scanner.version }}"
+    profile_id: "stig_windows_{{ hostvars[_scc_normalize_host]['_scc_benchmark']['os'] }}"
+    # Validation applies to a scanner/content/version combination, not every
+    # release carrying the same product name. Qualification is not inferred.
+    certification_status: "{{ scc_certification_status | default('uncertified') }}"
+    certification_authority: "{{ scc_certification_authority | default('') }}"
+    rules_metadata_file: "{{ scc_rules_metadata_files[hostvars[_scc_normalize_host]['_scc_benchmark']['os']] if scc_rules_metadata_files is defined else '' }}"
+    compose_post_body: "{{ backstage_api_url | default('') | length > 0 }}"
+    post_body_format: ndjson
+    scan_id: "{{ scan_id | default('') }}"
+    ingest_token: "{{ ingest_token | default('') }}"
+    finalize: "{{ _scc_all_hosts_complete and _scc_normalize_index == (_scc_successful_hosts | length - 1) }}"
+  register: _scc_normalized
+  no_log: "{{ backstage_api_url | default('') | length > 0 }}"
+
+- name: SCC | Require usable findings from the independently validated result
+  ansible.builtin.assert:
+    that:
+      - _scc_normalized.hosts_processed == 1
+      - _scc_normalized.total_findings > 0
+    fail_msg: The normalizer did not produce findings for a validated SCC result.
+
+- name: SCC | Stream this host's NDJSON and propagate every ingestion failure
+  ansible.builtin.uri:
+    url: "{{ backstage_api_url }}/api/compliance/findings/ingest"
+    method: POST
+    src: "{{ _scc_normalized.post_file }}"
+    headers:
+      Content-Type: application/x-ndjson
+      Authorization: "Bearer {{ ingest_token }}"
+    status_code: [201]
+    validate_certs: "{{ aap_validate_certs | default(true) }}"
+    timeout: 120
+  no_log: true
+  when: backstage_api_url | default('') | length > 0

@@ -1,0 +1,355 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ansible.com/schemas/compliance/findings/v1",
+  "title": "Compliance Findings Format v1",
+  "description": "Common format for compliance scan findings across all scanner tiers",
+  "type": "object",
+  "required": [
+    "version",
+    "scan_metadata",
+    "findings",
+    "summary"
+  ],
+  "properties": {
+    "version": {
+      "type": "string",
+      "const": "1.0.0",
+      "description": "Schema version"
+    },
+    "scan_metadata": {
+      "type": "object",
+      "required": [
+        "scan_id",
+        "profile_id",
+        "profile_name",
+        "scanner",
+        "timestamp",
+        "host"
+      ],
+      "properties": {
+        "scan_id": {
+          "type": "string",
+          "description": "Unique identifier for this scan run (UUID)"
+        },
+        "profile_id": {
+          "type": "string",
+          "description": "Compliance profile identifier (e.g., stig_rhel9_v2r8, cis_rhel9_l1)"
+        },
+        "profile_name": {
+          "type": "string",
+          "description": "Human-readable profile name (e.g., DISA STIG for RHEL 9 V2R8)"
+        },
+        "framework": {
+          "type": "string",
+          "enum": [
+            "DISA_STIG",
+            "CIS_BENCHMARK",
+            "NIST_800_53",
+            "HIPAA",
+            "PCI_DSS",
+            "CUSTOM"
+          ],
+          "description": "Compliance framework"
+        },
+        "scanner": {
+          "type": "object",
+          "required": [
+            "name",
+            "tier"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "enum": [
+                "openscap",
+                "powerstig",
+                "insights",
+                "qualys",
+                "tenable",
+                "rapid7",
+                "ciscat",
+                "scap_workbench",
+                "custom"
+              ],
+              "description": "Scanner identifier"
+            },
+            "version": {
+              "type": "string",
+              "description": "Scanner software version"
+            },
+            "tier": {
+              "type": "integer",
+              "enum": [
+                1,
+                2,
+                3
+              ],
+              "description": "Scanner tier (1=shipped, 2=BYOS, 3=hybrid)"
+            }
+          }
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp of scan completion"
+        },
+        "host": {
+          "type": "string",
+          "description": "FQDN or hostname this scan result is for"
+        },
+        "host_ip": {
+          "type": "string",
+          "description": "IP address of the scanned host"
+        },
+        "host_os": {
+          "type": "string",
+          "description": "Operating system of the scanned host"
+        },
+        "certification": {
+          "type": "object",
+          "description": "Scanner certification status for this framework",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "certified",
+                "conformant",
+                "uncertified"
+              ],
+              "description": "Whether the scanner is formally validated by the framework authority"
+            },
+            "authority": {
+              "type": "string",
+              "description": "Certifying body or validation program (e.g., NIST SCAP 1.2, CIS)"
+            }
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/finding"
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "total",
+        "pass",
+        "fail",
+        "error",
+        "not_applicable",
+        "not_checked"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer"
+        },
+        "pass": {
+          "type": "integer"
+        },
+        "fail": {
+          "type": "integer"
+        },
+        "error": {
+          "type": "integer"
+        },
+        "not_applicable": {
+          "type": "integer"
+        },
+        "not_checked": {
+          "type": "integer"
+        },
+        "compliance_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Percentage of applicable rules that passed"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "finding": {
+      "type": "object",
+      "required": [
+        "rule_id",
+        "title",
+        "status",
+        "severity",
+        "description",
+        "check_text",
+        "fix_text",
+        "category"
+      ],
+      "properties": {
+        "rule_id": {
+          "type": "string",
+          "description": "Primary rule identifier \u2014 MUST match CaC remediation playbook tag name (e.g., sshd_set_keepalive_0)"
+        },
+        "stig_id": {
+          "type": "string",
+          "description": "DISA STIG Vulnerability ID (e.g., V-257844). Empty if not STIG.",
+          "pattern": "^(V-[0-9]+)?$"
+        },
+        "cis_id": {
+          "type": "string",
+          "description": "CIS Benchmark recommendation ID (e.g., 1.1.1.1). Empty if not CIS."
+        },
+        "cce_id": {
+          "type": "string",
+          "description": "Common Configuration Enumeration ID (e.g., CCE-83600-3). Empty if not available.",
+          "pattern": "^(CCE-[0-9]+-[0-9]+)?$"
+        },
+        "cci_id": {
+          "type": "string",
+          "description": "Control Correlation Identifier (e.g., CCI-001133). Links to NIST 800-53."
+        },
+        "title": {
+          "type": "string",
+          "description": "Human-readable rule title"
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the compliance requirement"
+        },
+        "check_text": {
+          "type": "string",
+          "description": "Instructions for manually verifying compliance"
+        },
+        "fix_text": {
+          "type": "string",
+          "description": "Instructions for manually fixing non-compliance"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "error",
+            "not_applicable",
+            "not_checked"
+          ],
+          "description": "Compliance status for this rule"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ],
+          "description": "Normalized severity. Maps to CAT_I/CAT_II/CAT_III for STIG, Level 1/2 for CIS."
+        },
+        "category": {
+          "type": "string",
+          "description": "Rule category (e.g., Access Control, Audit and Accountability)"
+        },
+        "evidence": {
+          "type": "object",
+          "properties": {
+            "actual_value": {
+              "type": "string",
+              "description": "What was found on the system"
+            },
+            "expected_value": {
+              "type": "string",
+              "description": "What was expected per the compliance rule"
+            },
+            "message": {
+              "type": "string",
+              "description": "Human-readable evidence summary"
+            },
+            "scanner_rule_id": {
+              "type": "string",
+              "description": "Original rule ID from the scanner (before normalization)"
+            },
+            "raw_output": {
+              "type": "string",
+              "description": "Raw scanner output snippet (for debugging)"
+            }
+          }
+        },
+        "parameters": {
+          "type": "array",
+          "description": "Tunable parameters for this rule's remediation",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "label",
+              "type",
+              "default",
+              "value"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Variable name (e.g., var_sshd_set_keepalive)"
+              },
+              "label": {
+                "type": "string",
+                "description": "Human-readable label"
+              },
+              "description": {
+                "type": "string",
+                "description": "What this parameter controls"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "string",
+                  "number",
+                  "boolean",
+                  "select"
+                ]
+              },
+              "default": {
+                "description": "Default value from the compliance profile"
+              },
+              "value": {
+                "description": "Current value (may differ from default if user customized)"
+              },
+              "options": {
+                "type": "array",
+                "description": "For select type: available choices",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "value": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "remediation": {
+          "type": "object",
+          "properties": {
+            "role": {
+              "type": "string",
+              "description": "Collection role name for automated remediation"
+            },
+            "available": {
+              "type": "boolean",
+              "description": "Whether automated remediation is available for this rule"
+            },
+            "disruption": {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "description": "Expected disruption level if remediation is applied"
+            }
+          }
+        }
+      }
+    }
+  }
+}

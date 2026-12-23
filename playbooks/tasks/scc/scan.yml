@@ -1,0 +1,241 @@
+---
+- name: SCC | Require a supported native Windows Server build
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['os_family'] == 'Windows'
+      - ansible_facts['os_product_type'] in ['server', 'domain_controller']
+      - ansible_facts['kernel'].split('.') | length >= 3
+      - ansible_facts['kernel'].split('.')[2] in scc_artifacts.benchmarks
+    fail_msg: No pinned native SCC benchmark supports this OS/build. Cross-version fallback and CPE bypass are prohibited.
+
+- name: SCC | Bind this host to its exact source benchmark
+  ansible.builtin.set_fact:
+    _scc_benchmark: "{{ scc_artifacts.benchmarks[ansible_facts['kernel'].split('.')[2]] }}"
+    _scc_identity_valid: true
+    _scc_completed: false
+    _scc_target_results: {}
+    _scc_host_key: "{{ inventory_hostname | hash('sha256') }}"
+
+- name: SCC | Assess outside check mode
+  when: not ansible_check_mode
+  block:
+    - name: SCC | Require successful current-run preparation
+      ansible.builtin.assert:
+        that:
+          - hostvars['localhost']['_scc_prepared'] | default(false) | bool
+          - hostvars['localhost']['_scc_workspace']['path'] is defined
+
+    - name: SCC | Inspect this OS's optional pre-staged benchmark
+      ansible.builtin.stat:
+        path: "{{ scap_content_ee_dir | default('/usr/share/scap/windows') }}/{{ _scc_benchmark.filename }}"
+        follow: false
+        checksum_algorithm: sha256
+      delegate_to: localhost
+      become: false
+      register: _scc_staged_benchmark
+
+    - name: SCC | Verify staged native benchmark integrity
+      ansible.builtin.assert:
+        that:
+          - _scc_staged_benchmark.stat.isreg | default(false)
+          - not (_scc_staged_benchmark.stat.islnk | default(false))
+          - _scc_staged_benchmark.stat.checksum | default('') == _scc_benchmark.sha256
+        fail_msg: The offline native benchmark is missing, is not a regular file or differs from the pinned package.
+      when: _scc_staged_benchmark.stat.exists or scc_offline | default(false) | bool
+
+    - name: SCC | Copy this host's verified native benchmark into the owned workspace
+      ansible.builtin.copy:
+        src: "{{ _scc_staged_benchmark.stat.path }}"
+        dest: "{{ hostvars['localhost']['_scc_workspace']['path'] }}/{{ _scc_host_key }}.zip"
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+      when: _scc_staged_benchmark.stat.exists
+
+    - name: SCC | Download the exact native benchmark for this host
+      ansible.builtin.get_url:
+        url: "{{ _scc_benchmark.url }}"
+        dest: "{{ hostvars['localhost']['_scc_workspace']['path'] }}/{{ _scc_host_key }}.zip"
+        checksum: "sha256:{{ _scc_benchmark.sha256 }}"
+        validate_certs: true
+        mode: '0600'
+        timeout: 120
+      delegate_to: localhost
+      become: false
+      when: not _scc_staged_benchmark.stat.exists
+
+    - name: SCC | Verify this host's owned source before parsing or deployment
+      ansible.builtin.stat:
+        path: "{{ hostvars['localhost']['_scc_workspace']['path'] }}/{{ _scc_host_key }}.zip"
+        checksum_algorithm: sha256
+      delegate_to: localhost
+      become: false
+      register: _scc_owned_benchmark
+      failed_when: _scc_owned_benchmark.stat.checksum | default('') != _scc_benchmark.sha256
+
+    - name: SCC | Validate source identity and requested profile before deployment
+      infra.windows_ops.scap_content_info:
+        path: "{{ hostvars['localhost']['_scc_workspace']['path'] }}/{{ _scc_host_key }}.zip"
+        benchmark_id: "{{ _scc_benchmark.benchmark_id }}"
+        benchmark_version: "{{ _scc_benchmark.version }}"
+        profile_id: "xccdf_mil.disa.stig_profile_{{ scc_mac_level | default('MAC-1_Classified') }}"
+      delegate_to: localhost
+      become: false
+      register: _scc_source
+
+    - name: SCC | Require the independently pinned native source coverage
+      ansible.builtin.assert:
+        that: _scc_source.rule_count == _scc_benchmark.rules
+
+    - name: SCC | Create an owned target workspace
+      ansible.windows.win_tempfile:
+        state: directory
+        prefix: compliance-scc-
+        path: "{{ target_scc_dir | default(omit) }}"
+      register: _scc_target_workspace
+
+    - name: SCC | Deploy, assess, fetch and verify cleanup
+      block:
+        - name: SCC | Copy the verified portable archive from the execution node
+          ansible.windows.win_copy:
+            src: "{{ hostvars['localhost']['_scc_workspace']['path'] }}/{{ scc_artifacts.scanner.portable_archive }}"
+            dest: "{{ _scc_target_workspace.path }}\\portable.zip"
+          when: scc_share_path | default('') | length == 0
+
+        - name: SCC | Copy the pinned portable archive from an explicitly staged share
+          ansible.windows.win_copy:
+            src: "{{ scc_share_path }}\\scc-{{ scc_artifacts.scanner.version }}_Windows.zip"
+            dest: "{{ _scc_target_workspace.path }}\\portable.zip"
+            remote_src: true
+          when: scc_share_path | default('') | length > 0
+
+        - name: SCC | Verify every portable file through the pinned archive before extraction
+          ansible.windows.win_stat:
+            path: "{{ _scc_target_workspace.path }}\\portable.zip"
+            checksum_algorithm: sha256
+          register: _scc_target_portable
+          failed_when: _scc_target_portable.stat.checksum | default('') != scc_artifacts.scanner.portable_sha256
+
+        - name: SCC | Extract only the verified portable archive in the owned directory
+          community.windows.win_unzip:
+            src: "{{ _scc_target_workspace.path }}\\portable.zip"
+            dest: "{{ _scc_target_workspace.path }}"
+
+        - name: SCC | Record this run's isolated scanner and results paths
+          ansible.builtin.set_fact:
+            _scc_target_scanner: "{{ _scc_target_workspace.path }}\\{{ scc_artifacts.scanner.portable_directory }}"
+
+        - name: SCC | Create an owned result workspace under the optional caller-owned parent
+          ansible.windows.win_tempfile:
+            state: directory
+            prefix: compliance-results-
+            path: "{{ target_results_dir | default(_scc_target_workspace.path) }}"
+          register: _scc_target_results
+
+        - name: SCC | Verify the scanner executable after transport
+          ansible.windows.win_stat:
+            path: "{{ _scc_target_scanner }}\\cscc.exe"
+            checksum_algorithm: sha256
+          register: _scc_target_executable
+          failed_when: _scc_target_executable.stat.checksum | default('') != scc_artifacts.scanner.executable_sha256
+
+        - name: SCC | Copy the verified native benchmark
+          ansible.windows.win_copy:
+            src: "{{ hostvars['localhost']['_scc_workspace']['path'] }}/{{ _scc_host_key }}.zip"
+            dest: "{{ _scc_target_workspace.path }}\\benchmark.zip"
+
+        - name: SCC | Verify native content after transport
+          ansible.windows.win_stat:
+            path: "{{ _scc_target_workspace.path }}\\benchmark.zip"
+            checksum_algorithm: sha256
+          register: _scc_target_benchmark
+          failed_when: _scc_target_benchmark.stat.checksum | default('') != _scc_benchmark.sha256
+
+        - name: SCC | Configure only the native benchmark
+          ansible.windows.win_command:
+            argv: >-
+              {{ [_scc_target_scanner ~ '\\cscc.exe', '--configDir', _scc_target_scanner,
+                  '--userDir', _scc_target_results.path] + item }}
+          loop:
+            - [--disableAll]
+            - [--installScap, "{{ _scc_target_workspace.path }}\\benchmark.zip", "{{ scc_mac_level | default('MAC-1_Classified') }}", --force]
+            - [--enableBenchmark, "{{ _scc_benchmark.scanner_id }}", "{{ _scc_benchmark.version }}"]
+            - [--setProfile, "{{ scc_mac_level | default('MAC-1_Classified') }}", "{{ _scc_benchmark.scanner_id }}"]
+          changed_when: false
+          timeout: 120
+
+        - name: SCC | Run the native assessment without remediation
+          ansible.windows.win_command:
+            argv:
+              - "{{ _scc_target_scanner }}\\cscc.exe"
+              - --configDir
+              - "{{ _scc_target_scanner }}"
+              - --userDir
+              - "{{ _scc_target_results.path }}"
+              # --setOpt is chainable with a scan and itself initiates scanning.
+              # A separate settings call followed by a scan creates two sessions.
+              - --setOpt
+              - ignoreCPEOVALResults
+              - '0'
+          register: _scc_scan_result
+          failed_when: _scc_scan_result.rc not in [0, 1]
+          changed_when: false
+          timeout: "{{ scc_scan_timeout | default(1200) }}"
+
+        - name: SCC | Locate native XCCDF results only in this host's owned workspace
+          ansible.windows.win_find:
+            paths: "{{ _scc_target_results.path }}"
+            patterns: '*XCCDF-Results*.xml'
+            recurse: true
+          register: _scc_result_files
+
+        - name: SCC | Require exactly one result instead of selecting an arbitrary latest file
+          ansible.builtin.assert:
+            that: _scc_result_files.matched == 1
+            fail_msg: >-
+              SCC did not produce exactly one native XCCDF result (matched={{ _scc_result_files.matched }}).
+              Result paths: {{ _scc_result_files.files | map(attribute='path') | list }}.
+              Scanner output tail: {{ (_scc_scan_result.stdout | default(''))[-3000:] }}
+              Scanner errors: {{ (_scc_scan_result.stderr | default(''))[-1000:] }}
+
+        - name: SCC | Fetch only this host's current-run result
+          ansible.builtin.fetch:
+            src: "{{ _scc_result_files.files[0].path }}"
+            dest: "{{ hostvars['localhost']['_scc_workspace']['path'] }}/{{ _scc_host_key }}.xml"
+            flat: true
+
+        - name: SCC | Validate the actual result independently of scanner exit status
+          infra.windows_ops.scap_content_info:
+            path: "{{ hostvars['localhost']['_scc_workspace']['path'] }}/{{ _scc_host_key }}.xml"
+            benchmark_id: "{{ _scc_benchmark.benchmark_id }}"
+            benchmark_version: "{{ _scc_benchmark.version }}"
+            profile_id: "xccdf_mil.disa.stig_profile_{{ scc_mac_level | default('MAC-1_Classified') }}"
+            results: true
+            expected_rules: "{{ _scc_source.rule_ids }}"
+            expected_targets: >-
+              {{ [ansible_facts['hostname'], ansible_facts['fqdn'],
+                  ansible_facts['netbios_name'] | default(ansible_facts['hostname'])] | unique }}
+          delegate_to: localhost
+          become: false
+          register: _scc_verified_result
+
+      always:
+        - name: SCC | Attempt all owned cleanup paths even if one removal fails
+          ansible.windows.win_file:
+            path: "{{ item }}"
+            state: absent
+          loop: "{{ ([_scc_target_results.path] if _scc_target_results.path is defined else []) + [_scc_target_workspace.path] }}"
+          failed_when: false
+
+        - name: SCC | Independently verify every owned cleanup path
+          ansible.windows.win_stat:
+            path: "{{ item }}"
+          loop: "{{ ([_scc_target_results.path] if _scc_target_results.path is defined else []) + [_scc_target_workspace.path] }}"
+          register: _scc_target_cleanup
+          failed_when: _scc_target_cleanup.stat.exists
+
+    - name: SCC | Record completion only after result validation and cleanup succeed
+      ansible.builtin.set_fact:
+        _scc_completed: true
+        _scc_completed_run: "{{ hostvars['localhost']['_scc_run_id'] }}"
+        _scc_result_path: "{{ hostvars['localhost']['_scc_workspace']['path'] }}/{{ _scc_host_key }}.xml"
