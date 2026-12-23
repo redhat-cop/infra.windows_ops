@@ -100,6 +100,7 @@ jobs:
         env:
           CONTROLLER_TARGETS: ${{ needs.discover.outputs.controller_targets }}
         working-directory: ansible_collections/infra/windows_ops
+        shell: bash
         run: |
           # Keep the ansible-test invocation in workflow YAML so centralized
           # compliance scanning recognizes the configured integration job.

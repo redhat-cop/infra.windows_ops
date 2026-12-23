@@ -2,11 +2,9 @@
 
 import json
 import os
-import re
 import subprocess
 
-
-NAME = re.compile(r'[A-Za-z0-9_][A-Za-z0-9_-]*')
+from integration_selection import NAME
 
 
 def prepare_targets(targets):
@@ -25,5 +23,6 @@ def prepare_targets(targets):
 
 
 if __name__ == '__main__':
-    for target in prepare_targets(json.loads(os.environ['CONTROLLER_TARGETS'])):
+    targets = prepare_targets(json.loads(os.environ['CONTROLLER_TARGETS']))
+    for target in targets:
         print(target)
