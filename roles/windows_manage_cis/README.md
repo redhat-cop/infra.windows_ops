@@ -156,7 +156,7 @@ Role Variables
 ### Execution Controls
 
 * **windows_manage_cis_audit_only**: Assess source-pinned 2019/2022 controls without security policy writes. Default: **false** (the role retains its explicit hardening mode).
-* **windows_manage_cis_allow_disruptive**: Approve lockout changes and 2019 registry changes. Default: **false**.
+* **windows_manage_cis_allow_disruptive**: Approve lockout changes and controls that require disruption approval, including 2019 registry changes. Default: **false**.
 
 * **windows_manage_cis_generate_report**: Enable/disable compliance report generation. Default: **true**
 * **windows_manage_cis_report_format**: Legacy 2025 format selector. The source-pinned 2019/2022 implementations always write matching JSON and HTML files.
