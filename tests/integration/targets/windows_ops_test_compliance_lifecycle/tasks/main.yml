@@ -1,0 +1,370 @@
+---
+- name: Define the lifecycle test contract
+  ansible.builtin.set_fact:
+    collection_root: "{{ role_path }}/../../../.."
+    lifecycle_initial_cases:
+      - profile_id: windows-server-stig
+        framework: DISA_STIG
+        version: '1.0.0'
+        display_name: Windows Server STIG
+        state: present
+      - profile_id: windows-server-stig
+        framework: DISA_STIG
+        version: '1.0.0'
+        display_name: Windows Server STIG
+        state: present
+      - profile_id: windows-server-cis-l1
+        framework: CIS_BENCHMARK
+        version: '5.1.0'
+        display_name: Windows Server CIS Level 1
+        state: present
+      - profile_id: windows-server-cis-l2
+        framework: CIS_BENCHMARK
+        version: '5.1.0'
+        display_name: Windows Server CIS Level 2
+        state: present
+    lifecycle_reconnect_cases:
+      - profile_id: windows-server-cis-l1
+        framework: CIS_BENCHMARK
+        version: '5.1.0'
+        display_name: Windows Server CIS Level 1
+        state: present
+      - profile_id: windows-server-cis-l1
+        framework: CIS_BENCHMARK
+        version: '5.2.0'
+        display_name: Windows Server CIS Level 1
+        state: present
+
+- name: Create the owned lifecycle fixture root
+  ansible.builtin.tempfile:
+    state: directory
+    prefix: compliance-lifecycle-test-
+  register: lifecycle_test_root
+
+- name: Exercise actual lifecycle state transitions against an owned service
+  block:
+    - name: Start the owned lifecycle service
+      ansible.builtin.command:
+        argv:
+          - "{{ ansible_playbook_python }}"
+          - "{{ role_path }}/files/lifecycle_server.py"
+          - setup
+          - "{{ lifecycle_test_root.path }}"
+      register: lifecycle_test_server
+      changed_when: true
+
+    - name: Retain the private lifecycle endpoint
+      ansible.builtin.set_fact:
+        lifecycle_api_url: "https://127.0.0.1:{{ (lifecycle_test_server.stdout | from_json).port }}"
+
+    - name: Invoke the production lifecycle playbook for initial transitions
+      ansible.builtin.command:
+        argv:
+          - ansible-playbook
+          - "{{ collection_root }}/playbooks/compliance_lifecycle.yml"
+          - -i
+          - localhost,
+          - -e
+          - >-
+            {{ {'compliance_profile_id': item.profile_id,
+                'compliance_profile_framework': item.framework,
+                'compliance_profile_version': item.version,
+                'compliance_profile_display_name': item.display_name,
+                'compliance_lifecycle_state': item.state,
+                'backstage_api_url': lifecycle_api_url,
+                'backstage_token': 'lifecycle-test-token',
+                'aap_validate_certs': false,
+                'compliance_lifecycle_timeout': 10} | to_json }}
+      loop: "{{ lifecycle_initial_cases }}"
+      loop_control:
+        label: "{{ item.profile_id }}:{{ item.state }}:{{ item.version }}"
+      register: lifecycle_initial_runs
+      changed_when: false
+      no_log: true
+
+    - name: Disconnect the profile while retaining history
+      ansible.builtin.command:
+        argv:
+          - ansible-playbook
+          - "{{ collection_root }}/playbooks/compliance_lifecycle.yml"
+          - -i
+          - localhost,
+          - -e
+          - >-
+            {{ {'compliance_profile_id': 'windows-server-cis-l1',
+                'compliance_profile_framework': 'CIS_BENCHMARK',
+                'compliance_lifecycle_state': 'absent',
+                'backstage_api_url': lifecycle_api_url,
+                'backstage_token': 'lifecycle-test-token',
+                'aap_validate_certs': false,
+                'compliance_lifecycle_timeout': 10} | to_json }}
+      register: lifecycle_first_absent
+      changed_when: false
+      no_log: true
+
+    - name: Load the state after the first disconnect
+      ansible.builtin.set_fact:
+        lifecycle_after_first_absent: "{{ lookup('file', lifecycle_test_root.path ~ '/state.json') | from_json }}"
+
+    - name: Repeat the disconnect to require an idempotent no-op
+      ansible.builtin.command:
+        argv:
+          - ansible-playbook
+          - "{{ collection_root }}/playbooks/compliance_lifecycle.yml"
+          - -i
+          - localhost,
+          - -e
+          - >-
+            {{ {'compliance_profile_id': 'windows-server-cis-l1',
+                'compliance_profile_framework': 'CIS_BENCHMARK',
+                'compliance_lifecycle_state': 'absent',
+                'backstage_api_url': lifecycle_api_url,
+                'backstage_token': 'lifecycle-test-token',
+                'aap_validate_certs': false,
+                'compliance_lifecycle_timeout': 10} | to_json }}
+      register: lifecycle_second_absent
+      changed_when: false
+      no_log: true
+
+    - name: Load the state after the repeated disconnect
+      ansible.builtin.set_fact:
+        lifecycle_after_second_absent: "{{ lookup('file', lifecycle_test_root.path ~ '/state.json') | from_json }}"
+
+    - name: Require the repeated disconnect to be an idempotent no-op
+      ansible.builtin.assert:
+        that:
+          - lifecycle_after_first_absent == lifecycle_after_second_absent
+          - lifecycle_after_second_absent.profiles['windows-server-cis-l1'].connectionStatus == 'disconnected'
+          - lifecycle_after_second_absent.profiles['windows-server-cis-l1'].disconnectedAt is not none
+          - lifecycle_after_second_absent.profiles['windows-server-cis-l1'].disconnectedBy == 'lifecycle-test-token'
+        fail_msg: Repeated disconnect changed persisted lifecycle state.
+
+    - name: Invoke the production lifecycle playbook for reconnect transitions
+      ansible.builtin.command:
+        argv:
+          - ansible-playbook
+          - "{{ collection_root }}/playbooks/compliance_lifecycle.yml"
+          - -i
+          - localhost,
+          - -e
+          - >-
+            {{ {'compliance_profile_id': item.profile_id,
+                'compliance_profile_framework': item.framework,
+                'compliance_profile_version': item.version,
+                'compliance_profile_display_name': item.display_name,
+                'compliance_lifecycle_state': item.state,
+                'backstage_api_url': lifecycle_api_url,
+                'backstage_token': 'lifecycle-test-token',
+                'aap_validate_certs': false,
+                'compliance_lifecycle_timeout': 10} | to_json }}
+      loop: "{{ lifecycle_reconnect_cases }}"
+      loop_control:
+        label: "{{ item.profile_id }}:{{ item.state }}:{{ item.version }}"
+      register: lifecycle_reconnect_runs
+      changed_when: false
+      no_log: true
+
+    - name: Load the independently persisted lifecycle state
+      ansible.builtin.set_fact:
+        lifecycle_state: "{{ lookup('file', lifecycle_test_root.path ~ '/state.json') | from_json }}"
+
+    - name: Load the independently recorded lifecycle requests
+      ansible.builtin.set_fact:
+        lifecycle_requests: "{{ lookup('file', lifecycle_test_root.path ~ '/requests.jsonl') | split('\n') | reject('equalto', '') | map('from_json') | list }}"
+
+    - name: Record initial Ansible change counts
+      ansible.builtin.set_fact:
+        lifecycle_initial_change_counts: "{{ lifecycle_initial_change_counts | default([]) + [item.stdout | regex_findall('changed=([0-9]+)') | last | default('0') | int] }}"
+      loop: "{{ lifecycle_initial_runs.results }}"
+
+    - name: Record disconnect Ansible change counts
+      ansible.builtin.set_fact:
+        lifecycle_absent_change_counts: "{{ [lifecycle_first_absent.stdout | regex_findall('changed=([0-9]+)') | last | default('0') | int, lifecycle_second_absent.stdout | regex_findall('changed=([0-9]+)') | last | default('0') | int] }}"
+
+    - name: Record reconnect Ansible change counts
+      ansible.builtin.set_fact:
+        lifecycle_reconnect_change_counts: "{{ lifecycle_reconnect_change_counts | default([]) + [item.stdout | regex_findall('changed=([0-9]+)') | last | default('0') | int] }}"
+      loop: "{{ lifecycle_reconnect_runs.results }}"
+
+    - name: Verify stable identity, history preservation and isolation
+      ansible.builtin.assert:
+        that:
+          - lifecycle_state.profiles | length == 3
+          - lifecycle_state.profiles['windows-server-stig'].connectionStatus == 'connected'
+          - lifecycle_state.profiles['windows-server-stig'].currentVersion.version == '1.0.0'
+          - lifecycle_state.profiles['windows-server-stig'].versionHistory | length == 1
+          - lifecycle_state.profiles['windows-server-cis-l2'].connectionStatus == 'connected'
+          - lifecycle_state.profiles['windows-server-cis-l2'].currentVersion.version == '5.1.0'
+          - lifecycle_state.profiles['windows-server-cis-l2'].versionHistory | length == 1
+          - lifecycle_state.profiles['windows-server-cis-l1'].connectionStatus == 'connected'
+          - lifecycle_state.profiles['windows-server-cis-l1'].currentVersion.version == '5.2.0'
+          - lifecycle_state.profiles['windows-server-cis-l1'].versionHistory | length == 2
+          - lifecycle_state.profiles['windows-server-cis-l1'].versionHistory[1].previousVersion == '5.1.0'
+          - lifecycle_state.profiles['windows-server-cis-l1'].disconnectedAt is none
+          - lifecycle_state.profiles['windows-server-cis-l1'].disconnectedBy is none
+        fail_msg: Lifecycle state did not preserve stable identity, history and profile isolation.
+
+    - name: Verify lifecycle response codes and Ansible change semantics
+      ansible.builtin.assert:
+        that:
+          - lifecycle_requests | length == 8
+          - lifecycle_requests | map(attribute='status') | list == [201, 200, 201, 201, 200, 204, 201, 201]
+          - lifecycle_requests | map(attribute='changed') | list == [true, false, true, true, true, false, true, true]
+          - lifecycle_initial_change_counts == [1, 0, 1, 1]
+          - lifecycle_absent_change_counts == [1, 0]
+          - lifecycle_reconnect_change_counts == [1, 1]
+          - lifecycle_initial_runs.results | length == lifecycle_initial_cases | length
+          - lifecycle_initial_runs.results | selectattr('rc', 'ne', 0) | list | length == 0
+          - lifecycle_reconnect_runs.results | length == lifecycle_reconnect_cases | length
+          - lifecycle_reconnect_runs.results | selectattr('rc', 'ne', 0) | list | length == 0
+        fail_msg: Lifecycle responses or Ansible change reporting did not match the required semantics.
+
+    - name: Create the inventory precedence fixture profile
+      ansible.builtin.command:
+        argv:
+          - ansible-playbook
+          - "{{ collection_root }}/playbooks/compliance_lifecycle.yml"
+          - -i
+          - localhost,
+          - -e
+          - >-
+            {{ {'compliance_profile_id': 'windows-server-inventory-test',
+                'compliance_profile_framework': 'CIS_BENCHMARK',
+                'compliance_profile_version': '1.0.0',
+                'compliance_profile_display_name': 'Inventory Precedence Test',
+                'compliance_lifecycle_state': 'present',
+                'backstage_api_url': lifecycle_api_url,
+                'backstage_token': 'lifecycle-test-token',
+                'aap_validate_certs': false,
+                'compliance_lifecycle_timeout': 10} | to_json }}
+      register: lifecycle_inventory_create
+      changed_when: false
+      no_log: true
+
+    - name: Create inventory-driven lifecycle inputs
+      ansible.builtin.copy:
+        dest: "{{ lifecycle_test_root.path }}/inventory.yml"
+        mode: '0600'
+        content: |
+          all:
+            hosts:
+              localhost:
+                ansible_connection: local
+                compliance_profile_id: windows-server-inventory-test
+                compliance_profile_framework: CIS_BENCHMARK
+                compliance_lifecycle_state: absent
+                backstage_api_url: "{{ lifecycle_api_url }}"
+                backstage_token: lifecycle-test-token
+                aap_validate_certs: false
+                compliance_lifecycle_timeout: 10
+
+    - name: Disconnect through inventory-provided lifecycle inputs
+      ansible.builtin.command:
+        argv:
+          - ansible-playbook
+          - "{{ collection_root }}/playbooks/compliance_lifecycle.yml"
+          - -i
+          - "{{ lifecycle_test_root.path }}/inventory.yml"
+      register: lifecycle_inventory_disconnect
+      changed_when: false
+      no_log: true
+
+    - name: Load the inventory-driven lifecycle state and requests
+      ansible.builtin.set_fact:
+        lifecycle_inventory_state: "{{ lookup('file', lifecycle_test_root.path ~ '/state.json') | from_json }}"
+        lifecycle_inventory_requests: "{{ lookup('file', lifecycle_test_root.path ~ '/requests.jsonl') | split('\n') | reject('equalto', '') | map('from_json') | list }}"
+
+    - name: Require inventory-provided inputs to control the lifecycle
+      ansible.builtin.assert:
+        that:
+          - lifecycle_inventory_create.rc == 0
+          - lifecycle_inventory_disconnect.rc == 0
+          - lifecycle_inventory_create.stdout | regex_findall('changed=([0-9]+)') | last | default('0') | int == 1
+          - lifecycle_inventory_disconnect.stdout | regex_findall('changed=([0-9]+)') | last | default('0') | int == 1
+          - lifecycle_inventory_requests | length == lifecycle_requests | length + 2
+          - lifecycle_inventory_requests[-1].path is search('/disconnect')
+          - lifecycle_inventory_state.profiles['windows-server-inventory-test'].connectionStatus == 'disconnected'
+          - lifecycle_inventory_state.profiles['windows-server-inventory-test'].disconnectedAt is not none
+        fail_msg: Inventory-provided lifecycle inputs were not honored.
+
+    - name: Retain the requests after the inventory precedence test
+      ansible.builtin.set_fact:
+        lifecycle_requests: "{{ lifecycle_inventory_requests }}"
+
+    - name: Start the plain HTTP lifecycle service
+      ansible.builtin.command:
+        argv:
+          - "{{ ansible_playbook_python }}"
+          - "{{ role_path }}/files/lifecycle_server.py"
+          - setup-plain
+          - "{{ lifecycle_test_root.path }}"
+      register: lifecycle_plain_server
+      changed_when: true
+
+    - name: Retain the plain HTTP lifecycle endpoint
+      ansible.builtin.set_fact:
+        lifecycle_plain_api_url: "http://127.0.0.1:{{ (lifecycle_plain_server.stdout | from_json).port }}"
+
+    - name: Require HTTP endpoints to be rejected before authorization
+      ansible.builtin.command:
+        argv:
+          - ansible-playbook
+          - "{{ collection_root }}/playbooks/compliance_lifecycle.yml"
+          - -i
+          - localhost,
+          - -e
+          - >-
+            {{ {'compliance_profile_id': 'windows-server-stig',
+                'compliance_profile_framework': 'DISA_STIG',
+                'compliance_profile_version': '1.0.0',
+                'compliance_profile_display_name': 'Windows Server STIG',
+                'compliance_lifecycle_state': 'present',
+                'backstage_api_url': lifecycle_plain_api_url,
+                'backstage_token': 'lifecycle-test-token',
+                'aap_validate_certs': false,
+                'compliance_lifecycle_timeout': 10} | to_json }}
+      register: lifecycle_invalid_url
+      changed_when: false
+      failed_when: false
+      no_log: true
+
+    - name: Load the requests after the HTTP guard
+      ansible.builtin.set_fact:
+        lifecycle_requests_after_invalid: "{{ lookup('file', lifecycle_test_root.path ~ '/requests.jsonl') | split('\n') | reject('equalto', '') | map('from_json') | list }}"
+
+    - name: Require the HTTPS endpoint guard to fail closed without a request
+      ansible.builtin.assert:
+        that:
+          - lifecycle_invalid_url.rc == 2
+          - "'HTTPS endpoint' in lifecycle_invalid_url.stdout"
+          - lifecycle_requests_after_invalid | length == lifecycle_requests | length
+        fail_msg: The lifecycle playbook did not reject a non-HTTPS endpoint before authorization.
+
+  always:
+    - name: Stop only the owned lifecycle service
+      ansible.builtin.command:
+        argv:
+          - "{{ ansible_playbook_python }}"
+          - "{{ role_path }}/files/lifecycle_server.py"
+          - stop
+          - "{{ lifecycle_test_root.path }}"
+      register: lifecycle_test_stop
+      changed_when: false
+      failed_when: false
+
+    - name: Remove only the owned lifecycle fixture
+      ansible.builtin.file:
+        path: "{{ lifecycle_test_root.path }}"
+        state: absent
+      failed_when: false
+
+    - name: Independently verify lifecycle fixture cleanup
+      ansible.builtin.stat:
+        path: "{{ lifecycle_test_root.path }}"
+      register: lifecycle_test_cleanup
+
+    - name: Require process and filesystem cleanup
+      ansible.builtin.assert:
+        that:
+          - lifecycle_test_stop.rc == 0
+          - not lifecycle_test_cleanup.stat.exists
