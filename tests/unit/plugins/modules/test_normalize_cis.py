@@ -108,7 +108,9 @@ def report_data(source, level=1, host="fixture"):
             execution_mode="audit",
             check_mode=False,
             target_system="Microsoft Windows Server",
-            target_build="20348",
+            target_build=cis.BENCHMARK_BUILDS[
+                source["benchmark"].split()[4]
+            ],
         ),
         coverage=dict(
             source_recommendations=len(source["rules"]),
@@ -317,6 +319,8 @@ def test_partial_profile_remains_explicit(tmp_path, check):
         ("execution_start", "2026-12-20T00:00:00"),
         ("assessment_scope", "unknown"),
         ("assessment_scope", "standalone_configuration_only"),
+        ("target_build", "17763"),
+        ("target_build", ""),
         ("execution_id", None),
     ],
 )
@@ -622,6 +626,23 @@ def test_standalone_cannot_forge_a_scored_pass(tmp_path):
 
     mutate(module.params["results_files"][0], change)
     assert "Standalone observations" in execute(module, failed=True)
+
+
+def test_scored_rule_scope_cannot_override_standalone_evidence(tmp_path):
+    module = module_for(tmp_path)
+
+    def change(report):
+        row = report["control_results"][0]
+        row.update(
+            status="PASS",
+            scored=True,
+            configuration_status="PASS",
+            assessment_scope="standalone_configuration_only",
+        )
+        report["compliance_summary"].update(passed_controls=1)
+
+    mutate(module.params["results_files"][0], change)
+    assert "Standalone rule observations" in execute(module, failed=True)
 
 
 def test_failure_returns_without_attempting_success_exit(tmp_path):

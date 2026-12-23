@@ -23,5 +23,7 @@
          'assessment_scope': 'effective_host_policy' if windows_manage_cis__member_server else 'standalone_configuration_only',
          'changed': windows_manage_cis__registry_apply.changed | default(false) and
                     windows_manage_cis__registry_before_state != windows_manage_cis__registry_state,
-         'manual_remediation': false,
+         'manual_remediation': not windows_manage_cis__registry_compliant and
+                               windows_manage_cis__control.requires_disruption_approval | default(false) | bool and
+                               not (windows_manage_cis_allow_disruptive | bool),
          'scope_note': 'Effective host registry configuration; local or domain GPO persistence is not verified.'})] }}

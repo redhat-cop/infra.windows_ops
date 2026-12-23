@@ -9,7 +9,7 @@
           '-i', cis_pipeline_test_root.path ~ '/prepare-' ~ cis_pipeline_prepare_case.name ~ '/inventory.json',
           '-e', '@' ~ cis_pipeline_test_root.path ~ '/prepare-' ~ cis_pipeline_prepare_case.name ~ '/settings.json',
           '-e', {'collection_root': windows_manage_cis__role_path ~ '/../..'} | to_json,
-          '-vvv'] + cis_pipeline_prepare_case.flags }}
+          '-vvv', '--diff'] + cis_pipeline_prepare_case.flags }}
   environment:
     no_proxy: 127.0.0.1,localhost
     NO_PROXY: 127.0.0.1,localhost

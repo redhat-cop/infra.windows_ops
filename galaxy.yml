@@ -43,6 +43,7 @@ build_ignore:
   - '.claude*'
   - 'CLAUDE.md'
   - 'docs'
+  - 'docs.zip'
   - 'generate_inventory'
   - 'inventory.winrm*'
   - 'tests/integration/inventory.winrm*'

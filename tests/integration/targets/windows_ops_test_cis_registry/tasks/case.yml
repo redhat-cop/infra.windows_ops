@@ -1,0 +1,59 @@
+---
+- name: Seed or clear only the selected synthetic value when the case requires it
+  ansible.windows.win_regedit:
+    path: "{{ cis_registry_fixture_path }}"
+    name: FixtureValue
+    type: dword
+    data: "{{ cis_registry_case.seed | default(omit) }}"
+    state: "{{ 'absent' if cis_registry_case.absent | default(false) else 'present' }}"
+  when: cis_registry_case.seed is defined or cis_registry_case.absent | default(false)
+
+- name: Reset this case and preserve source-defined approval omission
+  ansible.builtin.set_fact:
+    windows_manage_cis_results: []
+    cis_registry_fixture_control: >-
+      {{ {'rule_id': 'fixture-only', 'title': 'Synthetic registry transaction',
+          'category': 'additional_registry', 'path': cis_registry_fixture_path,
+          'name': 'FixtureValue', 'registry_type': 'dword',
+          'expected_type': 'REG_DWORD', 'value': 1}
+         | combine({'requires_disruption_approval': cis_registry_case.required}
+           if cis_registry_case.required is defined else {}) }}
+
+- name: Invoke the actual shared production registry transaction
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: benchmark/registry.yml
+    apply:
+      check_mode: "{{ cis_registry_case.check }}"
+  vars:
+    windows_manage_cis__control: "{{ cis_registry_fixture_control }}"
+    windows_manage_cis__member_server: false
+    windows_manage_cis__check_mode: "{{ cis_registry_case.check }}"
+    windows_manage_cis_audit_only: "{{ cis_registry_case.audit }}"
+    windows_manage_cis_allow_disruptive: "{{ cis_registry_case.approved }}"
+    windows_manage_cis_profile: Level 1
+    windows_manage_cis__benchmark:
+      version: fixture-only
+      profile_names:
+        Level 1: Synthetic backend fixture
+
+- name: Independently read the selected fixture value after the production call
+  ansible.windows.win_reg_stat:
+    path: "{{ cis_registry_fixture_path }}"
+    name: FixtureValue
+  register: cis_registry_actual
+
+- name: Require exact state, type and truthful unscored transaction evidence
+  ansible.builtin.assert:
+    that:
+      - cis_registry_actual.exists == (not cis_registry_case.absent | default(false))
+      - not cis_registry_actual.exists or cis_registry_actual.type == 'REG_DWORD'
+      - not cis_registry_actual.exists or cis_registry_actual.value == cis_registry_case.expected
+      - windows_manage_cis_results | length == 1
+      - windows_manage_cis_results[0].current_value == (cis_registry_actual['value'] | default(none))
+      - windows_manage_cis_results[0].current_type == (cis_registry_actual['type'] | default(none))
+      - windows_manage_cis_results[0].changed == cis_registry_case.changed
+      - windows_manage_cis_results[0].status == 'AUDITED'
+      - windows_manage_cis_results[0].configuration_status == ('PASS' if cis_registry_case.compliant else 'FAIL')
+      - not windows_manage_cis_results[0].scored
+      - windows_manage_cis_results[0].manual_remediation == cis_registry_case.manual

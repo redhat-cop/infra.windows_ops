@@ -1,0 +1,52 @@
+---
+- name: Generate independent synthetic receipts retaining real official rule metadata
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - "{{ role_path }}/files/results.py"
+      - "{{ role_path }}/files/U_MS_Windows_Server_{{ scap_case.os }}_{{ scap_case.release }}_STIG_SCAP_1-3_Benchmark.zip"
+      - "{{ scap_test_workspace.path }}/{{ scap_case.os }}.xml"
+      - "{{ scap_case.os }}"
+  changed_when: true
+
+- name: Read the complete receipt in normal and check mode
+  infra.windows_ops.scap_content_info:
+    path: "{{ scap_test_workspace.path }}/{{ scap_case.os }}.xml"
+    benchmark_id: "xccdf_mil.disa.stig_benchmark_{{ scap_case.prefix }}"
+    benchmark_version: "{{ scap_case.version }}"
+    profile_id: xccdf_mil.disa.stig_profile_MAC-1_Classified
+    results: true
+    expected_targets: ["fixture-{{ scap_case.os }}.example.test"]
+  check_mode: "{{ item }}"
+  loop: [false, true, false]
+  register: scap_test_receipts
+
+- name: Verify independently pinned counts and unchanged result statuses
+  ansible.builtin.assert:
+    that:
+      - not item.changed
+      - item.result_count == scap_case.rules
+      - item.statuses.notchecked > 0
+      - item.statuses.informational > 0
+      - item.target == 'fixture-' ~ scap_case.os ~ '.example.test'
+  loop: "{{ scap_test_receipts.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+
+- name: Reject partial, wrong-target, wrong-profile and duplicate receipts
+  infra.windows_ops.scap_content_info:
+    path: "{{ scap_test_workspace.path }}/{{ scap_case.os }}.xml.{{ item.name }}"
+    benchmark_id: "xccdf_mil.disa.stig_benchmark_{{ scap_case.prefix }}"
+    benchmark_version: "{{ scap_case.version }}"
+    profile_id: xccdf_mil.disa.stig_profile_MAC-1_Classified
+    results: true
+    expected_targets: ["fixture-{{ scap_case.os }}.example.test"]
+  loop:
+    - {name: partial, error: 'Result is partial'}
+    - {name: target, error: 'Result target does not match'}
+    - {name: profile, error: 'Result profile does not match'}
+    - {name: duplicate, error: 'Result rule identities are empty or duplicated'}
+  register: scap_test_bad_receipt
+  failed_when: >-
+    scap_test_bad_receipt is not failed or
+    item.error not in scap_test_bad_receipt.msg or scap_test_bad_receipt.changed

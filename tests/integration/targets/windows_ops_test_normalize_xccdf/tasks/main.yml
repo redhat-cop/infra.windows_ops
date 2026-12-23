@@ -1,0 +1,34 @@
+---
+- name: Create a unique owned normalizer fixture workspace
+  ansible.builtin.tempfile:
+    state: directory
+    prefix: normalize-xccdf-test-
+  register: normalize_test_root
+
+- name: Exercise the public module using each official source structure
+  block:
+    - name: Normalize and independently verify every OS rulebook
+      ansible.builtin.include_tasks: receipt.yml
+      loop:
+        - {os: '2019', release: V3R9, rules: 220}
+        - {os: '2022', release: V2R11, rules: 216}
+        - {os: '2025', release: V1R2, rules: 226}
+      loop_control:
+        loop_var: normalize_case
+
+    - name: Exercise alternate output format, reviewed metadata and private-file repair
+      ansible.builtin.include_tasks: options.yml
+
+  always:
+    - name: Remove only the owned normalizer fixtures and outputs
+      ansible.builtin.file:
+        path: "{{ normalize_test_root.path }}"
+        state: absent
+      register: normalize_test_remove
+      failed_when: false
+
+    - name: Independently verify fixture and token-bearing output cleanup
+      ansible.builtin.stat:
+        path: "{{ normalize_test_root.path }}"
+      register: normalize_test_cleanup
+      failed_when: normalize_test_cleanup.stat.exists

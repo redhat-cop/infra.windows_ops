@@ -3,8 +3,8 @@
 import gzip
 import hashlib
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import yaml
 
@@ -31,13 +31,25 @@ for control in actual:
     assert control['source_pdf_page'] == proof['pdf_page']
     assert control['benchmark_mapping_verified']
     assert control['kind'] in ['manual', 'account_policy', 'audit_policy',
-                               'registry', 'host_assessment']
+                               'registry', 'host_assessment',
+                               'security_policy']
     if control['kind'] == 'account_policy':
         reviewed = source['reviewed_account_settings'][control['rule_id']]
         assert control['key'] == reviewed['key']
         assert control['comparator'] == reviewed['comparator']
         assert control['source_bound'] == reviewed['bound']
         assert control['assessment'] == 'Automated'
+    elif control['kind'] == 'security_policy':
+        reviewed = source['reviewed_host_assessments'][control['rule_id']]
+        assert reviewed['mechanism'] == 'security_policy'
+        for field in ['key', 'value']:
+            assert control[field] == reviewed[field]
+        assert control['section'] == 'System Access'
+        assert control['comparator'] == 'equal'
+        assert control['source_bound'] == 0
+        assert control['requires_disruption_approval'] is True
+        assert control['remediation_scope'] == (
+            'configured_host_security_policy')
     elif control['kind'] == 'audit_policy':
         reviewed = source['reviewed_audit_settings'][control['rule_id']]
         for field in ['subcategory', 'subcategory_guid', 'comparator',
@@ -89,6 +101,9 @@ assert controls['1.1.6']['kind'] == 'registry'
 assert controls['1.1.6']['name'] == 'RelaxMinimumPasswordLengthLimits'
 assert controls['1.1.7']['key'] == 'ClearTextPassword'
 assert sum(r['kind'] == 'registry' for r in actual) == 1
+assert metadata['implemented_read_only_assessments'] == 312
+assert metadata['implemented_security_policy_rules'] == 2
+assert sum(r['kind'] == 'security_policy' for r in actual) == 2
 
 # Procedures cover the pinned source, rather than merely counting headings.
 coverage_root = repo / 'roles/windows_manage_cis/docs/windows-server-2022'
@@ -135,7 +150,9 @@ print(json.dumps({'documented_source_rules': len(entries),
 host_data = yaml.safe_load((repo / 'roles/windows_manage_cis/vars'
                            / 'assessment_2022.yml').read_text())
 descriptors = host_data['windows_manage_cis__host_descriptors']
-assert len(descriptors) == len({d['rule_id'] for d in descriptors}) == 314
+assert len(descriptors) == len({d['rule_id'] for d in descriptors}) == 312
+assert {d['rule_id'] for d in descriptors} == {
+    c['rule_id'] for c in actual if c['kind'] == 'host_assessment'}
 for descriptor in descriptors:
     reviewed = dict(descriptor)
     identity = reviewed.pop('rule_id')

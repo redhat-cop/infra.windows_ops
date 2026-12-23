@@ -345,6 +345,9 @@ def verify(root, case, returncode, log_path):
     assert returncode == expected_rc, (name, returncode, expected_rc)
     log = log_path.read_text()
     assert SECRET not in log, "Ingestion configuration leaked from preparation"
+    assert "Synthetic policy" not in log, (
+        "Source metadata leaked through diff mode"
+    )
     if name == "target-limit":
         assert "Run the complete CIS workflow without" in log
         assert "TASK [Read native Windows identity" not in log

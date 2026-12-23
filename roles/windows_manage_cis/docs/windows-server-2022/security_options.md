@@ -9,9 +9,9 @@ Physical PDF pages below include the cover; printed page numbers are one lower. 
 
 Profiles: Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **163**.
 
-Implementation: **implemented_assessment**.
+Implementation: **implemented**.
 
-Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
+Handler: `security_policy`. The role reads the effective System Access value, applies only this selected failing control through `community.windows.win_security_policy` with explicit `windows_manage_cis_allow_disruptive: true`, and independently reads back the result. Audit and caller check mode never write. Standalone findings remain unscored. The policy owner must still verify approved GPO placement and policy persistence.
 
 Audit (pinned source):
 
@@ -1047,9 +1047,9 @@ Verification: repeat the audit against effective state after policy refresh and 
 
 Profiles: Level 1 - Domain Controller, Level 1 - Member Server. Source assessment: **Automated**. Physical PDF page: **239**.
 
-Implementation: **implemented_assessment**.
+Implementation: **implemented**.
 
-Handler: `host_assessment` (read-only). The role collects typed native registry/effective security-policy evidence and evaluates source bounds, alternatives, complete multi-value requirements and conditional service/feature applicability. Results remain unscored `AUDITED` with a separate configuration outcome. The role does not apply these settings; the approved policy owner executes the remediation procedure below and verifies persistence, reboot/application requirements and domain/backend prerequisites. Configuration evidence alone does not certify the recommendation.
+Handler: `security_policy`. The role reads the effective System Access value, applies only this selected failing control through `community.windows.win_security_policy` with explicit `windows_manage_cis_allow_disruptive: true`, and independently reads back the result. Audit and caller check mode never write. Standalone findings remain unscored. The policy owner must still verify approved GPO placement and policy persistence.
 
 Audit (pinned source):
 

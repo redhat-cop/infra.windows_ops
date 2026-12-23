@@ -126,6 +126,7 @@
         src: "{{ item.value }}"
         dest: "{{ _cis_workspace.path }}/metadata-{{ item.key }}{{ '.yml' if item.value is search('(?i)\\.ya?ml$') else '.json' }}"
         mode: '0600'
+      diff: false
       loop: "{{ cis_rules_metadata_files | dict2items }}"
       register: _cis_staged_metadata
 

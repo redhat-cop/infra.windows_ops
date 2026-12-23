@@ -1,0 +1,82 @@
+---
+- name: Generate a complete receipt from real official XML with legacy or CCI identifiers
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - "{{ role_path }}/../windows_ops_test_scap_content_info/files/results.py"
+      - "{{ role_path }}/../windows_ops_test_scap_content_info/files/U_MS_Windows_Server_{{ normalize_case.os }}_{{ normalize_case.release }}_STIG_SCAP_1-3_Benchmark.zip"
+      - "{{ normalize_test_root.path }}/{{ normalize_case.os }}.xml"
+      - "{{ normalize_case.os }}"
+  changed_when: true
+
+- name: Normalize in check mode without creating report or token-bearing body
+  infra.windows_ops.normalize_xccdf: &normalize_arguments
+    results_files: ["{{ normalize_test_root.path }}/{{ normalize_case.os }}.xml"]
+    output_file: "{{ normalize_test_root.path }}/{{ normalize_case.os }}.json"
+    scanner_name: scc
+    scanner_version: '5.16'
+    framework: DISA_STIG
+    target_host: "inventory-{{ normalize_case.os }}"
+    compose_post_body: true
+    scan_id: test-only-scan
+    ingest_token: test-only-non-secret
+    finalize: true
+  check_mode: true
+  register: normalize_test_check
+
+- name: Independently verify check mode created neither output
+  ansible.builtin.stat:
+    path: "{{ normalize_test_root.path }}/{{ normalize_case.os }}.json{{ item }}"
+  loop: ['', '.ndjson']
+  register: normalize_test_no_output
+  failed_when: normalize_test_no_output.stat.exists
+
+- name: Normalize the complete source through the public module
+  infra.windows_ops.normalize_xccdf: *normalize_arguments
+  register: normalize_test_actual
+
+- name: Repeat the same normalization to require no changes
+  infra.windows_ops.normalize_xccdf: *normalize_arguments
+  register: normalize_test_repeat
+
+- name: Assert changed prediction, repeat behavior and complete summary
+  ansible.builtin.assert:
+    that:
+      - normalize_test_check.changed
+      - normalize_test_actual.changed
+      - not normalize_test_repeat.changed
+      - normalize_test_actual.hosts_processed == 1
+      - normalize_test_actual.summary.total == normalize_test_actual.total_findings
+      - normalize_test_actual.summary.not_checked > 0
+      - normalize_test_actual.post_file is defined
+      - normalize_test_actual.summary == normalize_test_check.summary
+
+- name: Verify actual report and NDJSON independently of production helpers
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - "{{ role_path }}/files/verify.py"
+      - "{{ normalize_test_root.path }}/{{ normalize_case.os }}"
+      - "{{ normalize_case.rules }}"
+  changed_when: false
+
+- name: Refuse mixed valid and missing inputs even when finalization is requested
+  infra.windows_ops.normalize_xccdf:
+    results_files:
+      - "{{ normalize_test_root.path }}/{{ normalize_case.os }}.xml"
+      - "{{ normalize_test_root.path }}/missing.xml"
+    output_file: "{{ normalize_test_root.path }}/failed-{{ normalize_case.os }}.json"
+    compose_post_body: true
+    scan_id: test-only-scan
+    finalize: true
+  register: normalize_test_failure
+  failed_when: >-
+    normalize_test_failure is not failed or
+    'XCCDF normalization failed' not in normalize_test_failure.msg
+
+- name: Independently verify partial input published neither report nor finalize body
+  ansible.builtin.stat:
+    path: "{{ normalize_test_root.path }}/failed-{{ normalize_case.os }}.json{{ item }}"
+  loop: ['', '.ndjson']
+  register: normalize_test_partial
+  failed_when: normalize_test_partial.stat.exists

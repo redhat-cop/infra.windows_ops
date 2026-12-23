@@ -14,7 +14,8 @@ description:
   to CFF 1.0.0 JSON and optional JSON or NDJSON ingestion bodies.
 - Requires source metadata with an exact benchmark name, version and
   PDF SHA256 match. Validates rule titles, profile membership, unique
-  host/rule identities and reported coverage counts.
+  host/rule identities, the report's native target build and reported
+  coverage counts.
 - Preserves AUDITED and MANUAL outcomes as not_checked, including
   configuration observations. Only scored PASS/FAIL role outcomes
   become pass/fail findings.

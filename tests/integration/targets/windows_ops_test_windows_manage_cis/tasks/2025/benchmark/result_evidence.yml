@@ -1,0 +1,14 @@
+---
+- name: Require source identity and observed versus required values for each finding
+  ansible.builtin.assert:
+    that:
+      - cis_result.benchmark_version == '2.1.1'
+      - cis_result.publisher_profile == cis_result_profile
+      - cis_result.current_value is defined
+      - cis_result.expected_value == cis_result_expected
+      - cis_result.scored is boolean
+      - cis_result.scored == (cis_result.status in ['PASS', 'FAIL'])
+  loop: "{{ windows_manage_cis_results }}"
+  loop_control:
+    loop_var: cis_result
+    label: "{{ cis_result.rule_id }}"

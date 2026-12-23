@@ -42,8 +42,11 @@
       {{ windows_manage_cis_results + [windows_manage_cis__control | combine({
          'status': ('PASS' if windows_manage_cis__service_after.services[0].start_mode == windows_manage_cis__control.start_mode else 'FAIL') if windows_manage_cis__member_server else 'AUDITED',
          'configuration_status': 'PASS' if windows_manage_cis__service_after.services[0].start_mode == windows_manage_cis__control.start_mode else 'FAIL',
+         'benchmark_version': windows_manage_cis__benchmark.version,
+         'publisher_profile': windows_manage_cis__benchmark.profile_names[windows_manage_cis_profile],
          'scored': windows_manage_cis__member_server,
          'current_value': windows_manage_cis__service_after.services[0].start_mode,
+         'expected_value': windows_manage_cis__control.start_mode,
          'changed': windows_manage_cis__service_apply.changed | default(false) and windows_manage_cis__service_before.services[0].start_mode != windows_manage_cis__service_after.services[0].start_mode,
          'manual_remediation': false, 'assessment_scope': 'service_startup_configuration',
          'scope_note': 'Startup mode only. Stop the running service in the approved maintenance window and verify GPO persistence.'})] }}

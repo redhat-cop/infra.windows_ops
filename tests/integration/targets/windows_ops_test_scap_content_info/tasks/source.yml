@@ -1,0 +1,38 @@
+---
+- name: Read the source in actual check mode without extracting files
+  infra.windows_ops.scap_content_info:
+    path: "{{ role_path }}/files/U_MS_Windows_Server_{{ scap_case.os }}_{{ scap_case.release }}_STIG_SCAP_1-3_Benchmark.zip"
+    benchmark_id: "xccdf_mil.disa.stig_benchmark_{{ scap_case.prefix }}"
+    benchmark_version: "{{ scap_case.version }}"
+    profile_id: xccdf_mil.disa.stig_profile_MAC-1_Classified
+  check_mode: true
+  register: scap_test_check
+
+- name: Read actual benchmark metadata
+  infra.windows_ops.scap_content_info:
+    path: "{{ role_path }}/files/U_MS_Windows_Server_{{ scap_case.os }}_{{ scap_case.release }}_STIG_SCAP_1-3_Benchmark.zip"
+    benchmark_id: "xccdf_mil.disa.stig_benchmark_{{ scap_case.prefix }}"
+    benchmark_version: "{{ scap_case.version }}"
+    profile_id: xccdf_mil.disa.stig_profile_MAC-1_Classified
+  register: scap_test_actual
+
+- name: Repeat the read to verify deterministic no-change behavior
+  infra.windows_ops.scap_content_info:
+    path: "{{ role_path }}/files/U_MS_Windows_Server_{{ scap_case.os }}_{{ scap_case.release }}_STIG_SCAP_1-3_Benchmark.zip"
+    benchmark_id: "xccdf_mil.disa.stig_benchmark_{{ scap_case.prefix }}"
+    benchmark_version: "{{ scap_case.version }}"
+    profile_id: xccdf_mil.disa.stig_profile_MAC-1_Classified
+  register: scap_test_repeat
+
+- name: Verify independently pinned identity, completeness and read-only behavior
+  ansible.builtin.assert:
+    that:
+      - not scap_test_check.changed
+      - not scap_test_actual.changed
+      - not scap_test_repeat.changed
+      - scap_test_actual.rule_count == scap_case.rules
+      - scap_test_actual.rule_ids | length == scap_case.rules
+      - scap_test_actual.benchmark_version == scap_case.version
+      - scap_test_actual.rule_ids == scap_test_check.rule_ids
+      - scap_test_actual.rule_ids == scap_test_repeat.rule_ids
+      - scap_test_actual.result_count == 0

@@ -10,6 +10,29 @@
     windows_manage_cis_only_rules: []
     windows_manage_cis_skip_rules: []
 
+- name: Verify production service presence and genuine absence against native Windows APIs
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/service_evidence.ps1"
+    parameters:
+      SourceScriptText: "{{ lookup('ansible.builtin.file', windows_manage_cis__role_path ~ '/files/2022/assess_host.ps1') }}"
+  check_mode: "{{ cis_service_probe_check }}"
+  loop: [false, true]
+  loop_control:
+    loop_var: cis_service_probe_check
+  register: cis_service_native_contract
+
+- name: Require real API agreement and no service-state changes in either mode
+  ansible.builtin.assert:
+    that:
+      - not item.changed
+      - item.result.build == '20348'
+      - item.result.check_mode == item.cis_service_probe_check
+      - item.result.name_matches
+      - item.result.mode_matches
+      - item.result.genuine_absence
+      - item.result.original_state_preserved
+  loop: "{{ cis_service_native_contract.results }}"
+
 - name: Preserve the complete read-only selection and script path
   ansible.builtin.set_fact:
     cis_host_assessment_ids: "{{ windows_manage_cis__host_controls | map(attribute='rule_id') | list }}"
@@ -47,7 +70,7 @@
 - name: Require the native registry API to agree with independent typed module evidence
   ansible.builtin.assert:
     that:
-      - cis_host_before_findings | length == 314
+      - cis_host_before_findings | length == 312
       - cis_host_before_findings[cis_host_probe_result.cis_host_probe.rule_id].observations[0].observed.exists == cis_host_probe_result.exists
       - cis_host_before_findings[cis_host_probe_result.cis_host_probe.rule_id].observations[0].observed.type == cis_host_probe_result.type | default(none)
       - cis_host_before_findings[cis_host_probe_result.cis_host_probe.rule_id].observations[0].observed.value == cis_host_probe_result.value | default(none)
@@ -75,13 +98,13 @@
 - name: Require every selected native assessment without compliance or mutation credit
   ansible.builtin.assert:
     that:
-      - cis_host_assessment_ids | length == 314
-      - windows_manage_cis_results | length == 314
+      - cis_host_assessment_ids | length == 312
+      - windows_manage_cis_results | length == 312
       - windows_manage_cis_results | map(attribute='rule_id') | sort == cis_host_assessment_ids | sort
       - windows_manage_cis_results | rejectattr('status', 'equalto', 'AUDITED') | list | length == 0
       - windows_manage_cis_results | selectattr('changed') | list | length == 0
       - windows_manage_cis_results | selectattr('scored') | list | length == 0
-      - windows_manage_cis__coverage.automated_read_only_assessments | int == 314
+      - windows_manage_cis__coverage.automated_read_only_assessments | int == 312
       - windows_manage_cis__coverage.manual_or_unimplemented | int == 0
 
 - name: Assess every new control in actual caller check mode
@@ -113,7 +136,7 @@
   ansible.builtin.assert:
     that:
       - windows_manage_cis__check_mode
-      - windows_manage_cis_results | length == 314
+      - windows_manage_cis_results | length == 312
       - windows_manage_cis_results | selectattr('changed') | list | length == 0
       - cis_host_before_findings == (cis_host_assessment_after.results | map(attribute='result.findings') | list | combine)
       - not cis_host_assessment_before.changed

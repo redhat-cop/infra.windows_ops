@@ -2,13 +2,14 @@
 - name: CIS | Reconcile and normalize every current-run receipt before any POST
   when: not ansible_check_mode
   block:
-    - name: CIS | Reset the verified host set
+    - name: CIS | Reset retrieved and normalized host sets
       ansible.builtin.set_fact:
-        _cis_successful_hosts: []
+        _cis_retrieved_hosts: []
+        _cis_normalized_hosts: []
 
-    - name: CIS | Select only completed hosts bound to this run
+    - name: CIS | Select only hosts that retrieved current-run receipts
       ansible.builtin.set_fact:
-        _cis_successful_hosts: "{{ _cis_successful_hosts + [item] }}"
+        _cis_retrieved_hosts: "{{ _cis_retrieved_hosts + [item] }}"
       loop: "{{ _cis_expected_hosts }}"
       when:
         - hostvars[item]['_cis_completed'] | default(false) | bool
@@ -16,15 +17,16 @@
 
     - name: CIS | Preserve partial execution without finalizing it
       ansible.builtin.set_fact:
-        _cis_all_hosts_complete: "{{ _cis_successful_hosts | length == _cis_expected_hosts | length }}"
-        _cis_failed_hosts: "{{ _cis_expected_hosts | difference(_cis_successful_hosts) }}"
+        _cis_all_hosts_complete: "{{ _cis_retrieved_hosts | length == _cis_expected_hosts | length }}"
+        _cis_unreachable_hosts: "{{ _cis_expected_hosts | difference(_cis_retrieved_hosts) }}"
 
-    - name: CIS | Retain validated raw receipts when evidence was requested
+    - name: CIS | Retain current-run raw receipts when evidence was requested
       ansible.builtin.copy:
         src: "{{ hostvars[item]['_cis_result_path'] }}"
         dest: "{{ _cis_evidence.path }}/{{ hostvars[item]['_cis_host_key'] }}-raw.json"
         mode: '0600'
-      loop: "{{ _cis_successful_hosts }}"
+      diff: false
+      loop: "{{ _cis_retrieved_hosts }}"
       when: _cis_evidence.path is defined
 
     - name: CIS | Normalize per-host files without expanding findings in Jinja2
@@ -41,13 +43,21 @@
         post_body_format: ndjson
         scan_id: "{{ scan_id | default(_cis_run_id) }}"
         ingest_token: "{{ ingest_token | default('') }}"
-        finalize: "{{ _cis_all_hosts_complete and _cis_normalize_index == (_cis_successful_hosts | length - 1) }}"
-      loop: "{{ _cis_successful_hosts }}"
+        finalize: "{{ _cis_all_hosts_complete and _cis_normalize_index == (_cis_retrieved_hosts | length - 1) }}"
+      loop: "{{ _cis_retrieved_hosts }}"
       loop_control:
         loop_var: _cis_normalize_host
         index_var: _cis_normalize_index
       register: _cis_normalized_batch
       no_log: "{{ backstage_api_url | default('') | length > 0 }}"
+
+    - name: CIS | Record hosts that completed source-bound normalization
+      ansible.builtin.set_fact:
+        _cis_normalized_hosts: "{{ _cis_normalized_batch.results | selectattr('hosts_processed', 'defined') | map(attribute='_cis_normalize_host') | list }}"
+
+    - name: CIS | Record hosts that did not complete normalization
+      ansible.builtin.set_fact:
+        _cis_failed_hosts: "{{ _cis_expected_hosts | reject('in', _cis_normalized_hosts) | list }}"
 
     - name: CIS | Require complete source-bound findings for every normalized host
       ansible.builtin.assert:
@@ -64,6 +74,7 @@
         src: "{{ item.output_file }}"
         dest: "{{ _cis_evidence.path }}/{{ hostvars[item['_cis_normalize_host']]['_cis_host_key'] }}-cff.json"
         mode: '0600'
+      diff: false
       loop: "{{ _cis_normalized_batch.results }}"
       loop_control:
         label: "{{ item['_cis_normalize_host'] }}"
@@ -80,14 +91,15 @@
     - name: CIS | Require all selected hosts to complete this assessment
       ansible.builtin.assert:
         that:
-          - _cis_successful_hosts | length > 0
+          - _cis_normalized_hosts | length > 0
           - _cis_all_hosts_complete | bool
+          - _cis_normalized_hosts | length == _cis_retrieved_hosts | length
         fail_msg: "CIS assessment is incomplete; these hosts failed or were unreachable: {{ _cis_failed_hosts }}"
 
     - name: CIS | Report completed source coverage and the private evidence location
       ansible.builtin.debug:
         msg:
-          completed_hosts: "{{ _cis_successful_hosts }}"
+          completed_hosts: "{{ _cis_normalized_hosts }}"
           profile: "Level {{ _cis_level }} - Member Server"
           evidence_directory: "{{ _cis_evidence.path | default('Findings sent to the configured compliance API') }}"
           qualification: A completed assessment preserves manual and unscored findings; it does not certify compliance.
@@ -102,9 +114,17 @@
             content: >-
               {{ {'run': _cis_run_id, 'level': _cis_level | int,
                   'expected_hosts': _cis_expected_hosts,
-                  'completed_hosts': _cis_successful_hosts | default([]),
-                  'failed_hosts': _cis_failed_hosts | default(_cis_expected_hosts),
+                  'retrieved_hosts': _cis_provenance_retrieved_hosts,
+                  'normalized_hosts': _cis_provenance_normalized_hosts,
+                  'completed_hosts': _cis_provenance_normalized_hosts,
+                  'failed_hosts': _cis_expected_hosts | reject('in', _cis_provenance_normalized_hosts) | list,
+                  'validation_failed_hosts': _cis_provenance_retrieved_hosts | reject('in', _cis_provenance_normalized_hosts) | list,
+                  'unreachable_hosts': _cis_expected_hosts | difference(_cis_provenance_retrieved_hosts),
                   'metadata_sha256': dict(_cis_source_files.results | map(attribute='item.key') | zip(_cis_source_files.results | map(attribute='stat.checksum')))} | to_nice_json }}
+          diff: false
+          vars:
+            _cis_provenance_retrieved_hosts: "{{ _cis_retrieved_hosts | default([]) }}"
+            _cis_provenance_normalized_hosts: "{{ (_cis_normalized_batch.results | default([])) | selectattr('hosts_processed', 'defined') | map(attribute='_cis_normalize_host') | list }}"
           when: _cis_evidence.path is defined
       always:
         - name: CIS | Always release token-bearing bodies and owned local staging

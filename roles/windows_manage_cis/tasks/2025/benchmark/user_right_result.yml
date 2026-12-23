@@ -6,6 +6,8 @@
       {{ windows_manage_cis_results + [windows_manage_cis__control | combine({
          'status': 'MANUAL' if windows_manage_cis__right_after.result.review_required else (('PASS' if windows_manage_cis__right_compliant else 'FAIL') if windows_manage_cis__member_server else 'AUDITED'),
          'configuration_status': 'UNASSESSED' if windows_manage_cis__right_after.result.review_required else ('PASS' if windows_manage_cis__right_compliant else 'FAIL'),
+         'benchmark_version': windows_manage_cis__benchmark.version,
+         'publisher_profile': windows_manage_cis__benchmark.profile_names[windows_manage_cis_profile],
          'scored': windows_manage_cis__member_server and not windows_manage_cis__right_after.result.review_required,
          'current_value': windows_manage_cis__right_after.result.actual,
          'expected_value': windows_manage_cis__right_after.result.expected,

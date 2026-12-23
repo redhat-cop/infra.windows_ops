@@ -8,6 +8,7 @@ inventory.winrm.tpl
 
 # Local documentation
 /docs/
+/docs.zip
 
 # Python development artifacts
 __pycache__/

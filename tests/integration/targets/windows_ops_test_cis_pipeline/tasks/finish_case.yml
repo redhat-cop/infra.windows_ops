@@ -12,6 +12,7 @@
             'fixture_case': cis_pipeline_case,
             'collection_root': windows_manage_cis__role_path ~ '/../..'} | to_json }}
       - -vvv
+      - --diff
   environment:
     no_proxy: 127.0.0.1,localhost
     NO_PROXY: 127.0.0.1,localhost

@@ -236,6 +236,7 @@ def prepare_case(root, port, case):
                 "benchmark_version": "5.0.1",
                 "source_pdf_sha256": "a" * 64,
                 "profile": "Level 1 - Member Server",
+                "target_build": "17763",
                 "target_host": host,
                 "execution_start": "2026-12-20T12:00:00Z",
                 "execution_id": f"fixture-{case}-{host}",
@@ -398,6 +399,9 @@ def verify(root, case, returncode, log_path):
         assert secret not in log, (
             "Authorization or response leaked into child output"
         )
+    assert "Synthetic policy" not in log, (
+        "Assessment evidence or source metadata leaked through diff mode"
+    )
     requests = []
     if (root / "requests.jsonl").exists():
         requests = [
@@ -424,7 +428,9 @@ def verify(root, case, returncode, log_path):
         assert sent[-1]["finalize"]
     else:
         if case == "missing":
-            boundary = "Retain validated raw receipts"
+            boundary = (
+                "Retain current-run raw receipts when evidence was requested"
+            )
         elif case == "evidence-failure":
             boundary = "Retain source and execution provenance"
         elif case in {"stale", "unreachable"}:
@@ -443,6 +449,34 @@ def verify(root, case, returncode, log_path):
         print(json.dumps({"case": case, "verified": True}))
         return
     assert (directory / "evidence/provenance.json").is_file()
+    provenance_path = directory / "evidence/provenance.json"
+    provenance = json.loads(provenance_path.read_text())
+    expected_unreachable = (
+        ["fixture_b"] if case in {"stale", "unreachable"} else []
+    )
+    expected_retrieved = (
+        ["fixture_a"] + ([] if expected_unreachable else ["fixture_b"])
+    )
+    if case in {"missing", "evidence-failure"}:
+        expected_normalized = []
+    elif case in {"bad-metadata", "bad-count", "bad-host", "empty"}:
+        expected_normalized = ["fixture_a"]
+    else:
+        expected_normalized = expected_retrieved
+    assert provenance["retrieved_hosts"] == expected_retrieved
+    assert provenance["normalized_hosts"] == expected_normalized
+    assert provenance["completed_hosts"] == expected_normalized
+    assert provenance["validation_failed_hosts"] == [
+        host
+        for host in expected_retrieved
+        if host not in expected_normalized
+    ]
+    assert provenance["unreachable_hosts"] == expected_unreachable
+    assert provenance["failed_hosts"] == [
+        host
+        for host in ["fixture_a", "fixture_b"]
+        if host not in expected_normalized
+    ]
     assert all(
         stat.S_IMODE(path.stat().st_mode) == 0o600
         for path in (directory / "evidence").iterdir()
