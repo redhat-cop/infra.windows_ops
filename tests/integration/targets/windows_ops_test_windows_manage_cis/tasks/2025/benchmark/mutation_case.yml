@@ -33,3 +33,11 @@
       - windows_manage_cis_results | selectattr('changed') | list | length == (1 if cis_mutation_case.changed else 0)
       - windows_manage_cis__check_mode == cis_mutation_case.check
       - not windows_manage_cis_results or windows_manage_cis_results[0].configuration_status == ('PASS' if cis_mutation_case.applied else 'FAIL')
+
+- name: Verify complete source-bound native handler report evidence
+  ansible.builtin.include_tasks: 2025/benchmark/result_evidence.yml
+  vars:
+    cis_result_profile: Level 2 - Member Server
+    # Whitelist evidence is the publisher-allowed set; remediation may retain
+    # a stricter actual subset instead of granting every permitted principal.
+    cis_result_expected: "{{ windows_manage_cis__right_after.result.expected if cis_mutation_fixture.key == 'right' else cis_mutation_fixture.target }}"

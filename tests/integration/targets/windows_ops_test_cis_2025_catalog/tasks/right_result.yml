@@ -25,6 +25,9 @@
   ansible.builtin.assert:
     that:
       - windows_manage_cis_results | length == 1
+      - windows_manage_cis_results[0].benchmark_version == '2.1.1'
+      - windows_manage_cis_results[0].publisher_profile == windows_manage_cis__benchmark.profile_names[windows_manage_cis_profile]
+      - windows_manage_cis_results[0].expected_value == ['S-1-5-32-544']
       - windows_manage_cis_results[0].status == cis_right_result.status
       - windows_manage_cis_results[0].configuration_status == cis_right_result.configuration
       - windows_manage_cis_results[0].scored == (cis_right_result.member and not cis_right_result.review)
