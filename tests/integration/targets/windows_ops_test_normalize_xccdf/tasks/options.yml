@@ -1,0 +1,92 @@
+---
+- name: Prepare reviewed metadata using a current Windows vulnerability ID
+  ansible.builtin.copy:
+    dest: "{{ normalize_test_root.path }}/metadata.yml"
+    mode: '0600'
+    content: |
+      rules:
+        - id: V-254246
+          stig_id: V-254246
+          aap_impact: safe
+          aap_impact_reason: Explicitly reviewed test metadata
+          fix_text: Reviewed test-only procedure
+
+- name: Exercise reviewed metadata and the JSON POST format
+  infra.windows_ops.normalize_xccdf: &normalize_json_arguments
+    results_files: ["{{ normalize_test_root.path }}/2022.xml"]
+    output_file: "{{ normalize_test_root.path }}/options.json"
+    scanner_name: scc
+    framework: DISA_STIG
+    rules_metadata_file: "{{ normalize_test_root.path }}/metadata.yml"
+    compose_post_body: true
+    post_body_format: json
+    scan_id: test-json-scan
+    ingest_token: test-only-non-secret
+    finalize: true
+  register: normalize_test_json
+
+- name: Independently inspect private JSON output and reviewed metadata
+  ansible.builtin.slurp:
+    src: "{{ normalize_test_json.post_file }}"
+  register: normalize_test_json_disk
+
+- name: Verify JSON POST routing, reviewed metadata and finalization
+  ansible.builtin.assert:
+    that:
+      - normalize_test_json.changed
+      - normalize_json_disk.scanId == 'test-json-scan'
+      - normalize_json_disk.finalize
+      - normalize_json_disk.findings | selectattr('rule_id', 'equalto', 'V-254246') | map(attribute='aap_impact') | list == ['safe']
+      - normalize_json_disk.findings | selectattr('rule_id', 'equalto', 'V-254246') | map(attribute='fix_text') | list == ['Reviewed test-only procedure']
+  vars:
+    normalize_json_disk: "{{ normalize_test_json_disk.content | b64decode | from_json }}"
+
+- name: Simulate a caller's previously permissive token-bearing output
+  ansible.builtin.file:
+    path: "{{ normalize_test_json.post_file }}"
+    mode: '0644'
+
+- name: Predict permission repair without changing the existing file
+  infra.windows_ops.normalize_xccdf: *normalize_json_arguments
+  check_mode: true
+  register: normalize_test_repair_check
+
+- name: Independently verify check mode left permissions unchanged
+  ansible.builtin.stat:
+    path: "{{ normalize_test_json.post_file }}"
+  register: normalize_test_permissions_before
+
+- name: Repair token-bearing output permissions
+  infra.windows_ops.normalize_xccdf: *normalize_json_arguments
+  register: normalize_test_repair
+
+- name: Repeat repaired JSON output and require no changes
+  infra.windows_ops.normalize_xccdf: *normalize_json_arguments
+  register: normalize_test_json_repeat
+
+- name: Independently inspect repaired private permissions
+  ansible.builtin.stat:
+    path: "{{ normalize_test_json.post_file }}"
+  register: normalize_test_permissions_after
+
+- name: Assert predicted repair, actual repair and repeat idempotence
+  ansible.builtin.assert:
+    that:
+      - normalize_test_repair_check.changed
+      - normalize_test_permissions_before.stat.mode == '0644'
+      - normalize_test_repair.changed
+      - not normalize_test_json_repeat.changed
+      - normalize_test_permissions_after.stat.mode == '0600'
+
+- name: Create a caller-owned output symlink
+  ansible.builtin.file:
+    src: "{{ normalize_test_root.path }}/options.json"
+    dest: "{{ normalize_test_root.path }}/symlink.json"
+    state: link
+
+- name: Reject output symlinks without changing the caller-owned target
+  infra.windows_ops.normalize_xccdf:
+    results_files: ["{{ normalize_test_root.path }}/2022.xml"]
+    output_file: "{{ normalize_test_root.path }}/symlink.json"
+  register: normalize_test_symlink
+  failed_when: normalize_test_symlink is not failed or 'symlinks' not in normalize_test_symlink.msg

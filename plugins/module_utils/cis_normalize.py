@@ -21,6 +21,11 @@ except ImportError:
 
 MAX_JSON_BYTES = 32 * 1024 * 1024
 PROFILES = {1: "Level 1 - Member Server", 2: "Level 2 - Member Server"}
+BUILDS = {
+    "2019": "17763",
+    "2022": "20348",
+    "2025": "26100",
+}
 STATUSES = {
     "PASS": "pass",
     "FAIL": "fail",
@@ -224,6 +229,11 @@ def _finding(row, rule, metadata, level):
         raise ValueError(
             "Standalone observations cannot establish compliance"
         )
+    control_scope = row.get("assessment_scope")
+    if scored and control_scope == "standalone_configuration_only":
+        raise ValueError(
+            "Standalone control observations cannot establish compliance"
+        )
     if row.get("configuration_status", status) != status and scored:
         raise ValueError(
             "Configuration evidence contradicts scored status"
@@ -308,6 +318,12 @@ def _parse_report(path, sources, requested_level):
             "No exact benchmark/version/SHA256 metadata match"
         )
     rules = sources[identity]
+    year = identity[0].split()[4]
+    build = _text(metadata, "target_build")
+    if build != BUILDS[year]:
+        raise ValueError(
+            "Target build does not match the benchmark Windows version"
+        )
     profile = _text(metadata, "profile")
     if profile not in PROFILES.values():
         raise ValueError(

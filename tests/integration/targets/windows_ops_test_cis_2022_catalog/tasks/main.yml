@@ -354,7 +354,7 @@
 - name: Require every typed comparison and native export contract to pass
   ansible.builtin.assert:
     that:
-      - (cis_host_assessment_contract.stdout | from_json).count == 62
+      - (cis_host_assessment_contract.stdout | from_json).count == 73
       - (cis_host_assessment_contract.stdout | from_json).cases | rejectattr('passed') | list | length == 0
 
 - name: Verify read-only findings stay distinct from compliance and mutation

@@ -86,7 +86,11 @@ def report_data(source, level=1, host="fixture"):
                 publisher_profile=cis.PROFILES[level],
                 current_value=[dict(value=index)],
                 expected_value={"minimum": 24},
-                assessment_scope="configured_machine_registry",
+                assessment_scope=(
+                    "effective_host_policy"
+                    if status == "PASS"
+                    else "configured_machine_registry"
+                ),
                 scope_note=(
                     "Effective domain policy was not established "
                     "by this observation."
@@ -108,7 +112,7 @@ def report_data(source, level=1, host="fixture"):
             execution_mode="audit",
             check_mode=False,
             target_system="Microsoft Windows Server",
-            target_build="20348",
+            target_build=cis.BUILDS[source["benchmark"].split()[4]],
         ),
         coverage=dict(
             source_recommendations=len(source["rules"]),
@@ -649,6 +653,36 @@ def test_standalone_cannot_forge_a_scored_pass(tmp_path):
 
     mutate(module.params["results_files"][0], change)
     assert "Standalone observations" in execute(module, failed=True)
+
+
+def test_standalone_control_scope_cannot_be_scored(tmp_path):
+    module = module_for(tmp_path)
+
+    def change(report):
+        report["control_results"][0]["assessment_scope"] = (
+            "standalone_configuration_only"
+        )
+
+    mutate(module.params["results_files"][0], change)
+    assert "Standalone control observations" in execute(module, failed=True)
+
+
+@pytest.mark.parametrize(
+    "year,wrong_build",
+    [
+        ("2019", "20348"),
+        ("2022", "17763"),
+        ("2025", "20348"),
+    ],
+)
+def test_wrong_target_build_for_benchmark(tmp_path, year, wrong_build):
+    module = module_for(tmp_path, year=year)
+
+    def change(report):
+        report["report_metadata"]["target_build"] = wrong_build
+
+    mutate(module.params["results_files"][0], change)
+    assert "Target build" in execute(module, failed=True)
 
 
 def test_failure_returns_without_attempting_success_exit(tmp_path):

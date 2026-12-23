@@ -1,0 +1,72 @@
+---
+# ADR-038: acquisition, assessment and normalization share one ephemeral EE job.
+# Scanner binaries are downloaded/pre-staged at runtime, never shipped in an EE.
+- name: Prepare pinned SCC content on the execution node
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../vars/scc_artifacts.yml
+  tasks:
+    - name: Validate and prepare the owned scan workspace
+      ansible.builtin.import_tasks: tasks/scc/prepare.yml
+
+- name: Assess native Windows STIG content without remediation
+  hosts: "{{ compliance_target_hosts | default('all:!localhost:!127.0.0.1') }}"
+  gather_facts: false
+  ignore_unreachable: true
+  pre_tasks:
+    - name: Reject limits that could skip controller preparation or reconciliation
+      ansible.builtin.assert:
+        that: ansible_limit | default('') | length == 0
+        fail_msg: SCC does not support --limit. Use compliance_target_hosts to select Windows hosts.
+      tags: always
+  vars_files:
+    - ../vars/scc_artifacts.yml
+  tasks:
+    - name: Record each host outcome for mandatory final reconciliation
+      block:
+        - name: Read native identity without dropping unreachable hosts from reconciliation
+          ansible.windows.setup:
+          register: _scc_identity
+
+        - name: Require reachable native identity
+          ansible.builtin.assert:
+            that: not (_scc_identity.unreachable | default(false))
+            fail_msg: The selected Windows host is unreachable; this scan cannot complete.
+
+        - name: Assess and clean up each Windows target
+          ansible.builtin.include_tasks: tasks/scc/scan.yml
+
+      rescue:
+        - name: Retain failure for final job failure after local staging cleanup
+          ansible.builtin.set_fact:
+            _scc_completed: false
+            _scc_identity_valid: false
+            _scc_failure: "{{ ansible_failed_result.msg | default('Native assessment or cleanup failed') }}"
+
+        - name: Report the failed host without bypassing final reconciliation
+          ansible.builtin.debug:
+            msg: "{{ inventory_hostname }}: {{ _scc_failure }}"
+
+      always:
+        - name: Release verbose scanner output after validation or bounded failure reporting
+          ansible.builtin.set_fact:
+            _scc_scan_result: {}
+
+- name: Verify and normalize only this run's assessment results
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../vars/scc_artifacts.yml
+  tasks:
+    - name: Require valid native identity for every selected host in check mode
+      ansible.builtin.assert:
+        that: hostvars[item]['_scc_identity_valid'] | default(false) | bool
+        fail_msg: "SCC check mode requires a reachable supported Windows Server identity: {{ item }}"
+      loop: "{{ _scc_expected_hosts }}"
+      when: ansible_check_mode
+
+    - name: Normalize results and release the owned execution-node workspace
+      ansible.builtin.import_tasks: tasks/scc/normalize.yml
