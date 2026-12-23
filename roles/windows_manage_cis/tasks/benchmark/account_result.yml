@@ -26,4 +26,6 @@
                     windows_manage_cis__account_after.result.policies[windows_manage_cis__control.key] | int,
          'manual_remediation': not windows_manage_cis__account_compliant and windows_manage_cis__control.requires_disruption_approval and
                                not (windows_manage_cis_allow_disruptive | bool),
-         'scope_note': 'Host policy read-back does not verify Default Domain Policy placement or domain-user PSO requirements.'})] }}
+         'scope_note': ('Host security-option read-back does not verify baseline GPO placement or policy persistence.'
+                        if windows_manage_cis__control.kind == 'security_policy' else
+                        'Host policy read-back does not verify Default Domain Policy placement or domain-user PSO requirements.')})] }}

@@ -42,7 +42,7 @@
     windows_manage_cis__account_before:
       result:
         policy_scope: merged_domain_and_local
-        policies: {PasswordHistorySize: '23', MaximumPasswordAge: '90', MinimumPasswordAge: '1', MinimumPasswordLength: '14', PasswordComplexity: '1', ClearTextPassword: '0', LockoutDuration: '30', LockoutBadCount: '5', ResetLockoutCount: '15'}
+        policies: {PasswordHistorySize: '23', MaximumPasswordAge: '90', MinimumPasswordAge: '1', MinimumPasswordLength: '14', PasswordComplexity: '1', ClearTextPassword: '0', LockoutDuration: '30', LockoutBadCount: '5', ResetLockoutCount: '15', EnableGuestAccount: '0', LSAAnonymousNameLookup: '0'}
     windows_manage_cis__member_server: true
     windows_manage_cis__changed_keys: []
     windows_manage_cis_results: []
@@ -65,6 +65,22 @@
     - {rule: '1.2.4', key: ResetLockoutCount, actual: 14, approved: true, compliant: false, allowed: true, target: 15}
   loop_control:
     loop_var: cis_plan_case
+
+- name: Exercise security-option planning and actual read-back reporting
+  ansible.builtin.include_tasks: security_policy.yml
+  loop:
+    - {rule: '2.3.1.1', key: EnableGuestAccount, before: 1, after: 1, approved: false, allowed: false, predicted: false, changed: false, member: false, status: AUDITED, compliant: false}
+    - {rule: '2.3.1.1', key: EnableGuestAccount, before: 1, after: 0, approved: true, allowed: true, predicted: true, changed: true, member: false, status: AUDITED, compliant: true}
+    - {rule: '2.3.1.1', key: EnableGuestAccount, before: 0, after: 0, approved: true, allowed: false, predicted: false, changed: false, member: true, status: PASS, compliant: true}
+    - {rule: '2.3.10.1', key: LSAAnonymousNameLookup, before: 1, after: 1, approved: true, allowed: true, predicted: true, changed: false, member: true, status: FAIL, compliant: false}
+    - {rule: '2.3.10.1', key: LSAAnonymousNameLookup, before: 1, after: 0, approved: true, allowed: true, predicted: true, changed: true, member: true, status: PASS, compliant: true}
+    - {rule: '2.3.10.1', key: LSAAnonymousNameLookup, before: 0, after: 0, approved: false, allowed: false, predicted: false, changed: false, member: false, status: AUDITED, compliant: true}
+  loop_control:
+    loop_var: cis_security_case
+
+- name: Restore member context for malformed policy-evidence cases
+  ansible.builtin.set_fact:
+    windows_manage_cis__member_server: true
 
 - name: Reject incomplete independent account-policy evidence
   ansible.builtin.include_tasks: evidence.yml
@@ -154,8 +170,8 @@
       - windows_manage_cis__coverage.documented_source_recommendations | int == 408
       - windows_manage_cis__coverage.documented_selected_recommendations | int == 299
       - windows_manage_cis_total_controls | int == 299
-      - windows_manage_cis_passed_controls | int == 37
-      - windows_manage_cis_compliance_score | float == 12.37
+      - windows_manage_cis_passed_controls | int == 39
+      - windows_manage_cis_compliance_score | float == 13.04
       - not windows_manage_cis__coverage.full_benchmark_automation_qualified
       - windows_manage_cis__coverage.manual_or_unimplemented | int == 16
 
@@ -211,7 +227,7 @@
 - name: Require all read-scope, parsing, failure and cleanup contracts
   ansible.builtin.assert:
     that:
-      - (cis_reader_contract.stdout | from_json).count == 6
+      - (cis_reader_contract.stdout | from_json).count == 11
       - (cis_reader_contract.stdout | from_json).cases | rejectattr('passed') | list | length == 0
 
 - name: Model caller check mode independently of the CLI mode

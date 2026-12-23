@@ -8,20 +8,28 @@ or an explicit manual assessment boundary:
 | Coverage | L1 Member Server | L2 Member Server including L1 |
 | --- | ---: | ---: |
 | Source recommendations | 299 | 371 |
-| Assessment and selected remediation handlers | 37 | 37 |
-| Additional automated read-only assessments | 246 | 314 |
+| Assessment and selected remediation handlers | 39 | 39 |
+| Additional automated read-only assessments | 244 | 312 |
 | Documented manual assessments | 16 | 20 |
 | Unmapped or automation-pending recommendations | 0 | 0 |
 
-The 37 existing remediation handlers cover nine account policies, 27 audit policies
-and one typed registry setting. The 314 additional L2 assessments cover **276
-registry recommendations, 36 privilege assignments and two security options**.
+The 39 remediation handlers cover nine account policies, two security options,
+27 audit policies and one typed registry setting. The 312 additional L2 assessments
+cover **276 registry recommendations and 36 privilege assignments**.
 They use typed native evidence, source bounds/alternatives, complete multi-value
 requirements and conditional service/feature principals. They perform **no policy
 writes**, even in apply mode. Their results remain unscored **AUDITED** with a
 separate configuration PASS/FAIL outcome; they do not certify policy persistence,
 post-restart application, domain/backend prerequisites or full benchmark compliance.
 Use the linked remediation runbook through the approved policy owner for drift.
+
+The two security-option writers reuse the independent effective-policy reader and
+`community.windows.win_security_policy`. They require exact rule selection and
+explicit disruption approval, preserve unselected settings and report only observed
+changes. Native tests exercise anonymous lookup drift, actual caller check mode,
+approval, apply and repeat with exact restoration. Guest enable-to-disable
+transition is exercised on a disposable standalone fixture; domain GPO
+placement/persistence remains an explicit qualification gap.
 
 The 20 L2 manual controls comprise two publisher-manual recommendations, two
 organization-approved account names, two approved legal-banner values, three
