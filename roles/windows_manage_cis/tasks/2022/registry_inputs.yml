@@ -1,0 +1,15 @@
+---
+- name: CIS 2022 | Index selected registry controls without changing the source catalog
+  ansible.builtin.set_fact:
+    windows_manage_cis__registry_resolved: "{{ dict(windows_manage_cis__registry_controls | map(attribute='rule_id') | zip(windows_manage_cis__registry_controls)) }}"
+
+- name: CIS 2022 | Reuse the shared public input validation for selected controls
+  ansible.builtin.include_tasks: 2022/registry_input.yml
+  loop: "{{ windows_manage_cis__registry_controls | selectattr('override_variable', 'defined') | list }}"
+  loop_control:
+    loop_var: windows_manage_cis__registry_input_control
+    label: "{{ windows_manage_cis__registry_input_control.rule_id }}"
+
+- name: CIS 2022 | Retain original selection order with resolved targets
+  ansible.builtin.set_fact:
+    windows_manage_cis__registry_controls: "{{ windows_manage_cis__registry_controls | map(attribute='rule_id') | map('extract', windows_manage_cis__registry_resolved) | list }}"

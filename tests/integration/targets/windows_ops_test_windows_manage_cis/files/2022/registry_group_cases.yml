@@ -1,0 +1,195 @@
+---
+- rule: 18.10.77.2.1
+  cases:
+  - name: audit
+    audit: true
+    check: false
+    approved: true
+    changed: false
+    configuration: FAIL
+    expected:
+    - &id001
+      type: REG_DWORD
+      value: 1
+    - &id002
+      type: REG_SZ
+      value: Warn
+    seed:
+    - *id001
+    - *id002
+  - name: check
+    audit: false
+    check: true
+    approved: true
+    changed: false
+    configuration: FAIL
+    expected:
+    - *id001
+    - *id002
+  - name: unapproved
+    audit: false
+    check: false
+    approved: false
+    changed: false
+    configuration: FAIL
+    expected:
+    - *id001
+    - *id002
+  - name: apply
+    audit: false
+    check: false
+    approved: true
+    changed: true
+    configuration: PASS
+    expected:
+    - *id001
+    - &id003
+      type: REG_SZ
+      value: Block
+  - name: repeat
+    audit: false
+    check: false
+    approved: true
+    changed: false
+    configuration: PASS
+    expected:
+    - *id001
+    - *id003
+- rule: 18.4.4
+  cases:
+  - name: audit
+    audit: true
+    check: false
+    approved: true
+    changed: false
+    configuration: FAIL
+    expected:
+    - &id004
+      type: REG_DWORD
+      value: 1
+    - &id005
+      type: REG_SZ
+      value: '0'
+    seed:
+    - *id004
+    - *id005
+  - name: check
+    audit: false
+    check: true
+    approved: true
+    changed: false
+    configuration: FAIL
+    expected:
+    - *id004
+    - *id005
+  - name: unapproved
+    audit: false
+    check: false
+    approved: false
+    changed: false
+    configuration: FAIL
+    expected:
+    - *id004
+    - *id005
+  - name: apply
+    audit: false
+    check: false
+    approved: true
+    changed: true
+    configuration: PASS
+    expected:
+    - *id004
+    - &id006
+      type: REG_DWORD
+      value: 1
+  - name: repeat
+    audit: false
+    check: false
+    approved: true
+    changed: false
+    configuration: PASS
+    expected:
+    - *id004
+    - *id006
+  - name: preserve-source-alternatives
+    audit: false
+    check: false
+    approved: true
+    changed: false
+    configuration: PASS
+    expected: &id007
+    - type: REG_SZ
+      value: '1'
+    - type: REG_DWORD
+      value: 1
+    seed: *id007
+  - name: preserve-source-alternatives
+    audit: false
+    check: false
+    approved: true
+    changed: false
+    configuration: PASS
+    expected: &id008
+    - type: REG_SZ
+      value: '1'
+    - type: REG_SZ
+      value: '1'
+    seed: *id008
+- rule: 18.6.20.1
+  cases:
+  - name: audit
+    audit: true
+    check: false
+    approved: true
+    changed: false
+    configuration: FAIL
+    expected: &id009
+    - type: REG_DWORD
+      value: 1
+    - type: REG_DWORD
+      value: 1
+    - type: REG_DWORD
+      value: 1
+    - type: REG_DWORD
+      value: 1
+    - type: REG_DWORD
+      value: 1
+    seed: *id009
+  - name: check
+    audit: false
+    check: true
+    approved: true
+    changed: false
+    configuration: FAIL
+    expected: *id009
+  - name: unapproved
+    audit: false
+    check: false
+    approved: false
+    changed: false
+    configuration: FAIL
+    expected: *id009
+  - name: apply
+    audit: false
+    check: false
+    approved: true
+    changed: true
+    configuration: PASS
+    expected: &id010
+    - type: REG_DWORD
+      value: 0
+    - type: REG_DWORD
+      value: 0
+    - type: REG_DWORD
+      value: 0
+    - type: REG_DWORD
+      value: 0
+    - type: REG_DWORD
+      value: 0
+  - name: repeat
+    audit: false
+    check: false
+    approved: true
+    changed: false
+    configuration: PASS
+    expected: *id010

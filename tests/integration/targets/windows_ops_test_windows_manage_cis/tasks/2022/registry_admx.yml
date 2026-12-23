@@ -1,0 +1,14 @@
+---
+- name: Verify all Event Log retention types and values against installed policy definitions
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/2022/verify_event_log_registry.ps1"
+    parameters:
+      Controls: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'in', ['18.10.26.1.1', '18.10.26.2.1', '18.10.26.3.1', '18.10.26.4.1']) | list }}"
+  register: cis_registry_event_definitions
+
+- name: Require the four exact source identities and native Server 2022 agreement
+  ansible.builtin.assert:
+    that:
+      - not cis_registry_event_definitions.changed
+      - cis_registry_event_definitions.result.build == '20348'
+      - cis_registry_event_definitions.result.verified | sort == ['18.10.26.1.1', '18.10.26.2.1', '18.10.26.3.1', '18.10.26.4.1']

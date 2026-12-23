@@ -1,0 +1,30 @@
+---
+# Adapt the 2022 record to the shared validator's single-setting interface.
+# Keep publisher bounds in the catalog and resolve only the selected caller target.
+- name: CIS 2022 | Validate the caller target against this recommendation's source limits
+  ansible.builtin.include_tasks: benchmark/registry_override.yml
+  vars:
+    windows_manage_cis__override_control: >-
+      {{ windows_manage_cis__registry_input_control | combine({'settings': [{
+         'registry_type': windows_manage_cis__registry_input_control.registry_type,
+         'comparator': windows_manage_cis__registry_input_control.override_comparator,
+         'value': (windows_manage_cis__registry_input_control.maximum
+                   if windows_manage_cis__registry_input_control.override_comparator == 'maximum' else
+                   windows_manage_cis__registry_input_control.minimum
+                   if windows_manage_cis__registry_input_control.override_comparator == 'minimum' else
+                   windows_manage_cis__registry_input_control.value),
+         'minimum': windows_manage_cis__registry_input_control.minimum | default(0),
+         'allowed': windows_manage_cis__registry_input_control.options | default([])}]}) }}
+
+- name: CIS 2022 | Preserve publisher bounds alongside the resolved execution target
+  ansible.builtin.set_fact:
+    windows_manage_cis__registry_resolved: >-
+      {{ windows_manage_cis__registry_resolved | combine({c.rule_id:
+         c | combine({'value': value | string if c.registry_type == 'string' else value | int, 'source_value': c.value} |
+         combine({'minimum': value | int if c.override_comparator == 'minimum' else c.minimum,
+                  'maximum': value | int if c.override_comparator == 'maximum' else c.maximum,
+                  'source_minimum': c.minimum, 'source_maximum': c.maximum}
+                 if c.comparison | default('equal') == 'range' else {}))}) }}
+  vars:
+    c: "{{ windows_manage_cis__registry_input_control }}"
+    value: "{{ windows_manage_cis__registry_resolved[windows_manage_cis__registry_input_control.rule_id].settings[0].value }}"
