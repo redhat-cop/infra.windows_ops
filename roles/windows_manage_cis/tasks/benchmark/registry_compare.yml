@@ -6,15 +6,54 @@
       - windows_manage_cis__registry_observed.exists is boolean
       - not windows_manage_cis__registry_observed.exists or (windows_manage_cis__registry_observed.type is defined and windows_manage_cis__registry_observed.value is defined)
       - not windows_manage_cis__registry_observed.exists or windows_manage_cis__registry_observed.type in ['REG_SZ', 'REG_EXPAND_SZ', 'REG_MULTI_SZ', 'REG_DWORD', 'REG_QWORD', 'REG_BINARY', 'REG_NONE']
-      - not windows_manage_cis__registry_observed.exists or windows_manage_cis__registry_observed.type != windows_manage_cis__control.expected_type or (windows_manage_cis__registry_observed.value is integer and windows_manage_cis__registry_observed.value is not boolean)
+      - not windows_manage_cis__registry_observed.exists or windows_manage_cis__registry_observed.type != 'REG_DWORD' or (windows_manage_cis__registry_observed.value is integer and windows_manage_cis__registry_observed.value is not boolean)
+      - not windows_manage_cis__registry_observed.exists or windows_manage_cis__registry_observed.type != 'REG_SZ' or windows_manage_cis__registry_observed.value is string
+      - windows_manage_cis__control.comparison | default('equal') in ['equal', 'range', 'one_of']
+      - windows_manage_cis__control.dependency is not defined or windows_manage_cis__registry_dependency is mapping
+      - windows_manage_cis__control.dependency is not defined or windows_manage_cis__registry_dependency.exists is boolean
+      - windows_manage_cis__control.dependency is not defined or not windows_manage_cis__registry_dependency.exists or windows_manage_cis__registry_dependency.type is defined
+      - windows_manage_cis__control.dependency is not defined or not windows_manage_cis__registry_dependency.exists or windows_manage_cis__registry_dependency.value is defined
+      - windows_manage_cis__control.dependency is not defined or not windows_manage_cis__registry_dependency.exists or windows_manage_cis__registry_dependency.type == windows_manage_cis__control.dependency.expected_type
+      - windows_manage_cis__control.dependency is not defined or not windows_manage_cis__registry_dependency.exists or (windows_manage_cis__registry_dependency.value is integer and windows_manage_cis__registry_dependency.value is not boolean)
     fail_msg: Missing or malformed registry evidence cannot establish compliance or authorize remediation.
 
-- name: CIS | Compare both registry type and value with the source
+- name: CIS | Resolve registry dependency and effective platform bounds
+  ansible.builtin.set_fact:
+    windows_manage_cis__registry_dependency_compliant: >-
+      {{ windows_manage_cis__control.dependency is not defined or
+         (windows_manage_cis__registry_dependency.exists and
+          windows_manage_cis__registry_dependency.value in windows_manage_cis__control.dependency.get('values', {})) }}
+    windows_manage_cis__registry_effective_minimum: >-
+      {{ windows_manage_cis__control.get('minimum', 0)
+         if windows_manage_cis__control.dependency is not defined or
+            not windows_manage_cis__registry_dependency.exists or
+            windows_manage_cis__registry_dependency.value not in windows_manage_cis__control.dependency.get('values', {}) else
+         ([windows_manage_cis__control.get('minimum', 0),
+           windows_manage_cis__control.get('dependency', {}).get('values', {}).get(windows_manage_cis__registry_dependency.value, {}).get('minimum', windows_manage_cis__control.get('minimum', 0))] | max) }}
+    windows_manage_cis__registry_effective_maximum: >-
+      {{ ([windows_manage_cis__control.get('maximum', 0),
+           windows_manage_cis__control.get('platform_maximum', windows_manage_cis__control.get('maximum', 0))] | min) }}
+    windows_manage_cis__registry_dependency_state: >-
+      {{ {} if windows_manage_cis__control.dependency is not defined else
+         {'name': windows_manage_cis__control.dependency.name,
+          'exists': windows_manage_cis__registry_dependency.exists,
+          'type': windows_manage_cis__registry_dependency.type | default(none),
+          'value': windows_manage_cis__registry_dependency.value | default(none)} }}
+
+- name: CIS | Compare registry type, value, source bounds and platform limits
   ansible.builtin.set_fact:
     windows_manage_cis__registry_compliant: >-
       {{ windows_manage_cis__registry_observed.exists and
          windows_manage_cis__registry_observed.type == windows_manage_cis__control.expected_type and
-         windows_manage_cis__registry_observed.value == windows_manage_cis__control.value }}
+         windows_manage_cis__registry_dependency_compliant | bool and
+         ((windows_manage_cis__control.comparison | default('equal') == 'equal' and
+           windows_manage_cis__registry_observed.value == windows_manage_cis__control.value) or
+          (windows_manage_cis__control.comparison | default('equal') == 'one_of' and
+           windows_manage_cis__registry_observed.value in windows_manage_cis__control.options) or
+          (windows_manage_cis__control.comparison | default('equal') == 'range' and
+           windows_manage_cis__registry_observed.value | string | trim is match('^[+-]?[0-9]+$') and
+           windows_manage_cis__registry_observed.value | int >= (windows_manage_cis__registry_effective_minimum | int) and
+           windows_manage_cis__registry_observed.value | int <= (windows_manage_cis__registry_effective_maximum | int))) }}
     windows_manage_cis__registry_state: >-
       {{ {'exists': windows_manage_cis__registry_observed.exists,
           'type': windows_manage_cis__registry_observed.type | default(none),

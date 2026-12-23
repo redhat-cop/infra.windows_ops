@@ -58,7 +58,36 @@ for control in actual:
         assert control['assessment'] == 'Automated'
         assert 'Level 1 - Member Server' in control['profiles']
     elif control['kind'] == 'registry':
-        reviewed = source['reviewed_registry_settings'][control['rule_id']]
+        if control['rule_id'] in source['reviewed_registry_settings']:
+            reviewed = source['reviewed_registry_settings'][control['rule_id']]
+        else:
+            original = source['reviewed_host_assessments'][control['rule_id']]
+            assert original['mechanism'] == 'registry'
+            assert len(original['settings']) == 1
+            setting = original['settings'][0]
+            assert setting['type'] in ('REG_DWORD', 'REG_SZ')
+            assert setting['comparison'] in ('equal', 'range', 'one_of')
+            if setting['type'] == 'REG_DWORD':
+                assert isinstance(setting['value'], int)
+                assert not isinstance(setting['value'], bool)
+            else:
+                assert isinstance(setting['value'], str)
+            assert not (setting['name'].lower() == 'start' and
+                        '\\services\\' in setting['path'].lower())
+            assert control['requires_disruption_approval'] is True
+            assert control['remediation_scope'] == 'configured_host_registry'
+            reviewed = {
+                'path': setting['path'], 'name': setting['name'],
+                'registry_type': ('dword' if setting['type'] == 'REG_DWORD'
+                                  else 'string'),
+                'expected_type': setting['type'], 'value': setting['value'],
+            }
+            if 'comparison' in control:
+                assert control['comparison'] == setting['comparison']
+            else:
+                assert setting['comparison'] == 'equal'
+            for bound in ('minimum', 'maximum', 'options'):
+                assert control.get(bound) == setting.get(bound)
         for field in ['path', 'name', 'registry_type', 'expected_type',
                       'value']:
             assert control[field] == reviewed[field], control['rule_id']
@@ -100,10 +129,25 @@ print(json.dumps({'source_rules': 408, 'l1_member': 299, 'l2_member': 371,
 assert controls['1.1.6']['kind'] == 'registry'
 assert controls['1.1.6']['name'] == 'RelaxMinimumPasswordLengthLimits'
 assert controls['1.1.7']['key'] == 'ClearTextPassword'
-assert sum(r['kind'] == 'registry' for r in actual) == 1
-assert metadata['implemented_read_only_assessments'] == 312
+assert sum(r['kind'] == 'registry' for r in actual) == 261
+assert metadata['implemented_registry_rules'] == 261
+assert metadata['implemented_read_only_assessments'] == 52
 assert metadata['implemented_security_policy_rules'] == 2
 assert sum(r['kind'] == 'security_policy' for r in actual) == 2
+
+# These remediations have safety limits beyond the CIS source bounds.
+laps_policy_path = (
+    'HKLM:\\SOFTWARE\\Microsoft\\Windows\\'
+    'CurrentVersion\\Policies\\LAPS'
+)
+assert controls['18.9.26.5']['platform_maximum'] == 64
+assert controls['18.9.26.6']['dependency'] == {
+    'path': laps_policy_path,
+    'name': 'BackupDirectory',
+    'expected_type': 'REG_DWORD',
+    'values': {1: {'minimum': 7}, 2: {'minimum': 1}},
+}
+assert controls['18.10.91.1']['requires_alternative_management'] is True
 
 # Procedures cover the pinned source, rather than merely counting headings.
 coverage_root = repo / 'roles/windows_manage_cis/docs/windows-server-2022'
@@ -150,7 +194,7 @@ print(json.dumps({'documented_source_rules': len(entries),
 host_data = yaml.safe_load((repo / 'roles/windows_manage_cis/vars'
                            / 'assessment_2022.yml').read_text())
 descriptors = host_data['windows_manage_cis__host_descriptors']
-assert len(descriptors) == len({d['rule_id'] for d in descriptors}) == 312
+assert len(descriptors) == len({d['rule_id'] for d in descriptors}) == 52
 assert {d['rule_id'] for d in descriptors} == {
     c['rule_id'] for c in actual if c['kind'] == 'host_assessment'}
 for descriptor in descriptors:
