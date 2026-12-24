@@ -28,11 +28,13 @@
   ansible.builtin.slurp:
     src: "{{ compliance_export_test_root.path }}/{{ export_case.inventory }}/compliance-findings.csv"
   register: compliance_csv_export
+  no_log: true
 
 - name: Parse the CSV export
   ansible.builtin.set_fact:
     compliance_csv_rows: >-
       {{ compliance_csv_export.content | b64decode | community.general.from_csv(strict=true) }}
+  no_log: true
 
 - name: Decode every CSV cell as JSON
   ansible.builtin.set_fact:
@@ -40,6 +42,8 @@
       {% set decoded = [] %}
       {% for row in compliance_csv_rows %}
       {% set _ = decoded.append({
+        'inventory': row.inventory | ansible.builtin.from_json,
+        'profile': row.profile | ansible.builtin.from_json,
         'host': row.host | ansible.builtin.from_json,
         'rule_id': row.rule_id | ansible.builtin.from_json,
         'title': row.title | ansible.builtin.from_json,
@@ -50,9 +54,11 @@
       }) %}
       {% endfor %}
       {{ decoded | to_json(sort_keys=true) }}
+  no_log: true
 
 - name: Require the CSV export to preserve every finding
   ansible.builtin.assert:
     that:
       - compliance_csv_rows | length == export_case.results | length
       - compliance_csv_findings_json == export_case.results | to_json(sort_keys=true)
+  no_log: true

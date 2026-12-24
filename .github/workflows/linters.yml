@@ -14,8 +14,19 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+
+      - name: Install ansible-lint
+        run: python -m pip install ansible-lint==26.11.1
+
+      - name: Install collection dependencies from Git
+        run: ansible-galaxy collection install -r collections/requirements.yml
+
       - name: Run ansible-lint
-        uses: ansible/ansible-lint@v26.11.1
+        run: ansible-lint
 
   tox-linters:
     uses: ansible-network/github_actions/.github/workflows/tox-linters.yml@main
