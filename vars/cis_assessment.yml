@@ -1,0 +1,6 @@
+---
+# Product type is checked separately; workstation builds must not use these.
+_cis_supported_builds:
+  '17763': '2019'
+  '20348': '2022'
+  '26100': '2025'

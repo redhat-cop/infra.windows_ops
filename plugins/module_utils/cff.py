@@ -160,9 +160,9 @@ def publish_findings(
                     "finalize": params["finalize"],
                 }
             )
+    source_realpaths = set(map(os.path.realpath, sources))
     if any(
-        os.path.realpath(path) in set(map(os.path.realpath, sources))
-        for path in outputs
+        os.path.realpath(path) in source_realpaths for path in outputs
     ):
         raise ValueError("Output must not overwrite a result input")
     # Preflight every output before any replacement, including check mode.
