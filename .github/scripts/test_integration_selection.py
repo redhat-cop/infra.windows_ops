@@ -5,7 +5,8 @@ import subprocess
 import tempfile
 import unittest
 
-from integration_selection import changed_files, select_targets
+from integration_selection import (changed_files, galaxy_packaging_only,
+                                   select_targets)
 
 
 class SelectionTests(unittest.TestCase):
@@ -29,8 +30,9 @@ class SelectionTests(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(contents)
 
-    def select(self, files):
-        return select_targets(self.root, self.windows, self.controller, files)
+    def select(self, files, packaging_only=None):
+        return select_targets(self.root, self.windows, self.controller, files,
+                              packaging_only=packaging_only)
 
     def test_role_change_selects_its_windows_and_controller_tests(self):
         plan = self.select(['roles/a/tasks/main.yml'])
@@ -77,6 +79,42 @@ class SelectionTests(unittest.TestCase):
                 self.assertEqual(plan['windows'], [])
                 self.assertEqual(plan['controller'], [])
                 self.assertFalse(plan['preflight'])
+
+    def test_alias_declared_file_selects_declared_target(self):
+        self.write('playbooks/run_cis.yml', '---\n')
+        self.write('tests/integration/targets/test_a/aliases',
+                   'needs/file/playbooks/run_cis.yml\n')
+        plan = self.select(['playbooks/run_cis.yml'])
+        self.assertEqual(plan['windows'], ['test_a'])
+        self.assertEqual(plan['controller'], [])
+        self.assertFalse(plan['preflight'])
+        self.assertEqual(plan['scope'], 'changed')
+
+    def test_alias_declared_file_selects_multiple_targets(self):
+        self.write('plugins/module_utils/shared.py', '# shared\n')
+        self.write('tests/integration/targets/test_a/aliases',
+                   'needs/file/plugins/module_utils/shared.py\n')
+        self.write('tests/integration/targets/test_b/aliases',
+                   'needs/file/plugins/module_utils/shared.py\n')
+        plan = self.select(['plugins/module_utils/shared.py'])
+        self.assertEqual(plan['windows'], ['test_a', 'test_b'])
+        self.assertEqual(plan['controller'], [])
+        self.assertFalse(plan['preflight'])
+
+    def test_stale_alias_file_dependency_fails_closed(self):
+        self.write('tests/integration/targets/test_a/aliases',
+                   'needs/file/playbooks/missing.yml\n')
+        with self.assertRaisesRegex(ValueError,
+                                    'Missing needs/file dependency'):
+            self.select(['playbooks/run_cis.yml'])
+
+    def test_packaging_only_change_selects_no_integration(self):
+        plan = self.select(['galaxy.yml'], packaging_only={'galaxy.yml'})
+        self.assertEqual(plan['windows'], [])
+        self.assertEqual(plan['controller'], [])
+        self.assertFalse(plan['preflight'])
+        self.assertEqual(plan['scope'], 'changed')
+        self.assertIn('Packaging-only change: galaxy.yml', plan['reasons'])
 
     def test_shared_or_unmapped_changes_select_full_suite(self):
         for filename in ('galaxy.yml', 'meta/runtime.yml',
@@ -159,3 +197,60 @@ class GitDiffTests(unittest.TestCase):
             with self.subTest(base=base):
                 with self.assertRaisesRegex(ValueError, 'commit SHAs'):
                     changed_files(base, head)
+
+
+class GalaxyPackagingOnlyTests(unittest.TestCase):
+    """Verify semantic packaging-only detection for galaxy.yml."""
+
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.git('init', '-b', 'main')
+        self.git('config', 'user.name', 'CI regression')
+        self.git('config', 'user.email', 'ci@example.test')
+        self.write_galaxy(
+            "dependencies:\n"
+            "  example: '1.0.0'\n"
+            "build_ignore:\n"
+            "  - '.git'\n"
+        )
+        self.git('add', '.')
+        self.git('commit', '-m', 'base')
+        self.base = self.git('rev-parse', 'HEAD')
+
+    def git(self, *args):
+        return subprocess.check_output(
+            ['git', '-c', 'commit.gpgsign=false', '-c',
+             'core.hooksPath=/dev/null', *args],
+            cwd=self.root, stderr=subprocess.DEVNULL, text=True).strip()
+
+    def write_galaxy(self, text):
+        (self.root / 'galaxy.yml').write_text(text)
+
+    def commit_head(self):
+        self.git('add', '.')
+        self.git('commit', '-m', 'head')
+        return self.git('rev-parse', 'HEAD')
+
+    def test_build_ignore_only_change_is_packaging_only(self):
+        self.write_galaxy(
+            "dependencies:\n"
+            "  example: '1.0.0'\n"
+            "build_ignore:\n"
+            "  - '.git'\n"
+            "  - '__pycache__'\n"
+        )
+        head = self.commit_head()
+        self.assertTrue(galaxy_packaging_only(self.base, head, self.root))
+
+    def test_dependency_change_is_not_packaging_only(self):
+        self.write_galaxy(
+            "dependencies:\n"
+            "  example: '2.0.0'\n"
+            "build_ignore:\n"
+            "  - '.git'\n"
+            "  - '__pycache__'\n"
+        )
+        head = self.commit_head()
+        self.assertFalse(galaxy_packaging_only(self.base, head, self.root))

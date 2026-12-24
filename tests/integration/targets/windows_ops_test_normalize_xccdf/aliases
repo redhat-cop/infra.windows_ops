@@ -1,3 +1,7 @@
 shippable/posix/group1
 context/controller
 needs/target/windows_ops_test_scap_content_info
+needs/file/plugins/module_utils/cff.py
+needs/file/plugins/module_utils/normalize_common.py
+needs/file/plugins/module_utils/scap.py
+needs/file/plugins/modules/normalize_xccdf.py
