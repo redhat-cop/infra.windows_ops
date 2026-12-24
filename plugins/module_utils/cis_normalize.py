@@ -21,7 +21,11 @@ except ImportError:
 
 MAX_JSON_BYTES = 32 * 1024 * 1024
 PROFILES = {1: "Level 1 - Member Server", 2: "Level 2 - Member Server"}
-BENCHMARK_BUILDS = {"2019": "17763", "2022": "20348", "2025": "26100"}
+BUILDS = {
+    "2019": "17763",
+    "2022": "20348",
+    "2025": "26100",
+}
 STATUSES = {
     "PASS": "pass",
     "FAIL": "fail",
@@ -225,13 +229,10 @@ def _finding(row, rule, metadata, level):
         raise ValueError(
             "Standalone observations cannot establish compliance"
         )
-    if (
-        scored
-        and row.get("assessment_scope", metadata["assessment_scope"])
-        == "standalone_configuration_only"
-    ):
+    control_scope = row.get("assessment_scope")
+    if scored and control_scope == "standalone_configuration_only":
         raise ValueError(
-            "Standalone rule observations cannot establish compliance"
+            "Standalone control observations cannot establish compliance"
         )
     if row.get("configuration_status", status) != status and scored:
         raise ValueError(
@@ -317,11 +318,11 @@ def _parse_report(path, sources, requested_level):
             "No exact benchmark/version/SHA256 metadata match"
         )
     rules = sources[identity]
-    expected_build = BENCHMARK_BUILDS[identity[0].split()[4]]
-    target_build = _text(metadata, "target_build")
-    if target_build != expected_build:
+    year = identity[0].split()[4]
+    build = _text(metadata, "target_build")
+    if build != BUILDS[year]:
         raise ValueError(
-            "target_build contradicts the benchmark identity"
+            "Target build does not match the benchmark Windows version"
         )
     profile = _text(metadata, "profile")
     if profile not in PROFILES.values():
@@ -484,6 +485,7 @@ ARGUMENT_SPEC = {
     not in {
         "framework",
         "scanner_name",
+        "rules_metadata_file",
         "certification_status",
         "certification_authority",
     }

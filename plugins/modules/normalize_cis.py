@@ -12,10 +12,10 @@ description:
   for Windows Server 2019, 2022 and 2025.
 - Normalizes Level 1 and cumulative Level 2 Member Server profiles
   to CFF 1.0.0 JSON and optional JSON or NDJSON ingestion bodies.
-- Requires source metadata with an exact benchmark name, version and
-  PDF SHA256 match. Validates rule titles, profile membership, unique
-  host/rule identities, the report's native target build and reported
-  coverage counts.
+- Requires source metadata with an exact benchmark name, version,
+  PDF SHA256 and Windows target build match. Validates rule titles,
+  profile membership, unique host/rule identities, scored control
+  scope and reported coverage counts.
 - Preserves AUDITED and MANUAL outcomes as not_checked, including
   configuration observations. Only scored PASS/FAIL role outcomes
   become pass/fail findings.
@@ -131,9 +131,10 @@ options:
     - The retained recommendations.json extractions use this format.
       Provision the appropriate licensed metadata to the execution
       environment; the local docs directory is not packaged.
-    - Rule profiles use the exact publisher names Level 1 - Member
-      Server and Level 2 - Member Server. L2 inherits L1; DC-only
-      and Next Generation rows are excluded.
+    - Rule profiles may contain other publisher labels. Only the exact
+      Level 1 - Member Server and Level 2 - Member Server labels make a
+      recommendation eligible. L2 inherits L1; DC-only and Next
+      Generation rows are excluded from Member Server coverage.
     - Inputs with duplicate benchmark identities, missing instructions
       or invalid recommendation IDs fail before publication.
     - YAML metadata rejects duplicate keys and aliases. Host result
@@ -214,6 +215,31 @@ summary:
   description: Total and counts for all five CFF assessment statuses.
   returned: always
   type: dict
+  contains:
+    total:
+      description: Total number of normalized findings.
+      returned: always
+      type: int
+    pass:
+      description: Number of findings with a pass status.
+      returned: always
+      type: int
+    fail:
+      description: Number of findings with a fail status.
+      returned: always
+      type: int
+    error:
+      description: Number of findings with an error status.
+      returned: always
+      type: int
+    not_applicable:
+      description: Number of findings that are not applicable.
+      returned: always
+      type: int
+    not_checked:
+      description: Number of findings that were not checked.
+      returned: always
+      type: int
 output_file:
   description: Path to the written output file
   returned: always

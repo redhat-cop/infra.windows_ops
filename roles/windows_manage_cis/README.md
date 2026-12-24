@@ -13,7 +13,7 @@ Requirements
 
 **Source and implementation scope:**
 * Windows Server 2019: source-pinned CIS **v5.0.1**, with **297 Level 1 - Member Server** recommendations and **366 Level 2 - Member Server** recommendations including L1. Nine account-policy controls, all 27 Member Server advanced-audit controls and 255 registry recommendations have configuration handlers. L1 selects 227 automated configuration recommendations and 70 operator workflows; L2 selects 291 and 75 respectively. The [2019 coverage register](../../docs/cis-2019-coverage.md) accounts for all 400 source recommendations, including the separate DC/Next Generation dispositions. Every operator workflow has a reason, policy location, procedure and evidence requirements. Documentation coverage does not establish host compliance or full native qualification.
-* Windows Server 2022: **v5.1.0**, 299 L1 Member Server recommendations and 371 L2 including L1. **39 remediation handlers**, **312 additional read-only L2 assessments** and **20 documented manual controls**; all 408 source recommendations have audit/remediation runbooks. See the [2022 coverage matrix](docs/windows-server-2022/README.md) for exact assessment and qualification scope.
+* Windows Server 2022: **v5.1.0**, 299 L1 Member Server recommendations and 371 L2 including L1. **299 configured-value remediation handlers**, **52 additional read-only L2 assessments** and **20 documented owner/manual findings**; all 408 source recommendations have audit/remediation runbooks. See the [2022 coverage matrix](docs/windows-server-2022/README.md) for exact assessment and qualification scope.
 * Windows Server 2025: source-pinned CIS **v2.1.1**, with complete recommendation accounting and manual procedures in the [2025 coverage register](CIS_2025_COVERAGE.md).
 
 The 2019 source index was checked against all 400 recommendation headings and the
@@ -107,10 +107,14 @@ The executor requires native build 20348 and a server/member domain role;
 standalone fixtures produce unscored `AUDITED` evidence.
 
 Set `windows_manage_cis_audit_only: true` to assess without policy changes.
-Actual caller check mode also prevents policy writes. Lockout changes and the two
-new security-option remediations require `windows_manage_cis_allow_disruptive: true`;
-the remaining implemented controls can remediate in apply mode. Independent
-before/after reads establish changes.
+Actual caller check mode also prevents policy writes. Lockout changes, the two
+security-option remediations and the additional 260 single-value DWORD/string
+registry remediations require `windows_manage_cis_allow_disruptive: true`; the
+existing password-length relaxation setting retains its prior behavior. Independent
+before/after reads establish observed changes. The remote-shell recommendation remains assessment-only
+during WinRM execution, and Windows LAPS length/age settings enforce platform limits.
+See the [registry execution scope](docs/windows-server-2022/registry_remediation.md)
+for selection and remaining qualification.
 GPO persistence and domain-account policy placement are not certified by these reads.
 The source `1.1.6` is password-length relaxation; reversible encryption is `1.1.7`.
 Minimum lengths above 14 require effective DWORD relaxation before an account write.
@@ -158,7 +162,7 @@ Role Variables
 ### Execution Controls
 
 * **windows_manage_cis_audit_only**: Assess source-pinned 2019/2022 controls without security policy writes. Default: **false** (the role retains its explicit hardening mode).
-* **windows_manage_cis_allow_disruptive**: Approve lockout changes and controls that require disruption approval, including 2019 registry changes and the two new 2022 security-option remediations. Default: **false**.
+* **windows_manage_cis_allow_disruptive**: Approve lockout changes and controls that require disruption approval, including 2019 registry changes, the two 2022 security-option remediations and guarded 2022 registry changes. Default: **false**.
 
 * **windows_manage_cis_generate_report**: Enable/disable compliance report generation. Default: **true**
 * **windows_manage_cis_report_format**: Legacy 2025 format selector. The source-pinned 2019/2022 implementations always write matching JSON and HTML files.

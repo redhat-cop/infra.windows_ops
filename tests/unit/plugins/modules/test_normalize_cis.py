@@ -86,7 +86,11 @@ def report_data(source, level=1, host="fixture"):
                 publisher_profile=cis.PROFILES[level],
                 current_value=[dict(value=index)],
                 expected_value={"minimum": 24},
-                assessment_scope="configured_machine_registry",
+                assessment_scope=(
+                    "effective_host_policy"
+                    if status == "PASS"
+                    else "configured_machine_registry"
+                ),
                 scope_note=(
                     "Effective domain policy was not established "
                     "by this observation."
@@ -108,9 +112,7 @@ def report_data(source, level=1, host="fixture"):
             execution_mode="audit",
             check_mode=False,
             target_system="Microsoft Windows Server",
-            target_build=cis.BENCHMARK_BUILDS[
-                source["benchmark"].split()[4]
-            ],
+            target_build=cis.BUILDS[source["benchmark"].split()[4]],
         ),
         coverage=dict(
             source_recommendations=len(source["rules"]),
@@ -319,8 +321,6 @@ def test_partial_profile_remains_explicit(tmp_path, check):
         ("execution_start", "2026-12-20T00:00:00"),
         ("assessment_scope", "unknown"),
         ("assessment_scope", "standalone_configuration_only"),
-        ("target_build", "17763"),
-        ("target_build", ""),
         ("execution_id", None),
     ],
 )
@@ -593,6 +593,33 @@ def test_check_mode_predicts_changes_without_writing(tmp_path, existing):
     assert {p.name: p.read_bytes() for p in tmp_path.iterdir()} == before
 
 
+def test_check_mode_rejects_regular_file_output_parent(tmp_path):
+    module = module_for(tmp_path)
+    blocker = tmp_path / "parent"
+    blocker.write_text("not a directory")
+    module.params["output_file"] = str(blocker / "output.json")
+    module.check_mode = True
+
+    message = execute(module, failed=True)
+
+    assert "Output parent path must be a directory" in message
+    assert blocker.read_text() == "not a directory"
+
+
+def test_missing_output_parent_is_created_only_outside_check_mode(tmp_path):
+    module = module_for(tmp_path)
+    output_parent = tmp_path / "nested"
+    module.params["output_file"] = str(output_parent / "output.json")
+
+    module.check_mode = True
+    assert execute(module)["changed"]
+    assert not output_parent.exists()
+
+    module.check_mode = False
+    assert execute(module)["changed"]
+    assert output_parent.is_dir()
+
+
 def test_public_module_wires_shared_contract():
     module = MagicMock()
     with ExitStack() as stack:
@@ -628,21 +655,34 @@ def test_standalone_cannot_forge_a_scored_pass(tmp_path):
     assert "Standalone observations" in execute(module, failed=True)
 
 
-def test_scored_rule_scope_cannot_override_standalone_evidence(tmp_path):
+def test_standalone_control_scope_cannot_be_scored(tmp_path):
     module = module_for(tmp_path)
 
     def change(report):
-        row = report["control_results"][0]
-        row.update(
-            status="PASS",
-            scored=True,
-            configuration_status="PASS",
-            assessment_scope="standalone_configuration_only",
+        report["control_results"][0]["assessment_scope"] = (
+            "standalone_configuration_only"
         )
-        report["compliance_summary"].update(passed_controls=1)
 
     mutate(module.params["results_files"][0], change)
-    assert "Standalone rule observations" in execute(module, failed=True)
+    assert "Standalone control observations" in execute(module, failed=True)
+
+
+@pytest.mark.parametrize(
+    "year,wrong_build",
+    [
+        ("2019", "20348"),
+        ("2022", "17763"),
+        ("2025", "20348"),
+    ],
+)
+def test_wrong_target_build_for_benchmark(tmp_path, year, wrong_build):
+    module = module_for(tmp_path, year=year)
+
+    def change(report):
+        report["report_metadata"]["target_build"] = wrong_build
+
+    mutate(module.params["results_files"][0], change)
+    assert "Target build" in execute(module, failed=True)
 
 
 def test_failure_returns_without_attempting_success_exit(tmp_path):

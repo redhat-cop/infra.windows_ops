@@ -18,12 +18,21 @@
          'publisher_profile': windows_manage_cis__benchmark.profile_names[windows_manage_cis_profile],
          'current_value': windows_manage_cis__registry_state.value,
          'current_type': windows_manage_cis__registry_state.type,
-         'expected_value': windows_manage_cis__control.value,
+         'expected_value': ({'minimum': windows_manage_cis__registry_effective_minimum | int,
+                             'maximum': windows_manage_cis__registry_effective_maximum | int,
+                             'type': windows_manage_cis__control.expected_type,
+                             'dependency': windows_manage_cis__registry_dependency_state}
+                            if windows_manage_cis__control.comparison | default('equal') == 'range' and
+                               windows_manage_cis__control.dependency is defined else
+                            {'minimum': windows_manage_cis__registry_effective_minimum | int,
+                             'maximum': windows_manage_cis__registry_effective_maximum | int,
+                             'type': windows_manage_cis__control.expected_type}
+                            if windows_manage_cis__control.comparison | default('equal') == 'range' else
+                            {'options': windows_manage_cis__control.options, 'type': windows_manage_cis__control.expected_type}
+                            if windows_manage_cis__control.comparison | default('equal') == 'one_of' else windows_manage_cis__control.value),
          'policy_scope': 'effective_registry',
          'assessment_scope': 'effective_host_policy' if windows_manage_cis__member_server else 'standalone_configuration_only',
          'changed': windows_manage_cis__registry_apply.changed | default(false) and
                     windows_manage_cis__registry_before_state != windows_manage_cis__registry_state,
-         'manual_remediation': not windows_manage_cis__registry_compliant and
-                               windows_manage_cis__control.requires_disruption_approval | default(false) | bool and
-                               not (windows_manage_cis_allow_disruptive | bool),
+         'manual_remediation': false,
          'scope_note': 'Effective host registry configuration; local or domain GPO persistence is not verified.'})] }}

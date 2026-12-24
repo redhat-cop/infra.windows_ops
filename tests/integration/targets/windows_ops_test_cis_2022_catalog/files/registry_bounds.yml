@@ -1,0 +1,46 @@
+---
+# Source examples and independent boundary fixtures, not generated from the catalog.
+- {rule: '2.3.7.6', observed: {exists: true, type: REG_SZ, value: '0'}, compliant: true}
+- {rule: '2.3.7.6', observed: {exists: true, type: REG_SZ, value: '4'}, compliant: true}
+- {rule: '2.3.7.6', observed: {exists: true, type: REG_SZ, value: '5'}, compliant: false}
+- {rule: '2.3.7.6', observed: {exists: true, type: REG_SZ, value: '-1'}, compliant: false}
+- {rule: '2.3.7.6', observed: {exists: true, type: REG_SZ, value: 'invalid'}, compliant: false}
+- {rule: '2.3.7.6', observed: {exists: true, type: REG_SZ, value: ''}, compliant: false}
+- {rule: '2.3.7.6', observed: {exists: true, type: REG_SZ, value: '0.5'}, compliant: false}
+- {rule: '2.3.7.6', observed: {exists: true, type: REG_SZ, value: '  +4  '}, compliant: true}
+- {rule: '2.3.7.6', observed: {exists: true, type: REG_SZ, value: '04'}, compliant: true}
+- {rule: '2.3.7.6', observed: {exists: true, type: REG_DWORD, value: 4}, compliant: false}
+- {rule: '2.3.7.7', observed: {exists: true, type: REG_DWORD, value: 4}, compliant: false}
+- {rule: '2.3.7.7', observed: {exists: true, type: REG_DWORD, value: 5}, compliant: true}
+- {rule: '2.3.7.7', observed: {exists: true, type: REG_DWORD, value: 14}, compliant: true}
+- {rule: '2.3.7.7', observed: {exists: true, type: REG_DWORD, value: 15}, compliant: false}
+- {rule: '2.3.17.2', observed: {exists: true, type: REG_DWORD, value: 1}, compliant: true}
+- {rule: '2.3.17.2', observed: {exists: true, type: REG_DWORD, value: 2}, compliant: true}
+- {rule: '2.3.17.2', observed: {exists: true, type: REG_DWORD, value: 0}, compliant: false}
+- {rule: '2.3.17.2', observed: {exists: true, type: REG_DWORD, value: 3}, compliant: false}
+- {rule: '2.3.7.9', observed: {exists: true, type: REG_SZ, value: '1'}, compliant: true}
+- {rule: '2.3.7.9', observed: {exists: true, type: REG_SZ, value: '2'}, compliant: true}
+- {rule: '2.3.7.9', observed: {exists: true, type: REG_SZ, value: '3'}, compliant: true}
+- {rule: '2.3.7.9', observed: {exists: true, type: REG_SZ, value: '4'}, compliant: false}
+- {rule: '2.3.7.9', observed: {exists: true, type: REG_SZ, value: '01'}, compliant: false}
+- {rule: '2.3.7.9', observed: {exists: true, type: REG_DWORD, value: 1}, compliant: false}
+- {rule: '18.5.1', observed: {exists: true, type: REG_SZ, value: '0'}, compliant: true}
+- {rule: '18.5.1', observed: {exists: true, type: REG_SZ, value: '1'}, compliant: false}
+- {rule: '18.5.1', observed: {exists: true, type: REG_SZ, value: '00'}, compliant: false}
+- {rule: '18.5.1', observed: {exists: true, type: REG_DWORD, value: 0}, compliant: false}
+- {rule: '2.3.10.11', observed: {exists: true, type: REG_SZ, value: 'O:BAG:BAD:(A;;RC;;;BA)'}, compliant: true}
+- {rule: '2.3.10.11', observed: {exists: true, type: REG_SZ, value: 'o:bag:bad:(a;;rc;;;ba)'}, compliant: false}
+- {rule: '18.10.26.1.2', observed: {exists: true, type: REG_DWORD, value: 32767}, compliant: false}
+- {rule: '18.10.26.1.2', observed: {exists: true, type: REG_DWORD, value: 32768}, compliant: true}
+- {rule: '18.10.26.1.2', observed: {exists: true, type: REG_DWORD, value: 65536}, compliant: true}
+- {rule: '18.10.26.1.2', observed: {exists: true, type: REG_DWORD, value: 4294967295}, compliant: true}
+- {rule: '18.10.26.1.2', observed: {exists: true, type: REG_DWORD, value: 4294967296}, compliant: false}
+- {rule: '18.9.26.5', observed: {exists: true, type: REG_DWORD, value: 64}, compliant: true}
+- {rule: '18.9.26.5', observed: {exists: true, type: REG_DWORD, value: 65}, compliant: false}
+- {rule: '18.9.26.6', observed: {exists: true, type: REG_DWORD, value: 1}, dependency: {exists: true, type: REG_DWORD, value: 1}, compliant: false}
+- {rule: '18.9.26.6', observed: {exists: true, type: REG_DWORD, value: 7}, dependency: {exists: true, type: REG_DWORD, value: 1}, compliant: true}
+- {rule: '18.9.26.6', observed: {exists: true, type: REG_DWORD, value: 30}, dependency: {exists: true, type: REG_DWORD, value: 1}, compliant: true}
+- {rule: '18.9.26.6', observed: {exists: true, type: REG_DWORD, value: 1}, dependency: {exists: true, type: REG_DWORD, value: 2}, compliant: true}
+- {rule: '18.9.26.6', observed: {exists: true, type: REG_DWORD, value: 30}, dependency: {exists: true, type: REG_DWORD, value: 2}, compliant: true}
+- {rule: '18.9.26.6', observed: {exists: true, type: REG_DWORD, value: 31}, dependency: {exists: true, type: REG_DWORD, value: 2}, compliant: false}
+- {rule: '18.9.26.6', observed: {exists: true, type: REG_DWORD, value: 30}, dependency: {exists: false}, compliant: false}

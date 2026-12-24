@@ -170,8 +170,8 @@
       - windows_manage_cis__coverage.documented_source_recommendations | int == 408
       - windows_manage_cis__coverage.documented_selected_recommendations | int == 299
       - windows_manage_cis_total_controls | int == 299
-      - windows_manage_cis_passed_controls | int == 39
-      - windows_manage_cis_compliance_score | float == 13.04
+      - windows_manage_cis_passed_controls | int == 237
+      - windows_manage_cis_compliance_score | float == 79.26
       - not windows_manage_cis__coverage.full_benchmark_automation_qualified
       - windows_manage_cis__coverage.manual_or_unimplemented | int == 16
 
@@ -307,6 +307,12 @@
   loop_control:
     loop_var: cis_registry_case
 
+- name: Preserve source ranges, alternatives and string types
+  ansible.builtin.include_tasks: registry_case.yml
+  loop: "{{ lookup('ansible.builtin.file', role_path ~ '/files/registry_bounds.yml') | from_yaml }}"
+  loop_control:
+    loop_var: cis_registry_case
+
 - name: Reject missing and malformed registry observations
   ansible.builtin.include_tasks: registry_invalid.yml
   loop:
@@ -319,6 +325,21 @@
   loop_control:
     loop_var: cis_bad_registry
 
+- name: Reject malformed native string evidence before any write
+  ansible.builtin.include_tasks: registry_invalid.yml
+  vars:
+    cis_registry_invalid_rule: '18.9.26.6'
+  loop:
+    - {exists: true, type: REG_SZ, value: 4}
+    - {exists: true, type: REG_SZ, value: true}
+    - {exists: true, type: REG_SZ, value: ['4']}
+    - {exists: true, type: REG_DWORD, value: true}
+    - {exists: true, type: REG_DWORD, value: 30, dependency: {exists: true, type: REG_SZ, value: 1}}
+    - {exists: true, type: REG_DWORD, value: 30, dependency: {exists: true, type: REG_DWORD, value: true}}
+    - {exists: true, type: REG_DWORD, value: 30, dependency: {exists: true, type: REG_DWORD, value: ['1']}}
+  loop_control:
+    loop_var: cis_bad_registry
+
 - name: Distinguish actual typed registry changes from predictions
   ansible.builtin.include_tasks: registry_result.yml
   loop:
@@ -328,6 +349,16 @@
     - {before: {exists: true, type: REG_SZ, value: '1'}, after: {exists: true, type: REG_DWORD, value: 1}, predicted: true, member: true, status: PASS, configuration: PASS, changed: true}
     - {before: {exists: true, type: REG_DWORD, value: 1}, after: {exists: false}, predicted: true, member: true, status: FAIL, configuration: FAIL, changed: true}
     - {before: {exists: true, type: REG_DWORD, value: 1}, after: {exists: true, type: REG_DWORD, value: 1}, predicted: false, member: false, status: AUDITED, configuration: PASS, changed: false}
+    - {rule: '2.3.7.6', name: CachedLogonsCount, before: {exists: true, type: REG_SZ, value: '5'}, after: {exists: true, type: REG_SZ, value: '4'}, predicted: true, member: false, status: AUDITED, configuration: PASS, changed: true, expectation: {minimum: 0, maximum: 4, type: REG_SZ}}
+    - {rule: '2.3.7.6', name: CachedLogonsCount, before: {exists: true, type: REG_SZ, value: '2'}, after: {exists: true, type: REG_SZ, value: '2'}, predicted: false, member: true, status: PASS, configuration: PASS, changed: false, expectation: {minimum: 0, maximum: 4, type: REG_SZ}}
+    - {rule: '2.3.7.9', name: ScRemoveOption, before: {exists: true, type: REG_SZ, value: '3'}, after: {exists: true, type: REG_SZ, value: '3'}, predicted: true, member: true, status: PASS, configuration: PASS, changed: false, expectation: {options: ['1', '2', '3'], type: REG_SZ}}
+    - {rule: '2.3.7.7', name: PasswordExpiryWarning, before: {exists: true, type: REG_DWORD, value: 15}, after: {exists: true, type: REG_DWORD, value: 15}, predicted: true, member: true, status: FAIL, configuration: FAIL, changed: false, expectation: {minimum: 5, maximum: 14, type: REG_DWORD}}
+    - {rule: '2.3.17.2', name: ConsentPromptBehaviorAdmin, before: {exists: true, type: REG_DWORD, value: 1}, after: {exists: true, type: REG_DWORD, value: 2}, predicted: true, member: true, status: PASS, configuration: PASS, changed: true, expectation: {options: [1, 2], type: REG_DWORD}}
+    - {rule: '18.9.26.5', name: PasswordLength, before: {exists: true, type: REG_DWORD, value: 14}, after: {exists: true, type: REG_DWORD, value: 64}, predicted: true, member: true, status: PASS, configuration: PASS, changed: true, expectation: {minimum: 15, maximum: 64, type: REG_DWORD}}
+    - {rule: '18.9.26.5', name: PasswordLength, before: {exists: true, type: REG_DWORD, value: 64}, after: {exists: true, type: REG_DWORD, value: 65}, predicted: true, member: true, status: FAIL, configuration: FAIL, changed: true, expectation: {minimum: 15, maximum: 64, type: REG_DWORD}}
+    - {rule: '18.9.26.6', name: PasswordAgeDays, before: {exists: true, type: REG_DWORD, value: 30}, after: {exists: true, type: REG_DWORD, value: 1}, predicted: true, member: true, status: FAIL, configuration: FAIL, changed: true, dependency: {exists: true, type: REG_DWORD, value: 1}, expectation: {minimum: 7, maximum: 30, type: REG_DWORD, dependency: {name: BackupDirectory, exists: true, type: REG_DWORD, value: 1}}}
+    - {rule: '18.9.26.6', name: PasswordAgeDays, before: {exists: true, type: REG_DWORD, value: 30}, after: {exists: true, type: REG_DWORD, value: 1}, predicted: true, member: true, status: PASS, configuration: PASS, changed: true, dependency: {exists: true, type: REG_DWORD, value: 2}, expectation: {minimum: 1, maximum: 30, type: REG_DWORD, dependency: {name: BackupDirectory, exists: true, type: REG_DWORD, value: 2}}}
+    - {rule: '18.9.26.6', name: PasswordAgeDays, before: {exists: true, type: REG_DWORD, value: 30}, after: {exists: true, type: REG_DWORD, value: 30}, predicted: true, member: true, status: FAIL, configuration: FAIL, changed: false, dependency: {exists: false, type: null, value: null}, expectation: {minimum: 1, maximum: 30, type: REG_DWORD, dependency: {name: BackupDirectory, exists: false, type: null, value: null}}}
   loop_control:
     loop_var: cis_registry_result
 
@@ -432,7 +463,7 @@
   ansible.builtin.assert:
     that:
       - (cis_packaged_runbooks.stdout | from_json).documented_source_rules == 408
-      - (cis_packaged_runbooks.stdout | from_json).packaged_documents == 12
+      - (cis_packaged_runbooks.stdout | from_json).packaged_documents == 13
 
 - name: Verify exclusive production OS and fixture routing after merging main
   ansible.builtin.command:

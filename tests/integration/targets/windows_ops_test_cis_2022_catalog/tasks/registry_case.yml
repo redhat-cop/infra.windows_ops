@@ -4,11 +4,18 @@
     name: infra.windows_ops.windows_manage_cis
     tasks_from: benchmark/registry_compare.yml
   vars:
-    windows_manage_cis__control: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', '1.1.6') | first }}"
+    windows_manage_cis__control: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', cis_registry_case.rule | default('1.1.6')) | first }}"
     windows_manage_cis__registry_observed: "{{ cis_registry_case.observed }}"
+    windows_manage_cis__registry_dependency: "{{ cis_registry_case.dependency | default({'exists': false, 'type': none, 'value': none}) }}"
 
 - name: Require exact typed registry assessment and preserve missing evidence
   ansible.builtin.assert:
     that:
       - windows_manage_cis__registry_compliant == cis_registry_case.compliant
       - windows_manage_cis__registry_state.exists == cis_registry_case.observed.exists
+    fail_msg: >-
+      compliant={{ windows_manage_cis__registry_compliant }}
+      dependency_compliant={{ windows_manage_cis__registry_dependency_compliant }}
+      effective_minimum={{ windows_manage_cis__registry_effective_minimum }}
+      effective_maximum={{ windows_manage_cis__registry_effective_maximum }}
+      case={{ cis_registry_case | to_json }}
