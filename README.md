@@ -92,10 +92,13 @@ Name | Description
 
 ### CIS Compliance
 
+For the AAP qualification procedure, see the
+[AAP qualification runbook](playbooks/README_AAP.md).
+
 The `windows_manage_cis` role supports the following Windows Server versions:
 
-- **Windows Server 2019** - CIS Benchmark v3.0.0
-- **Windows Server 2022** - CIS Benchmark v3.0.0
+- **Windows Server 2019** - CIS Benchmark v5.0.1
+- **Windows Server 2022** - CIS Benchmark v5.1.0
 - **Windows Server 2025** - CIS Benchmark v2.1.1; [complete recommendation accounting and manual procedures](roles/windows_manage_cis/CIS_2025_COVERAGE.md)
 
 ### Key Features
@@ -106,6 +109,9 @@ The `windows_manage_cis` role supports the following Windows Server versions:
 *   **Windows 2025 CIS Scope:** Source-pinned Member Server v2.1.1 selection, independent configuration evidence and explicit manual dispositions. Legacy feature flags do not establish recommendation coverage.
 
 ### DISA STIG Compliance
+
+For the AAP qualification procedure, see the
+[AAP qualification runbook](playbooks/README_AAP.md).
 
 The `windows_manage_stig` role supports the following Windows Server versions:
 
