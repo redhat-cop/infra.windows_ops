@@ -3,7 +3,8 @@
 `run_cis.yml` runs one assessment job: execution-node preparation,
 native Windows reads, then per-host CFF normalization and optional ingestion.
 It uses `windows_manage_cis` and `normalize_cis`. Select L1 or cumulative L2
-with `cis_level`; each OS keeps its own benchmark/version/source hash.
+with `cis_level`; each OS keeps its own benchmark/version/source hash. For
+AAP qualification, see the [AAP qualification runbook](README_AAP.md).
 
 Supported Member Server builds are 17763 (2019), 20348 (2022) and 26100 (2025).
 Standalone hosts retain configuration observations as unscored findings. Domain

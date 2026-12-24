@@ -4,7 +4,8 @@
 STIG remediation role. It prepares verified SCC artifacts on the controller,
 assesses each target with native executable content, validates each result and
 normalizes it through the reused CFF helper. All three plays run in one job. The controller/EE requires `unzip` (including
-`zipinfo`) for the built-in archive extraction tasks.
+`zipinfo`) for the built-in archive extraction tasks. For AAP qualification, see the
+[AAP qualification runbook](README_AAP.md).
 
 ```bash
 ansible-playbook infra.windows_ops.run_scc -i inventory.yml \
