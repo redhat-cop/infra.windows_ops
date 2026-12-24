@@ -1,0 +1,70 @@
+---
+- name: Require exact selected-rule evidence from every phase
+  ansible.builtin.assert:
+    that:
+      - compliance_before_results is sequence
+      - compliance_before_results is not string
+      - compliance_before_results is not mapping
+      - compliance_remediation_results is sequence
+      - compliance_remediation_results is not string
+      - compliance_remediation_results is not mapping
+      - compliance_repeat_results is sequence
+      - compliance_repeat_results is not string
+      - compliance_repeat_results is not mapping
+      - compliance_after_results is sequence
+      - compliance_after_results is not string
+      - compliance_after_results is not mapping
+      - compliance_before_results | length == compliance_selected_rules | length
+      - compliance_remediation_results | length == compliance_selected_rules | length
+      - compliance_repeat_results | length == compliance_selected_rules | length
+      - compliance_after_results | length == compliance_selected_rules | length
+    fail_msg: Every selective remediation phase must return one finding per selected rule.
+
+- name: Require unique exact IDs in every phase
+  ansible.builtin.assert:
+    that:
+      - compliance_before_results | map(attribute=compliance_rule_id_field) | unique | length == compliance_selected_rules | length
+      - compliance_remediation_results | map(attribute=compliance_rule_id_field) | unique | length == compliance_selected_rules | length
+      - compliance_repeat_results | map(attribute=compliance_rule_id_field) | unique | length == compliance_selected_rules | length
+      - compliance_after_results | map(attribute=compliance_rule_id_field) | unique | length == compliance_selected_rules | length
+      - compliance_before_results | map(attribute=compliance_rule_id_field) | sort == compliance_selected_rules | sort
+      - compliance_remediation_results | map(attribute=compliance_rule_id_field) | sort == compliance_selected_rules | sort
+      - compliance_repeat_results | map(attribute=compliance_rule_id_field) | sort == compliance_selected_rules | sort
+      - compliance_after_results | map(attribute=compliance_rule_id_field) | sort == compliance_selected_rules | sort
+    fail_msg: Selective evidence must match the exact selected rules without duplicates.
+
+- name: Build linked before/remediation/repeat/after rows
+  ansible.builtin.set_fact:
+    compliance_verification_rows: >-
+      {{ compliance_selected_rules
+         | map('infra.windows_ops.compliance_verification_row',
+               compliance_before_results,
+               compliance_remediation_results,
+               compliance_repeat_results,
+               compliance_after_results,
+               compliance_rule_id_field)
+         | list }}
+
+- name: Require repeated remediation to be idempotent
+  ansible.builtin.assert:
+    that:
+      - compliance_verification_rows | selectattr('idempotent', 'equalto', true) | list | length == compliance_selected_rules | length
+    fail_msg: Repeated selective remediation changed a selected rule.
+
+- name: Summarize independent verification
+  ansible.builtin.set_fact:
+    compliance_verification_summary:
+      profile: "{{ compliance_profile }}"
+      selected_rules: "{{ compliance_selected_rules | length }}"
+      verified_rules: "{{ compliance_verification_rows | selectattr('verified', 'equalto', true) | list | length }}"
+      manual_rules: "{{ compliance_verification_rows | selectattr('manual', 'equalto', true) | list | length }}"
+      failed_rules: "{{ compliance_verification_rows | selectattr('failed', 'equalto', true) | list | length }}"
+      changed_rules: "{{ compliance_verification_rows | selectattr('changed', 'equalto', true) | list | length }}"
+      idempotent_rules: "{{ compliance_verification_rows | selectattr('idempotent', 'equalto', true) | list | length }}"
+
+- name: Require every selected rule to be resolved by independent verification
+  ansible.builtin.assert:
+    that:
+      - (compliance_verification_summary.verified_rules | int) + (compliance_verification_summary.manual_rules | int) == compliance_selected_rules | length
+      - compliance_verification_summary.failed_rules | int == 0
+    fail_msg: Independent verification failed or left one or more selected rules unresolved.

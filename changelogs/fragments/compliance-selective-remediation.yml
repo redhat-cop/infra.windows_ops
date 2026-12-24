@@ -1,0 +1,3 @@
+---
+minor_changes:
+  - compliance - Added a selective remediation workflow that translates job tags into exact STIG or CIS rule IDs, applies and repeats the selected rules, and independently verifies linked before/remediation/repeat/after evidence.

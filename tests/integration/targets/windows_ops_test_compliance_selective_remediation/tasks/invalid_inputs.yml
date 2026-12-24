@@ -1,0 +1,19 @@
+---
+- name: Reset the selection contract
+  ansible.builtin.set_fact:
+    compliance_selected_rules: []
+    compliance_rule_id_field: ''
+
+- name: Preserve the expected production failure
+  block:
+    - name: Exercise the invalid selective-input contract
+      ansible.builtin.include_tasks: "{{ role_path }}/../../../../playbooks/tasks/compliance/selective_inputs.yml"
+      vars:
+        compliance_profile: "{{ invalid_case.profile }}"
+        compliance_only_rules: "{{ invalid_case.only_rules }}"
+        compliance_job_tags: "{{ invalid_case.job_tags }}"
+  rescue:
+    - name: Require the expected selective-input failure boundary
+      ansible.builtin.assert:
+        that:
+          - ansible_failed_task.name == invalid_case.expected_failure
