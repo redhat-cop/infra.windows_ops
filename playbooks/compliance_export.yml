@@ -1,0 +1,27 @@
+---
+# Export inventory-scoped compliance findings to portable JSON and CSV files.
+#
+# Required variables:
+# - compliance_profile: stig, cis_l1, or cis_l2.
+# - compliance_inventory_name: nonempty, trimmed inventory name.
+# - compliance_allowed_hosts: unique, nonempty, trimmed host-name strings.
+# - compliance_results: nonempty finding mappings with portable metadata.
+# - compliance_export_dir: nonempty destination path.
+#
+# JSON preserves the input document. CSV cells are RFC 4180 quoted and contain
+# JSON-encoded values; decode each cell with from_json to recover its type.
+- name: Export inventory-scoped compliance findings
+  hosts: localhost
+  connection: local
+  become: false
+  gather_facts: false
+  vars:
+    compliance_profile: ''
+    compliance_inventory_name: ''
+    compliance_allowed_hosts: []
+    compliance_results: []
+    compliance_export_dir: ''
+
+  tasks:
+    - name: Validate and write the inventory-scoped exports
+      ansible.builtin.import_tasks: tasks/compliance/export.yml

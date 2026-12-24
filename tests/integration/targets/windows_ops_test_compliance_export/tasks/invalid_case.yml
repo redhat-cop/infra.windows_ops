@@ -1,0 +1,23 @@
+---
+- name: Create the invalid case-owned export directory
+  ansible.builtin.file:
+    path: "{{ invalid_case.export_dir }}"
+    state: directory
+    mode: '0700'
+  when: invalid_case.export_dir | trim | length > 0
+
+- name: Preserve the expected production failure
+  block:
+    - name: Exercise the invalid export contract
+      ansible.builtin.include_tasks: "{{ role_path }}/../../../../playbooks/tasks/compliance/export.yml"
+      vars:
+        compliance_profile: "{{ invalid_case.profile }}"
+        compliance_inventory_name: "{{ invalid_case.inventory }}"
+        compliance_allowed_hosts: "{{ invalid_case.allowed_hosts }}"
+        compliance_results: "{{ invalid_case.results }}"
+        compliance_export_dir: "{{ invalid_case.export_dir }}"
+  rescue:
+    - name: Require the expected export failure boundary
+      ansible.builtin.assert:
+        that:
+          - ansible_failed_task.name == invalid_case.expected_failure
