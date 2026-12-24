@@ -1,0 +1,15 @@
+---
+- name: Validate the compliance profile and pattern metadata contracts
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - "{{ role_path }}/files/validate_metadata.py"
+      - "{{ role_path }}/../../../.."
+  register: compliance_profile_metadata_validation
+  changed_when: false
+
+- name: Require valid compliance profile metadata
+  ansible.builtin.assert:
+    that:
+      - compliance_profile_metadata_validation.rc == 0
+    fail_msg: Compliance profile metadata did not satisfy the identity, platform and display contracts.
