@@ -6,4 +6,10 @@
       - windows_manage_cis__context.result.ProductType | int == 3
       - windows_manage_cis__context.result.Build | string == windows_manage_cis__benchmark.os_build
       - windows_manage_cis__context.result.CheckMode is boolean
+      - windows_manage_cis__context.result.PartOfDomain is boolean
+      - windows_manage_cis__context.result.AzureAdJoined is boolean
+      - windows_manage_cis__context.result.LapsDestinations is sequence
+      - windows_manage_cis__context.result.LapsDestinations is not string
+      - windows_manage_cis__context.result.LapsDestinations is not mapping
+      - windows_manage_cis__context.result.LapsDestinations | difference([1, 2]) | length == 0
     fail_msg: Native CIM identity does not match this source-pinned Member Server build or check-mode context. No policy changes are authorized.

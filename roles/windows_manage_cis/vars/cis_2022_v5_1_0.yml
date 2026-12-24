@@ -12,15 +12,16 @@ windows_manage_cis__benchmark:
   os_version: '2022'
   os_build: '20348'
   build_pattern: ^10\.0\.20348(?:\.|$)
-  implemented_registry_rules: 261
-  implemented_read_only_assessments: 52
+  implemented_registry_rules: 264
+  implemented_read_only_assessments: 41
+  implemented_registry_groups: 8
   implemented_security_policy_rules: 2
   profile_names:
     Level 1: Level 1 - Member Server
     Level 2: Level 2 - Member Server
   implemented_account_policy_rules: 9
   implemented_audit_policy_rules: 27
-  qualification: 'Complete Member Server source mapping; two selected security-option remediations and 260 additional single-value machine registry remediations require explicit disruption approval. Fifty-two host assessments remain read-only. Domain policy persistence, post-restart effects and full compliance qualification remain partial.'
+  qualification: 'Complete Member Server source mapping; 264 single-value and 8 grouped machine registry handlers require source-specific selection and approval. Preserve permitted types, ranges, alternatives, set ordering and named-value absence. 41 host assessments remain read-only. Domain policy persistence, source-location effects, post-restart behavior and full compliance qualification remain partial.'
 windows_manage_cis__catalog:
 - rule_id: 1.1.1
   title: Ensure 'Enforce password history' is set to '24 or more password(s)'
@@ -1537,9 +1538,20 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: security_options
   source_pdf_page: 253
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  automation_status: implemented
+  path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurePipeServers\Winreg\AllowedExactPaths
+  name: Machine
+  registry_type: multistring
+  expected_type: REG_MULTI_SZ
+  comparison: set
+  value:
+  - System\CurrentControlSet\Control\ProductOptions
+  - System\CurrentControlSet\Control\Server Applications
+  - Software\Microsoft\Windows NT\CurrentVersion
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
   documentation: roles/windows_manage_cis/docs/windows-server-2022/security_options.md#cis-2-3-10-8
 - rule_id: 2.3.10.9
   title: 'Ensure ''Network access: Remotely accessible registry paths and sub-paths'' is configured'
@@ -1600,9 +1612,17 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: security_options
   source_pdf_page: 262
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  automation_status: implemented
+  path: HKLM:\SYSTEM\CurrentControlSet\Services\LanManServer\Parameters
+  name: NullSessionShares
+  registry_type: multistring
+  expected_type: REG_MULTI_SZ
+  comparison: set
+  value: []
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
   documentation: roles/windows_manage_cis/docs/windows-server-2022/security_options.md#cis-2-3-10-12
 - rule_id: 2.3.10.13
   title: 'Ensure ''Network access: Sharing and security model for local accounts'' is set to ''Classic - local users authenticate
@@ -2163,6 +2183,10 @@ windows_manage_cis__catalog:
   source_pdf_page: 329
   kind: registry
   benchmark_mapping_verified: true
+  override_variable: windows_manage_cis_windows_firewall_domain_settings_display_notification
+  override_kind: boolean
+  override_invert: true
+  override_comparator: equal
   automation_status: implemented
   path: 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\DomainProfile'
   name: DisableNotifications
@@ -3241,9 +3265,22 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: administrative_templates
   source_pdf_page: 475
-  kind: host_assessment
+  kind: registry_group
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  automation_status: implemented
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  settings:
+  - path: HKLM:\SOFTWARE\Microsoft\Cryptography\Wintrust\Config
+    name: EnableCertPaddingCheck
+    type: REG_DWORD
+    comparison: dword_or_string
+    value: 1
+  - path: HKLM:\SOFTWARE\Wow6432Node\Microsoft\Cryptography\Wintrust\Config
+    name: EnableCertPaddingCheck
+    type: REG_DWORD
+    comparison: dword_or_string
+    value: 1
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-4-4
 - rule_id: 18.4.5
   title: Ensure 'Enable Structured Exception Handling Overwrite Protection (SEHOP)' is set to 'Enabled'
@@ -3301,6 +3338,10 @@ windows_manage_cis__catalog:
   value: '0'
   requires_disruption_approval: true
   remediation_scope: configured_host_registry
+  override_variable: windows_manage_cis_mss_autoadminlogon
+  override_kind: boolean
+  override_invert: false
+  override_comparator: equal
   automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-5-1
 - rule_id: 18.5.2
@@ -3334,6 +3375,10 @@ windows_manage_cis__catalog:
   source_pdf_page: 487
   kind: registry
   benchmark_mapping_verified: true
+  override_variable: windows_manage_cis_mss_disableipsourcerouting
+  override_kind: integer
+  override_invert: false
+  override_comparator: equal
   automation_status: implemented
   path: 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters'
   name: DisableIPSourceRouting
@@ -3353,6 +3398,10 @@ windows_manage_cis__catalog:
   source_pdf_page: 489
   kind: registry
   benchmark_mapping_verified: true
+  override_variable: windows_manage_cis_mss_enableicmpredirect
+  override_kind: boolean
+  override_invert: false
+  override_comparator: equal
   automation_status: implemented
   path: 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters'
   name: EnableICMPRedirect
@@ -3373,6 +3422,10 @@ windows_manage_cis__catalog:
   source_pdf_page: 491
   kind: registry
   benchmark_mapping_verified: true
+  override_variable: windows_manage_cis_mss_keepalivetime
+  override_kind: integer
+  override_invert: false
+  override_comparator: equal
   automation_status: implemented
   path: 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters'
   name: KeepAliveTime
@@ -3413,6 +3466,10 @@ windows_manage_cis__catalog:
   source_pdf_page: 495
   kind: registry
   benchmark_mapping_verified: true
+  override_variable: windows_manage_cis_mss_performrouterdiscovery
+  override_kind: boolean
+  override_invert: false
+  override_comparator: equal
   automation_status: implemented
   path: 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters'
   name: PerformRouterDiscovery
@@ -3432,6 +3489,10 @@ windows_manage_cis__catalog:
   source_pdf_page: 497
   kind: registry
   benchmark_mapping_verified: true
+  override_variable: windows_manage_cis_mss_safedllsearchmode
+  override_kind: boolean
+  override_invert: false
+  override_comparator: equal
   automation_status: implemented
   path: 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager'
   name: SafeDllSearchMode
@@ -3472,6 +3533,10 @@ windows_manage_cis__catalog:
   source_pdf_page: 501
   kind: registry
   benchmark_mapping_verified: true
+  override_variable: windows_manage_cis_mss_tcpmaxdataretransmissions
+  override_kind: integer
+  override_invert: false
+  override_comparator: equal
   automation_status: implemented
   path: 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters'
   name: TcpMaxDataRetransmissions
@@ -3502,6 +3567,10 @@ windows_manage_cis__catalog:
   maximum: 90
   requires_disruption_approval: true
   remediation_scope: configured_host_registry
+  override_variable: windows_manage_cis_mss_warningleveltcp
+  override_kind: integer
+  override_invert: false
+  override_comparator: maximum
   automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-5-11
 - rule_id: 18.6.4.1
@@ -3632,6 +3701,10 @@ windows_manage_cis__catalog:
   source_pdf_page: 522
   kind: registry
   benchmark_mapping_verified: true
+  override_variable: windows_manage_cis_insecure_logons_to_smb_servers
+  override_kind: boolean
+  override_invert: false
+  override_comparator: equal
   automation_status: implemented
   path: 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\LanmanWorkstation'
   name: AllowInsecureGuestAuth
@@ -3668,9 +3741,32 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: administrative_templates
   source_pdf_page: 527
-  kind: host_assessment
+  kind: registry_group
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  settings:
+  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LLTD
+    name: AllowLLTDIOOnDomain
+    type: REG_DWORD
+    comparison: equal
+    value: 0
+  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LLTD
+    name: AllowLLTDIOOnPublicNet
+    type: REG_DWORD
+    comparison: equal
+    value: 0
+  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LLTD
+    name: EnableLLTDIO
+    type: REG_DWORD
+    comparison: equal
+    value: 0
+  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LLTD
+    name: ProhibitLLTDIOOnPrivateNet
+    type: REG_DWORD
+    comparison: equal
+    value: 0
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-6-9-1
 - rule_id: 18.6.9.2
   title: Ensure 'Turn on Responder (RSPNDR) driver' is set to 'Disabled'
@@ -3680,9 +3776,32 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: administrative_templates
   source_pdf_page: 529
-  kind: host_assessment
+  kind: registry_group
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  settings:
+  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LLTD
+    name: AllowRspndrOnDomain
+    type: REG_DWORD
+    comparison: equal
+    value: 0
+  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LLTD
+    name: AllowRspndrOnPublicNet
+    type: REG_DWORD
+    comparison: equal
+    value: 0
+  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LLTD
+    name: EnableRspndr
+    type: REG_DWORD
+    comparison: equal
+    value: 0
+  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LLTD
+    name: ProhibitRspndrOnPrivateNet
+    type: REG_DWORD
+    comparison: equal
+    value: 0
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-6-9-2
 - rule_id: 18.6.10.2
   title: Ensure 'Turn off Microsoft Peer-to-Peer Networking Services' is set to 'Enabled'
@@ -3783,6 +3902,10 @@ windows_manage_cis__catalog:
   source_pdf_page: 550
   kind: registry
   benchmark_mapping_verified: true
+  override_variable: windows_manage_cis_ipv6_disabled_components
+  override_kind: integer
+  override_invert: false
+  override_comparator: equal
   automation_status: implemented
   path: 'HKLM:\SYSTEM\CurrentControlSet\Services\TCPIP6\Parameters'
   name: DisabledComponents
@@ -3800,9 +3923,37 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: administrative_templates
   source_pdf_page: 554
-  kind: host_assessment
+  kind: registry_group
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  settings:
+  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WCN\Registrars
+    name: EnableRegistrars
+    type: REG_DWORD
+    comparison: equal
+    value: 0
+  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WCN\Registrars
+    name: DisableUPnPRegistrar
+    type: REG_DWORD
+    comparison: equal
+    value: 0
+  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WCN\Registrars
+    name: DisableInBand802DOT11Registrar
+    type: REG_DWORD
+    comparison: equal
+    value: 0
+  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WCN\Registrars
+    name: DisableFlashConfigRegistrar
+    type: REG_DWORD
+    comparison: equal
+    value: 0
+  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WCN\Registrars
+    name: DisableWPDRegistrar
+    type: REG_DWORD
+    comparison: equal
+    value: 0
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-6-20-1
 - rule_id: 18.6.20.2
   title: Ensure 'Prohibit access of the Windows Connect Now wizards' is set to 'Enabled'
@@ -4398,9 +4549,17 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: administrative_templates
   source_pdf_page: 637
-  kind: host_assessment
+  kind: registry
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
+  name: DisableBkGndGroupPolicy
+  registry_type: dword
+  expected_type: REG_DWORD
+  comparison: absent
+  value: null
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-9-19-5
 - rule_id: 18.9.20.1.1
   title: Ensure 'Turn off downloading of print drivers over HTTP' is set to 'Enabled'
@@ -4638,9 +4797,22 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: administrative_templates
   source_pdf_page: 665
-  kind: host_assessment
+  kind: registry_group
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  settings:
+  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting
+    name: Disabled
+    type: REG_DWORD
+    comparison: equal
+    value: 1
+  - path: HKLM:\SOFTWARE\Policies\Microsoft\PCHealth\ErrorReporting
+    name: DoReport
+    type: REG_DWORD
+    comparison: equal
+    value: 0
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-9-20-1-13
 - rule_id: 18.9.23.1
   title: 'Ensure ''Support device authentication using certificate'' is set to ''Enabled: Automatic'''
@@ -4650,9 +4822,22 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: administrative_templates
   source_pdf_page: 669
-  kind: host_assessment
+  kind: registry_group
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  settings:
+  - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\kerberos\parameters
+    name: DevicePKInitBehavior
+    type: REG_DWORD
+    comparison: equal
+    value: 0
+  - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\kerberos\parameters
+    name: DevicePKInitEnabled
+    type: REG_DWORD
+    comparison: equal
+    value: 1
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-9-23-1
 - rule_id: 18.9.24.1
   title: 'Ensure ''Enumeration policy for external devices incompatible with Kernel DMA Protection'' is set to ''Enabled:
@@ -4768,8 +4953,7 @@ windows_manage_cis__catalog:
   comparison: range
   value: 15
   minimum: 15
-  maximum: 4294967295
-  platform_maximum: 64
+  maximum: 64
   requires_disruption_approval: true
   remediation_scope: configured_host_registry
   automation_status: implemented
@@ -4787,19 +4971,13 @@ windows_manage_cis__catalog:
   name: PasswordAgeDays
   registry_type: dword
   expected_type: REG_DWORD
-  comparison: range
+  comparison: laps_password_age
   value: 30
   minimum: 1
   maximum: 30
   dependency:
     path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\LAPS
     name: BackupDirectory
-    expected_type: REG_DWORD
-    values:
-      1:
-        minimum: 7
-      2:
-        minimum: 1
   requires_disruption_approval: true
   remediation_scope: configured_host_registry
   automation_status: implemented
@@ -5809,6 +5987,10 @@ windows_manage_cis__catalog:
   value: '0'
   requires_disruption_approval: true
   remediation_scope: configured_host_registry
+  override_variable: windows_manage_cis_application_log_retention_method
+  override_kind: retention
+  override_invert: false
+  override_comparator: equal
   automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/event_log.md#cis-18-10-26-1-1
 - rule_id: 18.10.26.1.2
@@ -5831,6 +6013,10 @@ windows_manage_cis__catalog:
   maximum: 4294967295
   requires_disruption_approval: true
   remediation_scope: configured_host_registry
+  override_variable: windows_manage_cis_application_log_maximum_size
+  override_kind: integer
+  override_invert: false
+  override_comparator: minimum
   automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/event_log.md#cis-18-10-26-1-2
 - rule_id: 18.10.26.2.1
@@ -5851,6 +6037,10 @@ windows_manage_cis__catalog:
   value: '0'
   requires_disruption_approval: true
   remediation_scope: configured_host_registry
+  override_variable: windows_manage_cis_security_log_retention_method
+  override_kind: retention
+  override_invert: false
+  override_comparator: equal
   automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/event_log.md#cis-18-10-26-2-1
 - rule_id: 18.10.26.2.2
@@ -5873,6 +6063,10 @@ windows_manage_cis__catalog:
   maximum: 4294967295
   requires_disruption_approval: true
   remediation_scope: configured_host_registry
+  override_variable: windows_manage_cis_security_log_maximum_size
+  override_kind: integer
+  override_invert: false
+  override_comparator: minimum
   automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/event_log.md#cis-18-10-26-2-2
 - rule_id: 18.10.26.3.1
@@ -5935,6 +6129,10 @@ windows_manage_cis__catalog:
   value: '0'
   requires_disruption_approval: true
   remediation_scope: configured_host_registry
+  override_variable: windows_manage_cis_system_log_retention_method
+  override_kind: retention
+  override_invert: false
+  override_comparator: equal
   automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/event_log.md#cis-18-10-26-4-1
 - rule_id: 18.10.26.4.2
@@ -5957,6 +6155,10 @@ windows_manage_cis__catalog:
   maximum: 4294967295
   requires_disruption_approval: true
   remediation_scope: configured_host_registry
+  override_variable: windows_manage_cis_system_log_maximum_size
+  override_kind: integer
+  override_invert: false
+  override_comparator: minimum
   automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/event_log.md#cis-18-10-26-4-2
 - rule_id: 18.10.29.2
@@ -6560,9 +6762,22 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: administrative_templates
   source_pdf_page: 937
-  kind: host_assessment
+  kind: registry_group
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  settings:
+  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\System
+    name: EnableSmartScreen
+    type: REG_DWORD
+    comparison: equal
+    value: 1
+  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\System
+    name: ShellSmartScreenLevel
+    type: REG_SZ
+    comparison: equal
+    value: Block
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-10-77-2-1
 - rule_id: 18.10.81.1
   title: Ensure 'Allow suggested apps in Windows Ink Workspace' is set to 'Disabled'
@@ -6604,6 +6819,10 @@ windows_manage_cis__catalog:
   - 1
   requires_disruption_approval: true
   remediation_scope: configured_host_registry
+  override_variable: windows_manage_cis_allow_windows_ink_workspace
+  override_kind: boolean
+  override_invert: false
+  override_comparator: allowed
   automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-10-81-2
 - rule_id: 18.10.82.1
@@ -6890,7 +7109,6 @@ windows_manage_cis__catalog:
   expected_type: REG_DWORD
   value: 0
   requires_disruption_approval: true
-  requires_alternative_management: true
   remediation_scope: configured_host_registry
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-10-91-1
 - rule_id: 18.10.93.2.1
@@ -6996,9 +7214,22 @@ windows_manage_cis__catalog:
   assessment: Automated
   category: administrative_templates
   source_pdf_page: 995
-  kind: host_assessment
+  kind: registry_group
   benchmark_mapping_verified: true
-  automation_status: implemented_assessment
+  requires_disruption_approval: true
+  remediation_scope: configured_host_registry
+  settings:
+  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate
+    name: DeferQualityUpdates
+    type: REG_DWORD
+    comparison: equal
+    value: 1
+  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate
+    name: DeferQualityUpdatesPeriodInDays
+    type: REG_DWORD
+    comparison: equal
+    value: 0
+  automation_status: implemented
   documentation: roles/windows_manage_cis/docs/windows-server-2022/administrative_templates.md#cis-18-10-94-4-2
 - rule_id: 18.11.1
   title: 'Ensure ''Disable HTTP proxy features: Disable WPAD'' is set to ''Enabled: Checked'''

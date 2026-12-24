@@ -1,0 +1,117 @@
+---
+- name: Read native identity and caller mode before owned multi-string fixtures
+  ansible.windows.win_powershell:
+    script: |
+      [CmdletBinding(SupportsShouldProcess)]
+      param()
+      $ErrorActionPreference = 'Stop'
+      $Ansible.Changed = $false
+      $os = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
+      $system = Get-CimInstance Win32_ComputerSystem -ErrorAction Stop
+      $Ansible.Result = @{
+          build = [string]$os.BuildNumber
+          product_type = [int]$os.ProductType
+          domain_role = [int]$system.DomainRole
+          check_mode = $Ansible.CheckMode
+          suffix = [guid]::NewGuid().ToString('N')
+      }
+  register: cis_registry_set_identity
+  changed_when: false
+
+- name: Require native Server 2022 and normal CLI mode before owned-key writes
+  ansible.builtin.assert:
+    that:
+      - cis_registry_set_identity.result.build == '20348'
+      - cis_registry_set_identity.result.product_type | int == 3
+      - cis_registry_set_identity.result.domain_role | int in [0, 2]
+      - not cis_registry_set_identity.result.check_mode
+
+- name: Load both exact source list descriptors without executing policy
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2022/prepare.yml
+    public: true
+  vars:
+    windows_manage_cis_profile: Level 1
+    windows_manage_cis_only_rules: ['2.3.10.8', '2.3.10.12']
+    windows_manage_cis_skip_rules: []
+
+- name: Preserve actual source descriptors and independently owned test identity
+  ansible.builtin.set_fact:
+    cis_registry_set_root: "HKLM:\\SOFTWARE\\AnsibleCIS2022Sets{{ cis_registry_set_identity.result.suffix }}"
+    cis_registry_set_sources: "{{ windows_manage_cis__registry_controls }}"
+
+- name: Require the reviewed source identities and explicit empty share list
+  ansible.builtin.assert:
+    that:
+      - cis_registry_set_sources | map(attribute='rule_id') | list == ['2.3.10.8', '2.3.10.12']
+      - cis_registry_set_sources | map(attribute='name') | list == ['Machine', 'NullSessionShares']
+      - cis_registry_set_sources | map(attribute='expected_type') | unique | list == ['REG_MULTI_SZ']
+      - cis_registry_set_sources[0].value | length == 3
+      - cis_registry_set_sources[1].value == []
+
+- name: Independently verify the test key did not previously exist
+  ansible.windows.win_reg_stat:
+    path: "{{ cis_registry_set_root }}"
+  register: cis_registry_set_initial
+
+- name: Refuse to adopt an existing registry key
+  ansible.builtin.assert:
+    that: not cis_registry_set_initial.exists
+
+- name: Qualify both production descriptors with independently verified cleanup
+  ignore_unreachable: true # Keep restoration reachable after a transient connection loss.
+  block:
+    - name: Seed an unselected neighbor under the owned test key
+      ansible.windows.win_regedit:
+        path: "{{ cis_registry_set_root }}"
+        name: UnselectedSentinel
+        type: dword
+        data: 71
+        state: present
+
+    - name: Exercise each actual source descriptor with only its path isolated
+      ansible.builtin.include_tasks: 2022/registry_set_control.yml
+      loop: "{{ cis_registry_set_sources }}"
+      loop_control:
+        loop_var: cis_registry_set_source
+        label: "{{ cis_registry_set_source.rule_id }}"
+
+    - name: Exercise real source skip precedence without writing policy
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_cis
+      vars:
+        windows_manage_cis_profile: Level 1
+        windows_manage_cis_only_rules: ['2.3.10.8', '2.3.10.12']
+        windows_manage_cis_skip_rules: ['2.3.10.8', '2.3.10.12']
+        windows_manage_cis_audit_only: true
+        windows_manage_cis_allow_disruptive: false
+        windows_manage_cis_generate_report: false
+
+    - name: Require an exactly empty selected registry execution
+      ansible.builtin.assert:
+        that:
+          - windows_manage_cis__registry_controls | length == 0
+          - windows_manage_cis_results | length == 0
+
+  always:
+    - name: Remove only the verified owned fixture key
+      ansible.windows.win_regedit:
+        path: "{{ cis_registry_set_root }}"
+        state: absent
+      check_mode: false
+      failed_when: false # Independent read-back below determines cleanup success.
+
+    - name: Independently inspect owned-key cleanup
+      ansible.windows.win_reg_stat:
+        path: "{{ cis_registry_set_root }}"
+      register: cis_registry_set_removed
+      check_mode: false
+
+    - name: Require complete independently verified fixture removal
+      ansible.builtin.assert:
+        that:
+          - not (cis_registry_set_removed.unreachable | default(false))
+          - cis_registry_set_removed.exists is defined
+          - not cis_registry_set_removed.exists
+        fail_msg: Owned multi-string fixture cleanup remains unverified; reconnect and remove only the retained fixture key before another mutation test.
