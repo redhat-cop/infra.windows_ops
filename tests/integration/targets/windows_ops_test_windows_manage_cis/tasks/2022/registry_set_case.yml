@@ -1,0 +1,63 @@
+---
+- name: Independently obtain actual caller check mode for the list transaction
+  ansible.windows.win_powershell:
+    script: |
+      [CmdletBinding(SupportsShouldProcess)]
+      param()
+      $Ansible.Changed = $false
+      $Ansible.Result = @{ check_mode = $Ansible.CheckMode }
+  check_mode: "{{ cis_registry_set_case.check }}"
+  changed_when: false
+  register: cis_registry_set_mode
+
+- name: Preserve an unselected result and actual caller mode
+  ansible.builtin.set_fact:
+    windows_manage_cis_results: [{rule_id: unselected_finding, status: AUDITED, changed: false}]
+    windows_manage_cis__check_mode: "{{ cis_registry_set_mode.result.check_mode }}"
+
+- name: Execute the actual production registry transaction for the source list
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: benchmark/registry.yml
+    apply:
+      check_mode: "{{ cis_registry_set_case.check }}"
+  vars:
+    windows_manage_cis__control: "{{ cis_registry_set_control }}"
+    windows_manage_cis__member_server: false
+    windows_manage_cis_profile: Level 1
+    windows_manage_cis_audit_only: "{{ cis_registry_set_case.audit }}"
+    windows_manage_cis_allow_disruptive: "{{ cis_registry_set_case.approved }}"
+
+- name: Independently read the typed list through the registry reader module
+  ansible.windows.win_reg_stat:
+    path: "{{ cis_registry_set_root }}"
+    name: "{{ cis_registry_set_control.name }}"
+  register: cis_registry_set_observed
+
+- name: Independently read the unselected neighboring sentinel
+  ansible.windows.win_reg_stat:
+    path: "{{ cis_registry_set_root }}"
+    name: UnselectedSentinel
+  register: cis_registry_set_sentinel
+
+- name: Require exact native state and truthful isolated source evidence
+  ansible.builtin.assert:
+    that:
+      - cis_registry_set_mode.result.check_mode == cis_registry_set_case.check
+      - cis_registry_set_observed.exists
+      - cis_registry_set_observed.type == 'REG_MULTI_SZ'
+      - cis_registry_set_observed.value == cis_registry_set_case.value
+      - cis_registry_set_sentinel.type == 'REG_DWORD'
+      - cis_registry_set_sentinel.value == 71
+      - windows_manage_cis_results | length == 2
+      - windows_manage_cis_results[0].rule_id == 'unselected_finding'
+      - not windows_manage_cis_results[0].changed
+      - windows_manage_cis_results[1].rule_id == cis_registry_set_control.rule_id
+      - >-
+        windows_manage_cis_results[1].current_value == {'exists': true, 'type': 'REG_MULTI_SZ', 'value': cis_registry_set_observed.value}
+      - >-
+        windows_manage_cis_results[1].expected_value == {'values': cis_registry_set_control.value, 'type': 'REG_MULTI_SZ', 'comparison': 'set'}
+      - windows_manage_cis_results[1].changed == cis_registry_set_case.changed
+      - windows_manage_cis_results[1].configuration_status == cis_registry_set_case.configuration
+      - windows_manage_cis_results[1].status == 'AUDITED'
+      - not windows_manage_cis_results[1].scored

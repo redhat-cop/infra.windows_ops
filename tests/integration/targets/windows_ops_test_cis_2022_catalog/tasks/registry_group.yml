@@ -1,0 +1,17 @@
+---
+- name: Exercise the complete fixed-value group preflight without Windows access
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2022/registry_group_validate.yml
+  vars:
+    windows_manage_cis__registry_group: "{{ cis_group_control }}"
+
+- name: Exercise complete and partially failing setting evidence for each source group
+  ansible.builtin.include_tasks: registry_group_result.yml
+  loop:
+    - {member: true, changed: false, failing: false, status: PASS}
+    - {member: true, changed: true, failing: true, status: FAIL}
+    - {member: false, changed: false, failing: false, status: AUDITED}
+    - {member: false, changed: true, failing: true, status: AUDITED}
+  loop_control:
+    loop_var: cis_group_case
