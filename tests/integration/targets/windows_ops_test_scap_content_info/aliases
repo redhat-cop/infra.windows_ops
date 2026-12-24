@@ -1,2 +1,4 @@
 shippable/posix/group1
 context/controller
+needs/file/plugins/module_utils/scap.py
+needs/file/plugins/modules/scap_content_info.py
