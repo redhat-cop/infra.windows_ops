@@ -35,15 +35,16 @@
     - name: Verify approval, audit, check mode and real repeat behavior
       ansible.builtin.include_tasks: case.yml
       loop:
-        - {name: legacy-omitted, seed: 0, expected: 1, compliant: true, changed: true, manual: false, audit: false, check: false, approved: false}
-        - {name: legacy-false, required: false, seed: 0, expected: 1, compliant: true, changed: true, manual: false, audit: false, check: false, approved: false}
-        - {name: approval-required, required: true, seed: 0, expected: 0, compliant: false, changed: false, manual: true, audit: false, check: false, approved: false}
-        - {name: absent-unapproved, required: true, absent: true, expected: 1, compliant: false, changed: false, manual: true, audit: false, check: false, approved: false}
-        - {name: audit, required: true, seed: 0, expected: 0, compliant: false, changed: false, manual: false, audit: true, check: false, approved: true}
-        - {name: check, required: true, seed: 0, expected: 0, compliant: false, changed: false, manual: false, audit: false, check: true, approved: true}
-        - {name: approved, required: true, seed: 0, expected: 1, compliant: true, changed: true, manual: false, audit: false, check: false, approved: true}
-        - {name: repeat, required: true, expected: 1, compliant: true, changed: false, manual: false, audit: false, check: false, approved: true}
-        - {name: compliant-unapproved, required: true, seed: 1, expected: 1, compliant: true, changed: false, manual: false, audit: false, check: false, approved: false}
+        - {name: legacy-omitted, seed: 0, expected: 1, changed: true, audit: false, check: false, approved: false}
+        - {name: legacy-false, required: false, seed: 0, expected: 1, changed: true, audit: false, check: false, approved: false}
+        - {name: approval-required, required: true, seed: 0, expected: 0, changed: false, audit: false, check: false, approved: false}
+        - {name: absent-unapproved, required: true, absent: true, expected: 1, changed: false, audit: false, check: false, approved: false, configuration: FAIL}
+        - {name: audit, required: true, seed: 0, expected: 0, changed: false, audit: true, check: false, approved: true}
+        - {name: check, required: true, seed: 0, expected: 0, changed: false, audit: false, check: true, approved: true}
+        - {name: approved, required: true, seed: 0, expected: 1, changed: true, audit: false, check: false, approved: true}
+        - {name: repeat, required: true, expected: 1, changed: false, audit: false, check: false, approved: true}
+        - {name: compliant-unapproved, required: true, seed: 1, expected: 1, changed: false, audit: false, check: false, approved: false}
+        - {name: remote-shell-winrm, required: true, alternative_management: true, seed: 0, expected: 0, changed: false, audit: false, check: false, approved: true}
       loop_control:
         loop_var: cis_registry_case
         label: "{{ cis_registry_case.name }}"

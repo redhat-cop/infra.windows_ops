@@ -1,0 +1,5 @@
+---
+minor_changes:
+  - windows_manage_cis - Added disruption-gated configured-value remediation for 260 Windows Server 2022 CIS single-value DWORD/string recommendations through the existing registry transaction, preserving permitted ranges/alternatives, source selection, audit/check mode and independent read-back (https://github.com/redhat-cop/infra.windows_ops/pull/143).
+  - windows_manage_cis - Expanded the existing windows_manage_cis_allow_disruptive approval to authorize the new 2022 registry remediations while retaining its prior lockout and 2019 registry semantics (https://github.com/redhat-cop/infra.windows_ops/pull/143).
+  - windows_manage_cis - Kept the 2022 remote-shell control assessment-only during WinRM execution and enforced Windows LAPS platform limits for password length and destination-specific password age (https://github.com/redhat-cop/infra.windows_ops/pull/143).
