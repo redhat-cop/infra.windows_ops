@@ -6,3 +6,7 @@ needs/file/playbooks/tasks/scc/scan.yml
 needs/file/playbooks/tasks/scc/normalize.yml
 needs/file/playbooks/tasks/scc/normalize_host.yml
 needs/file/vars/scc_artifacts.yml
+needs/file/plugins/module_utils/cff.py
+needs/file/plugins/module_utils/normalize_common.py
+needs/file/plugins/module_utils/scap.py
+needs/file/plugins/modules/normalize_xccdf.py

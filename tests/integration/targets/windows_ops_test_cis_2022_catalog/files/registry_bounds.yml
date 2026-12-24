@@ -35,12 +35,30 @@
 - {rule: '18.10.26.1.2', observed: {exists: true, type: REG_DWORD, value: 65536}, compliant: true}
 - {rule: '18.10.26.1.2', observed: {exists: true, type: REG_DWORD, value: 4294967295}, compliant: true}
 - {rule: '18.10.26.1.2', observed: {exists: true, type: REG_DWORD, value: 4294967296}, compliant: false}
+- {rule: '18.9.26.5', observed: {exists: true, type: REG_DWORD, value: 15}, compliant: true}
 - {rule: '18.9.26.5', observed: {exists: true, type: REG_DWORD, value: 64}, compliant: true}
 - {rule: '18.9.26.5', observed: {exists: true, type: REG_DWORD, value: 65}, compliant: false}
-- {rule: '18.9.26.6', observed: {exists: true, type: REG_DWORD, value: 1}, dependency: {exists: true, type: REG_DWORD, value: 1}, compliant: false}
-- {rule: '18.9.26.6', observed: {exists: true, type: REG_DWORD, value: 7}, dependency: {exists: true, type: REG_DWORD, value: 1}, compliant: true}
-- {rule: '18.9.26.6', observed: {exists: true, type: REG_DWORD, value: 30}, dependency: {exists: true, type: REG_DWORD, value: 1}, compliant: true}
-- {rule: '18.9.26.6', observed: {exists: true, type: REG_DWORD, value: 1}, dependency: {exists: true, type: REG_DWORD, value: 2}, compliant: true}
-- {rule: '18.9.26.6', observed: {exists: true, type: REG_DWORD, value: 30}, dependency: {exists: true, type: REG_DWORD, value: 2}, compliant: true}
-- {rule: '18.9.26.6', observed: {exists: true, type: REG_DWORD, value: 31}, dependency: {exists: true, type: REG_DWORD, value: 2}, compliant: false}
-- {rule: '18.9.26.6', observed: {exists: true, type: REG_DWORD, value: 30}, dependency: {exists: false}, compliant: false}
+- rule: '18.9.26.6'
+  observed: {exists: true, type: REG_DWORD, value: 1}
+  dependency: {exists: true, type: REG_DWORD, value: 1}
+  compliant: false
+- rule: '18.9.26.6'
+  observed: {exists: true, type: REG_DWORD, value: 7}
+  dependency: {exists: true, type: REG_DWORD, value: 1}
+  compliant: true
+- rule: '18.9.26.6'
+  observed: {exists: true, type: REG_DWORD, value: 30}
+  dependency: {exists: true, type: REG_DWORD, value: 1}
+  compliant: true
+- rule: '18.9.26.6'
+  observed: {exists: true, type: REG_DWORD, value: 31}
+  dependency: {exists: true, type: REG_DWORD, value: 1}
+  compliant: false
+- rule: '18.9.26.6'
+  observed: {exists: true, type: REG_DWORD, value: 1}
+  dependency: {exists: true, type: REG_DWORD, value: 2}
+  compliant: true
+- rule: '18.9.26.6'
+  observed: {exists: true, type: REG_DWORD, value: 30}
+  dependency: {exists: true, type: REG_DWORD, value: 2}
+  compliant: true

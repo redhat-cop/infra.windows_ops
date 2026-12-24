@@ -10,6 +10,7 @@
     compliance_profile: "{{ input_case.profile }}"
     compliance_only_rules: "{{ input_case.only_rules }}"
     compliance_job_tags: "{{ input_case.job_tags }}"
+    compliance_skip_rules: "{{ input_case.skip_rules | default([]) }}"
 
 - name: Require the translated selection contract
   ansible.builtin.assert:

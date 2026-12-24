@@ -6,6 +6,7 @@
       profile: stig
       only_rules: [V-254238, V-254239]
       job_tags: []
+      skip_rules: []
       expected_rules: [V-254238, V-254239]
       expected_field: stig_id
 
@@ -16,6 +17,7 @@
       profile: stig
       only_rules: []
       job_tags: [V-254238, always, all, never, V-254238]
+      skip_rules: []
       expected_rules: [V-254238]
       expected_field: stig_id
 
@@ -26,6 +28,7 @@
       profile: cis_l1
       only_rules: ['1.1.1', '1.2.1']
       job_tags: []
+      skip_rules: []
       expected_rules: ['1.1.1', '1.2.1']
       expected_field: rule_id
 
@@ -36,8 +39,20 @@
       profile: cis_l2
       only_rules: ['2.3.7.1']
       job_tags: []
+      skip_rules: []
       expected_rules: ['2.3.7.1']
       expected_field: rule_id
+
+- name: Exercise explicit exclusions
+  ansible.builtin.include_tasks: inputs.yml
+  vars:
+    input_case:
+      profile: stig
+      only_rules: [V-254238, V-254239]
+      job_tags: []
+      skip_rules: [V-254238]
+      expected_rules: [V-254239]
+      expected_field: stig_id
 
 - name: Reject an unsupported profile
   ansible.builtin.include_tasks: invalid_inputs.yml
@@ -46,6 +61,7 @@
       profile: unsupported
       only_rules: [V-254238]
       job_tags: []
+      skip_rules: []
       expected_failure: Validate the selective remediation profile
 
 - name: Reject an empty selection
@@ -55,6 +71,7 @@
       profile: stig
       only_rules: []
       job_tags: [all, always, never]
+      skip_rules: []
       expected_failure: Reject an empty or unknown-only selection
 
 - name: Reject ambiguous explicit and job-tag selections
@@ -64,6 +81,7 @@
       profile: stig
       only_rules: [V-254238]
       job_tags: [V-254239]
+      skip_rules: []
       expected_failure: Reject ambiguous rule-selection sources
 
 - name: Reject a string explicit selection
@@ -73,6 +91,7 @@
       profile: stig
       only_rules: V-254238
       job_tags: []
+      skip_rules: []
       expected_failure: Validate selective input types
 
 - name: Reject a string job-tag selection
@@ -82,7 +101,113 @@
       profile: stig
       only_rules: []
       job_tags: V-254238
+      skip_rules: []
       expected_failure: Validate selective input types
+
+- name: Reject an empty effective selection
+  ansible.builtin.include_tasks: invalid_inputs.yml
+  vars:
+    invalid_case:
+      profile: stig
+      only_rules: [V-254238]
+      job_tags: []
+      skip_rules: [V-254238]
+      expected_failure: Reject an empty effective selection
+
+- name: Reject a conflicting CIS only-rule override
+  block:
+    - name: Exercise the invalid selective-input contract
+      ansible.builtin.include_tasks: "{{ role_path }}/../../../../playbooks/tasks/compliance/selective_inputs.yml"
+      vars:
+        compliance_profile: cis_l1
+        compliance_only_rules: ['1.1.1']
+        compliance_job_tags: []
+        compliance_skip_rules: []
+        windows_manage_cis_only_rules: ['1.1.2']
+    - name: Reject unexpected production success
+      ansible.builtin.fail:
+        msg: The invalid selective-input contract unexpectedly succeeded.
+  rescue:
+    - name: Require the expected selective-input failure boundary
+      ansible.builtin.assert:
+        that:
+          - ansible_failed_task.name == 'Reject conflicting role-level variables'
+
+- name: Reject a conflicting CIS skip-rule override
+  block:
+    - name: Exercise the invalid selective-input contract
+      ansible.builtin.include_tasks: "{{ role_path }}/../../../../playbooks/tasks/compliance/selective_inputs.yml"
+      vars:
+        compliance_profile: cis_l1
+        compliance_only_rules: ['1.1.1']
+        compliance_job_tags: []
+        compliance_skip_rules: []
+        windows_manage_cis_skip_rules: ['1.1.2']
+    - name: Reject unexpected production success
+      ansible.builtin.fail:
+        msg: The invalid selective-input contract unexpectedly succeeded.
+  rescue:
+    - name: Require the expected selective-input failure boundary
+      ansible.builtin.assert:
+        that:
+          - ansible_failed_task.name == 'Reject conflicting role-level variables'
+
+- name: Reject a conflicting CIS profile override
+  block:
+    - name: Exercise the invalid selective-input contract
+      ansible.builtin.include_tasks: "{{ role_path }}/../../../../playbooks/tasks/compliance/selective_inputs.yml"
+      vars:
+        compliance_profile: cis_l1
+        compliance_only_rules: ['1.1.1']
+        compliance_job_tags: []
+        compliance_skip_rules: []
+        windows_manage_cis_profile: Level 2
+    - name: Reject unexpected production success
+      ansible.builtin.fail:
+        msg: The invalid selective-input contract unexpectedly succeeded.
+  rescue:
+    - name: Require the expected selective-input failure boundary
+      ansible.builtin.assert:
+        that:
+          - ansible_failed_task.name == 'Reject conflicting role-level variables'
+
+- name: Reject a conflicting CIS audit-mode override
+  block:
+    - name: Exercise the invalid selective-input contract
+      ansible.builtin.include_tasks: "{{ role_path }}/../../../../playbooks/tasks/compliance/selective_inputs.yml"
+      vars:
+        compliance_profile: cis_l1
+        compliance_only_rules: ['1.1.1']
+        compliance_job_tags: []
+        compliance_skip_rules: []
+        windows_manage_cis_audit_only: false
+    - name: Reject unexpected production success
+      ansible.builtin.fail:
+        msg: The invalid selective-input contract unexpectedly succeeded.
+  rescue:
+    - name: Require the expected selective-input failure boundary
+      ansible.builtin.assert:
+        that:
+          - ansible_failed_task.name == 'Reject conflicting role-level variables'
+
+- name: Reject a conflicting STIG audit-mode override
+  block:
+    - name: Exercise the invalid selective-input contract
+      ansible.builtin.include_tasks: "{{ role_path }}/../../../../playbooks/tasks/compliance/selective_inputs.yml"
+      vars:
+        compliance_profile: stig
+        compliance_only_rules: [V-254238]
+        compliance_job_tags: []
+        compliance_skip_rules: []
+        windows_manage_stig_2022_audit_only: false
+    - name: Reject unexpected production success
+      ansible.builtin.fail:
+        msg: The invalid selective-input contract unexpectedly succeeded.
+  rescue:
+    - name: Require the expected selective-input failure boundary
+      ansible.builtin.assert:
+        that:
+          - ansible_failed_task.name == 'Reject conflicting role-level variables'
 
 - name: Exercise linked STIG verification evidence
   ansible.builtin.include_tasks: verification.yml
@@ -128,27 +253,6 @@
       expected_idempotent: 1
       expected_verified: 1
       expected_manual: 0
-      expected_failed: 0
-
-- name: Exercise linked manual STIG verification evidence
-  ansible.builtin.include_tasks: verification.yml
-  vars:
-    verification_case:
-      profile: stig
-      id_field: stig_id
-      selected_rules: [V-254238]
-      before:
-        - {stig_id: V-254238, status: MANUAL, changed: false}
-      remediation:
-        - {stig_id: V-254238, status: MANUAL, changed: false}
-      repeat:
-        - {stig_id: V-254238, status: MANUAL, changed: false}
-      after:
-        - {stig_id: V-254238, status: MANUAL, changed: false}
-      expected_changed: 0
-      expected_idempotent: 1
-      expected_verified: 0
-      expected_manual: 1
       expected_failed: 0
 
 - name: Exercise linked not-applicable CIS verification evidence
@@ -220,7 +324,24 @@
         - {stig_id: V-254238, status: PASS, changed: false}
       after:
         - {stig_id: V-254238, status: FAIL, changed: false}
-      expected_failure: Require every selected rule to be resolved by independent verification
+      expected_failure: Require every selected rule to pass independent verification
+
+- name: Reject unresolved manual verification evidence
+  ansible.builtin.include_tasks: invalid_verification.yml
+  vars:
+    invalid_verification_case:
+      profile: stig
+      id_field: stig_id
+      selected_rules: [V-254238]
+      before:
+        - {stig_id: V-254238, status: MANUAL, changed: false}
+      remediation:
+        - {stig_id: V-254238, status: MANUAL, changed: false}
+      repeat:
+        - {stig_id: V-254238, status: MANUAL, changed: false}
+      after:
+        - {stig_id: V-254238, status: MANUAL, changed: false}
+      expected_failure: Require every selected rule to pass independent verification
 
 - name: List the tag-driven selective remediation tasks
   ansible.builtin.command:

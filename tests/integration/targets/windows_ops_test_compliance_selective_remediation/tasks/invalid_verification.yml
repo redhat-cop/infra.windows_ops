@@ -16,6 +16,9 @@
         compliance_remediation_results: "{{ invalid_verification_case.remediation }}"
         compliance_repeat_results: "{{ invalid_verification_case.repeat }}"
         compliance_after_results: "{{ invalid_verification_case.after }}"
+    - name: Reject unexpected production success
+      ansible.builtin.fail:
+        msg: The invalid selective-verification contract unexpectedly succeeded.
   rescue:
     - name: Require the expected verification failure boundary
       ansible.builtin.assert:

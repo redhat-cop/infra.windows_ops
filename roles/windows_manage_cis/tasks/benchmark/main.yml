@@ -15,8 +15,18 @@
       $Ansible.Changed = $false
       $computer = Get-CimInstance Win32_ComputerSystem -ErrorAction Stop
       $os = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
+      $dsregStatus = @(& dsregcmd.exe /status)
+      $azureAdJoined = [bool]($dsregStatus | Where-Object {
+          $_ -match '^\s*AzureAdJoined\s*:\s*YES\s*$'
+      })
+      $lapsDestinations = @()
+      if ($azureAdJoined) { $lapsDestinations += 1 }
+      if ([bool]$computer.PartOfDomain) { $lapsDestinations += 2 }
       $Ansible.Result = @{
           DomainRole = [int]$computer.DomainRole
+          PartOfDomain = [bool]$computer.PartOfDomain
+          AzureAdJoined = $azureAdJoined
+          LapsDestinations = @($lapsDestinations | Sort-Object -Unique)
           ProductName = $os.Caption
           Build = $os.BuildNumber
           ProductType = [int]$os.ProductType
@@ -40,12 +50,33 @@
     windows_manage_cis_execution_start: "{{ ansible_facts['date_time']['iso8601'] }}"
     windows_manage_cis_execution_id: "{{ ansible_facts['date_time']['epoch'] }}"
 
+- name: CIS | Validate an explicit Windows LAPS backup destination when selected
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis_laps_backup_directory | int in [0, 1, 2]
+      - windows_manage_cis_laps_backup_directory | int == 0 or
+        windows_manage_cis_laps_backup_directory | int in windows_manage_cis__context.result.LapsDestinations
+    fail_msg: >-
+      Windows LAPS backup-directory remediation requires an explicit compatible selection:
+      0 for assessment only, 1 for Microsoft Entra ID, or 2 for Windows Server Active Directory.
+  when: >-
+    windows_manage_cis__registry_controls |
+    selectattr('rule_id', 'equalto', '18.9.26.1') |
+    list | length > 0
+
 - name: CIS | Assess and selectively reconcile source-pinned registry controls
   ansible.builtin.include_tasks: benchmark/registry.yml
   loop: "{{ windows_manage_cis__registry_controls }}"
   loop_control:
     loop_var: windows_manage_cis__control
     label: "{{ windows_manage_cis__control.rule_id }}"
+
+- name: CIS 2022 | Reconcile every required setting and emit one finding per registry group
+  ansible.builtin.include_tasks: 2022/registry_group.yml
+  loop: "{{ windows_manage_cis__registry_groups }}"
+  loop_control:
+    loop_var: windows_manage_cis__registry_group
+    label: "{{ windows_manage_cis__registry_group.rule_id }}"
 
 - name: CIS | Assess and selectively reconcile implemented account controls
   ansible.builtin.include_tasks: benchmark/account.yml

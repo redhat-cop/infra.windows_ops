@@ -11,7 +11,7 @@
 
 # Audit selected controls without applying security policy changes.
 windows_manage_cis_audit_only: false
-# 2019 lockout/registry changes and 2022 security-option remediations can affect access and require explicit approval.
+# 2019/2022 lockout, registry and security-policy changes can affect access and require explicit approval.
 windows_manage_cis_allow_disruptive: false
 
 # Report generation settings
@@ -388,6 +388,10 @@ windows_manage_cis_mss_warningleveltcp: 80
 # 18.5 Network Settings
 windows_manage_cis_wdigest_authentication: false
 windows_manage_cis_insecure_logons_to_smb_servers: false
+
+# 18.9 Windows LAPS
+# 0 = assessment only; 1 = Microsoft Entra ID; 2 = Windows Server Active Directory.
+windows_manage_cis_laps_backup_directory: 0
 
 # Event Log Settings
 windows_manage_cis_application_log_maximum_size: 32768

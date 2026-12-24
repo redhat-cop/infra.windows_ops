@@ -54,7 +54,7 @@
 - name: Summarize independent verification
   ansible.builtin.set_fact:
     compliance_verification_summary:
-      profile: "{{ compliance_profile }}"
+      profile: "{{ compliance_profile | default('') }}"
       selected_rules: "{{ compliance_selected_rules | length }}"
       verified_rules: "{{ compliance_verification_rows | selectattr('verified', 'equalto', true) | list | length }}"
       manual_rules: "{{ compliance_verification_rows | selectattr('manual', 'equalto', true) | list | length }}"
@@ -62,9 +62,10 @@
       changed_rules: "{{ compliance_verification_rows | selectattr('changed', 'equalto', true) | list | length }}"
       idempotent_rules: "{{ compliance_verification_rows | selectattr('idempotent', 'equalto', true) | list | length }}"
 
-- name: Require every selected rule to be resolved by independent verification
+- name: Require every selected rule to pass independent verification
   ansible.builtin.assert:
     that:
-      - (compliance_verification_summary.verified_rules | int) + (compliance_verification_summary.manual_rules | int) == compliance_selected_rules | length
+      - compliance_verification_summary.verified_rules | int == compliance_selected_rules | length
+      - compliance_verification_summary.manual_rules | int == 0
       - compliance_verification_summary.failed_rules | int == 0
     fail_msg: Independent verification failed or left one or more selected rules unresolved.

@@ -7,9 +7,9 @@
         tasks_from: benchmark/registry_compare.yml
       vars:
         windows_manage_cis__junit_suffix: ' EXPECTED FAILURE'
-        windows_manage_cis__control: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', cis_registry_invalid_rule | default('1.1.6')) | first }}"
+        windows_manage_cis__control: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', cis_registry_invalid_rule | default('1.1.6')) | first | combine(cis_registry_invalid_control_patch | default({})) }}"
         windows_manage_cis__registry_observed: "{{ cis_bad_registry }}"
-        windows_manage_cis__registry_dependency: "{{ cis_bad_registry.dependency | default({'exists': false, 'type': none, 'value': none}) }}"
+        windows_manage_cis__dependency_observed: "{{ cis_bad_registry_dependency | default({}) }}"
 
     - name: Fail if malformed registry evidence was accepted
       ansible.builtin.fail:

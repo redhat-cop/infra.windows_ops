@@ -37,8 +37,8 @@
       loop:
         - {name: legacy-omitted, seed: 0, expected: 1, changed: true, audit: false, check: false, approved: false}
         - {name: legacy-false, required: false, seed: 0, expected: 1, changed: true, audit: false, check: false, approved: false}
-        - {name: approval-required, required: true, seed: 0, expected: 0, changed: false, audit: false, check: false, approved: false}
-        - {name: absent-unapproved, required: true, absent: true, expected: 1, changed: false, audit: false, check: false, approved: false, configuration: FAIL}
+        - {name: approval-required, required: true, seed: 0, expected: 0, changed: false, audit: false, check: false, approved: false, manual: true}
+        - {name: absent-unapproved, required: true, absent: true, expected: 1, changed: false, audit: false, check: false, approved: false, configuration: FAIL, manual: true}
         - {name: audit, required: true, seed: 0, expected: 0, changed: false, audit: true, check: false, approved: true}
         - {name: check, required: true, seed: 0, expected: 0, changed: false, audit: false, check: true, approved: true}
         - {name: approved, required: true, seed: 0, expected: 1, changed: true, audit: false, check: false, approved: true}

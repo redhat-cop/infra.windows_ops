@@ -12,6 +12,10 @@
         compliance_profile: "{{ invalid_case.profile }}"
         compliance_only_rules: "{{ invalid_case.only_rules }}"
         compliance_job_tags: "{{ invalid_case.job_tags }}"
+        compliance_skip_rules: "{{ invalid_case.skip_rules | default([]) }}"
+    - name: Reject unexpected production success
+      ansible.builtin.fail:
+        msg: The invalid selective-input contract unexpectedly succeeded.
   rescue:
     - name: Require the expected selective-input failure boundary
       ansible.builtin.assert:

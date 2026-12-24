@@ -80,10 +80,12 @@
   ignore_unreachable: true # Leave always recovery available after a transient connection failure.
   block:
     - name: Seed only the test-owned anonymous SID/name lookup setting
-      community.windows.win_security_policy:
-        section: System Access
-        key: LSAAnonymousNameLookup
-        value: 1
+      ansible.windows.win_powershell:
+        path: "{{ cis_security_native_role_path }}/files/set_account_policy.ps1"
+        parameters:
+          Section: System Access
+          Key: LSAAnonymousNameLookup
+          Value: "1"
 
     - name: Exercise audit, actual check, unapproved, apply, repeat and skip modes
       ansible.builtin.include_tasks: 2022/security_option_case.yml
@@ -101,17 +103,63 @@
         loop_var: cis_security_native_case
         label: "{{ cis_security_native_case.name }}"
 
-    - name: Seed Guest drift only when the fixture starts compliant
-      community.windows.win_security_policy:
-        section: System Access
-        key: EnableGuestAccount
-        value: 1
-      when: cis_security_native_original.result.policies.EnableGuestAccount | int == 0
+    - name: Seed the real Guest account into the noncompliant enabled state
+      ansible.windows.win_powershell:
+        path: "{{ cis_security_native_role_path }}/files/set_account_policy.ps1"
+        parameters:
+          Section: System Access
+          Key: EnableGuestAccount
+          Value: "1"
 
-    - name: Exercise approved Guest enable-to-disable remediation
+    - name: Verify the immutable Guest identity is enabled before remediation
+      ansible.windows.win_powershell:
+        script: |
+          [CmdletBinding()]
+          param()
+          $ErrorActionPreference = 'Stop'
+          $Ansible.Changed = $false
+          $localAccounts = Get-CimInstance Win32_UserAccount -Filter 'LocalAccount = True' -ErrorAction Stop
+          $guests = @($localAccounts | Where-Object { $_.SID -match '-501$' })
+          if ($guests.Count -ne 1 -or $guests[0].Disabled -isnot [bool]) {
+              throw 'Missing or ambiguous built-in Guest account evidence.'
+          }
+          $Ansible.Result = @{ disabled = [bool]$guests[0].Disabled }
+      register: cis_security_native_guest_enabled
+      changed_when: false
+
+    - name: Require the native Guest account to be enabled before apply
+      ansible.builtin.assert:
+        that: not cis_security_native_guest_enabled.result.disabled
+
+    - name: Exercise the native Guest enable-to-disable transition
       ansible.builtin.include_tasks: 2022/security_option_case.yml
       vars:
-        cis_security_native_case: {name: guest_drift_apply, rule: '2.3.1.1', key: EnableGuestAccount, audit: false, check: false, approved: true, expected: 0, changed: true, skip: []}
+        cis_security_native_case: {name: guest_transition_apply, rule: '2.3.1.1', key: EnableGuestAccount, audit: false, check: false, approved: true, expected: 0, changed: true, skip: []}
+
+    - name: Verify the immutable Guest identity is disabled after remediation
+      ansible.windows.win_powershell:
+        script: |
+          [CmdletBinding()]
+          param()
+          $ErrorActionPreference = 'Stop'
+          $Ansible.Changed = $false
+          $localAccounts = Get-CimInstance Win32_UserAccount -Filter 'LocalAccount = True' -ErrorAction Stop
+          $guests = @($localAccounts | Where-Object { $_.SID -match '-501$' })
+          if ($guests.Count -ne 1 -or $guests[0].Disabled -isnot [bool]) {
+              throw 'Missing or ambiguous built-in Guest account evidence.'
+          }
+          $Ansible.Result = @{ disabled = [bool]$guests[0].Disabled }
+      register: cis_security_native_guest_disabled
+      changed_when: false
+
+    - name: Require the native Guest account to be disabled after apply
+      ansible.builtin.assert:
+        that: cis_security_native_guest_disabled.result.disabled
+
+    - name: Verify the Guest disable transition is idempotent
+      ansible.builtin.include_tasks: 2022/security_option_case.yml
+      vars:
+        cis_security_native_case: {name: guest_transition_repeat, rule: '2.3.1.1', key: EnableGuestAccount, audit: false, check: false, approved: true, expected: 0, changed: false, skip: []}
 
     - name: Verify compliant Guest apply is a no-op without enabling the account
       ansible.builtin.include_tasks: 2022/security_option_case.yml
@@ -119,27 +167,27 @@
         cis_security_native_case: {name: guest_compliant_apply, rule: '2.3.1.1', key: EnableGuestAccount, audit: false, check: false, approved: true, expected: 0, changed: false, skip: []}
       when: cis_security_native_original.result.policies.EnableGuestAccount | int == 0
 
-    - name: Identify the remaining Guest qualification boundary
-      ansible.builtin.debug:
-        msg: Guest enable-to-disable transition is exercised on this disposable fixture; domain GPO placement and persistence remain explicit qualification gaps.
-
   always:
-    - name: Restore the original anonymous lookup policy
-      community.windows.win_security_policy:
-        section: System Access
-        key: LSAAnonymousNameLookup
-        value: "{{ cis_security_native_original.result.policies.LSAAnonymousNameLookup }}"
+    - name: Restore only the original test-owned anonymous lookup policy
+      ansible.windows.win_powershell:
+        path: "{{ cis_security_native_role_path }}/files/set_account_policy.ps1"
+        parameters:
+          Section: System Access
+          Key: LSAAnonymousNameLookup
+          Value: "{{ cis_security_native_original.result.policies.LSAAnonymousNameLookup }}"
       register: cis_security_native_restore
       failed_when: false # The independent assertion below decides whether restoration succeeded.
       check_mode: false
 
-    - name: Restore the original Guest account policy
-      community.windows.win_security_policy:
-        section: System Access
-        key: EnableGuestAccount
-        value: "{{ cis_security_native_original.result.policies.EnableGuestAccount }}"
+    - name: Restore only the original test-owned Guest account policy
+      ansible.windows.win_powershell:
+        path: "{{ cis_security_native_role_path }}/files/set_account_policy.ps1"
+        parameters:
+          Section: System Access
+          Key: EnableGuestAccount
+          Value: "{{ cis_security_native_original.result.policies.EnableGuestAccount }}"
       register: cis_security_native_guest_restore
-      failed_when: false # The independent assertion below decides whether restoration succeeded.
+      failed_when: false # The independent Guest assertion below decides whether restoration succeeded.
       check_mode: false
 
     - name: Independently read every original account and security setting after cleanup
@@ -151,10 +199,29 @@
       changed_when: false
       check_mode: false
 
+    - name: Independently verify the immutable Guest account after restoration
+      ansible.windows.win_powershell:
+        script: |
+          [CmdletBinding()]
+          param()
+          $ErrorActionPreference = 'Stop'
+          $Ansible.Changed = $false
+          $localAccounts = Get-CimInstance Win32_UserAccount -Filter 'LocalAccount = True' -ErrorAction Stop
+          $guests = @($localAccounts | Where-Object { $_.SID -match '-501$' })
+          if ($guests.Count -ne 1 -or $guests[0].Disabled -isnot [bool]) {
+              throw 'Missing or ambiguous built-in Guest account evidence.'
+          }
+          $Ansible.Result = @{ disabled = [bool]$guests[0].Disabled }
+      register: cis_security_native_guest_restored
+      changed_when: false
+      check_mode: false
+
     - name: Require exact restoration and unchanged unselected settings
       ansible.builtin.assert:
         that:
           - not (cis_security_native_restored.unreachable | default(false))
           - cis_security_native_restored.result is defined
           - cis_security_native_restored.result == cis_security_native_original.result
+          - not (cis_security_native_guest_restored.unreachable | default(false))
+          - cis_security_native_guest_restored.result.disabled == cis_security_native_guest.result.disabled
         fail_msg: Security-policy restoration could not be independently verified. Reconnect and inspect the retained original policy before further mutations.

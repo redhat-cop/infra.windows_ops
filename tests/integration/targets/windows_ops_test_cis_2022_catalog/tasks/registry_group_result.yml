@@ -1,0 +1,51 @@
+---
+- name: Initialize source-bound component read-back and an existing unrelated finding
+  ansible.builtin.set_fact:
+    windows_manage_cis_results: []
+    windows_manage_cis__registry_group_prior_results: [{rule_id: existing_finding, status: AUDITED, changed: false}]
+    windows_manage_cis__member_server: "{{ cis_group_case.member }}"
+
+- name: Supply independent component observations with only the final value failing
+  ansible.builtin.set_fact:
+    windows_manage_cis_results: >-
+      {{ windows_manage_cis_results + [{
+         'rule_id': cis_group_control.rule_id,
+         'path': cis_group_setting.path,
+         'name': cis_group_setting.name,
+         'expected_type': cis_group_setting.type,
+         'expected_value': cis_group_setting.value,
+         'current_type': none if failed_value else cis_group_setting.type,
+         'current_value': none if failed_value else cis_group_setting.value,
+         'configuration_status': 'FAIL' if failed_value else 'PASS',
+         'changed': cis_group_case.changed and ansible_loop.last}] }}
+  loop: "{{ cis_group_control.settings }}"
+  loop_control:
+    loop_var: cis_group_setting
+    extended: true
+    label: "{{ cis_group_setting.name }}"
+  vars:
+    failed_value: "{{ cis_group_case.failing and ansible_loop.last }}"
+
+- name: Aggregate actual source-rule evidence through the production result path
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2022/registry_group_result.yml
+  vars:
+    windows_manage_cis__registry_group: "{{ cis_group_control }}"
+    windows_manage_cis_profile: Level 2
+
+- name: Require exactly one combined source rule and preserve the existing finding
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis_results | length == 2
+      - >-
+        windows_manage_cis_results[0] == {'rule_id': 'existing_finding', 'status': 'AUDITED', 'changed': false}
+      - windows_manage_cis_results[1].rule_id == cis_group_control.rule_id
+      - windows_manage_cis_results[1].configuration_status == ('FAIL' if cis_group_case.failing else 'PASS')
+      - windows_manage_cis_results[1].status == cis_group_case.status
+      - windows_manage_cis_results[1].changed == cis_group_case.changed
+      - windows_manage_cis_results[1].scored == cis_group_case.member
+      - windows_manage_cis_results[1].current_value | length == cis_group_control.settings | length
+      - windows_manage_cis_results[1].expected_value == cis_group_control.settings
+      - windows_manage_cis_results[1].current_value[-1].value == (none if cis_group_case.failing else cis_group_control.settings[-1].value)
+      - windows_manage_cis_results[1].current_value[0].type == cis_group_control.settings[0].type

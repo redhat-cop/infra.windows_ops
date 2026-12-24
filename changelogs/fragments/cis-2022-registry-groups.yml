@@ -1,0 +1,2 @@
+minor_changes:
+  - windows_manage_cis - reconcile seven Windows Server 2022 CIS recommendations containing multiple machine registry settings through the existing guarded transaction and emit one independently verified finding per complete source rule.

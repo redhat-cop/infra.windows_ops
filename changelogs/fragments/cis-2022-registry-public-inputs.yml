@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - windows_manage_cis - honor 18 existing public registry inputs in the Windows Server 2022 executor, validate only selected inputs against the 2022 source limits, and preserve stronger configured values and permitted alternatives.

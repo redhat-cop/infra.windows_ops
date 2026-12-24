@@ -26,6 +26,28 @@ def changed_files(base, head, root='.'):
     return output.decode().rstrip('\0').split('\0') if output else []
 
 
+def galaxy_packaging_only(base, head, root='.'):
+    """Return whether galaxy.yml changed only in packaging metadata."""
+    try:
+        base_text = subprocess.check_output(
+            ['git', 'show', f'{base}:galaxy.yml'], cwd=root, text=True)
+        head_text = subprocess.check_output(
+            ['git', 'show', f'{head}:galaxy.yml'], cwd=root, text=True)
+    except (subprocess.CalledProcessError, OSError):
+        return False
+    try:
+        base_data = yaml.safe_load(base_text)
+        head_data = yaml.safe_load(head_text)
+    except yaml.YAMLError:
+        return False
+    if not isinstance(base_data, dict) or not isinstance(head_data, dict):
+        return False
+    if set(base_data) != set(head_data):
+        return False
+    return all(base_data[key] == head_data[key]
+               for key in base_data if key != 'build_ignore')
+
+
 def role_name(value):
     """Recognize static local role references; flag dynamic references."""
     if not isinstance(value, str):
@@ -59,6 +81,36 @@ def yaml_roles(node):
                         found.add(name)
             found.update(yaml_roles(value))
     return found
+
+
+def alias_file_needs(directory):
+    """Read explicit file dependencies declared by a target's aliases."""
+    aliases = directory / 'aliases'
+    if not aliases.is_file():
+        return set()
+    needs = set()
+    for line in aliases.read_text().splitlines():
+        if line.startswith('needs/file/'):
+            needs.add(line.removeprefix('needs/file/'))
+    return needs
+
+
+def file_dependencies(target_root):
+    """Map collection files to targets that explicitly need them."""
+    dependencies = {}
+    for directory in target_root.iterdir():
+        if not directory.is_dir():
+            continue
+        for filename in alias_file_needs(directory):
+            dependencies.setdefault(filename, set()).add(directory.name)
+    return dependencies
+
+
+def validate_file_dependencies(root, dependencies):
+    """Reject stale needs/file declarations instead of skipping tests."""
+    for filename in dependencies:
+        if not (root / filename).is_file():
+            raise ValueError('Missing needs/file dependency: ' + filename)
 
 
 def references(directory, targets):
@@ -105,9 +157,10 @@ def documentation_only(path):
         'LICENSE', 'COPYING')
 
 
-def select_targets(root, windows, controller, files=None):
+def select_targets(root, windows, controller, files=None, packaging_only=None):
     """None selects everything; an empty diff selects nothing."""
     root = Path(root)
+    packaging_only = set(packaging_only or ())
     available = set(windows) | set(controller)
     if any(not NAME.fullmatch(target) for target in available):
         raise ValueError('Malformed integration target discovery output')
@@ -119,9 +172,15 @@ def select_targets(root, windows, controller, files=None):
     role_changes, target_changes = set(), set()
     bootstrap, full = False, False
     reasons = []
+    target_root = root / 'tests/integration/targets'
+    dependencies = file_dependencies(target_root)
+    validate_file_dependencies(root, dependencies)
     for filename in files:
         path = Path(filename)
         if documentation_only(path):
+            continue
+        if filename in packaging_only:
+            reasons.append('Packaging-only change: ' + filename)
             continue
         parts = path.parts
         if len(parts) > 2 and parts[0] == 'roles':
@@ -135,6 +194,10 @@ def select_targets(root, windows, controller, files=None):
                 '.gitignore', '.yamllint', 'tox.ini'):
             continue
         else:
+            mapped = dependencies.get(filename, set()) & available
+            if mapped:
+                target_changes.update(mapped)
+                continue
             # Shared dependencies, plugins and integration configuration can
             # affect every target. Unknown executable changes fail closed.
             full = True

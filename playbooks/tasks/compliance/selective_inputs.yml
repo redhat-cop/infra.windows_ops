@@ -2,7 +2,7 @@
 - name: Validate the selective remediation profile
   ansible.builtin.assert:
     that:
-      - compliance_profile in ['stig', 'cis_l1', 'cis_l2']
+      - compliance_profile | default('') in ['stig', 'cis_l1', 'cis_l2']
     fail_msg: Selective remediation requires stig, cis_l1 or cis_l2.
 
 - name: Validate selective input types
@@ -11,18 +11,25 @@
       - compliance_only_rules | default([]) is sequence
       - compliance_only_rules | default([]) is not string
       - compliance_only_rules | default([]) is not mapping
-      - compliance_job_tags | default([]) is sequence
-      - compliance_job_tags | default([]) is not string
-      - compliance_job_tags | default([]) is not mapping
+      - compliance_job_tags | default(ansible_run_tags | default([])) is sequence
+      - compliance_job_tags | default(ansible_run_tags | default([])) is not string
+      - compliance_job_tags | default(ansible_run_tags | default([])) is not mapping
       - compliance_skip_rules | default([]) is sequence
       - compliance_skip_rules | default([]) is not string
       - compliance_skip_rules | default([]) is not mapping
     fail_msg: Selective rule inputs must be lists of non-empty strings.
 
+- name: Require skipped rule IDs to be non-empty strings
+  ansible.builtin.assert:
+    that:
+      - compliance_skip_rules | default([]) | select('string') | list | length == compliance_skip_rules | default([]) | length
+      - compliance_skip_rules | default([]) | map('trim') | reject('equalto', '') | list | length == compliance_skip_rules | default([]) | length
+    fail_msg: Every skipped rule ID must be a non-empty string.
+
 - name: Normalize AAP job tags into candidate rule IDs
   ansible.builtin.set_fact:
     compliance_job_rule_candidates: >-
-      {{ compliance_job_tags | default([])
+      {{ compliance_job_tags | default(ansible_run_tags | default([]))
          | reject('in', ['all', 'always', 'tagged', 'untagged', 'never'])
          | map('string')
          | map('trim')
@@ -58,6 +65,19 @@
       - compliance_selected_rules | default([]) | length > 0
     fail_msg: Selective remediation requires at least one exact rule ID.
 
+- name: Apply explicit exclusions to the selection
+  ansible.builtin.set_fact:
+    compliance_selected_rules: >-
+      {{ compliance_selected_rules
+         | reject('in', compliance_skip_rules | default([]))
+         | list }}
+
+- name: Reject an empty effective selection
+  ansible.builtin.assert:
+    that:
+      - compliance_selected_rules | default([]) | length > 0
+    fail_msg: Selective remediation requires at least one rule that is not excluded.
+
 - name: Require all selected IDs to be non-empty strings
   ansible.builtin.assert:
     that:
@@ -70,4 +90,20 @@
 
 - name: Bind the profile-specific result identifier
   ansible.builtin.set_fact:
-    compliance_rule_id_field: "{{ 'stig_id' if compliance_profile == 'stig' else 'rule_id' }}"
+    compliance_rule_id_field: "{{ 'stig_id' if compliance_profile | default('') == 'stig' else 'rule_id' }}"
+
+- name: Reject conflicting role-level variables
+  vars:
+    _expected_cis_profile: "{{ 'Level 1' if compliance_profile | default('') == 'cis_l1' else 'Level 2' }}"
+  ansible.builtin.assert:
+    that:
+      - windows_manage_stig_only_rules | default(compliance_selected_rules) == compliance_selected_rules
+      - windows_manage_stig_skip_rules | default(compliance_skip_rules | default([])) == compliance_skip_rules | default([])
+      - windows_manage_cis_only_rules | default(compliance_selected_rules) == compliance_selected_rules
+      - windows_manage_cis_skip_rules | default(compliance_skip_rules | default([])) == compliance_skip_rules | default([])
+      - windows_manage_cis_profile | default(_expected_cis_profile) == _expected_cis_profile
+      - windows_manage_cis_audit_only is not defined
+      - windows_manage_stig_2019_audit_only is not defined
+      - windows_manage_stig_2022_audit_only is not defined
+      - windows_manage_stig_2025_audit_only is not defined
+    fail_msg: Selective remediation owns the role-level rule, profile, and audit-mode inputs.

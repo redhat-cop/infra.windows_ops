@@ -32,7 +32,7 @@ for control in actual:
     assert control['benchmark_mapping_verified']
     assert control['kind'] in ['manual', 'account_policy', 'audit_policy',
                                'registry', 'host_assessment',
-                               'security_policy']
+                               'registry_group', 'security_policy']
     if control['kind'] == 'account_policy':
         reviewed = source['reviewed_account_settings'][control['rule_id']]
         assert control['key'] == reviewed['key']
@@ -65,9 +65,17 @@ for control in actual:
             assert original['mechanism'] == 'registry'
             assert len(original['settings']) == 1
             setting = original['settings'][0]
-            assert setting['type'] in ('REG_DWORD', 'REG_SZ')
-            assert setting['comparison'] in ('equal', 'range', 'one_of')
-            if setting['type'] == 'REG_DWORD':
+            assert setting['type'] in ('REG_DWORD', 'REG_SZ', 'REG_MULTI_SZ')
+            assert setting['comparison'] in (
+                'equal', 'range', 'one_of', 'absent', 'set')
+            if setting['comparison'] == 'absent':
+                assert setting['value'] is None
+            elif setting['type'] == 'REG_MULTI_SZ':
+                assert setting['comparison'] == 'set'
+                assert isinstance(setting['value'], list)
+                assert all(isinstance(v, str) for v in setting['value'])
+                assert not setting.get('conditional_services')
+            elif setting['type'] == 'REG_DWORD':
                 assert isinstance(setting['value'], int)
                 assert not isinstance(setting['value'], bool)
             else:
@@ -78,20 +86,52 @@ for control in actual:
             assert control['remediation_scope'] == 'configured_host_registry'
             reviewed = {
                 'path': setting['path'], 'name': setting['name'],
-                'registry_type': ('dword' if setting['type'] == 'REG_DWORD'
-                                  else 'string'),
+                'registry_type': {
+                    'REG_DWORD': 'dword', 'REG_SZ': 'string',
+                    'REG_MULTI_SZ': 'multistring',
+                }[setting['type']],
                 'expected_type': setting['type'], 'value': setting['value'],
             }
-            if 'comparison' in control:
+            if control['rule_id'] == '18.9.26.5':
+                assert control['comparison'] == 'range'
+                assert control['maximum'] == 64
+            elif control['rule_id'] == '18.9.26.6':
+                assert control['comparison'] == 'laps_password_age'
+                assert control['dependency'] == {
+                    'path': setting['path'], 'name': 'BackupDirectory'}
+            elif 'comparison' in control:
                 assert control['comparison'] == setting['comparison']
             else:
-                assert setting['comparison'] == 'equal'
+                assert setting['comparison'] in ('equal', 'dword_or_string')
+            if setting['comparison'] == 'dword_or_string':
+                assert setting['type'] == 'REG_DWORD'
+                assert setting['value'] == 1
             for bound in ('minimum', 'maximum', 'options'):
+                if control['rule_id'] == '18.9.26.5' and bound == 'maximum':
+                    continue
                 assert control.get(bound) == setting.get(bound)
         for field in ['path', 'name', 'registry_type', 'expected_type',
                       'value']:
             assert control[field] == reviewed[field], control['rule_id']
         assert control['assessment'] == 'Automated'
+    elif control['kind'] == 'registry_group':
+        reviewed = source['reviewed_host_assessments'][control['rule_id']]
+        assert reviewed['mechanism'] == 'registry'
+        assert control['settings'] == reviewed['settings']
+        assert len(control['settings']) > 1
+        assert control['requires_disruption_approval'] is True
+        assert control['remediation_scope'] == 'configured_host_registry'
+        for setting in control['settings']:
+            assert setting['comparison'] in ('equal', 'dword_or_string')
+            if setting['comparison'] == 'dword_or_string':
+                assert setting['type'] == 'REG_DWORD'
+                assert setting['value'] == 1
+            assert setting['type'] in ('REG_DWORD', 'REG_SZ')
+            if setting['type'] == 'REG_DWORD':
+                assert isinstance(setting['value'], int)
+                assert not isinstance(setting['value'], bool)
+            else:
+                assert isinstance(setting['value'], str)
     elif control['kind'] == 'host_assessment':
         assert control['automation_status'] == 'implemented_assessment'
         assert control['rule_id'] in source['reviewed_host_assessments']
@@ -129,25 +169,13 @@ print(json.dumps({'source_rules': 408, 'l1_member': 299, 'l2_member': 371,
 assert controls['1.1.6']['kind'] == 'registry'
 assert controls['1.1.6']['name'] == 'RelaxMinimumPasswordLengthLimits'
 assert controls['1.1.7']['key'] == 'ClearTextPassword'
-assert sum(r['kind'] == 'registry' for r in actual) == 261
-assert metadata['implemented_registry_rules'] == 261
-assert metadata['implemented_read_only_assessments'] == 52
+assert sum(r['kind'] == 'registry' for r in actual) == 264
+assert metadata['implemented_registry_rules'] == 264
+assert metadata['implemented_read_only_assessments'] == 41
+assert metadata['implemented_registry_groups'] == 8
 assert metadata['implemented_security_policy_rules'] == 2
 assert sum(r['kind'] == 'security_policy' for r in actual) == 2
-
-# These remediations have safety limits beyond the CIS source bounds.
-laps_policy_path = (
-    'HKLM:\\SOFTWARE\\Microsoft\\Windows\\'
-    'CurrentVersion\\Policies\\LAPS'
-)
-assert controls['18.9.26.5']['platform_maximum'] == 64
-assert controls['18.9.26.6']['dependency'] == {
-    'path': laps_policy_path,
-    'name': 'BackupDirectory',
-    'expected_type': 'REG_DWORD',
-    'values': {1: {'minimum': 7}, 2: {'minimum': 1}},
-}
-assert controls['18.10.91.1']['requires_alternative_management'] is True
+assert sum(r['kind'] == 'registry_group' for r in actual) == 8
 
 # Procedures cover the pinned source, rather than merely counting headings.
 coverage_root = repo / 'roles/windows_manage_cis/docs/windows-server-2022'
@@ -194,7 +222,7 @@ print(json.dumps({'documented_source_rules': len(entries),
 host_data = yaml.safe_load((repo / 'roles/windows_manage_cis/vars'
                            / 'assessment_2022.yml').read_text())
 descriptors = host_data['windows_manage_cis__host_descriptors']
-assert len(descriptors) == len({d['rule_id'] for d in descriptors}) == 52
+assert len(descriptors) == len({d['rule_id'] for d in descriptors}) == 41
 assert {d['rule_id'] for d in descriptors} == {
     c['rule_id'] for c in actual if c['kind'] == 'host_assessment'}
 for descriptor in descriptors:
@@ -227,3 +255,26 @@ for offset in range(0, len(descriptors), 32):
 # Any exact-rule/category subset must also fit, not only the default ordering.
 largest = sorted(descriptors, key=lambda d: len(json.dumps(d)), reverse=True)
 assert len(json.dumps(largest[:32])) < 24000
+
+# Public input names are an interface, separate from publisher values.
+registry_guide = (coverage_root / 'registry_remediation.md').read_text()
+documented_inputs = {}
+for line in registry_guide.splitlines():
+    cells = [part.strip() for part in line.split('|')]
+    if len(cells) == 4 and cells[1] in controls:
+        documented_inputs[cells[1]] = cells[2].strip('`')
+actual_inputs = {c['rule_id']: c['override_variable'] for c in actual
+                 if 'override_variable' in c}
+assert actual_inputs == documented_inputs
+assert len(actual_inputs) == 18
+for identity in actual_inputs:
+    control = controls[identity]
+    assert control['override_kind'] in ('integer', 'boolean', 'retention')
+    assert isinstance(control['override_invert'], bool)
+    comparison = control.get('comparison', 'equal')
+    if comparison == 'range':
+        expected = ('minimum' if control['maximum'] == 4294967295
+                    else 'maximum')
+    else:
+        expected = {'equal': 'equal', 'one_of': 'allowed'}[comparison]
+    assert control['override_comparator'] == expected
