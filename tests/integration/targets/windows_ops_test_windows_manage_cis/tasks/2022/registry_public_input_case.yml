@@ -1,0 +1,54 @@
+---
+- name: Read actual caller check mode for this public-input case
+  ansible.windows.win_powershell:
+    script: |
+      [CmdletBinding(SupportsShouldProcess)]
+      param()
+      $Ansible.Changed = $false
+      $Ansible.Result = @{ check_mode = $Ansible.CheckMode }
+  check_mode: "{{ cis_registry_input_case.check }}"
+  register: cis_registry_input_mode
+
+- name: Initialize native context and an empty finding list
+  ansible.builtin.set_fact:
+    windows_manage_cis__check_mode: "{{ cis_registry_input_mode.result.check_mode }}"
+    windows_manage_cis__member_server: "{{ cis_registry_input_identity.result.member }}"
+    windows_manage_cis_results: []
+
+- name: Execute the maintained registry transaction with the resolved source control
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: benchmark/registry.yml
+    apply:
+      check_mode: "{{ cis_registry_input_case.check }}"
+  vars:
+    windows_manage_cis__control: "{{ cis_registry_input_control }}"
+    windows_manage_cis_audit_only: "{{ cis_registry_input_case.audit }}"
+    windows_manage_cis_allow_disruptive: "{{ cis_registry_input_case.approved }}"
+
+- name: Independently inspect both the selected value and unselected sentinel
+  ansible.windows.win_reg_stat:
+    path: "{{ cis_registry_input_root }}"
+    name: "{{ item }}"
+  loop: [MaxSize, UnselectedSentinel]
+  register: cis_registry_input_observed
+
+- name: Require actual state, source bounds, mode and observed change accounting
+  ansible.builtin.assert:
+    that:
+      - cis_registry_input_mode.result.check_mode == cis_registry_input_case.check
+      - windows_manage_cis_results | length == 1
+      - windows_manage_cis_results[0].rule_id == '18.10.26.1.2'
+      - windows_manage_cis_results[0].configuration_status == cis_registry_input_case.configuration
+      - windows_manage_cis_results[0].changed == cis_registry_input_case.changed
+      - windows_manage_cis_results[0].scored == cis_registry_input_identity.result.member
+      - windows_manage_cis_results[0].current_type == 'REG_DWORD'
+      - windows_manage_cis_results[0].current_value | int == cis_registry_input_case.expected
+      - >-
+        windows_manage_cis_results[0].expected_value ==
+        {'minimum': 65536, 'maximum': 4294967295, 'type': 'REG_DWORD'}
+      - windows_manage_cis_results[0].source_value == 32768
+      - cis_registry_input_observed.results[0].exists
+      - cis_registry_input_observed.results[0].type == 'REG_DWORD'
+      - cis_registry_input_observed.results[0].value == cis_registry_input_case.expected
+      - cis_registry_input_observed.results[1].value == 71

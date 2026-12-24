@@ -1,0 +1,59 @@
+---
+- name: Execute only the actual source-required absence control
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    apply:
+      check_mode: "{{ cis_registry_absence_case.check }}"
+  vars:
+    windows_manage_cis_categories: [administrative_templates]
+    windows_manage_cis_profile: Level 1
+    windows_manage_cis_only_rules: ['18.9.19.5']
+    windows_manage_cis_skip_rules: "{{ cis_registry_absence_case.skip }}"
+    windows_manage_cis_audit_only: "{{ cis_registry_absence_case.audit }}"
+    windows_manage_cis_allow_disruptive: "{{ cis_registry_absence_case.approved }}"
+    windows_manage_cis_generate_report: false
+
+- name: Independently query the actual named source value
+  ansible.windows.win_reg_stat:
+    path: "{{ cis_registry_absence_source.path }}"
+    name: "{{ cis_registry_absence_source.name }}"
+  register: cis_registry_absence_observed
+
+- name: Independently query the key and all unselected neighboring values
+  ansible.windows.win_reg_stat:
+    path: "{{ cis_registry_absence_source.path }}"
+  register: cis_registry_absence_parent_after
+  no_log: true
+
+- name: Require exact selection, observed absence and actual change accounting
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis__check_mode == cis_registry_absence_case.check
+      - windows_manage_cis_results | map(attribute='rule_id') | list == ([] if cis_registry_absence_case.skip | length > 0 else ['18.9.19.5'])
+      - windows_manage_cis_results | selectattr('changed') | list | length == (1 if cis_registry_absence_case.changed else 0)
+      - cis_registry_absence_observed.exists == cis_registry_absence_case.exists
+      - not cis_registry_absence_case.exists or cis_registry_absence_observed.type == 'REG_DWORD'
+      - not cis_registry_absence_case.exists or cis_registry_absence_observed.value == 0
+      - cis_registry_absence_parent_after.exists
+      - cis_registry_absence_parent_after.sub_keys | sort == cis_registry_absence_parent_original.sub_keys | sort
+      - >-
+        (cis_registry_absence_parent_after.properties | dict2items | rejectattr('key', 'equalto', cis_registry_absence_original_name) | items2dict) ==
+        (cis_registry_absence_parent_original.properties | dict2items | rejectattr('key', 'equalto', cis_registry_absence_original_name) | items2dict)
+    fail_msg: The selected absence control must change only its named value and preserve the containing key and all unselected properties.
+
+- name: Require each reported outcome to agree with the independent source read-back
+  ansible.builtin.assert:
+    that:
+      - cis_registry_absence_finding.status == 'AUDITED'
+      - not cis_registry_absence_finding.scored
+      - cis_registry_absence_finding.configuration_status == cis_registry_absence_case.configuration
+      - >-
+        cis_registry_absence_finding.expected_value == {'state': 'absent'}
+      - cis_registry_absence_finding.current_value.exists == cis_registry_absence_observed.exists
+      - cis_registry_absence_finding.current_value.value == cis_registry_absence_observed.value | default(none)
+      - cis_registry_absence_finding.current_value.type == cis_registry_absence_observed.type | default(none)
+      - cis_registry_absence_finding.current_type == cis_registry_absence_observed.type | default(none)
+  loop: "{{ windows_manage_cis_results }}"
+  loop_control:
+    loop_var: cis_registry_absence_finding
+    label: "{{ cis_registry_absence_finding.rule_id }}"

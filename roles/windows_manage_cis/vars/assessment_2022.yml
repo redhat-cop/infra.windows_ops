@@ -8,18 +8,6 @@ windows_manage_cis__host_descriptors:
     type: REG_MULTI_SZ
     comparison: anonymous_pipes
     value: []
-- rule_id: 2.3.10.8
-  mechanism: registry
-  settings:
-  - path: HKLM:\SYSTEM\CurrentControlSet\Control\SecurePipeServers\Winreg\AllowedExactPaths
-    name: Machine
-    type: REG_MULTI_SZ
-    comparison: set
-    value:
-    - System\CurrentControlSet\Control\ProductOptions
-    - System\CurrentControlSet\Control\Server Applications
-    - Software\Microsoft\Windows NT\CurrentVersion
-    conditional_services: {}
 - rule_id: 2.3.10.9
   mechanism: registry
   settings:
@@ -44,14 +32,6 @@ windows_manage_cis__host_descriptors:
     conditional_services:
       CertSvc: System\CurrentControlSet\Services\CertSvc
       WINS: System\CurrentControlSet\Services\WINS
-- rule_id: 2.3.10.12
-  mechanism: registry
-  settings:
-  - path: HKLM:\SYSTEM\CurrentControlSet\Services\LanManServer\Parameters
-    name: NullSessionShares
-    type: REG_MULTI_SZ
-    comparison: set
-    value: []
 - rule_id: '5.2'
   mechanism: registry
   settings:
@@ -68,65 +48,6 @@ windows_manage_cis__host_descriptors:
     type: REG_DWORD
     comparison: equal
     value: 4
-- rule_id: 18.4.4
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Microsoft\Cryptography\Wintrust\Config
-    name: EnableCertPaddingCheck
-    type: REG_DWORD
-    comparison: dword_or_string
-    value: 1
-  - path: HKLM:\SOFTWARE\Wow6432Node\Microsoft\Cryptography\Wintrust\Config
-    name: EnableCertPaddingCheck
-    type: REG_DWORD
-    comparison: dword_or_string
-    value: 1
-- rule_id: 18.6.9.1
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LLTD
-    name: AllowLLTDIOOnDomain
-    type: REG_DWORD
-    comparison: equal
-    value: 0
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LLTD
-    name: AllowLLTDIOOnPublicNet
-    type: REG_DWORD
-    comparison: equal
-    value: 0
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LLTD
-    name: EnableLLTDIO
-    type: REG_DWORD
-    comparison: equal
-    value: 0
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LLTD
-    name: ProhibitLLTDIOOnPrivateNet
-    type: REG_DWORD
-    comparison: equal
-    value: 0
-- rule_id: 18.6.9.2
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LLTD
-    name: AllowRspndrOnDomain
-    type: REG_DWORD
-    comparison: equal
-    value: 0
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LLTD
-    name: AllowRspndrOnPublicNet
-    type: REG_DWORD
-    comparison: equal
-    value: 0
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LLTD
-    name: EnableRspndr
-    type: REG_DWORD
-    comparison: equal
-    value: 0
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LLTD
-    name: ProhibitRspndrOnPrivateNet
-    type: REG_DWORD
-    comparison: equal
-    value: 0
 - rule_id: 18.6.14.1
   mechanism: registry
   settings:
@@ -140,94 +61,6 @@ windows_manage_cis__host_descriptors:
     type: REG_SZ
     comparison: hardened_unc
     value: RequireMutualAuthentication=1,RequireIntegrity=1,RequirePrivacy=1
-- rule_id: 18.6.20.1
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WCN\Registrars
-    name: EnableRegistrars
-    type: REG_DWORD
-    comparison: equal
-    value: 0
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WCN\Registrars
-    name: DisableUPnPRegistrar
-    type: REG_DWORD
-    comparison: equal
-    value: 0
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WCN\Registrars
-    name: DisableInBand802DOT11Registrar
-    type: REG_DWORD
-    comparison: equal
-    value: 0
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WCN\Registrars
-    name: DisableFlashConfigRegistrar
-    type: REG_DWORD
-    comparison: equal
-    value: 0
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WCN\Registrars
-    name: DisableWPDRegistrar
-    type: REG_DWORD
-    comparison: equal
-    value: 0
-- rule_id: 18.9.19.5
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System
-    name: DisableBkGndGroupPolicy
-    type: REG_DWORD
-    comparison: absent
-    value: null
-- rule_id: 18.9.20.1.13
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting
-    name: Disabled
-    type: REG_DWORD
-    comparison: equal
-    value: 1
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\PCHealth\ErrorReporting
-    name: DoReport
-    type: REG_DWORD
-    comparison: equal
-    value: 0
-- rule_id: 18.9.23.1
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\kerberos\parameters
-    name: DevicePKInitBehavior
-    type: REG_DWORD
-    comparison: equal
-    value: 0
-  - path: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\kerberos\parameters
-    name: DevicePKInitEnabled
-    type: REG_DWORD
-    comparison: equal
-    value: 1
-- rule_id: 18.10.77.2.1
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\System
-    name: EnableSmartScreen
-    type: REG_DWORD
-    comparison: equal
-    value: 1
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\System
-    name: ShellSmartScreenLevel
-    type: REG_SZ
-    comparison: equal
-    value: Block
-- rule_id: 18.10.94.4.2
-  mechanism: registry
-  settings:
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate
-    name: DeferQualityUpdates
-    type: REG_DWORD
-    comparison: equal
-    value: 1
-  - path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate
-    name: DeferQualityUpdatesPeriodInDays
-    type: REG_DWORD
-    comparison: equal
-    value: 0
 - rule_id: 2.2.1
   mechanism: user_right
   key: SeTrustedCredManAccessPrivilege

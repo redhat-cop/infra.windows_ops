@@ -16,6 +16,12 @@
       - "{{ windows_manage_cis__role_path }}/../.."
   changed_when: false
 
+- name: Preserve existing public inputs within this OS's source limits
+  ansible.builtin.include_tasks: registry_override.yml
+  loop: "{{ lookup('ansible.builtin.file', role_path ~ '/files/registry_overrides.yml') | from_yaml }}"
+  loop_control:
+    loop_var: cis_override_case
+
 - name: Exercise exact source selection and L1/L2 isolation
   ansible.builtin.include_tasks: selection.yml
   loop: "{{ lookup('ansible.builtin.file', role_path ~ '/files/selections.yml') | from_yaml }}"
@@ -36,6 +42,80 @@
     windows_manage_cis_only_rules: []
     windows_manage_cis_skip_rules: []
     windows_manage_cis_profile: Level 1
+
+- name: Select only password history without unrelated security options
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2022/prepare.yml
+  vars:
+    windows_manage_cis_profile: Level 1
+    windows_manage_cis_categories: [password_policies]
+    windows_manage_cis_only_rules: ['1.1.1']
+    windows_manage_cis_skip_rules: []
+
+- name: Require password-only execution to omit security option keys
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis__account_keys | length == 9
+      - "'EnableGuestAccount' not in windows_manage_cis__account_keys"
+      - "'LSAAnonymousNameLookup' not in windows_manage_cis__account_keys"
+
+- name: Restore the complete L1 selection for later contracts
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2022/prepare.yml
+  vars:
+    windows_manage_cis_profile: Level 1
+    windows_manage_cis_only_rules: []
+    windows_manage_cis_skip_rules: []
+
+- name: Verify every multi-setting source rule and deny partial compliance credit
+  ansible.builtin.include_tasks: registry_group.yml
+  loop: "{{ windows_manage_cis__catalog | selectattr('kind', 'equalto', 'registry_group') | list }}"
+  loop_control:
+    loop_var: cis_group_control
+    label: "{{ cis_group_control.rule_id }}"
+
+- name: Verify both certificate-padding locations accept only typed source alternatives
+  ansible.builtin.include_tasks: certificate_padding.yml
+  loop: "{{ lookup('ansible.builtin.file', role_path ~ '/files/certificate_padding.yml') | from_yaml }}"
+  loop_control:
+    loop_var: cis_padding_case
+
+- name: Preserve a source group for fail-before-write contracts
+  ansible.builtin.set_fact:
+    cis_group_invalid_control: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', '18.6.9.1') | first }}"
+
+- name: Reject unsupported group types, ambiguous targets and invalid values before execution
+  ansible.builtin.include_tasks: registry_group_invalid.yml
+  loop:
+    - {group: {kind: registry}}
+    - {group: {requires_disruption_approval: false}}
+    - {group: {settings: []}}
+    - {setting: {type: REG_BINARY}}
+    - {setting: {comparison: one_of}}
+    - {setting: {comparison: dword_or_string, value: 0}}
+    - {setting: {comparison: dword_or_string, type: REG_SZ, value: '1'}}
+    - {setting: {path: 'HKCU:\Software\Unowned'}}
+    - {setting: {value: true}}
+    - {setting: {value: 4294967296}}
+  loop_control:
+    loop_var: cis_group_bad_case
+
+- name: Reject missing, duplicated or malformed group evidence
+  ansible.builtin.include_tasks: registry_group_evidence_invalid.yml
+  loop:
+    - missing
+    - duplicate
+    - {rule_id: unrelated}
+    - {path: 'HKLM:\Software\Unrelated'}
+    - {name: Unrelated}
+    - {expected_type: REG_SZ}
+    - {expected_value: 99}
+    - {configuration_status: UNKNOWN}
+    - {changed: 'false'}
+  loop_control:
+    loop_var: cis_group_bad_evidence
 
 - name: Supply independent effective-state fixtures and member context
   ansible.builtin.set_fact:
@@ -156,7 +236,7 @@
 
 - name: Build a full-profile metric fixture with every unimplemented rule retained
   ansible.builtin.set_fact:
-    windows_manage_cis_results: "{{ (windows_manage_cis__account_controls | map('combine', {'status': 'PASS', 'changed': false}) | list) + (windows_manage_cis__audit_controls | map('combine', {'status': 'PASS', 'changed': false}) | list) + (windows_manage_cis__registry_controls | map('combine', {'status': 'PASS', 'changed': false}) | list) + (windows_manage_cis__host_controls | map('combine', {'status': 'AUDITED', 'changed': false}) | list) + (windows_manage_cis__manual_controls | map('combine', {'status': 'MANUAL', 'changed': false}) | list) }}"
+    windows_manage_cis_results: "{{ (windows_manage_cis__account_controls | map('combine', {'status': 'PASS', 'changed': false}) | list) + (windows_manage_cis__audit_controls | map('combine', {'status': 'PASS', 'changed': false}) | list) + (windows_manage_cis__registry_controls | map('combine', {'status': 'PASS', 'changed': false}) | list) + (windows_manage_cis__registry_groups | map('combine', {'status': 'PASS', 'changed': false}) | list) + (windows_manage_cis__host_controls | map('combine', {'status': 'AUDITED', 'changed': false}) | list) + (windows_manage_cis__manual_controls | map('combine', {'status': 'MANUAL', 'changed': false}) | list) }}"
     windows_manage_cis__member_server: true
 
 - name: Exercise the actual coverage and metric calculations
@@ -170,8 +250,8 @@
       - windows_manage_cis__coverage.documented_source_recommendations | int == 408
       - windows_manage_cis__coverage.documented_selected_recommendations | int == 299
       - windows_manage_cis_total_controls | int == 299
-      - windows_manage_cis_passed_controls | int == 237
-      - windows_manage_cis_compliance_score | float == 79.26
+      - windows_manage_cis_passed_controls | int == 243
+      - windows_manage_cis_compliance_score | float == 81.27
       - not windows_manage_cis__coverage.full_benchmark_automation_qualified
       - windows_manage_cis__coverage.manual_or_unimplemented | int == 16
 
@@ -229,6 +309,94 @@
     that:
       - (cis_reader_contract.stdout | from_json).count == 11
       - (cis_reader_contract.stdout | from_json).cases | rejectattr('passed') | list | length == 0
+
+- name: Verify exact typed multi-string sets including explicit empty values
+  ansible.builtin.include_tasks: registry_case.yml
+  loop: "{{ lookup('ansible.builtin.file', role_path ~ '/files/registry_sets.yml') | from_yaml }}"
+  loop_control:
+    loop_var: cis_registry_case
+
+- name: Reject malformed list evidence instead of treating it as an empty set
+  ansible.builtin.include_tasks: registry_invalid.yml
+  vars:
+    cis_registry_invalid_rule: '2.3.10.12'
+  loop:
+    - {exists: true, type: REG_MULTI_SZ, value: ''}
+    - {exists: true, type: REG_MULTI_SZ, value: {}}
+    - {exists: true, type: REG_MULTI_SZ, value: null}
+    - {exists: true, type: REG_MULTI_SZ, value: [1]}
+    - {exists: true, type: REG_MULTI_SZ, value: [false]}
+    - {exists: false, type: REG_MULTI_SZ, value: []}
+  loop_control:
+    loop_var: cis_bad_registry
+
+- name: Reject malformed source set definitions before permitting a write
+  ansible.builtin.include_tasks: registry_invalid.yml
+  vars:
+    cis_registry_invalid_rule: '2.3.10.12'
+    cis_registry_invalid_control_patch: "{{ cis_invalid_set }}"
+    cis_bad_registry: {exists: true, type: REG_MULTI_SZ, value: []}
+  loop:
+    - {value: ''}
+    - {value: {}}
+    - {value: [1]}
+    - {value: [false]}
+    - {registry_type: string}
+    - {expected_type: REG_SZ}
+    - {name: ''}
+  loop_control:
+    loop_var: cis_invalid_set
+
+- name: Require set findings to retain exact observed type and actual change evidence
+  ansible.builtin.include_tasks: registry_result.yml
+  loop:
+    - {rule: '2.3.10.12', name: NullSessionShares, before: {exists: true, type: REG_MULTI_SZ, value: [Extra]}, after: {exists: true, type: REG_MULTI_SZ, value: [Extra]}, predicted: true, member: true, status: FAIL, configuration: FAIL, changed: false, expectation: {values: [], type: REG_MULTI_SZ, comparison: set}, current_expectation: {exists: true, type: REG_MULTI_SZ, value: [Extra]}}
+    - {rule: '2.3.10.12', name: NullSessionShares, before: {exists: true, type: REG_SZ, value: ''}, after: {exists: true, type: REG_MULTI_SZ, value: []}, predicted: true, member: true, status: PASS, configuration: PASS, changed: true, expectation: {values: [], type: REG_MULTI_SZ, comparison: set}, current_expectation: {exists: true, type: REG_MULTI_SZ, value: []}}
+    - {rule: '2.3.10.12', name: NullSessionShares, before: {exists: false, type: null, value: null}, after: {exists: false}, predicted: false, member: false, status: AUDITED, configuration: FAIL, changed: false, expectation: {values: [], type: REG_MULTI_SZ, comparison: set}, current_expectation: {exists: false, type: null, value: null}}
+  loop_control:
+    loop_var: cis_registry_result
+
+- name: Exercise exact source-required absence instead of substituting zero
+  ansible.builtin.include_tasks: registry_case.yml
+  loop:
+    - {rule: '18.9.19.5', observed: {exists: false}, compliant: true}
+    - {rule: '18.9.19.5', observed: {exists: false, type: null, value: null}, compliant: true}
+    - {rule: '18.9.19.5', observed: {exists: true, type: REG_DWORD, value: 0}, compliant: false}
+    - {rule: '18.9.19.5', observed: {exists: true, type: REG_DWORD, value: 1}, compliant: false}
+    - {rule: '18.9.19.5', observed: {exists: true, type: REG_SZ, value: '0'}, compliant: false}
+    - {rule: '18.9.19.5', observed: {exists: true, type: REG_BINARY, value: [1]}, compliant: false}
+  loop_control:
+    loop_var: cis_registry_case
+
+- name: Reject ambiguous absence evidence before authorizing removal
+  ansible.builtin.include_tasks: registry_invalid.yml
+  vars:
+    cis_registry_invalid_rule: '18.9.19.5'
+  loop:
+    - {exists: false, type: REG_DWORD, value: 0}
+    - {exists: false, value: 0}
+    - {exists: true, type: REG_DWORD, value: false}
+    - {exists: true}
+    - {exists: 'false'}
+  loop_control:
+    loop_var: cis_bad_registry
+
+- name: Reject a missing named target before any value-removal plan
+  ansible.builtin.include_tasks: registry_invalid.yml
+  vars:
+    cis_registry_invalid_rule: '18.9.19.5'
+    cis_registry_invalid_control_patch: {name: ''}
+    cis_bad_registry: {exists: true, type: REG_DWORD, value: 0}
+
+- name: Verify absence outcomes use actual read-back rather than predicted deletion
+  ansible.builtin.include_tasks: registry_result.yml
+  loop:
+    - {rule: '18.9.19.5', name: DisableBkGndGroupPolicy, before: {exists: true, type: REG_DWORD, value: 0}, after: {exists: true, type: REG_DWORD, value: 0}, predicted: true, member: true, status: FAIL, configuration: FAIL, changed: false, expectation: {state: absent}, current_expectation: {"exists": true, "type": "REG_DWORD", "value": 0}}
+    - {rule: '18.9.19.5', name: DisableBkGndGroupPolicy, before: {exists: true, type: REG_DWORD, value: 0}, after: {exists: false}, predicted: true, member: true, status: PASS, configuration: PASS, changed: true, expectation: {state: absent}, current_expectation: {"exists": false, "type": null, "value": null}}
+    - {rule: '18.9.19.5', name: DisableBkGndGroupPolicy, before: {exists: false, type: null, value: null}, after: {exists: false}, predicted: true, member: false, status: AUDITED, configuration: PASS, changed: false, expectation: {state: absent}, current_expectation: {"exists": false, "type": null, "value": null}}
+    - {rule: '18.9.19.5', name: DisableBkGndGroupPolicy, before: {exists: true, type: REG_SZ, value: '0'}, after: {exists: false}, predicted: false, member: false, status: AUDITED, configuration: PASS, changed: false, expectation: {state: absent}, current_expectation: {"exists": false, "type": null, "value": null}}
+  loop_control:
+    loop_var: cis_registry_result
 
 - name: Model caller check mode independently of the CLI mode
   ansible.builtin.set_fact:
@@ -328,17 +496,30 @@
 - name: Reject malformed native string evidence before any write
   ansible.builtin.include_tasks: registry_invalid.yml
   vars:
-    cis_registry_invalid_rule: '18.9.26.6'
+    cis_registry_invalid_rule: '2.3.7.6'
   loop:
     - {exists: true, type: REG_SZ, value: 4}
     - {exists: true, type: REG_SZ, value: true}
     - {exists: true, type: REG_SZ, value: ['4']}
     - {exists: true, type: REG_DWORD, value: true}
-    - {exists: true, type: REG_DWORD, value: 30, dependency: {exists: true, type: REG_SZ, value: 1}}
-    - {exists: true, type: REG_DWORD, value: 30, dependency: {exists: true, type: REG_DWORD, value: true}}
-    - {exists: true, type: REG_DWORD, value: 30, dependency: {exists: true, type: REG_DWORD, value: ['1']}}
   loop_control:
     loop_var: cis_bad_registry
+
+- name: Reject invalid LAPS dependency evidence before any write
+  ansible.builtin.include_tasks: registry_invalid.yml
+  vars:
+    cis_registry_invalid_rule: '18.9.26.6'
+    cis_bad_registry: "{{ cis_registry_invalid_case.observed }}"
+    cis_bad_registry_dependency: "{{ cis_registry_invalid_case.dependency }}"
+  loop:
+    - observed: {exists: true, type: REG_DWORD, value: 7}
+      dependency: {exists: false}
+    - observed: {exists: true, type: REG_DWORD, value: 7}
+      dependency: {exists: true, type: REG_SZ, value: '1'}
+    - observed: {exists: true, type: REG_DWORD, value: 7}
+      dependency: {exists: true, type: REG_DWORD, value: 0}
+  loop_control:
+    loop_var: cis_registry_invalid_case
 
 - name: Distinguish actual typed registry changes from predictions
   ansible.builtin.include_tasks: registry_result.yml
@@ -354,11 +535,6 @@
     - {rule: '2.3.7.9', name: ScRemoveOption, before: {exists: true, type: REG_SZ, value: '3'}, after: {exists: true, type: REG_SZ, value: '3'}, predicted: true, member: true, status: PASS, configuration: PASS, changed: false, expectation: {options: ['1', '2', '3'], type: REG_SZ}}
     - {rule: '2.3.7.7', name: PasswordExpiryWarning, before: {exists: true, type: REG_DWORD, value: 15}, after: {exists: true, type: REG_DWORD, value: 15}, predicted: true, member: true, status: FAIL, configuration: FAIL, changed: false, expectation: {minimum: 5, maximum: 14, type: REG_DWORD}}
     - {rule: '2.3.17.2', name: ConsentPromptBehaviorAdmin, before: {exists: true, type: REG_DWORD, value: 1}, after: {exists: true, type: REG_DWORD, value: 2}, predicted: true, member: true, status: PASS, configuration: PASS, changed: true, expectation: {options: [1, 2], type: REG_DWORD}}
-    - {rule: '18.9.26.5', name: PasswordLength, before: {exists: true, type: REG_DWORD, value: 14}, after: {exists: true, type: REG_DWORD, value: 64}, predicted: true, member: true, status: PASS, configuration: PASS, changed: true, expectation: {minimum: 15, maximum: 64, type: REG_DWORD}}
-    - {rule: '18.9.26.5', name: PasswordLength, before: {exists: true, type: REG_DWORD, value: 64}, after: {exists: true, type: REG_DWORD, value: 65}, predicted: true, member: true, status: FAIL, configuration: FAIL, changed: true, expectation: {minimum: 15, maximum: 64, type: REG_DWORD}}
-    - {rule: '18.9.26.6', name: PasswordAgeDays, before: {exists: true, type: REG_DWORD, value: 30}, after: {exists: true, type: REG_DWORD, value: 1}, predicted: true, member: true, status: FAIL, configuration: FAIL, changed: true, dependency: {exists: true, type: REG_DWORD, value: 1}, expectation: {minimum: 7, maximum: 30, type: REG_DWORD, dependency: {name: BackupDirectory, exists: true, type: REG_DWORD, value: 1}}}
-    - {rule: '18.9.26.6', name: PasswordAgeDays, before: {exists: true, type: REG_DWORD, value: 30}, after: {exists: true, type: REG_DWORD, value: 1}, predicted: true, member: true, status: PASS, configuration: PASS, changed: true, dependency: {exists: true, type: REG_DWORD, value: 2}, expectation: {minimum: 1, maximum: 30, type: REG_DWORD, dependency: {name: BackupDirectory, exists: true, type: REG_DWORD, value: 2}}}
-    - {rule: '18.9.26.6', name: PasswordAgeDays, before: {exists: true, type: REG_DWORD, value: 30}, after: {exists: true, type: REG_DWORD, value: 30}, predicted: true, member: true, status: FAIL, configuration: FAIL, changed: false, dependency: {exists: false, type: null, value: null}, expectation: {minimum: 1, maximum: 30, type: REG_DWORD, dependency: {name: BackupDirectory, exists: false, type: null, value: null}}}
   loop_control:
     loop_var: cis_registry_result
 
@@ -376,8 +552,8 @@
 - name: Reject wrong native builds and domain controllers before policy access
   ansible.builtin.include_tasks: context.yml
   loop:
-    - {observed: {Build: '20348', ProductType: 3, DomainRole: 2, CheckMode: false}, allowed: true}
-    - {observed: {Build: '20348', ProductType: 3, DomainRole: 3, CheckMode: true}, allowed: true}
+    - {observed: {Build: '20348', ProductType: 3, DomainRole: 2, CheckMode: false, PartOfDomain: false, AzureAdJoined: true, LapsDestinations: [1]}, allowed: true}
+    - {observed: {Build: '20348', ProductType: 3, DomainRole: 3, CheckMode: true, PartOfDomain: true, AzureAdJoined: false, LapsDestinations: [2]}, allowed: true}
     - {observed: {Build: '17763', ProductType: 3, DomainRole: 2, CheckMode: false}, allowed: false}
     - {observed: {Build: '20348', ProductType: 2, DomainRole: 5, CheckMode: false}, allowed: false}
     - {observed: {Build: '20348', ProductType: 1, DomainRole: 1, CheckMode: false}, allowed: false}

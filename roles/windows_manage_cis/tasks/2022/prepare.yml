@@ -7,3 +7,6 @@
 
 - name: CIS 2022 | Prepare exact source selection and execution descriptors
   ansible.builtin.include_tasks: benchmark/prepare.yml
+
+- name: CIS 2022 | Resolve only selected public registry inputs
+  ansible.builtin.include_tasks: 2022/registry_inputs.yml
