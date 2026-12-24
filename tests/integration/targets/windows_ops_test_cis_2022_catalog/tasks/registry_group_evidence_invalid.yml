@@ -1,0 +1,62 @@
+---
+- name: Initialize malformed component read-back and preserve unrelated findings
+  ansible.builtin.set_fact:
+    windows_manage_cis_results: []
+    windows_manage_cis__registry_group_prior_results: [{rule_id: existing_finding, status: AUDITED, changed: false}]
+    cis_group_evidence_rejected: false
+
+- name: Construct an otherwise complete source-identified evidence vector
+  ansible.builtin.set_fact:
+    windows_manage_cis_results: >-
+      {{ windows_manage_cis_results + [{
+         'rule_id': cis_group_invalid_control.rule_id,
+         'path': cis_group_evidence_setting.path,
+         'name': cis_group_evidence_setting.name,
+         'expected_type': cis_group_evidence_setting.type,
+         'expected_value': cis_group_evidence_setting.value,
+         'current_type': cis_group_evidence_setting.type,
+         'current_value': cis_group_evidence_setting.value,
+         'configuration_status': 'PASS', 'changed': false}] }}
+  loop: "{{ cis_group_invalid_control.settings }}"
+  loop_control:
+    loop_var: cis_group_evidence_setting
+    label: "{{ cis_group_evidence_setting.name }}"
+
+- name: Supply missing component results
+  ansible.builtin.set_fact:
+    windows_manage_cis_results: "{{ windows_manage_cis_results[:-1] }}"
+  when: cis_group_bad_evidence == 'missing'
+
+- name: Supply a duplicated component instead of a required setting
+  ansible.builtin.set_fact:
+    windows_manage_cis_results: "{{ [windows_manage_cis_results[1]] + windows_manage_cis_results[1:] }}"
+  when: cis_group_bad_evidence == 'duplicate'
+
+- name: Supply malformed component identity, bounds or typed outcome
+  ansible.builtin.set_fact:
+    windows_manage_cis_results: "{{ [windows_manage_cis_results[0] | combine(cis_group_bad_evidence)] + windows_manage_cis_results[1:] }}"
+  when: cis_group_bad_evidence is mapping
+
+- name: Reject incomplete or malformed group evidence before awarding a source result
+  block:
+    - name: Exercise production aggregation with unsupported evidence
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_cis
+        tasks_from: 2022/registry_group_result.yml
+      vars:
+        windows_manage_cis__registry_group: "{{ cis_group_invalid_control }}"
+
+  rescue:
+    - name: Require failure at the complete source-bound evidence guard
+      ansible.builtin.assert:
+        that:
+          - ansible_failed_task.name == 'CIS 2022 | Require complete unique source-bound group findings'
+
+    - name: Mark the expected evidence rejection
+      ansible.builtin.set_fact:
+        cis_group_evidence_rejected: true
+
+- name: Require every malformed evidence vector to be rejected
+  ansible.builtin.assert:
+    that:
+      - cis_group_evidence_rejected

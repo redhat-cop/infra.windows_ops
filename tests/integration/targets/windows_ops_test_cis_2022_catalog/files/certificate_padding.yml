@@ -1,0 +1,107 @@
+---
+- index: 0
+  observed:
+    exists: false
+  compliant: false
+- index: 0
+  observed:
+    exists: true
+    type: REG_DWORD
+    value: 1
+  compliant: true
+- index: 0
+  observed:
+    exists: true
+    type: REG_DWORD
+    value: 0
+  compliant: false
+- index: 0
+  observed:
+    exists: true
+    type: REG_SZ
+    value: '1'
+  compliant: true
+- index: 0
+  observed:
+    exists: true
+    type: REG_SZ
+    value: '0'
+  compliant: false
+- index: 0
+  observed:
+    exists: true
+    type: REG_SZ
+    value: '01'
+  compliant: false
+- index: 0
+  observed:
+    exists: true
+    type: REG_SZ
+    value: ' 1'
+  compliant: false
+- index: 0
+  observed:
+    exists: true
+    type: REG_QWORD
+    value: 1
+  compliant: false
+- index: 0
+  observed:
+    exists: true
+    type: REG_MULTI_SZ
+    value:
+    - '1'
+  compliant: false
+- index: 1
+  observed:
+    exists: false
+  compliant: false
+- index: 1
+  observed:
+    exists: true
+    type: REG_DWORD
+    value: 1
+  compliant: true
+- index: 1
+  observed:
+    exists: true
+    type: REG_DWORD
+    value: 0
+  compliant: false
+- index: 1
+  observed:
+    exists: true
+    type: REG_SZ
+    value: '1'
+  compliant: true
+- index: 1
+  observed:
+    exists: true
+    type: REG_SZ
+    value: '0'
+  compliant: false
+- index: 1
+  observed:
+    exists: true
+    type: REG_SZ
+    value: '01'
+  compliant: false
+- index: 1
+  observed:
+    exists: true
+    type: REG_SZ
+    value: ' 1'
+  compliant: false
+- index: 1
+  observed:
+    exists: true
+    type: REG_QWORD
+    value: 1
+  compliant: false
+- index: 1
+  observed:
+    exists: true
+    type: REG_MULTI_SZ
+    value:
+    - '1'
+  compliant: false

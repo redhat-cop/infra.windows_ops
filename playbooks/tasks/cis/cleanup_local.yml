@@ -1,0 +1,15 @@
+---
+- name: CIS | Attempt every owned local cleanup before verifying outcomes
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop: "{{ _cis_cleanup_paths }}"
+  failed_when: false
+
+- name: CIS | Independently verify each owned staging path is gone
+  ansible.builtin.stat:
+    path: "{{ item }}"
+    follow: false
+  loop: "{{ _cis_cleanup_paths }}"
+  register: _cis_cleanup_observed
+  failed_when: _cis_cleanup_observed.stat.exists | default(true)

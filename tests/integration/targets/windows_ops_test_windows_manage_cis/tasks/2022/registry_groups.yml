@@ -1,0 +1,35 @@
+---
+- name: Read native identity and actual caller mode before registry-group fixtures
+  ansible.windows.win_powershell:
+    script: |
+      [CmdletBinding(SupportsShouldProcess)]
+      param()
+      $ErrorActionPreference = 'Stop'
+      $Ansible.Changed = $false
+      $os = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
+      $system = Get-CimInstance Win32_ComputerSystem -ErrorAction Stop
+      $Ansible.Result = @{
+          build = [string]$os.BuildNumber
+          product_type = [int]$os.ProductType
+          domain_role = [int]$system.DomainRole
+          check_mode = $Ansible.CheckMode
+          suffix = [guid]::NewGuid().ToString('N')
+      }
+  register: cis_registry_group_identity
+  changed_when: false
+
+- name: Require native Server 2022 and normal CLI mode before owned-key mutation tests
+  ansible.builtin.assert:
+    that:
+      - cis_registry_group_identity.result.build == '20348'
+      - cis_registry_group_identity.result.product_type | int == 3
+      - cis_registry_group_identity.result.domain_role | int in [0, 2]
+      - not cis_registry_group_identity.result.check_mode
+    fail_msg: Run these owned-key fixtures on disposable Server 2022 in normal CLI mode; internal cases exercise actual caller check mode.
+
+- name: Qualify source groups with shared independent native fixture logic
+  ansible.builtin.include_tasks: 2022/registry_group_fixture.yml
+  loop: "{{ lookup('ansible.builtin.file', role_path ~ '/files/2022/registry_group_cases.yml') | from_yaml }}"
+  loop_control:
+    loop_var: cis_registry_group_test
+    label: "{{ cis_registry_group_test.rule }}"

@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 
 from check_integration_results import check_results
-from run_controller_integration import run_targets
+from run_controller_integration import prepare_targets
 
 
 def jobs(controller='false', windows='false', preflight='false'):
@@ -47,22 +47,18 @@ class ResultTests(unittest.TestCase):
 
 
 class ControllerTests(unittest.TestCase):
-    @patch('run_controller_integration.subprocess.call', return_value=7)
     @patch('run_controller_integration.subprocess.check_output')
-    def test_explicit_selection_preserves_test_failure(self, discover, run):
+    def test_explicit_selection_is_preserved(self, discover):
         discover.return_value = 'catalog\n'
-        self.assertEqual(run_targets(['catalog']), 7)
-        self.assertEqual(run.call_args.args[0][2], 'catalog')
-        self.assertIn('--continue-on-error', run.call_args.args[0])
+        self.assertEqual(prepare_targets(['catalog']), ['catalog'])
 
-    @patch('run_controller_integration.subprocess.call')
     @patch('run_controller_integration.subprocess.check_output')
-    def test_invalid_selection_never_runs(self, discover, run):
+    def test_invalid_selection_never_runs(self, discover):
         for targets in ([], 'catalog', ['bad target'], [None]):
             with self.subTest(targets=targets):
                 with self.assertRaises(ValueError):
-                    run_targets(targets)
+                    prepare_targets(targets)
         discover.return_value = 'catalog\nother\n'
         with self.assertRaises(RuntimeError):
-            run_targets(['catalog'])
-        run.assert_not_called()
+            prepare_targets(['catalog'])
+        discover.assert_called_once()

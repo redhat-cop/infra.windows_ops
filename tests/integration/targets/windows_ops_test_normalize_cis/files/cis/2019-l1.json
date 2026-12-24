@@ -1,0 +1,103 @@
+{
+    "compliance_summary": {
+        "compliance_percentage": 0.0,
+        "failed_controls": 0,
+        "passed_controls": 0,
+        "total_controls": 2
+    },
+    "control_results": [
+        {
+            "assessment": "Automated",
+            "assessment_scope": "standalone_configuration_only",
+            "benchmark_mapping_verified": true,
+            "benchmark_version": "5.0.1",
+            "category": "password_policies",
+            "changed": false,
+            "comparator": "minimum",
+            "configuration_status": "PASS",
+            "current_value": "24",
+            "documentation": "docs/cis-2019-coverage.md#control-1-1-1",
+            "domain_account_policy_verified": false,
+            "expected_value": 24,
+            "key": "PasswordHistorySize",
+            "kind": "account_policy",
+            "manual_remediation": false,
+            "minimum": 0,
+            "policy_scope": "standalone_local",
+            "profiles": [
+                "Level 1 - Domain Controller",
+                "Level 1 - Member Server"
+            ],
+            "publisher_profile": "Level 1 - Member Server",
+            "requires_disruption_approval": false,
+            "rule_id": "1.1.1",
+            "rule_section": "password_policies",
+            "rule_title": "Ensure 'Enforce password history' is set to '24 or more password(s)'",
+            "scope_note": "Host policy read-back does not verify Default Domain Policy placement or domain-user PSO requirements.",
+            "scored": false,
+            "section": "System Access",
+            "source_bound": 24,
+            "source_pdf_page": 33,
+            "status": "AUDITED",
+            "title": "Ensure 'Enforce password history' is set to '24 or more password(s)'",
+            "value": 24
+        },
+        {
+            "assessment": "Manual",
+            "benchmark_mapping_verified": true,
+            "benchmark_version": "5.0.1",
+            "category": "account_lockout",
+            "changed": false,
+            "current_value": "Not assessed",
+            "documentation": "docs/cis-2019-coverage.md#control-1-2-3",
+            "expected_value": "Ensure 'Allow Administrator account lockout' is set to 'Enabled' (MS only)",
+            "implementation_status": "manual_assessment_required",
+            "kind": "manual",
+            "manual_evidence": "Record server build, source profile, GPO scope, actual value, reviewer and date. Compare with the required value and keep FAIL or MANUAL until independently verified.",
+            "manual_procedure": "Verify the prerequisite servicing update and a tested recovery account. Enable Allow Administrator account lockout in the governing account-lockout policy. Refresh policy and inspect the effective setting without intentionally locking out the management account.",
+            "manual_reason": "The publisher requires manual assessment, and availability depends on the installed servicing level and recovery access for the built-in Administrator.",
+            "manual_remediation": true,
+            "policy_path": "Computer Configuration\\Policies\\Windows Settings\\Security Settings\\Account Policies\\Account Lockout Policies\\Allow Administrator account lockout",
+            "profiles": [
+                "Level 1 - Member Server"
+            ],
+            "publisher_profile": "Level 1 - Member Server",
+            "rule_id": "1.2.3",
+            "rule_section": "account_lockout",
+            "rule_title": "Ensure 'Allow Administrator account lockout' is set to 'Enabled' (MS only)",
+            "scored": false,
+            "source_pdf_page": 53,
+            "status": "MANUAL",
+            "title": "Ensure 'Allow Administrator account lockout' is set to 'Enabled' (MS only)"
+        }
+    ],
+    "coverage": {
+        "complete_profile_selected": false,
+        "configuration_assessed": 1,
+        "documented_source_recommendations": 400,
+        "full_benchmark_automation_qualified": false,
+        "manual_or_unimplemented": 1,
+        "member_server": false,
+        "operator_workflow_recommendations": 1,
+        "profile_recommendations": 297,
+        "registry_policy_recommendations": 0,
+        "selected_recommendations": 2,
+        "source_recommendations": 400
+    },
+    "report_metadata": {
+        "assessment_scope": "standalone_configuration_only",
+        "benchmark_date": "2026-11-19",
+        "benchmark_name": "CIS Microsoft Windows Server 2019 Benchmark",
+        "benchmark_version": "5.0.1",
+        "check_mode": false,
+        "domain_account_policy_verified": false,
+        "execution_id": "1797772482.55637",
+        "execution_mode": "audit",
+        "execution_start": "2026-12-20T13:14:42Z",
+        "profile": "Level 1 - Member Server",
+        "source_pdf_sha256": "5c692f002082e5d5b4dbdec810c6cfd4ab331fa3744f8f71151d4afa83850e6a",
+        "target_build": "17763",
+        "target_host": "fixture_ws2019",
+        "target_system": "Microsoft Windows Server 2019 Datacenter Evaluation"
+    }
+}

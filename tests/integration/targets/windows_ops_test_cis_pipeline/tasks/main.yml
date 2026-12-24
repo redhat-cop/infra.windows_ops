@@ -1,0 +1,79 @@
+---
+- name: Locate installed production tasks without contacting Windows
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2019/prepare.yml
+    public: true
+  vars:
+    windows_manage_cis_profile: Level 1
+    windows_manage_cis_only_rules: []
+    windows_manage_cis_skip_rules: []
+
+- name: Create the owned orchestration fixture root
+  ansible.builtin.tempfile:
+    state: directory
+    prefix: cis-pipeline-test-
+  register: cis_pipeline_test_root
+
+- name: Exercise actual pipeline boundaries with an owned TLS endpoint
+  block:
+    - name: Start isolated TLS fixtures and prepare independent host receipts
+      ansible.builtin.command:
+        argv:
+          - "{{ ansible_playbook_python }}"
+          - "{{ role_path }}/files/fixture.py"
+          - setup
+          - "{{ cis_pipeline_test_root.path }}"
+      register: cis_pipeline_test_server
+      changed_when: true
+
+    - name: Prepare independent input, override and ownership cases
+      ansible.builtin.command:
+        argv:
+          - "{{ ansible_playbook_python }}"
+          - "{{ role_path }}/files/prepare_cases.py"
+          - setup
+          - "{{ cis_pipeline_test_root.path }}"
+      register: cis_pipeline_preparation_cases
+      changed_when: true
+
+    - name: Verify preparation with actual command-line override precedence
+      ansible.builtin.include_tasks: prepare_case.yml
+      loop: "{{ cis_pipeline_preparation_cases.stdout | from_json }}"
+      loop_control:
+        loop_var: cis_pipeline_prepare_case
+
+    - name: Verify every success, failure and partial-finalization boundary
+      ansible.builtin.include_tasks: finish_case.yml
+      loop: "{{ (cis_pipeline_test_server.stdout | from_json).cases }}"
+      loop_control:
+        loop_var: cis_pipeline_case
+
+  always:
+    - name: Attempt to stop only the owned TLS process and verify its listener closed
+      ansible.builtin.command:
+        argv:
+          - "{{ ansible_playbook_python }}"
+          - "{{ role_path }}/files/fixture.py"
+          - stop
+          - "{{ cis_pipeline_test_root.path }}"
+      register: cis_pipeline_test_stop
+      changed_when: false
+      failed_when: false
+
+    - name: Remove only the owned TLS material, reports and child credentials
+      ansible.builtin.file:
+        path: "{{ cis_pipeline_test_root.path }}"
+        state: absent
+      failed_when: false
+
+    - name: Independently verify fixture and sensitive-file cleanup
+      ansible.builtin.stat:
+        path: "{{ cis_pipeline_test_root.path }}"
+      register: cis_pipeline_test_cleanup
+
+    - name: Require both process and filesystem cleanup
+      ansible.builtin.assert:
+        that:
+          - cis_pipeline_test_stop.rc == 0
+          - not cis_pipeline_test_cleanup.stat.exists

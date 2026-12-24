@@ -1,0 +1,153 @@
+{
+    "compliance_summary": {
+        "compliance_percentage": 0.0,
+        "failed_controls": 0,
+        "passed_controls": 0,
+        "total_controls": 3
+    },
+    "control_results": [
+        {
+            "assessment": "Automated",
+            "assessment_scope": "standalone_configuration_only",
+            "benchmark_mapping_verified": true,
+            "benchmark_version": "2.1.1",
+            "category": "password_policies",
+            "changed": false,
+            "comparator": "minimum",
+            "configuration_status": "PASS",
+            "current_value": "24",
+            "documentation": "roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-1-1-1",
+            "domain_account_policy_verified": false,
+            "expected_value": 24,
+            "key": "PasswordHistorySize",
+            "kind": "account_policy",
+            "manual_remediation": false,
+            "minimum": 0,
+            "policy_scope": "standalone_local",
+            "profiles": [
+                "Level 1 - Domain Controller",
+                "Level 1 - Member Server"
+            ],
+            "publisher_profile": "Level 2 - Member Server",
+            "requires_disruption_approval": false,
+            "rule_id": "1.1.1",
+            "rule_section": "password_policies",
+            "rule_title": "Ensure 'Enforce password history' is set to '24 or more password(s)'",
+            "scope_note": "Host policy read-back does not verify Default Domain Policy placement or domain-user PSO requirements.",
+            "scored": false,
+            "section": "System Access",
+            "source_bound": 24,
+            "source_pdf_page": 34,
+            "status": "AUDITED",
+            "title": "Ensure 'Enforce password history' is set to '24 or more password(s)'",
+            "value": 24
+        },
+        {
+            "assessment": "Automated",
+            "assessment_scope": "configured_machine_registry",
+            "benchmark_mapping_verified": true,
+            "benchmark_version": "2.1.1",
+            "category": "security_options",
+            "changed": false,
+            "configuration_status": "PASS",
+            "current_value": [
+                {
+                    "changed": false,
+                    "compliant": true,
+                    "exists": true,
+                    "name": "DisableCAD",
+                    "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+                    "type": "REG_DWORD",
+                    "value": 0
+                }
+            ],
+            "documentation": "roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-2-3-7-1",
+            "expected_value": [
+                {
+                    "comparator": "equal",
+                    "expected_type": "REG_DWORD",
+                    "name": "DisableCAD",
+                    "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+                    "registry_type": "dword",
+                    "value": 0
+                }
+            ],
+            "kind": "registry_policy",
+            "manual_remediation": false,
+            "profiles": [
+                "Level 2 - Domain Controller",
+                "Level 2 - Member Server"
+            ],
+            "publisher_profile": "Level 2 - Member Server",
+            "requires_disruption_approval": true,
+            "rule_id": "2.3.7.1",
+            "scope_note": "Configured policy values only. GPO persistence, reboot-dependent activation and operational enforcement require the documented independent checks.",
+            "scored": false,
+            "settings": [
+                {
+                    "comparator": "equal",
+                    "expected_type": "REG_DWORD",
+                    "name": "DisableCAD",
+                    "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+                    "registry_type": "dword",
+                    "value": 0
+                }
+            ],
+            "source_pdf_page": 203,
+            "status": "AUDITED",
+            "title": "Ensure 'Interactive logon: Do not require CTRL+ALT+DEL' is set to 'Disabled'"
+        },
+        {
+            "assessment": "Manual",
+            "benchmark_mapping_verified": true,
+            "benchmark_version": "2.1.1",
+            "category": "account_lockout",
+            "changed": false,
+            "current_value": "Not assessed",
+            "documentation": "roles/windows_manage_cis/CIS_2025_COVERAGE.md#control-1-2-3",
+            "expected_value": "Ensure 'Allow Administrator account lockout' is set to 'Enabled' (MS only)",
+            "implementation_status": "publisher_manual",
+            "kind": "manual",
+            "manual_reason": "CIS marks this recommendation Manual. An operator must verify the documented policy and applicability; the role cannot infer the required human assessment from a registry value.",
+            "manual_reason_code": "publisher_manual",
+            "manual_remediation": true,
+            "profiles": [
+                "Level 1 - Member Server"
+            ],
+            "publisher_profile": "Level 2 - Member Server",
+            "rule_id": "1.2.3",
+            "rule_section": "account_lockout",
+            "rule_title": "Ensure 'Allow Administrator account lockout' is set to 'Enabled' (MS only)",
+            "scored": false,
+            "source_pdf_page": 56,
+            "status": "MANUAL",
+            "title": "Ensure 'Allow Administrator account lockout' is set to 'Enabled' (MS only)"
+        }
+    ],
+    "coverage": {
+        "complete_profile_selected": false,
+        "configuration_assessed": 2,
+        "full_benchmark_automation_qualified": false,
+        "manual_or_unimplemented": 1,
+        "member_server": false,
+        "profile_recommendations": 390,
+        "selected_recommendations": 3,
+        "source_recommendations": 428
+    },
+    "report_metadata": {
+        "assessment_scope": "standalone_configuration_only",
+        "benchmark_date": "2026-11-03",
+        "benchmark_name": "CIS Microsoft Windows Server 2025 Benchmark",
+        "benchmark_version": "2.1.1",
+        "check_mode": false,
+        "domain_account_policy_verified": false,
+        "execution_id": "1797773828.97968",
+        "execution_mode": "audit",
+        "execution_start": "2026-12-20T13:37:08Z",
+        "profile": "Level 2 - Member Server",
+        "source_pdf_sha256": "1507082189de844bd7c3e321be9782ca4db9524ebcd86e8677896990488d0490",
+        "target_build": "26100",
+        "target_host": "fixture_ws2025",
+        "target_system": "Microsoft Windows Server 2025 Datacenter Evaluation"
+    }
+}

@@ -68,6 +68,8 @@ jobs:
     if: needs.discover.outputs.has_controller == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      ANSIBLE_COLLECTIONS_PATH: ${{ github.workspace }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -82,25 +84,34 @@ jobs:
         working-directory: ansible_collections/infra/windows_ops
         run: |
           python -m pip install 'ansible-core>=2.22,<2.23'
-          python - <<'PY'
-          import pathlib
-          import yaml
-
-          metadata = yaml.safe_load(pathlib.Path('galaxy.yml').read_text())
-          requirements = {'collections': [
-              {'name': name, 'version': version}
-              for name, version in metadata['dependencies'].items()
-          ]}
-          pathlib.Path('/tmp/collection-requirements.yml').write_text(
-              yaml.safe_dump(requirements))
-          PY
-          ansible-galaxy collection install -r /tmp/collection-requirements.yml -p "$GITHUB_WORKSPACE"
+          .github/scripts/install-ci-dependencies.sh "$GITHUB_WORKSPACE"
 
       - name: Run selected controller integration targets
         env:
           CONTROLLER_TARGETS: ${{ needs.discover.outputs.controller_targets }}
         working-directory: ansible_collections/infra/windows_ops
-        run: python .github/scripts/run_controller_integration.py
+        shell: bash
+        run: |
+          # Keep the ansible-test invocation in workflow YAML so centralized
+          # compliance scanning recognizes the configured integration job.
+          mapfile -t targets < <(python .github/scripts/run_controller_integration.py)
+          if (( ${#targets[@]} == 0 )); then
+            echo 'No controller integration targets were selected' >&2
+            exit 1
+          fi
+          set +e
+          ansible-test integration "${targets[@]}" \
+            --controller docker:default --requirements --continue-on-error \
+            --color -v
+          test_status=$?
+          set -e
+          shopt -s nullglob
+          results=(tests/output/junit/*.xml)
+          if (( test_status == 0 && ${#results[@]} == 0 )); then
+            echo 'Controller integration produced no JUnit results' >&2
+            exit 1
+          fi
+          exit "$test_status"
 
       - name: Upload controller JUnit results
         if: always()

@@ -1,0 +1,28 @@
+{
+  "captured_date": "2026-12-20",
+  "mode": "audit_only; standalone; selected controls",
+  "original_capture_revision": "7ef23b8df653167b289dbd5403df843dbaf78f22",
+  "windows_2025_capture_revision": "467ffbf8ef7af0329ce1f0f3c6878fbc54fb1e18",
+  "receipts": {
+    "2019-l1.json": "c5c37333829a59eaa26c0e6b7f61939a4dca918a49f9e591d5e78b9840052e72",
+    "2019-l2.json": "a7f7ce11f88def9075a5040d49edfba254597fbb87888b9c406c862a56f882c6",
+    "2022-l1.json": "8f8ca446bb14c7642092ca47941dd0065a5f849fc843c5ef98fe9d105326ab96",
+    "2022-l2.json": "269baf7b6829cbca2e9481e50251c82260a1e7789abad7af79a824ee21ff5448",
+    "2025-l1.json": "f255ba1f1de608ccf2d6f916cbed6868ed7e7358007d7f3466d398f4e421d47b",
+    "2025-l2.json": "ed003cd0b833c2625005c722ad84a0f513871d45179def619e5d9fcd3b07ab23"
+  },
+  "source_files": {
+    "roles/windows_manage_cis/vars/cis_2019_v5_0_1.yml": "63f0c8f38ccc51e5a48c1d3d6de302fc75f9224d468d7057ca0ace45f40ff8e6",
+    "roles/windows_manage_cis/vars/cis_2022_v5_1_0.yml": "816f7c3d04be32817477b826eb871b355bf51b3e6e32520ef5c67b0b3f78b090",
+    "roles/windows_manage_cis/vars/cis_2025_v2_1_1.yml": "8dd31e5536467714284cc37ad99d0fc12e471f82004e64388cb2b9e76c670336",
+    "roles/windows_manage_cis/tasks/2025/benchmark/policy_registry.yml": "a70f5e5b0a634844395c382ef1ebb84dd11b437d7a53e0d1865c4e7a1d7956ad",
+    "roles/windows_manage_cis/tasks/2025/benchmark/user_right_result.yml": "b2625be41e5e768266d1615cc2782bece73db0edeb90d7c610bfda5ab2f4696b",
+    "roles/windows_manage_cis/tasks/2025/benchmark/security_option.yml": "400e38cc998ee314364c0f2064291f4122566ebdfff93839e219c49d1077fc56",
+    "roles/windows_manage_cis/tasks/2025/benchmark/service.yml": "f8b2caa4ae88b9678c0639d81a9db69b7acd9b5a36eea79dd89b8a40d1257156"
+  },
+  "limits": [
+    "Partial profile selections; not compliance certification.",
+    "Domain policy and AAP/API not qualified.",
+    "No source publication prose is duplicated in generated test metadata."
+  ]
+}

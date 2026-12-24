@@ -43,6 +43,7 @@
         headers:
           Authorization: "Bearer {{ backstage_token }}"
           Content-Type: application/json
+        use_netrc: false
         body_format: json
         body:
           profileId: "{{ compliance_profile_id }}"
@@ -64,6 +65,7 @@
         headers:
           Authorization: "Bearer {{ backstage_token }}"
           Content-Type: application/json
+        use_netrc: false
         body_format: json
         body:
           profileId: "{{ compliance_profile_id }}"

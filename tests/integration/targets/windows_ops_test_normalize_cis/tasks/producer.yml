@@ -1,0 +1,63 @@
+---
+- name: Supply native observations to the actual production report tasks
+  ansible.builtin.set_fact:
+    windows_manage_cis_results: "{{ cis_producer_receipt.control_results }}"
+    windows_manage_cis__selected: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'in', ['1.1.1', '1.2.3']) | list }}"
+    windows_manage_cis__account_controls: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', '1.1.1') | list }}"
+    windows_manage_cis__audit_controls: []
+    windows_manage_cis__registry_controls: []
+    windows_manage_cis__manual_controls: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', '1.2.3') | list }}"
+    windows_manage_cis__member_server: false
+    windows_manage_cis__check_mode: true
+    windows_manage_cis_system_info:
+      ProductName: Microsoft Windows Server 2019
+      Build: '17763'
+    windows_manage_cis_execution_start: '2026-12-20T12:00:00Z'
+    windows_manage_cis_execution_id: producer-fixture
+  vars:
+    cis_producer_receipt: "{{ lookup('ansible.builtin.file', role_path ~ '/files/cis/2019-l1.json') | from_json }}"
+
+- name: Run the production coverage and count implementation
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2019/metrics.yml
+
+- name: Run the production report envelope implementation
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2019/report_prepare.yml
+  vars:
+    windows_manage_cis_profile: Level 1
+    windows_manage_cis_audit_only: true
+
+- name: Serialize the actual controller's producer output
+  ansible.builtin.copy:
+    dest: "{{ cis_normalize_test_root.path }}/producer.json"
+    content: "{{ windows_manage_cis__report | to_nice_json }}"
+    mode: '0600'
+
+- name: Normalize real producer serialization without assuming native Jinja types
+  infra.windows_ops.normalize_cis:
+    results_files: ["{{ cis_normalize_test_root.path }}/producer.json"]
+    rules_metadata_files: ["{{ cis_normalize_test_root.path }}/2019-metadata.json"]
+    output_file: "{{ cis_normalize_test_root.path }}/producer-cff.json"
+    cis_level: 1
+    target_host: "{{ inventory_hostname }}"
+  register: cis_producer_normalized
+
+- name: Independently inspect normalized producer output
+  ansible.builtin.slurp:
+    src: "{{ cis_producer_normalized.output_file }}"
+  register: cis_producer_disk
+
+- name: Require truthful source identity and typed CFF counts on both cores
+  ansible.builtin.assert:
+    that:
+      - cis_producer_normalized.total_findings == 2
+      - cis_producer_normalized.summary.not_checked == 2
+      - cis_producer_normalized.summary['pass'] == 0
+      - cis_producer_output.scan_metadata.host == inventory_hostname
+      - cis_producer_output.scan_metadata.source_reports[0].coverage.selected_recommendations == 2
+      - not cis_producer_output.scan_metadata.source_reports[0].coverage.complete_profile_selected
+  vars:
+    cis_producer_output: "{{ cis_producer_disk.content | b64decode | from_json }}"

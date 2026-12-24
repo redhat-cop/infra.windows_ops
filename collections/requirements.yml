@@ -1,0 +1,14 @@
+---
+collections:
+  - name: .
+    type: dir
+  - name: ansible.windows
+    version: ">=3.6.0"
+  - name: microsoft.iis
+    version: ">=1.0.2"
+  - name: community.windows
+    version: ">=3.0.0"
+  - name: microsoft.ad
+    version: ">=1.12.1,<2.0.0"
+  - name: community.general
+    version: ">=10.6.0,<12.0.0"

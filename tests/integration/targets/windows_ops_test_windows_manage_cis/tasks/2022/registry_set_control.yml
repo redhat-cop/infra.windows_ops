@@ -1,0 +1,68 @@
+---
+- name: Isolate only the actual source descriptor path from security policy
+  ansible.builtin.set_fact:
+    cis_registry_set_control: "{{ cis_registry_set_source | combine({'path': cis_registry_set_root}) }}"
+
+- name: Seed a typed list containing an explicitly forbidden extra entry
+  ansible.windows.win_regedit:
+    path: "{{ cis_registry_set_root }}"
+    name: "{{ cis_registry_set_control.name }}"
+    type: multistring
+    data: ['UnapprovedEntry']
+    state: present
+
+- name: Verify audit, actual caller check mode, approval, apply and repeat
+  ansible.builtin.include_tasks: 2022/registry_set_case.yml
+  loop:
+    - {name: audit, audit: true, check: false, approved: true, changed: false, value: [UnapprovedEntry], configuration: FAIL}
+    - {name: check, audit: false, check: true, approved: true, changed: false, value: [UnapprovedEntry], configuration: FAIL}
+    - {name: unapproved, audit: false, check: false, approved: false, changed: false, value: [UnapprovedEntry], configuration: FAIL}
+    - {name: apply, audit: false, check: false, approved: true, changed: true, value: "{{ cis_registry_set_control.value }}", configuration: PASS}
+    - {name: repeat, audit: false, check: false, approved: true, changed: false, value: "{{ cis_registry_set_control.value }}", configuration: PASS}
+  loop_control:
+    loop_var: cis_registry_set_case
+    label: "{{ cis_registry_set_case.name }}"
+
+- name: Seed a compliant set with independent casing and order
+  ansible.windows.win_regedit:
+    path: "{{ cis_registry_set_root }}"
+    name: "{{ cis_registry_set_control.name }}"
+    type: multistring
+    data: "{{ cis_registry_set_control.value | reverse | map('upper') | list }}"
+    state: present
+
+- name: Require compliant native list casing and order to remain unchanged
+  ansible.builtin.include_tasks: 2022/registry_set_case.yml
+  vars:
+    cis_registry_set_case:
+      audit: false
+      check: false
+      approved: true
+      changed: false
+      configuration: PASS
+      value: "{{ cis_registry_set_control.value | reverse | map('upper') | list }}"
+
+- name: Seed an incorrect scalar type rather than a real empty multi-string
+  ansible.windows.win_regedit:
+    path: "{{ cis_registry_set_root }}"
+    name: "{{ cis_registry_set_control.name }}"
+    type: string
+    data: ''
+    state: present
+
+- name: Require approved remediation to repair the native registry type
+  ansible.builtin.include_tasks: 2022/registry_set_case.yml
+  vars:
+    cis_registry_set_case: {audit: false, check: false, approved: true, changed: true, configuration: PASS, value: "{{ cis_registry_set_control.value }}"}
+
+- name: Remove only the selected test value to verify explicit value creation
+  ansible.windows.win_regedit:
+    path: "{{ cis_registry_set_root }}"
+    name: "{{ cis_registry_set_control.name }}"
+    state: absent
+    delete_key: false
+
+- name: Require a missing list to become a present typed source list
+  ansible.builtin.include_tasks: 2022/registry_set_case.yml
+  vars:
+    cis_registry_set_case: {audit: false, check: false, approved: true, changed: true, configuration: PASS, value: "{{ cis_registry_set_control.value }}"}

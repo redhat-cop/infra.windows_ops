@@ -1,3 +1,5 @@
 ---
 minor_changes:
   - compliance_lifecycle - Added a controller playbook for stable profile connect, disconnect and reconnect lifecycle state transitions with enforced HTTPS endpoints and private authorization.
+bugfixes:
+  - compliance_lifecycle - Prevented controller .netrc credentials from overriding the explicit lifecycle authorization token.

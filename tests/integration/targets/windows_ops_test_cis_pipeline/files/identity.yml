@@ -1,0 +1,33 @@
+---
+# Controller-only identity inputs exercise the actual routing guard; native
+# fixtures separately qualify ansible.windows.setup and role execution.
+- name: Test native identity routing without target artifacts
+  hosts: "{{ fixture_target | default('fixture_a') }}"
+  connection: local
+  gather_facts: false
+  vars:
+    collection_root: "{{ playbook_dir }}/../../../../.."
+  vars_files:
+    - "{{ collection_root }}/vars/cis_assessment.yml"
+  tasks:
+    - name: Exercise production identity and source guards in planning mode
+      block:
+        - name: Invoke actual native identity routing
+          ansible.builtin.include_tasks: "{{ collection_root }}/playbooks/tasks/cis/assess_host.yml"
+
+      rescue:
+        - name: Record the safe original identity failure boundary
+          ansible.builtin.debug:
+            msg: "fixture_prepare_boundary={{ ansible_failed_task.name }}"
+
+        - name: Preserve rejected identity as a failed assessment
+          ansible.builtin.fail:
+            msg: Production CIS identity routing did not complete.
+
+    - name: Require exact OS routing without assessment or owned target files
+      ansible.builtin.assert:
+        that:
+          - _cis_os == expected_os
+          - _cis_identity_valid
+          - not _cis_completed
+          - _cis_target_workspace.path is not defined

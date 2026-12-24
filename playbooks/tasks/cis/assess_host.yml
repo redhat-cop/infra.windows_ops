@@ -1,0 +1,170 @@
+---
+- name: CIS | Require a supported Member Server product and native build
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['os_family'] == 'Windows'
+      - ansible_facts['os_product_type'] == 'server'
+      - ansible_facts['kernel'].split('.') | length >= 3
+      - ansible_facts['kernel'].split('.')[2] in _cis_supported_builds
+      - inventory_hostname is match('^[A-Za-z0-9_][A-Za-z0-9_.-]*$')
+      - inventory_hostname | length <= 235
+    fail_msg: CIS Member Server assessment requires a supported native Server build and a filename-safe inventory alias. Domain controllers, workstations and cross-version fallback are outside this profile.
+
+- name: CIS | Bind native identity before creating target artifacts
+  ansible.builtin.set_fact:
+    _cis_os: "{{ _cis_supported_builds[ansible_facts['kernel'].split('.')[2]] }}"
+    _cis_host_key: "{{ inventory_hostname | hash('sha256') }}"
+    _cis_identity_valid: true
+    _cis_completed: false
+    _cis_target_workspace: {}
+    _cis_result_path: ''
+
+- name: CIS | Require metadata for this exact OS before assessment
+  ansible.builtin.assert:
+    that: _cis_os in cis_rules_metadata_files
+    fail_msg: "No CIS source metadata was configured for Windows Server {{ _cis_os }}."
+
+- name: CIS | Assess outside command-line check mode
+  when: not ansible_check_mode
+  block:
+    - name: CIS | Require successful current-run execution-node preparation
+      ansible.builtin.assert:
+        that:
+          - hostvars['localhost']['_cis_prepared'] | default(false) | bool
+          - hostvars['localhost']['_cis_workspace']['path'] is defined
+          - hostvars['localhost']['_cis_run_id'] | length > 0
+
+    - name: CIS | Create a unique owned Windows report directory
+      ansible.windows.win_tempfile:
+        state: directory
+        prefix: "{{ hostvars['localhost']['_cis_run_id'] }}-"
+        path: "{{ target_cis_dir | default(omit) }}"
+      register: _cis_target_workspace
+
+    - name: CIS | Assess and retrieve only this run's report with verified cleanup
+      block:
+        - name: CIS | Require a confirmed owned Windows workspace
+          ansible.builtin.assert:
+            that:
+              - not (_cis_target_workspace.unreachable | default(false))
+              - _cis_target_workspace.path is defined
+            fail_msg: Target report workspace creation did not complete.
+
+        - name: CIS | Keep report destinations inside the owned directory despite extra-vars precedence
+          ansible.builtin.assert:
+            that:
+              - windows_manage_cis_report_output_dir | default(_cis_target_workspace.path) == _cis_target_workspace.path
+            fail_msg: The assessment owns its target report directory. Use cis_evidence_dir for retained reports.
+
+        - name: CIS | Execute the maintained role with both audit-only and real check-mode guards
+          ansible.builtin.include_role:
+            name: infra.windows_ops.windows_manage_cis
+            apply:
+              check_mode: true
+          vars:
+            windows_manage_cis_profile: "Level {{ hostvars['localhost']['_cis_level'] }}"
+            windows_manage_cis_audit_only: true
+            windows_manage_cis_allow_disruptive: false
+            windows_manage_cis_generate_report: true
+            windows_manage_cis_report_in_check_mode: true
+            windows_manage_cis_report_output_dir: "{{ _cis_target_workspace.path }}"
+            windows_manage_cis_fail_on_non_compliance: false
+            windows_manage_cis_only_rules: []
+            windows_manage_cis_skip_rules: []
+
+        - name: CIS | Require complete source coverage and actual observation outcomes
+          ansible.builtin.assert:
+            that:
+              - windows_manage_cis__coverage.complete_profile_selected
+              - windows_manage_cis__coverage.selected_recommendations | int == windows_manage_cis_results | length
+              - windows_manage_cis_results | length > 0
+              - windows_manage_cis_results | selectattr('changed') | list | length == 0
+              - windows_manage_cis__report.report_metadata.target_host == inventory_hostname
+              - windows_manage_cis__report.report_metadata.profile == 'Level ' ~ (hostvars['localhost']['_cis_level'] | string) ~ ' - Member Server'
+              - windows_manage_cis__report.report_metadata.execution_mode == 'audit'
+              - windows_manage_cis__report.report_metadata.check_mode
+            fail_msg: The role did not produce a complete audit-only assessment with independently observed outcomes.
+
+        - name: CIS | Preserve only bounded source identity for later normalization
+          ansible.builtin.set_fact:
+            _cis_benchmark_name: "{{ windows_manage_cis__benchmark.benchmark }}"
+            _cis_benchmark_version: "{{ windows_manage_cis__benchmark.version }}"
+            _cis_profile_total: "{{ windows_manage_cis__coverage.profile_recommendations }}"
+
+        - name: CIS | Independently inspect the newly produced Windows JSON report
+          ansible.windows.win_stat:
+            path: "{{ _cis_target_workspace.path }}\\{{ inventory_hostname }}_cis_compliance.json"
+            checksum_algorithm: sha256
+          register: _cis_target_report
+
+        - name: CIS | Require a nonempty regular current-run receipt
+          ansible.builtin.assert:
+            that:
+              - not (_cis_target_report.unreachable | default(false))
+              - _cis_target_report.stat.isreg | default(false)
+              - not (_cis_target_report.stat.islnk | default(false))
+              - _cis_target_report.stat.size | default(0) | int > 0
+              - _cis_target_report.stat.size | int <= 33554432
+            fail_msg: CIS produced no usable current-run report; stale and empty findings cannot complete this scan.
+
+        - name: CIS | Fetch the receipt under its collision-safe host identity
+          ansible.builtin.fetch:
+            src: "{{ _cis_target_workspace.path }}\\{{ inventory_hostname }}_cis_compliance.json"
+            dest: "{{ hostvars['localhost']['_cis_workspace']['path'] }}/{{ _cis_host_key }}-raw.json"
+            flat: true
+          register: _cis_fetched
+
+        - name: CIS | Independently verify the fetched report after transport
+          ansible.builtin.stat:
+            path: "{{ hostvars['localhost']['_cis_workspace']['path'] }}/{{ _cis_host_key }}-raw.json"
+            checksum_algorithm: sha256
+          delegate_to: localhost
+          become: false
+          register: _cis_local_report
+
+        - name: CIS | Require identical source and fetched receipt bytes
+          ansible.builtin.assert:
+            that:
+              - not (_cis_fetched.unreachable | default(false))
+              - _cis_local_report.stat.isreg | default(false)
+              - not (_cis_local_report.stat.islnk | default(false))
+              - _cis_local_report.stat.checksum == _cis_target_report.stat.checksum
+
+        - name: CIS | Restrict local evidence permissions before further processing
+          ansible.builtin.file:
+            path: "{{ _cis_local_report.stat.path }}"
+            state: file
+            mode: '0600'
+          delegate_to: localhost
+          become: false
+
+        - name: CIS | Bind the verified report to this run
+          ansible.builtin.set_fact:
+            _cis_result_path: "{{ _cis_local_report.stat.path }}"
+
+      always:
+        - name: CIS | Attempt removal of the owned Windows report directory
+          ansible.windows.win_file:
+            path: "{{ _cis_target_workspace.path }}"
+            state: absent
+          failed_when: false
+          when: _cis_target_workspace.path is defined
+
+        - name: CIS | Independently verify target report cleanup
+          ansible.windows.win_stat:
+            path: "{{ _cis_target_workspace.path }}"
+          register: _cis_target_cleanup
+          when: _cis_target_workspace.path is defined
+
+        - name: CIS | Refuse completion when Windows cleanup cannot be verified
+          ansible.builtin.assert:
+            that:
+              - not (_cis_target_cleanup.unreachable | default(false))
+              - not (_cis_target_cleanup.stat.exists | default(true))
+            fail_msg: "Cleanup of this owned CIS report directory is unverified: {{ _cis_target_workspace.path }}"
+          when: _cis_target_workspace.path is defined
+
+    - name: CIS | Publish host completion only after receipt validation and target cleanup
+      ansible.builtin.set_fact:
+        _cis_completed: true
+        _cis_completed_run: "{{ hostvars['localhost']['_cis_run_id'] }}"

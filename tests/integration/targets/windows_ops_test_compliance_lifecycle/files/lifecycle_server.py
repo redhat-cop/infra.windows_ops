@@ -129,10 +129,20 @@ def serve(root, plain=False):
                 state = read_state(root)
                 profiles = state.setdefault("profiles", {})
                 record = {"path": path, "body": body}
-                if path.endswith("/connect"):
+                if path == "/api/compliance/profiles/connect":
                     profile_id = body.get("profileId")
-                    if not isinstance(profile_id, str) or not profile_id:
-                        self.send_json(400, {"error": "missing-profile-id"})
+                    framework = body.get("framework")
+                    version = body.get("version")
+                    display_name = body.get("displayName")
+                    if not all(
+                        isinstance(value, str) and value
+                        for value in (
+                            profile_id, framework, version, display_name
+                        )
+                    ):
+                        self.send_json(
+                            400, {"error": "invalid-request-fields"}
+                        )
                         return
                     profile = profiles.get(profile_id)
                     created = profile is None
@@ -198,8 +208,19 @@ def serve(root, plain=False):
                     status = 201 if changed else 200
                     record["status"] = status
                     self.send_json(status, profile)
-                elif path.endswith("/disconnect"):
+                elif path == "/api/compliance/profiles/disconnect":
                     profile_id = body.get("profileId")
+                    framework = body.get("framework")
+                    if (
+                        not isinstance(profile_id, str)
+                        or not profile_id
+                        or not isinstance(framework, str)
+                        or not framework
+                    ):
+                        self.send_json(
+                            400, {"error": "invalid-request-fields"}
+                        )
+                        return
                     profile = profiles.get(profile_id)
                     if profile is None:
                         self.send_json(404, {"error": "missing-profile"})
