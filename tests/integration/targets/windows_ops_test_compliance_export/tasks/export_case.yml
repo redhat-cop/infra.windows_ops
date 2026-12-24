@@ -1,0 +1,58 @@
+---
+- name: Exercise the production export contract
+  ansible.builtin.include_tasks: "{{ role_path }}/../../../../playbooks/tasks/compliance/export.yml"
+  vars:
+    compliance_profile: "{{ export_case.profile }}"
+    compliance_inventory_name: "{{ export_case.inventory }}"
+    compliance_allowed_hosts: "{{ export_case.allowed_hosts }}"
+    compliance_results: "{{ export_case.results }}"
+    compliance_export_dir: "{{ compliance_export_test_root.path }}/{{ export_case.inventory }}"
+
+- name: Exercise the same export contract again
+  ansible.builtin.include_tasks: "{{ role_path }}/../../../../playbooks/tasks/compliance/export.yml"
+  vars:
+    compliance_profile: "{{ export_case.profile }}"
+    compliance_inventory_name: "{{ export_case.inventory }}"
+    compliance_allowed_hosts: "{{ export_case.allowed_hosts }}"
+    compliance_results: "{{ export_case.results }}"
+    compliance_export_dir: "{{ compliance_export_test_root.path }}/{{ export_case.inventory }}"
+
+- name: Require idempotent export results
+  ansible.builtin.assert:
+    that:
+      - not compliance_export_directory_result.changed
+      - not compliance_json_export_result.changed
+      - not compliance_csv_export_result.changed
+
+- name: Read the CSV export
+  ansible.builtin.slurp:
+    src: "{{ compliance_export_test_root.path }}/{{ export_case.inventory }}/compliance-findings.csv"
+  register: compliance_csv_export
+
+- name: Parse the CSV export
+  ansible.builtin.set_fact:
+    compliance_csv_rows: >-
+      {{ compliance_csv_export.content | b64decode | community.general.from_csv(strict=true) }}
+
+- name: Decode every CSV cell as JSON
+  ansible.builtin.set_fact:
+    compliance_csv_findings_json: |-
+      {% set decoded = [] %}
+      {% for row in compliance_csv_rows %}
+      {% set _ = decoded.append({
+        'host': row.host | ansible.builtin.from_json,
+        'rule_id': row.rule_id | ansible.builtin.from_json,
+        'title': row.title | ansible.builtin.from_json,
+        'status': row.status | ansible.builtin.from_json,
+        'severity': row.severity | ansible.builtin.from_json,
+        'actual_value': row.actual_value | ansible.builtin.from_json,
+        'expected_value': row.expected_value | ansible.builtin.from_json
+      }) %}
+      {% endfor %}
+      {{ decoded | to_json(sort_keys=true) }}
+
+- name: Require the CSV export to preserve every finding
+  ansible.builtin.assert:
+    that:
+      - compliance_csv_rows | length == export_case.results | length
+      - compliance_csv_findings_json == export_case.results | to_json(sort_keys=true)

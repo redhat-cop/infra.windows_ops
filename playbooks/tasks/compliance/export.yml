@@ -1,0 +1,164 @@
+---
+# Required inputs:
+# - compliance_profile: one of stig, cis_l1, or cis_l2.
+# - compliance_inventory_name: nonempty string.
+# - compliance_allowed_hosts: unique list of nonempty, trimmed host-name strings.
+# - compliance_results: nonempty list of finding mappings.
+# - Finding host, rule_id, title, status, and severity must be nonempty,
+#   trimmed strings. actual_value and expected_value may contain any JSON
+#   value and are preserved in JSON and JSON-encoded CSV cells.
+# - compliance_export_dir: nonempty destination path.
+#
+# CSV cells are RFC 4180 quoted and contain JSON-encoded values. Decode each
+# cell with from_json to recover its original type.
+- name: Validate the compliance export profile
+  ansible.builtin.assert:
+    that:
+      - compliance_profile in ['stig', 'cis_l1', 'cis_l2']
+    fail_msg: Compliance export requires stig, cis_l1 or cis_l2.
+
+- name: Validate the export destination
+  ansible.builtin.assert:
+    that:
+      - compliance_export_dir is string
+      - compliance_export_dir | trim | length > 0
+    fail_msg: Compliance export requires a nonempty export destination path.
+
+- name: Validate the inventory contract
+  ansible.builtin.assert:
+    that:
+      - compliance_inventory_name is string
+      - compliance_inventory_name | trim | length > 0
+      - compliance_inventory_name | trim == compliance_inventory_name
+      - compliance_allowed_hosts is sequence
+      - compliance_allowed_hosts is not string
+      - compliance_allowed_hosts is not mapping
+      - compliance_allowed_hosts | length > 0
+      - compliance_allowed_hosts | select('string') | list | length == compliance_allowed_hosts | length
+    fail_msg: Compliance export requires a named inventory and a nonempty list of host names.
+
+- name: Require unique trimmed inventory host names
+  ansible.builtin.assert:
+    that:
+      - compliance_allowed_hosts | map('trim') | select('equalto', '') | list | length == 0
+      - compliance_allowed_hosts | map('trim') | list == compliance_allowed_hosts
+      - compliance_allowed_hosts | length == compliance_allowed_hosts | unique | length
+    fail_msg: Compliance export host names must be unique, nonempty, and trimmed.
+
+- name: Validate the finding contract
+  ansible.builtin.assert:
+    that:
+      - compliance_results is sequence
+      - compliance_results is not string
+      - compliance_results is not mapping
+      - compliance_results | length > 0
+      - compliance_results | reject('mapping') | list | length == 0
+    fail_msg: Compliance export requires at least one finding mapping.
+
+- name: Require every finding to identify a host
+  ansible.builtin.assert:
+    that:
+      - compliance_results | rejectattr('host', 'defined') | list | length == 0
+      - compliance_results | selectattr('host', 'string') | list | length == compliance_results | length
+      - compliance_results | map(attribute='host') | map('trim') | select('equalto', '') | list | length == 0
+      - compliance_results | map(attribute='host') | map('trim') | list == compliance_results | map(attribute='host') | list
+    fail_msg: Compliance export findings must identify a trimmed, nonempty source host.
+
+- name: Require every finding to identify an allowed host
+  ansible.builtin.assert:
+    that:
+      - compliance_results | map(attribute='host') | list | difference(compliance_allowed_hosts) | length == 0
+    fail_msg: Compliance export findings must belong to the selected inventory.
+
+- name: Require complete portable finding fields
+  ansible.builtin.assert:
+    that:
+      - compliance_results | rejectattr('rule_id', 'defined') | list | length == 0
+      - compliance_results | rejectattr('title', 'defined') | list | length == 0
+      - compliance_results | rejectattr('status', 'defined') | list | length == 0
+      - compliance_results | rejectattr('severity', 'defined') | list | length == 0
+      - compliance_results | rejectattr('actual_value', 'defined') | list | length == 0
+      - compliance_results | rejectattr('expected_value', 'defined') | list | length == 0
+    fail_msg: Compliance export findings require complete portable metadata and evidence.
+
+- name: Require portable finding field types
+  ansible.builtin.assert:
+    that:
+      - compliance_results | selectattr('rule_id', 'string') | list | length == compliance_results | length
+      - compliance_results | selectattr('title', 'string') | list | length == compliance_results | length
+      - compliance_results | selectattr('status', 'string') | list | length == compliance_results | length
+      - compliance_results | selectattr('severity', 'string') | list | length == compliance_results | length
+      - compliance_results | map(attribute='rule_id') | map('trim') | select('equalto', '') | list | length == 0
+      - compliance_results | map(attribute='title') | map('trim') | select('equalto', '') | list | length == 0
+      - compliance_results | map(attribute='status') | map('trim') | select('equalto', '') | list | length == 0
+      - compliance_results | map(attribute='severity') | map('trim') | select('equalto', '') | list | length == 0
+      - compliance_results | map(attribute='rule_id') | map('trim') | list == compliance_results | map(attribute='rule_id') | list
+      - compliance_results | map(attribute='title') | map('trim') | list == compliance_results | map(attribute='title') | list
+      - compliance_results | map(attribute='status') | map('trim') | list == compliance_results | map(attribute='status') | list
+      - compliance_results | map(attribute='severity') | map('trim') | list == compliance_results | map(attribute='severity') | list
+    fail_msg: Compliance export rule, title, status, and severity fields must be trimmed, nonempty strings.
+
+- name: Require portable status and severity values
+  ansible.builtin.assert:
+    that:
+      - compliance_results | map(attribute='status') | list | difference(['PASS', 'FAIL', 'MANUAL', 'ERROR', 'NOT_APPLICABLE']) | length == 0
+      - compliance_results | map(attribute='severity') | list | difference(['CAT I', 'CAT II', 'CAT III'] if compliance_profile == 'stig' else ['Low', 'Medium', 'High']) | length == 0
+    fail_msg: Compliance export status and severity values must match the selected profile contract.
+
+- name: Build the expected export document
+  ansible.builtin.set_fact:
+    compliance_export_expected_json: >-
+      {{ {'profile': compliance_profile,
+          'inventory': compliance_inventory_name,
+          'hosts': compliance_allowed_hosts,
+          'findings': compliance_results} | to_json(sort_keys=true) }}
+
+- name: Create the private export directory
+  ansible.builtin.file:
+    path: "{{ compliance_export_dir }}"
+    state: directory
+    mode: '0700'
+  register: compliance_export_directory_result
+
+- name: Export inventory-scoped compliance findings as JSON
+  ansible.builtin.copy:
+    dest: "{{ compliance_export_dir }}/compliance-findings.json"
+    mode: '0600'
+    content: >-
+      {{ {'profile': compliance_profile,
+          'inventory': compliance_inventory_name,
+          'hosts': compliance_allowed_hosts,
+          'findings': compliance_results} | to_nice_json }}
+  register: compliance_json_export_result
+
+- name: Export inventory-scoped compliance findings as CSV
+  ansible.builtin.copy:
+    dest: "{{ compliance_export_dir }}/compliance-findings.csv"
+    mode: '0600'
+    content: |-
+      {% macro csv_cell(value) -%}
+      "{{ value | to_json | replace('"', '""') }}"
+      {%- endmacro %}
+      host,rule_id,title,status,severity,actual_value,expected_value
+      {% for finding in compliance_results %}
+      {{ [csv_cell(finding.host), csv_cell(finding.rule_id), csv_cell(finding.title), csv_cell(finding.status), csv_cell(finding.severity), csv_cell(finding.actual_value), csv_cell(finding.expected_value)] | join(',') }}
+      {% endfor %}
+  register: compliance_csv_export_result
+
+- name: Read back the JSON export
+  ansible.builtin.slurp:
+    src: "{{ compliance_export_dir }}/compliance-findings.json"
+  register: compliance_json_export
+  when: compliance_json_export_result.dest is defined
+
+- name: Decode the JSON export
+  ansible.builtin.set_fact:
+    compliance_export_document: "{{ compliance_json_export.content | b64decode | from_json }}"
+  when: compliance_json_export_result.dest is defined
+
+- name: Require the JSON export to match the complete expected document
+  ansible.builtin.assert:
+    that:
+      - compliance_export_document | to_json(sort_keys=true) == compliance_export_expected_json
+    fail_msg: Compliance export must preserve inventory scope and every finding exactly.
+  when: compliance_json_export_result.dest is defined
