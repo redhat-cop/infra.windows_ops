@@ -1,0 +1,3 @@
+---
+minor_changes:
+  - Add collections/requirements.yml so AAP project sync installs the checked-out infra.windows_ops collection and its declared dependencies (ansible.windows, microsoft.iis, community.windows, microsoft.ad, community.general) into the execution environment; required for playbook-based compliance jobs.
