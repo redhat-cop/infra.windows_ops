@@ -1,2 +1,5 @@
 shippable/posix/group1
 context/controller
+needs/file/plugins/module_utils/cff.py
+needs/file/plugins/module_utils/cis_normalize.py
+needs/file/plugins/modules/normalize_cis.py

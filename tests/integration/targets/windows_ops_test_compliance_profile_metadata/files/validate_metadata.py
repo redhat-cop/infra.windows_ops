@@ -41,10 +41,12 @@ def require_equal(actual, expected, path):
         require(isinstance(actual, dict), f"{path} must be a mapping")
         actual_keys = set(actual)
         expected_keys = set(expected)
+        missing_keys = sorted(expected_keys - actual_keys)
+        unexpected_keys = sorted(actual_keys - expected_keys)
         require(
             actual_keys == expected_keys,
-            f"{path} keys mismatch; missing: {sorted(expected_keys - actual_keys)}, "
-            f"unexpected: {sorted(actual_keys - expected_keys)}",
+            f"{path} keys mismatch; missing: {missing_keys}, "
+            f"unexpected: {unexpected_keys}",
         )
         for key in expected:
             require_equal(actual[key], expected[key], f"{path}.{key}")
@@ -207,7 +209,14 @@ EXPECTED_PROFILES = {
 }
 
 
-def expected_pattern(version, name, display_name, description, tags, frameworks):
+def expected_pattern(
+    version,
+    name,
+    display_name,
+    description,
+    tags,
+    frameworks,
+):
     return {
         "name": name,
         "display_name": display_name,
