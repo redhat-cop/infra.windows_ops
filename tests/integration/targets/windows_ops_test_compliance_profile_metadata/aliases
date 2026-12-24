@@ -1,5 +1,6 @@
 shippable/posix/group1
 context/controller
+needs/file/galaxy.yml
 needs/file/meta/compliance-profile.yml
 needs/file/extensions/patterns/compliance_stig/metadata.yml
 needs/file/extensions/patterns/compliance_cis_l1/metadata.yml
