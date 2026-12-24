@@ -1,0 +1,116 @@
+---
+- name: Require normal fixture execution while individual cases test actual check mode
+  ansible.builtin.assert:
+    that: not ansible_check_mode
+
+- name: Resolve the actual 2022 Event Log input before creating any fixture
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2022/prepare.yml
+    public: true
+  vars:
+    windows_manage_cis_profile: Level 1
+    windows_manage_cis_categories: [event_log]
+    windows_manage_cis_only_rules: ['18.10.26.1.2']
+    windows_manage_cis_skip_rules: []
+    windows_manage_cis_application_log_maximum_size: 65536
+
+- name: Verify native identity and allocate an unused registry fixture name
+  ansible.windows.win_powershell:
+    script: |
+      [CmdletBinding(SupportsShouldProcess)]
+      param()
+      $ErrorActionPreference = 'Stop'
+      $Ansible.Changed = $false
+      $os = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
+      $computer = Get-CimInstance Win32_ComputerSystem -ErrorAction Stop
+      if ($os.BuildNumber -ne '20348' -or $os.ProductType -ne 3) {
+          throw 'The public input fixture requires Windows Server 2022.'
+      }
+      $Ansible.Result = @{
+          root = 'HKLM:\SOFTWARE\InfraWindowsOpsCis2022Input_' + [guid]::NewGuid().ToString('N')
+          member = $computer.DomainRole -eq 3
+      }
+  register: cis_registry_input_identity
+
+- name: Retain the resolved source control with its own fixture destination
+  ansible.builtin.set_fact:
+    cis_registry_input_root: "{{ cis_registry_input_identity.result.root }}"
+    cis_registry_input_control: "{{ windows_manage_cis__registry_controls[0] | combine({'path': cis_registry_input_identity.result.root}) }}"
+
+- name: Require the exact caller target and unchanged source bound
+  ansible.builtin.assert:
+    that:
+      - cis_registry_input_control.rule_id == '18.10.26.1.2'
+      - cis_registry_input_control.value == 65536
+      - cis_registry_input_control.minimum == 65536
+      - cis_registry_input_control.source_value == 32768
+      - cis_registry_input_control.source_minimum == 32768
+      - cis_registry_input_control.expected_type == 'REG_DWORD'
+
+- name: Independently inspect the unused owned registry root
+  ansible.windows.win_reg_stat:
+    path: "{{ cis_registry_input_root }}"
+  register: cis_registry_input_original
+
+- name: Refuse to adopt an existing key
+  ansible.builtin.assert:
+    that: not cis_registry_input_original.exists
+
+- name: Exercise the production backend with the resolved caller target
+  ignore_unreachable: true
+  block:
+    - name: Seed a publisher-compliant value below the caller request and an unrelated sentinel
+      ansible.windows.win_regedit:
+        path: "{{ cis_registry_input_root }}"
+        name: "{{ item.name }}"
+        type: dword
+        data: "{{ item.value }}"
+        state: present
+      loop:
+        - {name: MaxSize, value: 32768}
+        - {name: UnselectedSentinel, value: 71}
+
+    - name: Verify audit, real check mode, approval, apply and repeat using the resolved input
+      ansible.builtin.include_tasks: 2022/registry_public_input_case.yml
+      loop:
+        - {audit: true, check: false, approved: true, expected: 32768, configuration: FAIL, changed: false}
+        - {audit: false, check: true, approved: true, expected: 32768, configuration: FAIL, changed: false}
+        - {audit: false, check: false, approved: false, expected: 32768, configuration: FAIL, changed: false}
+        - {audit: false, check: false, approved: true, expected: 65536, configuration: PASS, changed: true}
+        - {audit: false, check: false, approved: true, expected: 65536, configuration: PASS, changed: false}
+      loop_control:
+        loop_var: cis_registry_input_case
+
+    - name: Configure a value stronger than the caller minimum
+      ansible.windows.win_regedit:
+        path: "{{ cis_registry_input_root }}"
+        name: MaxSize
+        type: dword
+        data: 131072
+        state: present
+
+    - name: Prove a stronger existing value is preserved
+      ansible.builtin.include_tasks: 2022/registry_public_input_case.yml
+      vars:
+        cis_registry_input_case: {audit: false, check: false, approved: true, expected: 131072, configuration: PASS, changed: false}
+
+  always:
+    - name: Remove only the verified owned registry root
+      ansible.windows.win_regedit:
+        path: "{{ cis_registry_input_root }}"
+        state: absent
+      check_mode: false
+      failed_when: false
+
+    - name: Independently verify owned fixture cleanup
+      ansible.windows.win_reg_stat:
+        path: "{{ cis_registry_input_root }}"
+      check_mode: false
+      register: cis_registry_input_cleanup
+
+    - name: Require complete owned-key removal
+      ansible.builtin.assert:
+        that:
+          - not (cis_registry_input_cleanup.unreachable | default(false))
+          - not (cis_registry_input_cleanup.exists | default(true))

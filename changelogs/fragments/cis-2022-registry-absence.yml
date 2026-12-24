@@ -1,0 +1,2 @@
+minor_changes:
+  - windows_manage_cis - remediate Windows Server 2022 CIS 18.9.19.5 by independently verifying absence and removing only its named registry value with explicit disruption approval, preserving the key and neighboring values.

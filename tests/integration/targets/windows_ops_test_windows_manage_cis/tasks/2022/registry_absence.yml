@@ -1,0 +1,189 @@
+---
+- name: Read actual identity before the source-required absence fixture
+  ansible.windows.win_powershell:
+    script: |
+      [CmdletBinding(SupportsShouldProcess)]
+      param()
+      $ErrorActionPreference = 'Stop'
+      $Ansible.Changed = $false
+      $os = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
+      $system = Get-CimInstance Win32_ComputerSystem -ErrorAction Stop
+      $Ansible.Result = @{
+          build = [string]$os.BuildNumber
+          computer_name = [string]$system.Name
+          product_type = [int]$os.ProductType
+          domain_role = [int]$system.DomainRole
+          check_mode = $Ansible.CheckMode
+      }
+  register: cis_registry_absence_identity
+  changed_when: false
+
+- name: Require the approved standalone Server 2022 in normal CLI mode before seeding
+  ansible.builtin.assert:
+    that:
+      - cis_registry_absence_identity.result.build == '20348'
+      - cis_registry_absence_identity.result.product_type | int == 3
+      - cis_registry_absence_identity.result.domain_role | int == 2
+      - cis_registry_absence_identity.result.computer_name is string
+      - cis_registry_absence_identity.result.computer_name | length > 0
+      - not cis_registry_absence_identity.result.check_mode
+
+- name: Load the exact absence source rule without executing its remediation
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2022/prepare.yml
+    public: true
+  vars:
+    windows_manage_cis_only_rules: ['18.9.19.5']
+    windows_manage_cis_skip_rules: []
+    windows_manage_cis_profile: Level 1
+
+- name: Retain actual source path and name for native verification and restoration
+  ansible.builtin.set_fact:
+    cis_registry_absence_source: "{{ windows_manage_cis__registry_controls | first }}"
+    cis_registry_absence_restoration_verified: false
+
+- name: Independently snapshot the original source value
+  ansible.windows.win_reg_stat:
+    path: "{{ cis_registry_absence_source.path }}"
+    name: "{{ cis_registry_absence_source.name }}"
+  register: cis_registry_absence_original
+  no_log: true
+
+- name: Independently snapshot its containing key and all neighboring values
+  ansible.windows.win_reg_stat:
+    path: "{{ cis_registry_absence_source.path }}"
+  register: cis_registry_absence_parent_original
+  no_log: true
+
+- name: Require a pre-existing source key and exactly restorable original value
+  ansible.builtin.assert:
+    that:
+      - cis_registry_absence_source.rule_id == '18.9.19.5'
+      - cis_registry_absence_source.name == 'DisableBkGndGroupPolicy'
+      - cis_registry_absence_source.comparison == 'absent'
+      - cis_registry_absence_parent_original.exists
+      - cis_registry_absence_parent_original.properties is mapping
+      - not cis_registry_absence_original.exists or cis_registry_absence_original.type in ['REG_DWORD', 'REG_SZ']
+    fail_msg: The disposable fixture must have the existing System policy key and a restorable original named-value state; no mutation occurred.
+
+- name: Preserve original value-name spelling and every unselected neighboring property
+  no_log: true
+  ansible.builtin.set_fact:
+    cis_registry_absence_original_name: >-
+      {{ original_names[(original_names | map('lower') | list).index(cis_registry_absence_source.name | lower)]
+         if cis_registry_absence_original.exists else cis_registry_absence_source.name }}
+  vars:
+    original_names: "{{ cis_registry_absence_parent_original.properties.keys() | list }}"
+
+- name: Reserve a private controller recovery file before native mutation
+  ansible.builtin.tempfile:
+    state: file
+    suffix: -cis-2022-18-9-19-5.json
+  register: cis_registry_absence_recovery
+  delegate_to: localhost
+  become: false
+  check_mode: false
+  vars:
+    ansible_connection: local
+    ansible_shell_type: sh
+    ansible_shell_executable: /bin/sh
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+
+- name: Exercise actual source-required named-value removal and independent restoration
+  ignore_unreachable: true # Leave recovery in always available after a transient disconnect.
+  block:
+    - name: Persist original source state before the first native write
+      ansible.builtin.copy:
+        dest: "{{ cis_registry_absence_recovery.path }}"
+        mode: '0600'
+        content: >-
+          {{ {'rule_id': '18.9.19.5', 'benchmark_version': '5.1.0',
+              'target_name': cis_registry_absence_identity.result.computer_name,
+              'build': cis_registry_absence_identity.result.build,
+              'path': cis_registry_absence_source.path,
+              'name': cis_registry_absence_original_name,
+              'original_value': cis_registry_absence_original,
+              'original_parent': cis_registry_absence_parent_original} | to_nice_json }}
+      no_log: true
+      delegate_to: localhost
+      become: false
+      check_mode: false
+      vars:
+        ansible_connection: local
+        ansible_shell_type: sh
+        ansible_shell_executable: /bin/sh
+        ansible_python_interpreter: "{{ ansible_playbook_python }}"
+
+    - name: Identify the protected recovery artifact without disclosing original values
+      ansible.builtin.debug:
+        msg: "Original registry recovery artifact: {{ cis_registry_absence_recovery.path }}"
+
+    - name: Seed only a present zero at the actual source location
+      ansible.windows.win_regedit:
+        path: "{{ cis_registry_absence_source.path }}"
+        name: "{{ cis_registry_absence_original_name }}"
+        type: dword
+        data: 0
+        state: present
+
+    - name: Exercise audit, actual check, approval, apply, repeat and exact skip modes
+      ansible.builtin.include_tasks: 2022/registry_absence_case.yml
+      loop:
+        - {name: audit, audit: true, check: false, approved: true, exists: true, changed: false, configuration: FAIL, skip: []}
+        - {name: check, audit: false, check: true, approved: true, exists: true, changed: false, configuration: FAIL, skip: []}
+        - {name: unapproved, audit: false, check: false, approved: false, exists: true, changed: false, configuration: FAIL, skip: []}
+        - {name: apply, audit: false, check: false, approved: true, exists: false, changed: true, configuration: PASS, skip: []}
+        - {name: repeat, audit: false, check: false, approved: true, exists: false, changed: false, configuration: PASS, skip: []}
+        - {name: skipped, audit: false, check: false, approved: true, exists: false, changed: false, configuration: PASS, skip: ['18.9.19.5']}
+      loop_control:
+        loop_var: cis_registry_absence_case
+        label: "{{ cis_registry_absence_case.name }}"
+
+  always:
+    - name: Restore only the original named value and never delete its containing key
+      ansible.windows.win_regedit:
+        path: "{{ cis_registry_absence_source.path }}"
+        name: "{{ cis_registry_absence_original_name }}"
+        type: "{{ 'string' if cis_registry_absence_original.type | default('REG_DWORD') == 'REG_SZ' else 'dword' }}"
+        data: "{{ cis_registry_absence_original.value if cis_registry_absence_original.exists else omit }}"
+        state: "{{ 'present' if cis_registry_absence_original.exists else 'absent' }}"
+        delete_key: false
+      no_log: true
+      failed_when: false # The independent original-state assertion below decides recovery success.
+      check_mode: false
+
+    - name: Independently read the complete original source key after restoration
+      ansible.windows.win_reg_stat:
+        path: "{{ cis_registry_absence_source.path }}"
+      register: cis_registry_absence_parent_restored
+      no_log: true
+      check_mode: false
+
+    - name: Record independent verification before releasing the recovery artifact
+      ansible.builtin.set_fact:
+        cis_registry_absence_restoration_verified: >-
+          {{ not (cis_registry_absence_parent_restored.unreachable | default(false)) and
+             cis_registry_absence_parent_restored.exists | default(false) and
+             cis_registry_absence_parent_restored.properties | default(none) == cis_registry_absence_parent_original.properties and
+             cis_registry_absence_parent_restored.sub_keys | default([]) | sort == cis_registry_absence_parent_original.sub_keys | sort }}
+
+    - name: Require exact restoration and preservation of every unselected key/value
+      ansible.builtin.assert:
+        that:
+          - cis_registry_absence_restoration_verified
+        fail_msg: "Original System policy state could not be verified. Recovery record retained at {{ cis_registry_absence_recovery.path }}; verify the target identity before restoring only the named value."
+
+    - name: Remove the protected recovery artifact only after exact restoration passed
+      when: cis_registry_absence_restoration_verified
+      ansible.builtin.file:
+        path: "{{ cis_registry_absence_recovery.path }}"
+        state: absent
+      delegate_to: localhost
+      become: false
+      check_mode: false
+      vars:
+        ansible_connection: local
+        ansible_shell_type: sh
+        ansible_shell_executable: /bin/sh
+        ansible_python_interpreter: "{{ ansible_playbook_python }}"

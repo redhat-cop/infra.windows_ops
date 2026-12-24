@@ -6,7 +6,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from integration_selection import NAME, changed_files, select_targets
+from integration_selection import (NAME, changed_files, galaxy_packaging_only,
+                                   select_targets)
 from windows_compatibility import (VERSIONS, load_compatibility,
                                    select_windows_versions)
 
@@ -84,15 +85,20 @@ if __name__ == '__main__':
     if mode not in ('changed', 'full'):
         raise ValueError('Unknown integration scope: ' + mode)
     files = None
+    packaging_only = set()
     if mode == 'changed':
-        files = changed_files(os.environ['PR_BASE_SHA'],
-                              os.environ['PR_HEAD_SHA'])
+        base = os.environ['PR_BASE_SHA']
+        head = os.environ['PR_HEAD_SHA']
+        files = changed_files(base, head)
+        if 'galaxy.yml' in files and galaxy_packaging_only(base, head):
+            packaging_only = {'galaxy.yml'}
     windows = discover_windows()
     controller = subprocess.check_output([
         'ansible-test', 'integration', '--list-targets', '--python', 'default',
     ], text=True).splitlines()
     compatibility = load_compatibility(Path.cwd(), windows)
-    selection = select_targets(Path.cwd(), windows, controller, files)
+    selection = select_targets(Path.cwd(), windows, controller, files,
+                               packaging_only=packaging_only)
     selection['windows_versions'] = select_windows_versions(
         Path.cwd(), windows, controller, selection, compatibility, files)
     matrix, unsupported = generate_matrix(

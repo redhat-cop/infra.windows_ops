@@ -41,10 +41,12 @@ def require_equal(actual, expected, path):
         require(isinstance(actual, dict), f"{path} must be a mapping")
         actual_keys = set(actual)
         expected_keys = set(expected)
+        missing_keys = sorted(expected_keys - actual_keys)
+        unexpected_keys = sorted(actual_keys - expected_keys)
         require(
             actual_keys == expected_keys,
-            f"{path} keys mismatch; missing: {sorted(expected_keys - actual_keys)}, "
-            f"unexpected: {sorted(actual_keys - expected_keys)}",
+            f"{path} keys mismatch; missing: {missing_keys}, "
+            f"unexpected: {unexpected_keys}",
         )
         for key in expected:
             require_equal(actual[key], expected[key], f"{path}.{key}")
@@ -72,12 +74,20 @@ def export_format(key, label):
     return {"key": key, "label": label, "type": "cff_derived"}
 
 
+CFF_SEVERITY_CONVERSION = {
+    "high": "CAT_I",
+    "medium": "CAT_II",
+    "low": "CAT_III",
+}
+
+
 def display_config(gauge_unit, severity_map, columns, export_formats):
     return {
         "gauge_label": "compliance rate",
         "gauge_unit": gauge_unit,
         "score_formula": "compliance_rate",
         "remediation_verb": "Remediate",
+        "severity_conversion": CFF_SEVERITY_CONVERSION,
         "severity_map": severity_map,
         "columns": columns,
         "export_formats": export_formats,
@@ -89,17 +99,32 @@ EXPECTED_PROFILES = {
         "id": "windows-server-stig",
         "name": "Windows Server STIG",
         "framework": "DISA_STIG",
-        "version": "V3R9 / V2R11 / V1R4",
+        "version": "V3R9 / V2R11 / V1R2",
         "platform": "Windows Server 2019, 2022 and 2025",
         "scanner": "scc",
+        "scan_versions": {
+            "2019": "V3R9",
+            "2022": "V2R11",
+            "2025": "V1R2",
+        },
+        "manual_versions": {
+            "2019": "V3R9",
+            "2022": "V2R11",
+            "2025": "V1R4",
+        },
+        "report_profile_ids": {
+            "2019": "stig_windows_2019",
+            "2022": "stig_windows_2022",
+            "2025": "stig_windows_2025",
+        },
         "certification": {
-            "status": "certified",
-            "authority": "NIST SCAP 1.3",
-            "validationId": "147",
+            "status": "uncertified",
+            "authority": "N/A",
+            "validationId": "",
             "disclaimer": (
-                "SCC results are authority-recognized for the qualified STIG "
-                "revisions; verify the exact SCC release and benchmark "
-                "mapping before formal acceptance."
+                "SCC 5.16 is not covered by NIST SCAP validation record "
+                "147; results remain uncertified until the exact scanner, "
+                "benchmark, and platform combination is qualified."
             ),
         },
         "platform_spec": {
@@ -207,8 +232,16 @@ EXPECTED_PROFILES = {
 }
 
 
-def expected_pattern(version, name, display_name, description, tags, frameworks):
-    return {
+def expected_pattern(
+    version,
+    name,
+    display_name,
+    description,
+    tags,
+    frameworks,
+    manual_frameworks=None,
+):
+    pattern = {
         "name": name,
         "display_name": display_name,
         "version": version,
@@ -227,6 +260,9 @@ def expected_pattern(version, name, display_name, description, tags, frameworks)
             "os_version": ["2019", "2022", "2025"],
         },
     }
+    if manual_frameworks is not None:
+        pattern["manual_frameworks"] = manual_frameworks
+    return pattern
 
 
 def expected_patterns(version):
@@ -240,7 +276,12 @@ def expected_patterns(version):
                 "reporting pipeline for Windows Server 2019, 2022 and 2025."
             ),
             ["compliance", "windows", "security", "stig"],
-            ["DISA STIG V3R9", "DISA STIG V2R11", "DISA STIG V1R4"],
+            ["DISA STIG V3R9", "DISA STIG V2R11", "DISA STIG V1R2"],
+            [
+                "DISA STIG V3R9",
+                "DISA STIG V2R11",
+                "DISA STIG V1R4",
+            ],
         ),
         "compliance_cis_l1": expected_pattern(
             version,
@@ -275,6 +316,37 @@ def expected_patterns(version):
             ],
         ),
     }
+
+
+def validate_display_severity_conversion(profile):
+    display = profile["display"]
+    conversion = display["severity_conversion"]
+    require(
+        set(conversion) == {"high", "medium", "low"},
+        "display.severity_conversion must cover CFF severities",
+    )
+    require(
+        set(conversion.values()) == set(display["severity_map"]),
+        "display.severity_conversion must match display.severity_map keys",
+    )
+
+
+def validate_stig_profile_mappings(profile):
+    os_versions = set(profile["platform_spec"]["os_version"])
+    for field in ("scan_versions", "manual_versions", "report_profile_ids"):
+        require(
+            set(profile[field]) == os_versions,
+            f"{field} must cover every supported OS version",
+        )
+    require(
+        profile["report_profile_ids"]
+        == {
+            "2019": "stig_windows_2019",
+            "2022": "stig_windows_2022",
+            "2025": "stig_windows_2025",
+        },
+        "STIG report profile IDs must preserve the emitted CFF IDs",
+    )
 
 
 def main(root):
@@ -314,6 +386,9 @@ def main(root):
             EXPECTED_PROFILES[profile_id],
             f"profiles[{profile_id}]",
         )
+        validate_display_severity_conversion(profile)
+        if profile_id == "windows-server-stig":
+            validate_stig_profile_mappings(profile)
 
     patterns = expected_patterns(version)
     for directory, expected in patterns.items():

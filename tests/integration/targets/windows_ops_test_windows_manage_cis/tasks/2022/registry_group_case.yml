@@ -1,0 +1,80 @@
+---
+- name: Seed only explicitly owned settings for this native regression case
+  ansible.windows.win_regedit:
+    path: "{{ cis_registry_group_control.settings[cis_registry_group_seed_index].path }}"
+    name: "{{ cis_registry_group_control.settings[cis_registry_group_seed_index].name }}"
+    type: "{{ 'dword' if cis_registry_group_seed.type == 'REG_DWORD' else 'string' }}"
+    data: "{{ cis_registry_group_seed.value }}"
+    state: present
+  loop: "{{ cis_registry_group_case.seed | default([]) }}"
+  loop_control:
+    loop_var: cis_registry_group_seed
+    index_var: cis_registry_group_seed_index
+
+- name: Obtain actual caller check mode for this grouped execution
+  ansible.windows.win_powershell:
+    script: |
+      [CmdletBinding(SupportsShouldProcess)]
+      param()
+      $Ansible.Changed = $false
+      $Ansible.Result = @{ check_mode = $Ansible.CheckMode }
+  register: cis_registry_group_mode
+  check_mode: "{{ cis_registry_group_case.check }}"
+  changed_when: false
+
+- name: Initialize actual mode, standalone scope and an unselected existing finding
+  ansible.builtin.set_fact:
+    windows_manage_cis__check_mode: "{{ cis_registry_group_mode.result.check_mode }}"
+    windows_manage_cis__member_server: false
+    windows_manage_cis_results: [{rule_id: unselected_finding, status: AUDITED, changed: false}]
+
+- name: Execute the actual mixed-type group through the maintained registry transaction
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: 2022/registry_group.yml
+    apply:
+      check_mode: "{{ cis_registry_group_case.check }}"
+  vars:
+    windows_manage_cis__registry_group: "{{ cis_registry_group_control }}"
+    windows_manage_cis_profile: Level 2
+    windows_manage_cis_audit_only: "{{ cis_registry_group_case.audit }}"
+    windows_manage_cis_allow_disruptive: "{{ cis_registry_group_case.approved }}"
+
+- name: Independently read every selected setting after production execution
+  ansible.windows.win_reg_stat:
+    path: "{{ cis_registry_group_observation.path }}"
+    name: "{{ cis_registry_group_observation.name }}"
+  loop: "{{ cis_registry_group_control.settings }}"
+  loop_control:
+    loop_var: cis_registry_group_observation
+    label: "{{ cis_registry_group_observation.path }}:{{ cis_registry_group_observation.name }}"
+  register: cis_registry_group_observed
+
+- name: Independently read the unselected neighboring sentinel
+  ansible.windows.win_reg_stat:
+    path: "{{ cis_registry_group_root }}"
+    name: UnselectedSentinel
+  register: cis_registry_group_sentinel
+
+- name: Require one complete finding from independently read native types and values
+  ansible.builtin.assert:
+    that:
+      - cis_registry_group_mode.result.check_mode == cis_registry_group_case.check
+      - windows_manage_cis_results | length == 2
+      - windows_manage_cis_results[0].rule_id == 'unselected_finding'
+      - not windows_manage_cis_results[0].changed
+      - windows_manage_cis_results[1].rule_id == cis_registry_group_test.rule
+      - windows_manage_cis_results[1].status == 'AUDITED'
+      - windows_manage_cis_results[1].configuration_status == cis_registry_group_case.configuration
+      - windows_manage_cis_results[1].changed == cis_registry_group_case.changed
+      - not windows_manage_cis_results[1].scored
+      - windows_manage_cis_results[1].expected_value == cis_registry_group_control.settings
+      - cis_registry_group_observed.results | map(attribute='exists') | unique | list == [true]
+      - cis_registry_group_observed.results | map(attribute='type') | list == cis_registry_group_case.expected | map(attribute='type') | list
+      - cis_registry_group_observed.results | map(attribute='value') | list == cis_registry_group_case.expected | map(attribute='value') | list
+      - windows_manage_cis_results[1].current_value | map(attribute='type') | list == cis_registry_group_observed.results | map(attribute='type') | list
+      - windows_manage_cis_results[1].current_value | map(attribute='value') | list == cis_registry_group_observed.results | map(attribute='value') | list
+      - cis_registry_group_sentinel.type == 'REG_DWORD'
+      - cis_registry_group_sentinel.value == 71
+      - windows_manage_cis__registry_group_prior_results | length == 0
+      - windows_manage_cis__registry_group_observations | length == 0

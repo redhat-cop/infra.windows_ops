@@ -1,0 +1,97 @@
+---
+- rule: 2.3.10.8
+  observed:
+    exists: true
+    type: REG_MULTI_SZ
+    value:
+    - System\CurrentControlSet\Control\ProductOptions
+    - System\CurrentControlSet\Control\Server Applications
+    - Software\Microsoft\Windows NT\CurrentVersion
+  compliant: true
+- rule: 2.3.10.8
+  observed:
+    exists: false
+    type: null
+    value: null
+  compliant: false
+- rule: 2.3.10.8
+  observed:
+    exists: true
+    type: REG_SZ
+    value: ''
+  compliant: false
+- rule: 2.3.10.8
+  observed:
+    exists: true
+    type: REG_MULTI_SZ
+    value:
+    - System\CurrentControlSet\Control\ProductOptions
+    - System\CurrentControlSet\Control\Server Applications
+    - Software\Microsoft\Windows NT\CurrentVersion
+    - Extra
+  compliant: false
+- rule: 2.3.10.8
+  observed:
+    exists: true
+    type: REG_MULTI_SZ
+    value:
+    - ''
+  compliant: false
+- rule: 2.3.10.8
+  observed:
+    exists: true
+    type: REG_MULTI_SZ
+    value:
+    - SOFTWARE\MICROSOFT\WINDOWS NT\CURRENTVERSION
+    - SYSTEM\CURRENTCONTROLSET\CONTROL\SERVER APPLICATIONS
+    - SYSTEM\CURRENTCONTROLSET\CONTROL\PRODUCTOPTIONS
+  compliant: true
+- rule: 2.3.10.8
+  observed:
+    exists: true
+    type: REG_MULTI_SZ
+    value:
+    - System\CurrentControlSet\Control\ProductOptions
+    - System\CurrentControlSet\Control\Server Applications
+  compliant: false
+- rule: 2.3.10.8
+  observed:
+    exists: true
+    type: REG_MULTI_SZ
+    value:
+    - ' System\CurrentControlSet\Control\ProductOptions'
+    - System\CurrentControlSet\Control\Server Applications
+    - Software\Microsoft\Windows NT\CurrentVersion
+  compliant: false
+- rule: 2.3.10.12
+  observed:
+    exists: true
+    type: REG_MULTI_SZ
+    value: []
+  compliant: true
+- rule: 2.3.10.12
+  observed:
+    exists: false
+    type: null
+    value: null
+  compliant: false
+- rule: 2.3.10.12
+  observed:
+    exists: true
+    type: REG_SZ
+    value: ''
+  compliant: false
+- rule: 2.3.10.12
+  observed:
+    exists: true
+    type: REG_MULTI_SZ
+    value:
+    - Extra
+  compliant: false
+- rule: 2.3.10.12
+  observed:
+    exists: true
+    type: REG_MULTI_SZ
+    value:
+    - ''
+  compliant: false

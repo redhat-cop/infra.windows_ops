@@ -4,7 +4,6 @@
     windows_manage_cis_results: []
     windows_manage_cis__registry_before_state: "{{ cis_registry_result.before }}"
     windows_manage_cis__registry_after: "{{ cis_registry_result.after }}"
-    windows_manage_cis__registry_dependency: "{{ cis_registry_result.dependency | default({'exists': false, 'type': none, 'value': none}) }}"
     windows_manage_cis__registry_apply:
       changed: "{{ cis_registry_result.predicted }}"
     windows_manage_cis__member_server: "{{ cis_registry_result.member }}"
@@ -27,5 +26,5 @@
       - windows_manage_cis_results[0].changed == cis_registry_result.changed
       - windows_manage_cis_results[0].scored == cis_registry_result.member
       - windows_manage_cis_results[0].expected_value == cis_registry_result.expectation | default(1)
-      - windows_manage_cis_results[0].current_value == cis_registry_result.after.value | default(none)
+      - windows_manage_cis_results[0].current_value == cis_registry_result.current_expectation | default(cis_registry_result.after.value | default(none))
       - windows_manage_cis_results[0].current_type == cis_registry_result.after.type | default(none)

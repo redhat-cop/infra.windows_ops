@@ -98,6 +98,10 @@ scanner product, `certification` maps to the Automation Platform
 synchronized with `galaxy.yml` and `applicable_os` aligned with
 `platform.os_version`.
 
+STIG metadata distinguishes executable SCAP revisions from manual STIG
+references, preserves per-OS report IDs, and converts CFF severities to the
+profile display labels.
+
 ## Supported Platforms
 
 ### CIS Compliance

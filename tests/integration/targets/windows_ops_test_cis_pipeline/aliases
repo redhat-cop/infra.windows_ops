@@ -7,3 +7,6 @@ needs/file/playbooks/tasks/cis/finish.yml
 needs/file/playbooks/tasks/cis/ingest_host.yml
 needs/file/playbooks/tasks/cis/cleanup_local.yml
 needs/file/vars/cis_assessment.yml
+needs/file/plugins/module_utils/cff.py
+needs/file/plugins/module_utils/cis_normalize.py
+needs/file/plugins/modules/normalize_cis.py

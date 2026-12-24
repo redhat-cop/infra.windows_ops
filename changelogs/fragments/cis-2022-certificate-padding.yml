@@ -1,0 +1,2 @@
+minor_changes:
+  - windows_manage_cis - remediate both Windows Server 2022 CIS certificate-padding locations while preserving compliant DWORD or string values and requiring complete independent group read-back.

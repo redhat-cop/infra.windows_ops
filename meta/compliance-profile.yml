@@ -3,14 +3,26 @@ profiles:
   - id: windows-server-stig
     name: Windows Server STIG
     framework: DISA_STIG
-    version: "V3R9 / V2R11 / V1R4"
+    version: "V3R9 / V2R11 / V1R2"
     platform: "Windows Server 2019, 2022 and 2025"
     scanner: scc
+    scan_versions:
+      "2019": "V3R9"
+      "2022": "V2R11"
+      "2025": "V1R2"
+    manual_versions:
+      "2019": "V3R9"
+      "2022": "V2R11"
+      "2025": "V1R4"
+    report_profile_ids:
+      "2019": "stig_windows_2019"
+      "2022": "stig_windows_2022"
+      "2025": "stig_windows_2025"
     certification:
-      status: certified
-      authority: "NIST SCAP 1.3"
-      validationId: "147"
-      disclaimer: "SCC results are authority-recognized for the qualified STIG revisions; verify the exact SCC release and benchmark mapping before formal acceptance."
+      status: uncertified
+      authority: "N/A"
+      validationId: ""
+      disclaimer: "SCC 5.16 is not covered by NIST SCAP validation record 147; results remain uncertified until the exact scanner, benchmark, and platform combination is qualified."
     platform_spec:
       os_family:
         - Windows
@@ -23,6 +35,10 @@ profiles:
       gauge_unit: rules
       score_formula: compliance_rate
       remediation_verb: Remediate
+      severity_conversion:
+        high: CAT_I
+        medium: CAT_II
+        low: CAT_III
       severity_map:
         CAT_I: "CAT I (High)"
         CAT_II: "CAT II (Medium)"
@@ -76,6 +92,10 @@ profiles:
       gauge_unit: recommendations
       score_formula: compliance_rate
       remediation_verb: Remediate
+      severity_conversion:
+        high: CAT_I
+        medium: CAT_II
+        low: CAT_III
       severity_map:
         CAT_I: High
         CAT_II: Medium
@@ -124,6 +144,10 @@ profiles:
       gauge_unit: recommendations
       score_formula: compliance_rate
       remediation_verb: Remediate
+      severity_conversion:
+        high: CAT_I
+        medium: CAT_II
+        low: CAT_III
       severity_map:
         CAT_I: High
         CAT_II: Medium

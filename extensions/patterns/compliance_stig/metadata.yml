@@ -18,6 +18,10 @@ applicable_os:
 frameworks:
   - DISA STIG V3R9
   - DISA STIG V2R11
+  - DISA STIG V1R2
+manual_frameworks:
+  - DISA STIG V3R9
+  - DISA STIG V2R11
   - DISA STIG V1R4
 source: infra.windows_ops
 platform:
