@@ -30,11 +30,13 @@ controller_projects:
 controller_templates:
   - name: Windows Compliance / CIS Level 2 Assessment
     description: >-
-      Audit-only cumulative CIS Level 2 Member Server assessment for Windows
-      Server 2019, 2022 and 2025.
+      Audit-only CIS assessment for Windows Server 2019, 2022 and 2025.
+      Provide cis_rules_metadata_files and either cis_evidence_dir or
+      backstage_api_url as launch extra variables.
     ask_inventory_on_launch: true
     ask_credential_on_launch: true
     ask_limit_on_launch: false
+    ask_variables_on_launch: true
     labels:
       - infra.windows_ops
       - compliance_pattern

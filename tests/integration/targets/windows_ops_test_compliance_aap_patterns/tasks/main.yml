@@ -7,6 +7,7 @@
       - "{{ role_path }}/../../../.."
   register: compliance_aap_pattern_validation
   changed_when: false
+  failed_when: false
 
 - name: Require valid compliance AAP pattern setup data
   ansible.builtin.assert:
