@@ -1,0 +1,3 @@
+---
+minor_changes:
+  - compliance - Added an inventory-scoped JSON/CSV export workflow that validates portable finding metadata, rejects cross-inventory leakage, preserves the complete JSON document on read-back, emits RFC 4180 CSV with JSON-encoded cells, and supports check mode without reading stale files.

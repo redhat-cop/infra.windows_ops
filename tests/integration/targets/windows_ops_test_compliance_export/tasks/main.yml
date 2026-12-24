@@ -1,0 +1,272 @@
+---
+- name: Create the owned export root
+  ansible.builtin.tempfile:
+    state: directory
+    prefix: compliance-export-test-
+  register: compliance_export_test_root
+
+- name: Exercise inventory A export
+  ansible.builtin.include_tasks: export_case.yml
+  vars:
+    export_case:
+      profile: stig
+      inventory: inventory_a
+      allowed_hosts: [host_a1, host_a2]
+      results:
+        - host: host_a1
+          rule_id: V-254238
+          title: Enforce password history
+          status: PASS
+          severity: CAT II
+          actual_value: 24
+          expected_value: 24
+        - host: host_a2
+          rule_id: V-254239
+          title: "Maximum password age with \"quotes\", comma, backslash \\ and newline\nvalue"
+          status: FAIL
+          severity: CAT II
+          actual_value:
+            - 'value, with comma'
+            - 'quote " and backslash \'
+          expected_value:
+            maximum: 60
+            note: 'contains "quoted" text'
+
+- name: Exercise inventory B export
+  ansible.builtin.include_tasks: export_case.yml
+  vars:
+    export_case:
+      profile: cis_l1
+      inventory: inventory_b
+      allowed_hosts: [host_b1]
+      results:
+        - host: host_b1
+          rule_id: '1.1.1'
+          title: Enforce password history
+          status: PASS
+          severity: Medium
+          actual_value: 24
+          expected_value: 24
+
+- name: Reject an unsupported profile
+  ansible.builtin.include_tasks: invalid_case.yml
+  vars:
+    invalid_case:
+      profile: unsupported
+      inventory: inventory_a
+      allowed_hosts: [host_a1]
+      results:
+        - host: host_a1
+          rule_id: V-254238
+          title: Enforce password history
+          status: PASS
+          severity: CAT II
+          actual_value: 24
+          expected_value: 24
+      export_dir: "{{ compliance_export_test_root.path }}/invalid-unsupported-profile"
+      expected_failure: Validate the compliance export profile
+
+- name: Reject an empty export destination
+  ansible.builtin.include_tasks: invalid_case.yml
+  vars:
+    invalid_case:
+      profile: stig
+      inventory: inventory_a
+      allowed_hosts: [host_a1]
+      results:
+        - host: host_a1
+          rule_id: V-254238
+          title: Enforce password history
+          status: PASS
+          severity: CAT II
+          actual_value: 24
+          expected_value: 24
+      export_dir: ''
+      expected_failure: Validate the export destination
+
+- name: Reject a finding from another inventory
+  ansible.builtin.include_tasks: invalid_case.yml
+  vars:
+    invalid_case:
+      profile: stig
+      inventory: inventory_a
+      allowed_hosts: [host_a1]
+      results:
+        - host: host_b1
+          rule_id: V-254238
+          title: Enforce password history
+          status: PASS
+          severity: CAT II
+          actual_value: 24
+          expected_value: 24
+      export_dir: "{{ compliance_export_test_root.path }}/invalid-cross-inventory"
+      expected_failure: Require every finding to identify an allowed host
+
+- name: Reject an incomplete finding
+  ansible.builtin.include_tasks: invalid_case.yml
+  vars:
+    invalid_case:
+      profile: cis_l2
+      inventory: inventory_b
+      allowed_hosts: [host_b1]
+      results:
+        - host: host_b1
+          rule_id: '2.3.7.1'
+          title: Registry policy
+          status: FAIL
+          severity: Medium
+          expected_value: 1
+      export_dir: "{{ compliance_export_test_root.path }}/invalid-incomplete-finding"
+      expected_failure: Require complete portable finding fields
+
+- name: Reject a non-string rule identifier
+  ansible.builtin.include_tasks: invalid_case.yml
+  vars:
+    invalid_case:
+      profile: stig
+      inventory: inventory_a
+      allowed_hosts: [host_a1]
+      results:
+        - host: host_a1
+          rule_id: ['V-254238']
+          title: Enforce password history
+          status: PASS
+          severity: CAT II
+          actual_value: 24
+          expected_value: 24
+      export_dir: "{{ compliance_export_test_root.path }}/invalid-rule-type"
+      expected_failure: Require portable finding field types
+
+- name: Reject a null severity
+  ansible.builtin.include_tasks: invalid_case.yml
+  vars:
+    invalid_case:
+      profile: stig
+      inventory: inventory_a
+      allowed_hosts: [host_a1]
+      results:
+        - host: host_a1
+          rule_id: V-254238
+          title: Enforce password history
+          status: PASS
+          severity: null
+          actual_value: 24
+          expected_value: 24
+      export_dir: "{{ compliance_export_test_root.path }}/invalid-null-severity"
+      expected_failure: Require portable finding field types
+
+- name: Reject an unsupported status
+  ansible.builtin.include_tasks: invalid_case.yml
+  vars:
+    invalid_case:
+      profile: stig
+      inventory: inventory_a
+      allowed_hosts: [host_a1]
+      results:
+        - host: host_a1
+          rule_id: V-254238
+          title: Enforce password history
+          status: UNKNOWN
+          severity: CAT II
+          actual_value: 24
+          expected_value: 24
+      export_dir: "{{ compliance_export_test_root.path }}/invalid-status"
+      expected_failure: Require portable status and severity values
+
+- name: Reject duplicate inventory host names
+  ansible.builtin.include_tasks: invalid_case.yml
+  vars:
+    invalid_case:
+      profile: stig
+      inventory: inventory_a
+      allowed_hosts: [host_a1, host_a1]
+      results:
+        - host: host_a1
+          rule_id: V-254238
+          title: Enforce password history
+          status: PASS
+          severity: CAT II
+          actual_value: 24
+          expected_value: 24
+      export_dir: "{{ compliance_export_test_root.path }}/invalid-duplicate-hosts"
+      expected_failure: Require unique trimmed inventory host names
+
+- name: Reject a whitespace-only inventory host name
+  ansible.builtin.include_tasks: invalid_case.yml
+  vars:
+    invalid_case:
+      profile: stig
+      inventory: inventory_a
+      allowed_hosts: ['   ']
+      results:
+        - host: '   '
+          rule_id: V-254238
+          title: Enforce password history
+          status: PASS
+          severity: CAT II
+          actual_value: 24
+          expected_value: 24
+      export_dir: "{{ compliance_export_test_root.path }}/invalid-whitespace-host"
+      expected_failure: Require unique trimmed inventory host names
+
+- name: Reject an empty host list
+  ansible.builtin.include_tasks: invalid_case.yml
+  vars:
+    invalid_case:
+      profile: stig
+      inventory: inventory_a
+      allowed_hosts: []
+      results:
+        - host: host_a1
+          rule_id: V-254238
+          title: Enforce password history
+          status: PASS
+          severity: CAT II
+          actual_value: 24
+          expected_value: 24
+      export_dir: "{{ compliance_export_test_root.path }}/invalid-empty-hosts"
+      expected_failure: Validate the inventory contract
+
+- name: Reject an empty result set
+  ansible.builtin.include_tasks: invalid_case.yml
+  vars:
+    invalid_case:
+      profile: stig
+      inventory: inventory_a
+      allowed_hosts: [host_a1]
+      results: []
+      export_dir: "{{ compliance_export_test_root.path }}/invalid-empty-results"
+      expected_failure: Validate the finding contract
+
+- name: Verify a fresh check-mode export
+  ansible.builtin.include_tasks: check_mode_case.yml
+  vars:
+    check_mode_case:
+      profile: stig
+      inventory: check_mode_inventory
+      allowed_hosts: [host_check]
+      results:
+        - host: host_check
+          rule_id: V-254240
+          title: Check-mode export
+          status: PASS
+          severity: CAT II
+          actual_value: 1
+          expected_value: 1
+      export_dir: "{{ compliance_export_test_root.path }}/check-mode-inventory"
+
+- name: Remove only the owned export fixture
+  ansible.builtin.file:
+    path: "{{ compliance_export_test_root.path }}"
+    state: absent
+  failed_when: false
+
+- name: Independently verify export fixture cleanup
+  ansible.builtin.stat:
+    path: "{{ compliance_export_test_root.path }}"
+  register: compliance_export_cleanup
+
+- name: Require export fixture cleanup
+  ansible.builtin.assert:
+    that:
+      - not compliance_export_cleanup.stat.exists
