@@ -1,0 +1,150 @@
+---
+profiles:
+  - id: windows-server-stig
+    name: Windows Server STIG
+    framework: DISA_STIG
+    version: "V3R9 / V2R11 / V1R4"
+    platform: "Windows Server 2019, 2022 and 2025"
+    scanner: scc
+    certification:
+      status: certified
+      authority: "NIST SCAP 1.3"
+      validationId: "147"
+      disclaimer: "SCC results are authority-recognized for the qualified STIG revisions; verify the exact SCC release and benchmark mapping before formal acceptance."
+    platform_spec:
+      os_family:
+        - Windows
+      os_version:
+        - "2019"
+        - "2022"
+        - "2025"
+    display:
+      gauge_label: compliance rate
+      gauge_unit: rules
+      score_formula: compliance_rate
+      remediation_verb: Remediate
+      severity_map:
+        CAT_I: "CAT I (High)"
+        CAT_II: "CAT II (Medium)"
+        CAT_III: "CAT III (Low)"
+      columns:
+        - field: rule_id
+          label: Rule ID
+        - field: stig_id
+          label: STIG ID
+        - field: title
+          label: Title
+        - field: severity
+          label: Severity
+        - field: status
+          label: Status
+        - field: check_text
+          label: Check
+        - field: fix_text
+          label: Fix
+      export_formats:
+        - key: csv
+          label: Export as CSV
+          type: cff_derived
+        - key: json
+          label: Export as JSON
+          type: cff_derived
+        - key: ckl
+          label: Export as CKL
+          type: cff_derived
+
+  - id: windows-server-cis-l1
+    name: Windows Server CIS Level 1 Member Server
+    framework: CIS_BENCHMARK
+    version: "v5.0.1 / v5.1.0 / v2.1.1"
+    platform: "Windows Server 2019, 2022 and 2025"
+    scanner: infra.windows_ops.windows_manage_cis
+    certification:
+      status: uncertified
+      authority: "N/A"
+      validationId: ""
+      disclaimer: "Uses maintained Windows CIS content and native checks; it is not CIS-CAT Pro and is not CIS-certified."
+    platform_spec:
+      os_family:
+        - Windows
+      os_version:
+        - "2019"
+        - "2022"
+        - "2025"
+    display:
+      gauge_label: compliance rate
+      gauge_unit: recommendations
+      score_formula: compliance_rate
+      remediation_verb: Remediate
+      severity_map:
+        CAT_I: High
+        CAT_II: Medium
+        CAT_III: Low
+      columns:
+        - field: rule_id
+          label: CIS Recommendation
+        - field: title
+          label: Title
+        - field: severity
+          label: Severity
+        - field: status
+          label: Status
+        - field: check_text
+          label: Check
+        - field: fix_text
+          label: Fix
+      export_formats:
+        - key: csv
+          label: Export as CSV
+          type: cff_derived
+        - key: json
+          label: Export as JSON
+          type: cff_derived
+
+  - id: windows-server-cis-l2
+    name: Windows Server CIS Level 2 Member Server
+    framework: CIS_BENCHMARK
+    version: "v5.0.1 / v5.1.0 / v2.1.1"
+    platform: "Windows Server 2019, 2022 and 2025"
+    scanner: infra.windows_ops.windows_manage_cis
+    certification:
+      status: uncertified
+      authority: "N/A"
+      validationId: ""
+      disclaimer: "Uses maintained Windows CIS content and native checks; it is not CIS-CAT Pro and is not CIS-certified. Level 2 is cumulative and includes Level 1."
+    platform_spec:
+      os_family:
+        - Windows
+      os_version:
+        - "2019"
+        - "2022"
+        - "2025"
+    display:
+      gauge_label: compliance rate
+      gauge_unit: recommendations
+      score_formula: compliance_rate
+      remediation_verb: Remediate
+      severity_map:
+        CAT_I: High
+        CAT_II: Medium
+        CAT_III: Low
+      columns:
+        - field: rule_id
+          label: CIS Recommendation
+        - field: title
+          label: Title
+        - field: severity
+          label: Severity
+        - field: status
+          label: Status
+        - field: check_text
+          label: Check
+        - field: fix_text
+          label: Fix
+      export_formats:
+        - key: csv
+          label: Export as CSV
+          type: cff_derived
+        - key: json
+          label: Export as JSON
+          type: cff_derived

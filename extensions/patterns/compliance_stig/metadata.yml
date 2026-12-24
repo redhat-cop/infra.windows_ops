@@ -1,0 +1,29 @@
+---
+name: compliance-windows-stig
+display_name: Windows Server STIG Compliance Pipeline
+version: 2.1.0
+description: >-
+  End-to-end Windows DISA STIG assessment, normalization and reporting pipeline
+  for Windows Server 2019, 2022 and 2025.
+domain: security
+tags:
+  - compliance
+  - windows
+  - security
+  - stig
+applicable_os:
+  - Windows Server 2019
+  - Windows Server 2022
+  - Windows Server 2025
+frameworks:
+  - DISA STIG V3R9
+  - DISA STIG V2R11
+  - DISA STIG V1R4
+source: infra.windows_ops
+platform:
+  os_family:
+    - Windows
+  os_version:
+    - "2019"
+    - "2022"
+    - "2025"

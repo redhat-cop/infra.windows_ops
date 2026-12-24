@@ -1,0 +1,29 @@
+---
+name: compliance-windows-cis-l1
+display_name: Windows Server CIS Level 1 Compliance Pipeline
+version: 2.1.0
+description: >-
+  End-to-end Windows CIS Level 1 Member Server assessment, normalization and
+  reporting pipeline for Windows Server 2019, 2022 and 2025.
+domain: security
+tags:
+  - compliance
+  - windows
+  - security
+  - cis
+applicable_os:
+  - Windows Server 2019
+  - Windows Server 2022
+  - Windows Server 2025
+frameworks:
+  - CIS Benchmark Level 1 v5.0.1
+  - CIS Benchmark Level 1 v5.1.0
+  - CIS Benchmark Level 1 v2.1.1
+source: infra.windows_ops
+platform:
+  os_family:
+    - Windows
+  os_version:
+    - "2019"
+    - "2022"
+    - "2025"

@@ -87,6 +87,16 @@ Name | Description
 [infra.windows_ops.windows_manage_cis](https://github.com/redhat-cop/infra.windows_ops/blob/main/roles/windows_manage_cis/README.md)|A role to enforce CIS Microsoft Windows Server 2019, 2022, and 2025 Benchmark compliance.
 [infra.windows_ops.windows_manage_stig](https://github.com/redhat-cop/infra.windows_ops/blob/main/roles/windows_manage_stig/README.md)|A role to enforce DISA STIG compliance for Windows Server 2019, 2022, and 2025.
 
+### Compliance profile discovery metadata
+
+`meta/compliance-profile.yml` and `extensions/patterns/<pattern>/metadata.yml`
+provide the stable identity and display contract for the Windows compliance
+profiles. `id` is the stable profile identity, `scanner` matches the CFF
+scanner product, `certification` maps to the Automation Platform
+`ScanCertification` object, `platform_spec` maps to `PlatformSpec`, and
+`display` maps to `ProfileDisplayConfig`. Pattern metadata keeps `version`
+synchronized with `galaxy.yml` and `applicable_os` aligned with
+`platform.os_version`.
 
 ## Supported Platforms
 
