@@ -1,4 +1,4 @@
-"""Validate AAP pattern setup data for the three Windows compliance profiles."""
+"""Validate AAP setup data for Windows compliance patterns."""
 
 import sys
 from pathlib import Path
@@ -10,7 +10,7 @@ EXPECTED = {
     "compliance_stig": {
         "template": "Windows Compliance / STIG Assessment",
         "playbook": "playbooks/run_scc.yml",
-        "execution_environment": "apd-ee-25-windows-stig",
+        "environment": "apd-ee-25-windows-stig",
         "profile_name": "Windows Server STIG",
         "framework": "DISA_STIG",
         "scanner": "scc",
@@ -19,8 +19,10 @@ EXPECTED = {
     "compliance_cis_l1": {
         "template": "Windows Compliance / CIS Level 1 Assessment",
         "playbook": "playbooks/run_cis.yml",
-        "execution_environment": "apd-ee-25-windows-cis-l1",
-        "profile_name": "Windows Server CIS Level 1 Member Server",
+        "environment": "apd-ee-25-windows-cis-l1",
+        "profile_name": (
+            "Windows Server CIS Level 1 Member Server"
+        ),
         "framework": "CIS_BENCHMARK",
         "scanner": "windows_manage_cis",
         "cis_level": 1,
@@ -28,13 +30,20 @@ EXPECTED = {
     "compliance_cis_l2": {
         "template": "Windows Compliance / CIS Level 2 Assessment",
         "playbook": "playbooks/run_cis.yml",
-        "execution_environment": "apd-ee-25-windows-cis-l2",
-        "profile_name": "Windows Server CIS Level 2 Member Server",
+        "environment": "apd-ee-25-windows-cis-l2",
+        "profile_name": (
+            "Windows Server CIS Level 2 Member Server"
+        ),
         "framework": "CIS_BENCHMARK",
         "scanner": "windows_manage_cis",
         "cis_level": 2,
     },
 }
+
+PROJECT = "Windows Compliance / Project"
+REPOSITORY = "https://github.com/redhat-cop/infra.windows_ops.git"
+TARGET_HOSTS = "all:!localhost:!127.0.0.1"
+VERSIONS = {"2019", "2022", "2025"}
 
 
 def load_yaml(path):
@@ -42,61 +51,109 @@ def load_yaml(path):
         return yaml.safe_load(stream)
 
 
+def require(condition, message):
+    if not condition:
+        raise AssertionError(message)
+
+
 def validate_pattern(root, directory, expected):
-    setup = load_yaml(root / "extensions" / "patterns" / directory / "setup.yml")
+    pattern = root / "extensions" / "patterns" / directory
+    setup = load_yaml(pattern / "setup.yml")
+
     templates = setup.get("controller_templates", [])
-    if len(templates) != 1:
-        raise AssertionError(f"{directory} must define exactly one assessment template")
+    require(
+        len(templates) == 1,
+        f"{directory} must define one assessment template",
+    )
 
     template = templates[0]
-    if template.get("name") != expected["template"]:
-        raise AssertionError(f"{directory} template name is incorrect")
-    if template.get("playbook") != expected["playbook"]:
-        raise AssertionError(f"{directory} playbook is incorrect")
-    if template.get("execution_environment") != expected["execution_environment"]:
-        raise AssertionError(f"{directory} execution environment is incorrect")
-    if not template.get("ask_inventory_on_launch", False):
-        raise AssertionError(f"{directory} must prompt for inventory")
-    if not template.get("use_fact_cache", False):
-        raise AssertionError(f"{directory} must enable fact storage")
+    require(
+        template.get("name") == expected["template"],
+        f"{directory} template name is incorrect",
+    )
+    require(
+        template.get("playbook") == expected["playbook"],
+        f"{directory} playbook is incorrect",
+    )
+    require(
+        template.get("execution_environment")
+        == expected["environment"],
+        f"{directory} execution environment is incorrect",
+    )
+    require(
+        template.get("ask_inventory_on_launch", False),
+        f"{directory} must prompt for inventory",
+    )
+    require(
+        template.get("use_fact_cache", False),
+        f"{directory} must enable fact storage",
+    )
 
-    extra_vars = template.get("extra_vars", {})
-    if extra_vars.get("profile_name") != expected["profile_name"]:
-        raise AssertionError(f"{directory} profile_name is incorrect")
-    if extra_vars.get("framework") != expected["framework"]:
-        raise AssertionError(f"{directory} framework is incorrect")
-    if extra_vars.get("scanner") != expected["scanner"]:
-        raise AssertionError(f"{directory} scanner is incorrect")
-    if extra_vars.get("compliance_target_hosts") != "all:!localhost:!127.0.0.1":
-        raise AssertionError(f"{directory} compliance_target_hosts default is incorrect")
+    extra = template.get("extra_vars", {})
+    require(
+        extra.get("profile_name") == expected["profile_name"],
+        f"{directory} profile_name is incorrect",
+    )
+    require(
+        extra.get("framework") == expected["framework"],
+        f"{directory} framework is incorrect",
+    )
+    require(
+        extra.get("scanner") == expected["scanner"],
+        f"{directory} scanner is incorrect",
+    )
+    require(
+        extra.get("compliance_target_hosts") == TARGET_HOSTS,
+        f"{directory} target-host default is incorrect",
+    )
 
-    platform = extra_vars.get("platform_spec", {})
-    if platform.get("os_family") != ["Windows"]:
-        raise AssertionError(f"{directory} platform os_family is incorrect")
-    if set(platform.get("os_version", [])) != {"2019", "2022", "2025"}:
-        raise AssertionError(f"{directory} platform os_version is incorrect")
+    platform = extra.get("platform_spec", {})
+    require(
+        platform.get("os_family") == ["Windows"],
+        f"{directory} platform os_family is incorrect",
+    )
+    require(
+        set(platform.get("os_version", [])) == VERSIONS,
+        f"{directory} platform os_version is incorrect",
+    )
 
     if expected["cis_level"] is None:
-        if "cis_level" in extra_vars or "windows_manage_cis_profile" in extra_vars:
-            raise AssertionError("STIG template must not define CIS variables")
+        require(
+            "cis_level" not in extra
+            and "windows_manage_cis_profile" not in extra,
+            "STIG template must not define CIS variables",
+        )
     else:
-        if extra_vars.get("cis_level") != expected["cis_level"]:
-            raise AssertionError(f"{directory} cis_level is incorrect")
-        expected_profile = f"Level {expected['cis_level']}"
-        if extra_vars.get("windows_manage_cis_profile") != expected_profile:
-            raise AssertionError(f"{directory} CIS profile is incorrect")
-        if extra_vars.get("windows_manage_cis_audit_only") is not True:
-            raise AssertionError(f"{directory} must default to audit-only execution")
+        require(
+            extra.get("cis_level") == expected["cis_level"],
+            f"{directory} cis_level is incorrect",
+        )
+        profile = f"Level {expected['cis_level']}"
+        require(
+            extra.get("windows_manage_cis_profile") == profile,
+            f"{directory} CIS profile is incorrect",
+        )
+        require(
+            extra.get("windows_manage_cis_audit_only") is True,
+            f"{directory} must default to audit-only execution",
+        )
 
     environments = setup.get("controller_execution_environments", [])
-    if len(environments) != 1 or environments[0].get("name") != expected["execution_environment"]:
-        raise AssertionError(f"{directory} execution environment definition is incorrect")
+    require(
+        len(environments) == 1
+        and environments[0].get("name") == expected["environment"],
+        f"{directory} environment definition is incorrect",
+    )
 
     projects = setup.get("controller_projects", [])
-    if len(projects) != 1 or projects[0].get("name") != "Windows Compliance / Project":
-        raise AssertionError(f"{directory} project definition is incorrect")
-    if projects[0].get("scm_url") != "https://github.com/redhat-cop/infra.windows_ops.git":
-        raise AssertionError(f"{directory} project SCM URL is incorrect")
+    require(
+        len(projects) == 1 and projects[0].get("name") == PROJECT,
+        f"{directory} project definition is incorrect",
+    )
+    require(
+        projects[0].get("scm_url") == REPOSITORY,
+        f"{directory} project SCM URL is incorrect",
+    )
 
 
 def main(root):
