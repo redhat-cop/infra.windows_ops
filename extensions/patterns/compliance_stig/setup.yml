@@ -1,0 +1,60 @@
+---
+controller_labels:
+  - name: infra.windows_ops
+    organization: "{{ organization | default('Default') }}"
+  - name: compliance_pattern
+    organization: "{{ organization | default('Default') }}"
+  - name: compliance_stig_assessment
+    organization: "{{ organization | default('Default') }}"
+
+controller_execution_environments:
+  - name: apd-ee-25-windows-stig
+    description: Windows STIG compliance execution environment.
+    image: quay.io/redhat-cop/apd-ee-25-windows-stig:latest
+    pull: always
+
+controller_projects:
+  - name: Windows Compliance / Project
+    description: >-
+      Project for Windows STIG, CIS Level 1 and CIS Level 2 compliance
+      assessment, normalization and reporting workflows.
+    organization: "{{ organization | default('Default') }}"
+    scm_branch: main
+    scm_clean: 'no'
+    scm_delete_on_update: 'no'
+    scm_type: git
+    scm_update_on_launch: 'yes'
+    scm_url: https://github.com/redhat-cop/infra.windows_ops.git
+    credential: "{{ credential | default(omit, true) }}"
+
+controller_templates:
+  - name: Windows Compliance / STIG Assessment
+    description: >-
+      Audit-only DISA STIG assessment for Windows Server 2019, 2022 and 2025.
+    ask_inventory_on_launch: true
+    ask_credential_on_launch: true
+    ask_limit_on_launch: false
+    labels:
+      - infra.windows_ops
+      - compliance_pattern
+      - compliance_stig_assessment
+    playbook: playbooks/run_scc.yml
+    project: Windows Compliance / Project
+    execution_environment: apd-ee-25-windows-stig
+    use_fact_cache: true
+    extra_vars:
+      profile_name: Windows Server STIG
+      framework: DISA_STIG
+      scanner: scc
+      certification_status: certified
+      certification_authority: NIST SCAP 1.2
+      scc_certification_status: certified
+      scc_certification_authority: NIST SCAP 1.2
+      compliance_target_hosts: all:!localhost:!127.0.0.1
+      platform_spec:
+        os_family:
+          - Windows
+        os_version:
+          - "2019"
+          - "2022"
+          - "2025"

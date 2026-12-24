@@ -1,0 +1,5 @@
+shippable/posix/group1
+context/controller
+needs/file/extensions/patterns/compliance_stig/setup.yml
+needs/file/extensions/patterns/compliance_cis_l1/setup.yml
+needs/file/extensions/patterns/compliance_cis_l2/setup.yml

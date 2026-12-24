@@ -1,0 +1,16 @@
+---
+- name: Validate the AAP pattern setup data for all three compliance profiles
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - "{{ role_path }}/files/validate_patterns.py"
+      - "{{ role_path }}/../../../.."
+  register: compliance_aap_pattern_validation
+  changed_when: false
+  failed_when: false
+
+- name: Require valid compliance AAP pattern setup data
+  ansible.builtin.assert:
+    that:
+      - compliance_aap_pattern_validation.rc == 0
+    fail_msg: Compliance AAP pattern setup data did not satisfy the profile, environment and job-template contracts.
