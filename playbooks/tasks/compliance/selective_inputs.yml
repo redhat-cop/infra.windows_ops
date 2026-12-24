@@ -1,0 +1,73 @@
+---
+- name: Validate the selective remediation profile
+  ansible.builtin.assert:
+    that:
+      - compliance_profile in ['stig', 'cis_l1', 'cis_l2']
+    fail_msg: Selective remediation requires stig, cis_l1 or cis_l2.
+
+- name: Validate selective input types
+  ansible.builtin.assert:
+    that:
+      - compliance_only_rules | default([]) is sequence
+      - compliance_only_rules | default([]) is not string
+      - compliance_only_rules | default([]) is not mapping
+      - compliance_job_tags | default([]) is sequence
+      - compliance_job_tags | default([]) is not string
+      - compliance_job_tags | default([]) is not mapping
+      - compliance_skip_rules | default([]) is sequence
+      - compliance_skip_rules | default([]) is not string
+      - compliance_skip_rules | default([]) is not mapping
+    fail_msg: Selective rule inputs must be lists of non-empty strings.
+
+- name: Normalize AAP job tags into candidate rule IDs
+  ansible.builtin.set_fact:
+    compliance_job_rule_candidates: >-
+      {{ compliance_job_tags | default([])
+         | reject('in', ['all', 'always', 'tagged', 'untagged', 'never'])
+         | map('string')
+         | map('trim')
+         | reject('equalto', '')
+         | unique
+         | list }}
+
+- name: Reject ambiguous rule-selection sources
+  ansible.builtin.assert:
+    that:
+      - not (compliance_only_rules | default([]) | length > 0 and compliance_job_rule_candidates | length > 0)
+    fail_msg: Provide either compliance_only_rules or job tags, not both.
+
+- name: Translate AAP job tags into exact compliance rule IDs
+  when: compliance_job_rule_candidates | length > 0
+  ansible.builtin.set_fact:
+    compliance_selected_rules: "{{ compliance_job_rule_candidates }}"
+
+- name: Retain explicit exact rule IDs
+  when: compliance_only_rules | default([]) | length > 0
+  ansible.builtin.set_fact:
+    compliance_selected_rules: >-
+      {{ compliance_only_rules
+         | map('string')
+         | map('trim')
+         | reject('equalto', '')
+         | unique
+         | list }}
+
+- name: Reject an empty or unknown-only selection
+  ansible.builtin.assert:
+    that:
+      - compliance_selected_rules | default([]) | length > 0
+    fail_msg: Selective remediation requires at least one exact rule ID.
+
+- name: Require all selected IDs to be non-empty strings
+  ansible.builtin.assert:
+    that:
+      - compliance_selected_rules is sequence
+      - compliance_selected_rules is not string
+      - compliance_selected_rules is not mapping
+      - compliance_selected_rules | select('string') | list | length == compliance_selected_rules | length
+      - compliance_selected_rules | map('trim') | reject('equalto', '') | list | length == compliance_selected_rules | length
+    fail_msg: Every selected rule ID must be a non-empty string.
+
+- name: Bind the profile-specific result identifier
+  ansible.builtin.set_fact:
+    compliance_rule_id_field: "{{ 'stig_id' if compliance_profile == 'stig' else 'rule_id' }}"

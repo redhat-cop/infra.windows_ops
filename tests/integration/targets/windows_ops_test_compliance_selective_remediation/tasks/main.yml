@@ -1,0 +1,247 @@
+---
+- name: Exercise explicit STIG rule selection
+  ansible.builtin.include_tasks: inputs.yml
+  vars:
+    input_case:
+      profile: stig
+      only_rules: [V-254238, V-254239]
+      job_tags: []
+      expected_rules: [V-254238, V-254239]
+      expected_field: stig_id
+
+- name: Exercise AAP job-tag translation for STIG
+  ansible.builtin.include_tasks: inputs.yml
+  vars:
+    input_case:
+      profile: stig
+      only_rules: []
+      job_tags: [V-254238, always, all, never, V-254238]
+      expected_rules: [V-254238]
+      expected_field: stig_id
+
+- name: Exercise explicit CIS Level 1 selection
+  ansible.builtin.include_tasks: inputs.yml
+  vars:
+    input_case:
+      profile: cis_l1
+      only_rules: ['1.1.1', '1.2.1']
+      job_tags: []
+      expected_rules: ['1.1.1', '1.2.1']
+      expected_field: rule_id
+
+- name: Exercise explicit CIS Level 2 selection
+  ansible.builtin.include_tasks: inputs.yml
+  vars:
+    input_case:
+      profile: cis_l2
+      only_rules: ['2.3.7.1']
+      job_tags: []
+      expected_rules: ['2.3.7.1']
+      expected_field: rule_id
+
+- name: Reject an unsupported profile
+  ansible.builtin.include_tasks: invalid_inputs.yml
+  vars:
+    invalid_case:
+      profile: unsupported
+      only_rules: [V-254238]
+      job_tags: []
+      expected_failure: Validate the selective remediation profile
+
+- name: Reject an empty selection
+  ansible.builtin.include_tasks: invalid_inputs.yml
+  vars:
+    invalid_case:
+      profile: stig
+      only_rules: []
+      job_tags: [all, always, never]
+      expected_failure: Reject an empty or unknown-only selection
+
+- name: Reject ambiguous explicit and job-tag selections
+  ansible.builtin.include_tasks: invalid_inputs.yml
+  vars:
+    invalid_case:
+      profile: stig
+      only_rules: [V-254238]
+      job_tags: [V-254239]
+      expected_failure: Reject ambiguous rule-selection sources
+
+- name: Reject a string explicit selection
+  ansible.builtin.include_tasks: invalid_inputs.yml
+  vars:
+    invalid_case:
+      profile: stig
+      only_rules: V-254238
+      job_tags: []
+      expected_failure: Validate selective input types
+
+- name: Reject a string job-tag selection
+  ansible.builtin.include_tasks: invalid_inputs.yml
+  vars:
+    invalid_case:
+      profile: stig
+      only_rules: []
+      job_tags: V-254238
+      expected_failure: Validate selective input types
+
+- name: Exercise linked STIG verification evidence
+  ansible.builtin.include_tasks: verification.yml
+  vars:
+    verification_case:
+      profile: stig
+      id_field: stig_id
+      selected_rules: [V-254238, V-254239]
+      before:
+        - {stig_id: V-254238, status: FAIL, changed: false}
+        - {stig_id: V-254239, status: PASS, changed: false}
+      remediation:
+        - {stig_id: V-254238, status: PASS, changed: true}
+        - {stig_id: V-254239, status: PASS, changed: false}
+      repeat:
+        - {stig_id: V-254238, status: PASS, changed: false}
+        - {stig_id: V-254239, status: PASS, changed: false}
+      after:
+        - {stig_id: V-254238, status: PASS, changed: false}
+        - {stig_id: V-254239, status: PASS, changed: false}
+      expected_changed: 1
+      expected_idempotent: 2
+      expected_verified: 2
+      expected_manual: 0
+      expected_failed: 0
+
+- name: Exercise linked CIS verification evidence
+  ansible.builtin.include_tasks: verification.yml
+  vars:
+    verification_case:
+      profile: cis_l1
+      id_field: rule_id
+      selected_rules: ['1.1.1']
+      before:
+        - {rule_id: '1.1.1', status: FAIL, changed: false}
+      remediation:
+        - {rule_id: '1.1.1', status: PASS, changed: true}
+      repeat:
+        - {rule_id: '1.1.1', status: PASS, changed: false}
+      after:
+        - {rule_id: '1.1.1', status: PASS, changed: false}
+      expected_changed: 1
+      expected_idempotent: 1
+      expected_verified: 1
+      expected_manual: 0
+      expected_failed: 0
+
+- name: Exercise linked manual STIG verification evidence
+  ansible.builtin.include_tasks: verification.yml
+  vars:
+    verification_case:
+      profile: stig
+      id_field: stig_id
+      selected_rules: [V-254238]
+      before:
+        - {stig_id: V-254238, status: MANUAL, changed: false}
+      remediation:
+        - {stig_id: V-254238, status: MANUAL, changed: false}
+      repeat:
+        - {stig_id: V-254238, status: MANUAL, changed: false}
+      after:
+        - {stig_id: V-254238, status: MANUAL, changed: false}
+      expected_changed: 0
+      expected_idempotent: 1
+      expected_verified: 0
+      expected_manual: 1
+      expected_failed: 0
+
+- name: Exercise linked not-applicable CIS verification evidence
+  ansible.builtin.include_tasks: verification.yml
+  vars:
+    verification_case:
+      profile: cis_l2
+      id_field: rule_id
+      selected_rules: ['2.3.7.1']
+      before:
+        - {rule_id: '2.3.7.1', status: NOT_APPLICABLE, changed: false}
+      remediation:
+        - {rule_id: '2.3.7.1', status: NOT_APPLICABLE, changed: false}
+      repeat:
+        - {rule_id: '2.3.7.1', status: NOT_APPLICABLE, changed: false}
+      after:
+        - {rule_id: '2.3.7.1', status: NOT_APPLICABLE, changed: false}
+      expected_changed: 0
+      expected_idempotent: 1
+      expected_verified: 1
+      expected_manual: 0
+      expected_failed: 0
+
+- name: Reject non-idempotent repeated remediation
+  ansible.builtin.include_tasks: invalid_verification.yml
+  vars:
+    invalid_verification_case:
+      profile: stig
+      id_field: stig_id
+      selected_rules: [V-254238]
+      before:
+        - {stig_id: V-254238, status: FAIL, changed: false}
+      remediation:
+        - {stig_id: V-254238, status: PASS, changed: true}
+      repeat:
+        - {stig_id: V-254238, status: PASS, changed: true}
+      after:
+        - {stig_id: V-254238, status: PASS, changed: false}
+      expected_failure: Require repeated remediation to be idempotent
+
+- name: Reject incomplete selected-rule evidence
+  ansible.builtin.include_tasks: invalid_verification.yml
+  vars:
+    invalid_verification_case:
+      profile: cis_l2
+      id_field: rule_id
+      selected_rules: ['2.3.7.1']
+      before:
+        - {rule_id: '2.3.7.1', status: FAIL, changed: false}
+      remediation:
+        - {rule_id: '2.3.7.1', status: PASS, changed: true}
+      repeat: []
+      after:
+        - {rule_id: '2.3.7.1', status: PASS, changed: false}
+      expected_failure: Require exact selected-rule evidence from every phase
+
+- name: Reject failed independent verification
+  ansible.builtin.include_tasks: invalid_verification.yml
+  vars:
+    invalid_verification_case:
+      profile: stig
+      id_field: stig_id
+      selected_rules: [V-254238]
+      before:
+        - {stig_id: V-254238, status: FAIL, changed: false}
+      remediation:
+        - {stig_id: V-254238, status: PASS, changed: true}
+      repeat:
+        - {stig_id: V-254238, status: PASS, changed: false}
+      after:
+        - {stig_id: V-254238, status: FAIL, changed: false}
+      expected_failure: Require every selected rule to be resolved by independent verification
+
+- name: List the tag-driven selective remediation tasks
+  ansible.builtin.command:
+    argv:
+      - ansible-playbook
+      - -i
+      - localhost,
+      - "{{ role_path }}/../../../../playbooks/compliance_selective_remediation.yml"
+      - --list-tasks
+      - --tags
+      - V-254238
+      - -e
+      - compliance_profile=stig
+  environment:
+    ANSIBLE_COLLECTIONS_PATH: "{{ role_path }}/../../../../.."
+    ANSIBLE_LOCAL_TEMP: /tmp/ansible-selective-remediation
+  register: compliance_tag_task_list
+  changed_when: false
+
+- name: Require the tag-driven workflow to execute its contract
+  ansible.builtin.assert:
+    that:
+      - "'Validate the selective remediation profile' in compliance_tag_task_list.stdout"
+      - "'Remediate the selected STIG rules' in compliance_tag_task_list.stdout"

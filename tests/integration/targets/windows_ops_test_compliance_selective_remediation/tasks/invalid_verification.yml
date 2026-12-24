@@ -1,0 +1,23 @@
+---
+- name: Reset the verification contract
+  ansible.builtin.set_fact:
+    compliance_verification_rows: []
+    compliance_verification_summary: {}
+
+- name: Preserve the expected production verification failure
+  block:
+    - name: Exercise the invalid selective-verification contract
+      ansible.builtin.include_tasks: "{{ role_path }}/../../../../playbooks/tasks/compliance/selective_verification.yml"
+      vars:
+        compliance_profile: "{{ invalid_verification_case.profile }}"
+        compliance_selected_rules: "{{ invalid_verification_case.selected_rules }}"
+        compliance_rule_id_field: "{{ invalid_verification_case.id_field }}"
+        compliance_before_results: "{{ invalid_verification_case.before }}"
+        compliance_remediation_results: "{{ invalid_verification_case.remediation }}"
+        compliance_repeat_results: "{{ invalid_verification_case.repeat }}"
+        compliance_after_results: "{{ invalid_verification_case.after }}"
+  rescue:
+    - name: Require the expected verification failure boundary
+      ansible.builtin.assert:
+        that:
+          - ansible_failed_task.name == invalid_verification_case.expected_failure

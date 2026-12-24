@@ -1,0 +1,156 @@
+---
+# Selectively remediate exact STIG or CIS rules and independently verify them.
+- name: Selectively remediate and verify Windows compliance rules
+  hosts: "{{ target_hosts | default('all') }}"
+  gather_facts: true
+  # Job tags carry rule IDs; the workflow itself must always execute.
+  tags: always
+  vars:
+    compliance_profile: ''
+    compliance_only_rules: []
+    compliance_job_tags: "{{ ansible_run_tags | default([]) }}"
+    compliance_skip_rules: []
+
+  pre_tasks:
+    - name: Validate and translate the selective rule contract
+      ansible.builtin.import_tasks: tasks/compliance/selective_inputs.yml
+
+  tasks:
+    - name: Capture the pre-remediation assessment
+      when: compliance_profile == 'stig'
+      block:
+        - name: Audit only the selected STIG rules
+          ansible.builtin.include_role:
+            name: infra.windows_ops.windows_manage_stig
+          vars:
+            windows_manage_stig_only_rules: "{{ compliance_selected_rules }}"
+            windows_manage_stig_skip_rules: "{{ compliance_skip_rules }}"
+            windows_manage_stig_2019_audit_only: true
+            windows_manage_stig_2022_audit_only: true
+            windows_manage_stig_2025_audit_only: true
+
+        - name: Retain the before-remediation STIG findings
+          ansible.builtin.set_fact:
+            compliance_before_results: "{{ windows_manage_stig_results }}"
+
+    - name: Capture the pre-remediation CIS assessment
+      when: compliance_profile in ['cis_l1', 'cis_l2']
+      block:
+        - name: Audit only the selected CIS rules
+          ansible.builtin.include_role:
+            name: infra.windows_ops.windows_manage_cis
+          vars:
+            windows_manage_cis_profile: "{{ 'Level 1' if compliance_profile == 'cis_l1' else 'Level 2' }}"
+            windows_manage_cis_only_rules: "{{ compliance_selected_rules }}"
+            windows_manage_cis_skip_rules: "{{ compliance_skip_rules }}"
+            windows_manage_cis_audit_only: true
+
+        - name: Retain the before-remediation CIS findings
+          ansible.builtin.set_fact:
+            compliance_before_results: "{{ windows_manage_cis_results }}"
+
+    - name: Apply only the selected STIG rules
+      when: compliance_profile == 'stig'
+      block:
+        - name: Remediate the selected STIG rules
+          ansible.builtin.include_role:
+            name: infra.windows_ops.windows_manage_stig
+          vars:
+            windows_manage_stig_only_rules: "{{ compliance_selected_rules }}"
+            windows_manage_stig_skip_rules: "{{ compliance_skip_rules }}"
+            windows_manage_stig_2019_audit_only: false
+            windows_manage_stig_2022_audit_only: false
+            windows_manage_stig_2025_audit_only: false
+
+        - name: Retain the remediation STIG findings
+          ansible.builtin.set_fact:
+            compliance_remediation_results: "{{ windows_manage_stig_results }}"
+
+    - name: Apply only the selected CIS rules
+      when: compliance_profile in ['cis_l1', 'cis_l2']
+      block:
+        - name: Remediate the selected CIS rules
+          ansible.builtin.include_role:
+            name: infra.windows_ops.windows_manage_cis
+          vars:
+            windows_manage_cis_profile: "{{ 'Level 1' if compliance_profile == 'cis_l1' else 'Level 2' }}"
+            windows_manage_cis_only_rules: "{{ compliance_selected_rules }}"
+            windows_manage_cis_skip_rules: "{{ compliance_skip_rules }}"
+            windows_manage_cis_audit_only: false
+
+        - name: Retain the remediation CIS findings
+          ansible.builtin.set_fact:
+            compliance_remediation_results: "{{ windows_manage_cis_results }}"
+
+    - name: Repeat only the selected STIG rules
+      when: compliance_profile == 'stig'
+      block:
+        - name: Repeat the selected STIG remediation
+          ansible.builtin.include_role:
+            name: infra.windows_ops.windows_manage_stig
+          vars:
+            windows_manage_stig_only_rules: "{{ compliance_selected_rules }}"
+            windows_manage_stig_skip_rules: "{{ compliance_skip_rules }}"
+            windows_manage_stig_2019_audit_only: false
+            windows_manage_stig_2022_audit_only: false
+            windows_manage_stig_2025_audit_only: false
+
+        - name: Retain the repeat STIG findings
+          ansible.builtin.set_fact:
+            compliance_repeat_results: "{{ windows_manage_stig_results }}"
+
+    - name: Repeat only the selected CIS rules
+      when: compliance_profile in ['cis_l1', 'cis_l2']
+      block:
+        - name: Repeat the selected CIS remediation
+          ansible.builtin.include_role:
+            name: infra.windows_ops.windows_manage_cis
+          vars:
+            windows_manage_cis_profile: "{{ 'Level 1' if compliance_profile == 'cis_l1' else 'Level 2' }}"
+            windows_manage_cis_only_rules: "{{ compliance_selected_rules }}"
+            windows_manage_cis_skip_rules: "{{ compliance_skip_rules }}"
+            windows_manage_cis_audit_only: false
+
+        - name: Retain the repeat CIS findings
+          ansible.builtin.set_fact:
+            compliance_repeat_results: "{{ windows_manage_cis_results }}"
+
+    - name: Independently verify the selected STIG rules
+      when: compliance_profile == 'stig'
+      block:
+        - name: Audit the selected STIG rules after remediation
+          ansible.builtin.include_role:
+            name: infra.windows_ops.windows_manage_stig
+          vars:
+            windows_manage_stig_only_rules: "{{ compliance_selected_rules }}"
+            windows_manage_stig_skip_rules: "{{ compliance_skip_rules }}"
+            windows_manage_stig_2019_audit_only: true
+            windows_manage_stig_2022_audit_only: true
+            windows_manage_stig_2025_audit_only: true
+
+        - name: Retain the after-remediation STIG findings
+          ansible.builtin.set_fact:
+            compliance_after_results: "{{ windows_manage_stig_results }}"
+
+    - name: Independently verify the selected CIS rules
+      when: compliance_profile in ['cis_l1', 'cis_l2']
+      block:
+        - name: Audit the selected CIS rules after remediation
+          ansible.builtin.include_role:
+            name: infra.windows_ops.windows_manage_cis
+          vars:
+            windows_manage_cis_profile: "{{ 'Level 1' if compliance_profile == 'cis_l1' else 'Level 2' }}"
+            windows_manage_cis_only_rules: "{{ compliance_selected_rules }}"
+            windows_manage_cis_skip_rules: "{{ compliance_skip_rules }}"
+            windows_manage_cis_audit_only: true
+
+        - name: Retain the after-remediation CIS findings
+          ansible.builtin.set_fact:
+            compliance_after_results: "{{ windows_manage_cis_results }}"
+
+    - name: Link and require independent verification
+      ansible.builtin.import_tasks: tasks/compliance/selective_verification.yml
+
+    - name: Report the selective verification summary
+      ansible.builtin.debug:
+        msg: "{{ compliance_verification_summary }}"

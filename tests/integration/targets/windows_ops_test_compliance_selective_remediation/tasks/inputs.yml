@@ -1,0 +1,18 @@
+---
+- name: Reset the selection contract
+  ansible.builtin.set_fact:
+    compliance_selected_rules: []
+    compliance_rule_id_field: ''
+
+- name: Exercise the production selective-input contract
+  ansible.builtin.include_tasks: "{{ role_path }}/../../../../playbooks/tasks/compliance/selective_inputs.yml"
+  vars:
+    compliance_profile: "{{ input_case.profile }}"
+    compliance_only_rules: "{{ input_case.only_rules }}"
+    compliance_job_tags: "{{ input_case.job_tags }}"
+
+- name: Require the translated selection contract
+  ansible.builtin.assert:
+    that:
+      - compliance_selected_rules == input_case.expected_rules
+      - compliance_rule_id_field == input_case.expected_field
