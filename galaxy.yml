@@ -39,6 +39,8 @@ build_ignore:
   - '.venv'
   - '.coverage*'
   - '.pytest_cache'
+  - '__pycache__'
+  - '*.py[cod]'
   - '.claude*'
   - 'CLAUDE.md'
   - 'docs'

@@ -1,0 +1,55 @@
+---
+- name: Prepare controlled per-host receipts without Windows or external services
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+  tasks:
+    - name: Read the independently authored test case
+      ansible.builtin.include_vars:
+        file: "{{ fixture_root }}/{{ fixture_case }}/case.yml"
+      no_log: true
+
+    - name: Associate the two fixture hosts with current-run outcomes
+      ansible.builtin.add_host:
+        name: "{{ item }}"
+        _cis_completed: "{{ not (fixture_failure == 'unreachable' and item == 'fixture_b') }}"
+        _cis_completed_run: "{{ 'stale-run' if fixture_failure == 'stale' and item == 'fixture_b' else fixture_run }}"
+        _cis_result_path: "{{ fixture_root }}/{{ fixture_case }}/staging/{{ item }}-raw.json"
+        _cis_host_key: "{{ item }}"
+        _cis_os: '2019'
+        _cis_profile_total: '2'
+      loop: [fixture_a, fixture_b]
+      changed_when: false
+
+    - name: Supply the execution-node phase contract
+      ansible.builtin.set_fact:
+        _cis_expected_hosts: [fixture_a, fixture_b]
+        _cis_run_id: "{{ fixture_run }}"
+        _cis_workspace: {path: "{{ fixture_root }}/{{ fixture_case }}/staging"}
+        _cis_evidence: {path: "{{ fixture_root }}/{{ fixture_case }}/evidence"}
+        _cis_metadata_paths: {'2019': "{{ fixture_root }}/{{ fixture_case }}/metadata.json"}
+        _cis_level: 1
+        _cis_source_files:
+          results:
+            - item: {key: '2019'}
+              stat: {checksum: test-only-metadata-hash}
+
+    - name: Exercise production failure boundaries without hiding child failures
+      block:
+        - name: Execute the production validation, POST and cleanup phase
+          ansible.builtin.include_tasks: "{{ collection_root }}/playbooks/tasks/cis/finish.yml"
+
+      rescue:
+        - name: Report only the safe failed task name for independent boundary assertions
+          ansible.builtin.debug:
+            msg: "fixture_failure_boundary={{ ansible_failed_task.name }}"
+
+        - name: Preserve the real production failure as a nonzero child result
+          ansible.builtin.fail:
+            msg: Production CIS phase did not complete.
+
+    - name: Report successful completion after production cleanup
+      ansible.builtin.debug:
+        msg: fixture_completed=true

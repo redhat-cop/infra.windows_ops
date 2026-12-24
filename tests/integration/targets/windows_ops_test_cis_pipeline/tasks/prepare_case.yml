@@ -1,0 +1,44 @@
+---
+- name: Invoke actual production preparation with private extra variables
+  ansible.builtin.command:
+    argv: >-
+      {{ ['ansible-playbook',
+          (windows_manage_cis__role_path ~ '/../../playbooks/run_cis.yml'
+           if cis_pipeline_prepare_case.pipeline | default(false) else
+           role_path ~ '/files/' ~ (cis_pipeline_prepare_case.script | default('prepare')) ~ '.yml'),
+          '-i', cis_pipeline_test_root.path ~ '/prepare-' ~ cis_pipeline_prepare_case.name ~ '/inventory.json',
+          '-e', '@' ~ cis_pipeline_test_root.path ~ '/prepare-' ~ cis_pipeline_prepare_case.name ~ '/settings.json',
+          '-e', {'collection_root': windows_manage_cis__role_path ~ '/../..'} | to_json,
+          '-vvv', '--diff'] + cis_pipeline_prepare_case.flags }}
+  environment:
+    no_proxy: 127.0.0.1,localhost
+    NO_PROXY: 127.0.0.1,localhost
+    JUNIT_OUTPUT_DIR: "{{ cis_pipeline_test_root.path }}/child-junit"
+  register: cis_pipeline_prepare_child
+  changed_when: false
+  failed_when: false
+  no_log: true
+
+- name: Retain preparation diagnostics privately
+  ansible.builtin.copy:
+    dest: "{{ cis_pipeline_test_root.path }}/prepare-{{ cis_pipeline_prepare_case.name }}/child.log"
+    content: "{{ cis_pipeline_prepare_child.stdout }}\n{{ cis_pipeline_prepare_child.stderr }}"
+    mode: '0600'
+  no_log: true
+
+- name: Independently verify preparation boundaries and caller-owned sentinels
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - "{{ role_path }}/files/prepare_cases.py"
+      - verify
+      - "{{ cis_pipeline_test_root.path }}"
+      - "{{ cis_pipeline_prepare_case.name }}"
+      - "{{ cis_pipeline_prepare_child.rc }}"
+      - "{{ cis_pipeline_test_root.path }}/prepare-{{ cis_pipeline_prepare_case.name }}/child.log"
+  register: cis_pipeline_preparation_verified
+  changed_when: false
+
+- name: Require independent preparation verification
+  ansible.builtin.assert:
+    that: (cis_pipeline_preparation_verified.stdout | from_json).verified

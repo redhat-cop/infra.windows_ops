@@ -1,0 +1,26 @@
+---
+# A module loop continues after a failed item. A task include makes a failed
+# POST stop this host's play before a later body could finalize missing data.
+- name: CIS | Stream this validated host without exposing authorization
+  block:
+    - name: CIS | Send the private NDJSON body with verified TLS
+      ansible.builtin.uri:
+        url: "{{ backstage_api_url | regex_replace('/+$', '') }}/api/compliance/findings/ingest"
+        method: POST
+        src: "{{ _cis_post_receipt.post_file }}"
+        headers:
+          Content-Type: application/x-ndjson
+          Authorization: "Bearer {{ ingest_token }}"
+        status_code: [201]
+        validate_certs: true
+        ca_path: "{{ compliance_ca_path | default(omit) }}"
+        follow_redirects: none
+        use_netrc: false
+        timeout: "{{ compliance_ingest_timeout | default(120) | int }}"
+      register: _cis_post_result
+      no_log: true
+
+  rescue:
+    - name: CIS | Report the failed confirmation without authorization or response contents
+      ansible.builtin.fail:
+        msg: "CIS ingestion confirmation failed for {{ _cis_post_receipt['_cis_normalize_host'] }} (HTTP status {{ _cis_post_result.status | default('unavailable') }}). No later host will be posted; verify API state before retrying this scan."
