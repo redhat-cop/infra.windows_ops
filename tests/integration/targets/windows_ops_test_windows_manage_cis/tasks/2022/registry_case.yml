@@ -1,22 +1,32 @@
 ---
-- name: Execute only the source-pinned relaxation control in the requested mode
+- name: Snapshot neighboring source values before the selected policy call
+  ansible.windows.win_powershell:
+    path: "{{ cis_registry_role_path }}/files/2022/assess_host.ps1"
+    depth: 10
+    parameters:
+      DescriptorsJson: "{{ cis_registry_neighbor_descriptors | to_json }}"
+  register: cis_registry_neighbors_before
+  when: cis_registry_neighbor_descriptors is defined
+
+- name: Execute only the source-pinned registry control in the requested mode
   ansible.builtin.include_role:
     name: infra.windows_ops.windows_manage_cis
     apply:
       check_mode: "{{ cis_registry_case.check }}"
   vars:
-    windows_manage_cis_profile: Level 1
-    windows_manage_cis_categories: [password_policies]
-    windows_manage_cis_only_rules: ['1.1.6']
+    windows_manage_cis_profile: "{{ cis_registry_case.profile | default('Level 1') }}"
+    windows_manage_cis_categories: ["{{ cis_registry_control.category }}"]
+    windows_manage_cis_only_rules: ["{{ cis_registry_control.rule_id }}"]
     windows_manage_cis_skip_rules: "{{ cis_registry_case.skip }}"
     windows_manage_cis_audit_only: "{{ cis_registry_case.audit }}"
+    windows_manage_cis_allow_disruptive: "{{ cis_registry_case.approved | default(false) }}"
     windows_manage_cis_generate_report: false
     windows_manage_cis_fail_on_non_compliance: false
 
 - name: Independently read the actual typed registry value after execution
   ansible.windows.win_reg_stat:
-    path: HKLM:\SYSTEM\CurrentControlSet\Control\SAM
-    name: RelaxMinimumPasswordLengthLimits
+    path: "{{ cis_registry_control.path }}"
+    name: "{{ cis_registry_control.name }}"
   register: cis_registry_observed
 
 - name: Require exact source selection and actual mutation behavior
@@ -27,20 +37,45 @@
       - windows_manage_cis__check_mode == cis_registry_case.check
       - windows_manage_cis__benchmark.version == '5.1.0'
       - cis_registry_observed.exists
-      - cis_registry_observed.type == 'REG_DWORD'
-      - cis_registry_observed.value | int == cis_registry_case.value
+      - cis_registry_observed.type == cis_registry_control.expected_type
+      - cis_registry_observed.value | string == cis_registry_case.value | string
 
 - name: Require every source result to agree with independent typed native read-back
   ansible.builtin.assert:
     that:
-      - cis_registry_result.rule_id == '1.1.6'
-      - cis_registry_result.name == 'RelaxMinimumPasswordLengthLimits'
+      - cis_registry_result.rule_id == cis_registry_control.rule_id
+      - cis_registry_result.name == cis_registry_control.name
+      - cis_registry_result.expected_value == (cis_registry_control_fixtures | default({})).get(cis_registry_control.rule_id, {}).expectation | default(cis_registry_control.value)
       - cis_registry_result.current_type == cis_registry_observed.type
-      - cis_registry_result.current_value | int == cis_registry_observed.value | int
-      - cis_registry_result.configuration_status == ('PASS' if cis_registry_observed.value | int == 1 else 'FAIL')
+      - cis_registry_result.current_value | string == cis_registry_observed.value | string
+      - >-
+        cis_registry_control.comparison | default('equal') != 'equal' or
+        cis_registry_result.configuration_status ==
+        ('PASS' if cis_registry_observed.value | string == cis_registry_control.value | string else 'FAIL')
       - cis_registry_result.scored == windows_manage_cis__member_server
       - windows_manage_cis__member_server or cis_registry_result.status == 'AUDITED'
   loop: "{{ windows_manage_cis_results }}"
   loop_control:
     loop_var: cis_registry_result
     label: "{{ cis_registry_result.rule_id }}"
+
+- name: Independently read neighboring source values after the selected policy call
+  ansible.windows.win_powershell:
+    path: "{{ cis_registry_role_path }}/files/2022/assess_host.ps1"
+    depth: 10
+    parameters:
+      DescriptorsJson: "{{ cis_registry_neighbor_descriptors | to_json }}"
+  register: cis_registry_neighbors_after
+  when: cis_registry_neighbor_descriptors is defined
+
+- name: Require every unselected policy observation to remain unchanged
+  ansible.builtin.assert:
+    that:
+      - >-
+        cis_registry_neighbors_before.result.findings | dict2items | rejectattr('key', 'equalto', cis_registry_control.rule_id) | sort(attribute='key') ==
+        cis_registry_neighbors_after.result.findings | dict2items | rejectattr('key', 'equalto', cis_registry_control.rule_id) | sort(attribute='key')
+      - >-
+        windows_manage_cis_results | length == 0 or
+        windows_manage_cis_results[0].configuration_status ==
+        ('PASS' if cis_registry_neighbors_after.result.findings[cis_registry_control.rule_id].compliant else 'FAIL')
+  when: cis_registry_neighbor_descriptors is defined

@@ -17,7 +17,9 @@
           'name': 'FixtureValue', 'registry_type': 'dword',
           'expected_type': 'REG_DWORD', 'value': 1}
          | combine({'requires_disruption_approval': cis_registry_case.required}
-           if cis_registry_case.required is defined else {}) }}
+           if cis_registry_case.required is defined else {})
+         | combine({'requires_alternative_management': true}
+           if cis_registry_case.alternative_management | default(false) | bool else {}) }}
 
 - name: Invoke the actual shared production registry transaction
   ansible.builtin.include_role:
@@ -50,10 +52,12 @@
       - not cis_registry_actual.exists or cis_registry_actual.type == 'REG_DWORD'
       - not cis_registry_actual.exists or cis_registry_actual.value == cis_registry_case.expected
       - windows_manage_cis_results | length == 1
-      - windows_manage_cis_results[0].current_value == (cis_registry_actual['value'] | default(none))
-      - windows_manage_cis_results[0].current_type == (cis_registry_actual['type'] | default(none))
+      - not cis_registry_actual.exists or windows_manage_cis_results[0].current_value == cis_registry_actual.value
+      - not cis_registry_actual.exists or windows_manage_cis_results[0].current_type == cis_registry_actual.type
+      - cis_registry_actual.exists or windows_manage_cis_results[0].current_value is none
+      - cis_registry_actual.exists or windows_manage_cis_results[0].current_type is none
       - windows_manage_cis_results[0].changed == cis_registry_case.changed
       - windows_manage_cis_results[0].status == 'AUDITED'
-      - windows_manage_cis_results[0].configuration_status == ('PASS' if cis_registry_case.compliant else 'FAIL')
+      - windows_manage_cis_results[0].configuration_status == (cis_registry_case.configuration | default('PASS' if cis_registry_case.expected == 1 else 'FAIL'))
       - not windows_manage_cis_results[0].scored
-      - windows_manage_cis_results[0].manual_remediation == cis_registry_case.manual
+      - windows_manage_cis_results[0].manual_remediation == (cis_registry_case.manual | default(false))

@@ -28,6 +28,7 @@ dependencies:
 # excluded by .gitignore is repeated here: the collection build does not read
 # .gitignore, so untracked local files would otherwise be published.
 build_ignore:
+  - 'extensions/patterns/*/exec_env/context'
   - '.tox'
   - '.git'
   - '.github'
@@ -38,6 +39,8 @@ build_ignore:
   - '.venv'
   - '.coverage*'
   - '.pytest_cache'
+  - '__pycache__'
+  - '*.py[cod]'
   - '.claude*'
   - 'CLAUDE.md'
   - 'docs'

@@ -1,35 +1,29 @@
 # Windows Server 2022 CIS v5.1.0 coverage
 
-All **408/408** recommendations from the supplied 2022 source have exact identities,
-profile mappings, physical PDF references and audit/remediation runbooks. Every
-supported Member Server recommendation has an automated configuration assessment
-or an explicit manual assessment boundary:
+All **408/408** recommendations retain exact identities, profile memberships,
+physical PDF references and audit/remediation procedures from the supplied source.
 
 | Coverage | L1 Member Server | L2 Member Server including L1 |
 | --- | ---: | ---: |
 | Source recommendations | 299 | 371 |
-| Assessment and selected remediation handlers | 39 | 39 |
-| Additional automated read-only assessments | 244 | 312 |
-| Documented manual assessments | 16 | 20 |
-| Unmapped or automation-pending recommendations | 0 | 0 |
+| Assessment and selected remediation handlers | 243 | 310 |
+| Additional automated read-only assessments | 40 | 41 |
+| Manual/owner-input findings | 16 | 20 |
+| Unmapped source IDs | 0 | 0 |
 
-The 39 remediation handlers cover nine account policies, two security options,
-27 audit policies and one typed registry setting. The 312 additional L2 assessments
-cover **276 registry recommendations and 36 privilege assignments**.
-They use typed native evidence, source bounds/alternatives, complete multi-value
-requirements and conditional service/feature principals. They perform **no policy
-writes**, even in apply mode. Their results remain unscored **AUDITED** with a
-separate configuration PASS/FAIL outcome; they do not certify policy persistence,
-post-restart application, domain/backend prerequisites or full benchmark compliance.
-Use the linked remediation runbook through the approved policy owner for drift.
+The handlers cover 9 account policies, 2 security options and 27 audit policies,
+264 single-value registry recommendations and 8 multi-setting registry
+recommendations. [Registry remediation](registry_remediation.md) documents exact
+selection, explicit disruption approval, existing public inputs, independent
+read-back, compliant-value preservation and remaining qualification. Named-value
+absence preserves the parent key; multi-string sets retain native types. Every
+required group setting must pass for one compliant configuration outcome.
 
-The two security-option writers reuse the independent effective-policy reader and
-`community.windows.win_security_policy`. They require exact rule selection and
-explicit disruption approval, preserve unselected settings and report only observed
-changes. Native tests exercise anonymous lookup drift, actual caller check mode,
-approval, apply and repeat with exact restoration. Guest enable-to-disable
-transition is exercised on a disposable standalone fixture; domain GPO
-placement/persistence remains an explicit qualification gap.
+The remaining 41 host assessments perform no policy writes, even in apply mode.
+They retain typed native evidence and source-specific conditions. Standalone
+results stay unscored AUDITED. Feasible remediation, winning GPO, persistence,
+source-location effects and post-refresh/restart qualification remain open;
+handler declarations do not establish full benchmark qualification.
 
 The 20 L2 manual controls comprise two publisher-manual recommendations, two
 organization-approved account names, two approved legal-banner values, three
@@ -37,7 +31,9 @@ organization-defined firewall log destinations and eleven user-policy controls
 requiring an explicit user population/GPO scope. These decisions cannot be inferred
 from the remote management account or a nonempty registry string. All have specific
 audit/remediation procedures, an owner and evidence requirements. Manual findings
-remain unresolved rather than receiving automated compliance credit.
+remain unresolved rather than receiving automated compliance credit. These are current
+finding classifications; requiring approved inputs does not make the technical
+changes inherently manual. Input-driven automation remains open where feasible.
 
 The other **37** source recommendations are outside the executor's Member Server
 profiles (DC-only or Next Generation). They are documented with explicit exclusions;
@@ -88,7 +84,7 @@ profile exclusion or exception does not increase the automated pass count.
 User policies require the intended user population and an approved user GPO; HKCU
 of the WinRM account cannot establish policy for other users. Identity names, legal
 text and log destinations require approved organizational values. Read-only host
-assessments report configured state; the policy owner confirms successful application
+assessments and registry transactions report configured state; the policy owner confirms successful application
 and persistence, including LAPS backend prerequisites and restart-dependent settings.
 
 Microsoft references clarify native representations used by the assessment reader:

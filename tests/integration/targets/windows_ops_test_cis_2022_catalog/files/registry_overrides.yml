@@ -1,0 +1,25 @@
+---
+- {value: 65536, expected: [65536], minimum: 65536, observed: {exists: true, type: REG_DWORD, value: 32768}, compliant: false}
+- {value: '65536', expected: [65536], minimum: 65536, observed: {exists: true, type: REG_DWORD, value: 65536}, compliant: true}
+- {value: 65536, expected: [65536], observed: {exists: true, type: REG_DWORD, value: 131072}, compliant: true}
+- {value: 16384, guard: 'CIS | Require selected registry overrides to satisfy the publisher recommendation'}
+- {value: 4294967296, guard: 'CIS | Require selected registry overrides to satisfy the publisher recommendation'}
+- {value: -1, guard: 'CIS | Validate the selected public registry input type'}
+- {value: true, guard: 'CIS | Validate the selected public registry input type'}
+- {value: 65536.0, guard: 'CIS | Validate the selected public registry input type'}
+- {value: invalid, guard: 'CIS | Validate the selected public registry input type'}
+- {value: invalid, rules: ['2.3.1.2'], expected_rules: ['2.3.1.2'], expected: [1]}
+- {warning: 80, rules: ['18.5.11'], expected_rules: ['18.5.11'], expected: [80], maximum: 80, observed: {exists: true, type: REG_DWORD, value: 90}, compliant: false}
+- {warning: 80, rules: ['18.5.11'], expected_rules: ['18.5.11'], expected: [80], maximum: 80, observed: {exists: true, type: REG_DWORD, value: 70}, compliant: true}
+- {warning: 91, rules: ['18.5.11'], guard: 'CIS | Require selected registry overrides to satisfy the publisher recommendation'}
+- {autologon: false, rules: ['18.5.1'], expected_rules: ['18.5.1'], expected: ['0']}
+- {autologon: true, rules: ['18.5.1'], guard: 'CIS | Require selected registry overrides to satisfy the publisher recommendation'}
+- {ink: true, rules: ['18.10.81.2'], expected_rules: ['18.10.81.2'], expected: [1], observed: {exists: true, type: REG_DWORD, value: 0}, compliant: true}
+- {notifications: false, rules: ['9.1.3'], expected_rules: ['9.1.3'], expected: [1]}
+- {notifications: true, rules: ['9.1.3'], guard: 'CIS | Require selected registry overrides to satisfy the publisher recommendation'}
+- {retention: OverwriteAsNeeded, rules: ['18.10.26.1.1'], expected_rules: ['18.10.26.1.1'], expected: ['0']}
+- {retention: DoNotOverwrite, rules: ['18.10.26.1.1'], guard: 'CIS | Require selected registry overrides to satisfy the publisher recommendation'}
+- {retention: OverwriteOlder, rules: ['18.10.26.1.1'], guard: 'CIS | Require selected registry overrides to satisfy the publisher recommendation'}
+- {retention: invalid, rules: ['18.10.26.1.1'], guard: 'CIS | Validate the selected public registry input type'}
+- {retention: true, rules: ['18.10.26.1.1'], guard: 'CIS | Validate the selected public registry input type'}
+- {retention: invalid, rules: ['2.3.1.2'], expected_rules: ['2.3.1.2'], expected: [1]}

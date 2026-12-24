@@ -100,7 +100,28 @@ jobs:
         env:
           CONTROLLER_TARGETS: ${{ needs.discover.outputs.controller_targets }}
         working-directory: ansible_collections/infra/windows_ops
-        run: python .github/scripts/run_controller_integration.py
+        shell: bash
+        run: |
+          # Keep the ansible-test invocation in workflow YAML so centralized
+          # compliance scanning recognizes the configured integration job.
+          mapfile -t targets < <(python .github/scripts/run_controller_integration.py)
+          if (( ${#targets[@]} == 0 )); then
+            echo 'No controller integration targets were selected' >&2
+            exit 1
+          fi
+          set +e
+          ansible-test integration "${targets[@]}" \
+            --controller docker:default --requirements --continue-on-error \
+            --color -v
+          test_status=$?
+          set -e
+          shopt -s nullglob
+          results=(tests/output/junit/*.xml)
+          if (( test_status == 0 && ${#results[@]} == 0 )); then
+            echo 'Controller integration produced no JUnit results' >&2
+            exit 1
+          fi
+          exit "$test_status"
 
       - name: Upload controller JUnit results
         if: always()

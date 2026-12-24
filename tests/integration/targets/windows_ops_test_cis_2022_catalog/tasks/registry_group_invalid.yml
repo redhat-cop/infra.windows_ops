@@ -1,0 +1,34 @@
+---
+- name: Prepare a malformed source group that must fail before resource access
+  ansible.builtin.set_fact:
+    cis_group_bad_source: "{{ cis_group_invalid_control | combine(cis_group_bad_case.group | default({})) }}"
+    cis_group_preflight_rejected: false
+
+- name: Apply only the invalid first-setting fixture
+  ansible.builtin.set_fact:
+    cis_group_bad_source: "{{ cis_group_bad_source | combine({'settings': [cis_group_bad_source.settings[0] | combine(cis_group_bad_case.setting)] + cis_group_bad_source.settings[1:]}) }}"
+  when: cis_group_bad_case.setting is defined
+
+- name: Require fail-closed group validation before any Windows module
+  block:
+    - name: Exercise the actual group entry point with malformed source data
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_cis
+        tasks_from: 2022/registry_group.yml
+      vars:
+        windows_manage_cis__registry_group: "{{ cis_group_bad_source }}"
+
+  rescue:
+    - name: Require rejection at the source preflight instead of a Windows connection failure
+      ansible.builtin.assert:
+        that:
+          - ansible_failed_task.name in ['CIS 2022 | Require a complete fixed-value source registry group before any write', 'CIS 2022 | Validate every source setting before the first group write']
+
+    - name: Mark the expected malformed-source rejection
+      ansible.builtin.set_fact:
+        cis_group_preflight_rejected: true
+
+- name: Require every malformed source group to be rejected before execution
+  ansible.builtin.assert:
+    that:
+      - cis_group_preflight_rejected

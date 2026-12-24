@@ -28,6 +28,19 @@ CFF_SCANNERS = {
 }
 
 
+def _validate_parent(path):
+    """Validate that an output parent can be created without writing."""
+    parent = os.path.dirname(os.path.abspath(path))
+    existing = parent
+    while not os.path.lexists(existing):
+        existing = os.path.dirname(existing)
+    if not os.path.isdir(existing):
+        raise ValueError("Output parent path must be a directory")
+    if not os.access(existing, os.W_OK | os.X_OK):
+        raise ValueError("Output parent path is not writable")
+    return parent
+
+
 def _write_private(path, content, check_mode):
     """Atomically replace owned output with mode 0600, only when necessary."""
     if os.path.lexists(path):
@@ -42,9 +55,9 @@ def _write_private(path, content, check_mode):
                 and stat.S_IMODE(current.st_mode) == 0o600
             ):
                 return False
+    parent = _validate_parent(path)
     if check_mode:
         return True
-    parent = os.path.dirname(os.path.abspath(path))
     os.makedirs(parent, mode=0o700, exist_ok=True)
     fd, temporary = tempfile.mkstemp(prefix=".cff-", dir=parent)
     try:
@@ -147,9 +160,9 @@ def publish_findings(
                     "finalize": params["finalize"],
                 }
             )
+    source_realpaths = set(map(os.path.realpath, sources))
     if any(
-        os.path.realpath(path) in set(map(os.path.realpath, sources))
-        for path in outputs
+        os.path.realpath(path) in source_realpaths for path in outputs
     ):
         raise ValueError("Output must not overwrite a result input")
     # Preflight every output before any replacement, including check mode.

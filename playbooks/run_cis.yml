@@ -1,0 +1,90 @@
+---
+# One execution-environment job owns preparation, target reads and ingestion.
+- name: Prepare the selected CIS assessment on the execution node
+  hosts: localhost
+  connection: local
+  become: false
+  gather_facts: false
+  vars_files:
+    - ../vars/cis_assessment.yml
+  tasks:
+    - name: Validate assessment inputs and prepare owned staging
+      ansible.builtin.import_tasks: tasks/cis/prepare.yml
+
+- name: Assess native Windows Member Server configuration without hardening
+  hosts: "{{ compliance_target_hosts | default('all:!localhost:!127.0.0.1') }}"
+  gather_facts: false
+  ignore_unreachable: true
+  vars_files:
+    - ../vars/cis_assessment.yml
+  pre_tasks:
+    - name: Reject limits that could bypass preparation or final reconciliation
+      ansible.builtin.assert:
+        that:
+          - ansible_limit | default('') | length == 0
+          - ansible_run_tags | default(['all']) | list == ['all']
+          - ansible_skip_tags | default([]) | length == 0
+        fail_msg: Run the complete CIS workflow without --limit, --tags or --skip-tags. Select hosts with compliance_target_hosts.
+      tags: always
+  tasks:
+    - name: Retain every selected host outcome for final reconciliation
+      block:
+        - name: Read native Windows identity without dropping unreachable hosts
+          ansible.windows.setup:
+          register: _cis_identity
+
+        - name: Require a reachable Windows identity
+          ansible.builtin.assert:
+            that: not (_cis_identity.unreachable | default(false))
+            fail_msg: The selected Windows host is unreachable; assessment remains incomplete.
+
+        - name: Assess the exact native CIS profile and retrieve its report
+          ansible.builtin.include_tasks: tasks/cis/assess_host.yml
+
+      rescue:
+        - name: Retain failure without certifying a partial scan
+          ansible.builtin.set_fact:
+            _cis_completed: false
+            _cis_identity_valid: false
+            _cis_failure_task: "{{ ansible_failed_task.name | default('Native CIS assessment') }}"
+
+        - name: Report the failed host without exposing policy data or authorization
+          ansible.builtin.debug:
+            msg: "{{ inventory_hostname }} did not complete {{ _cis_failure_task }}. See the failed task for details."
+
+      always:
+        - name: Release large role evidence from controller variable space
+          ansible.builtin.set_fact:
+            windows_manage_cis_results: []
+            windows_manage_cis__report: {}
+            windows_manage_cis__catalog: []
+            windows_manage_cis__profile_catalog: []
+            windows_manage_cis__selected: []
+            windows_manage_cis__account_controls: []
+            windows_manage_cis__audit_controls: []
+            windows_manage_cis__registry_controls: []
+            windows_manage_cis__manual_controls: []
+            windows_manage_cis__host_controls: []
+            windows_manage_cis__policy_controls: []
+            windows_manage_cis__right_controls: []
+            windows_manage_cis__option_controls: []
+            windows_manage_cis__service_controls: []
+          no_log: true
+
+- name: Validate every host report and reconcile this CIS assessment
+  hosts: localhost
+  connection: local
+  become: false
+  gather_facts: false
+  vars_files:
+    - ../vars/cis_assessment.yml
+  tasks:
+    - name: Require reachable supported identities for every host in check mode
+      ansible.builtin.assert:
+        that: hostvars[item]['_cis_identity_valid'] | default(false) | bool
+        fail_msg: "CIS preflight did not verify this selected host: {{ item }}"
+      loop: "{{ _cis_expected_hosts }}"
+      when: ansible_check_mode
+
+    - name: Normalize, optionally ingest and release only owned local staging
+      ansible.builtin.import_tasks: tasks/cis/finish.yml

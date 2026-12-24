@@ -6,15 +6,82 @@
       - windows_manage_cis__registry_observed.exists is boolean
       - not windows_manage_cis__registry_observed.exists or (windows_manage_cis__registry_observed.type is defined and windows_manage_cis__registry_observed.value is defined)
       - not windows_manage_cis__registry_observed.exists or windows_manage_cis__registry_observed.type in ['REG_SZ', 'REG_EXPAND_SZ', 'REG_MULTI_SZ', 'REG_DWORD', 'REG_QWORD', 'REG_BINARY', 'REG_NONE']
-      - not windows_manage_cis__registry_observed.exists or windows_manage_cis__registry_observed.type != windows_manage_cis__control.expected_type or (windows_manage_cis__registry_observed.value is integer and windows_manage_cis__registry_observed.value is not boolean)
+      - not windows_manage_cis__registry_observed.exists or windows_manage_cis__registry_observed.type != 'REG_DWORD' or (windows_manage_cis__registry_observed.value is integer and windows_manage_cis__registry_observed.value is not boolean)
+      - not windows_manage_cis__registry_observed.exists or windows_manage_cis__registry_observed.type != 'REG_SZ' or windows_manage_cis__registry_observed.value is string
+      - windows_manage_cis__control.comparison | default('equal') in ['equal', 'range', 'one_of', 'absent', 'set', 'dword_or_string', 'laps_password_age']
+      - >-
+        windows_manage_cis__control.comparison | default('equal') != 'absent' or
+        (windows_manage_cis__control.name is string and windows_manage_cis__control.name | length > 0)
+      - >-
+        windows_manage_cis__control.comparison | default('equal') != 'absent' or
+        windows_manage_cis__registry_observed.exists or
+        (windows_manage_cis__registry_observed.type | default(none) is none and
+         windows_manage_cis__registry_observed.value | default(none) is none)
+      - >-
+        not windows_manage_cis__registry_observed.exists or windows_manage_cis__registry_observed.type != 'REG_MULTI_SZ' or
+        (windows_manage_cis__registry_observed.value is sequence and
+         windows_manage_cis__registry_observed.value is not string and
+         windows_manage_cis__registry_observed.value is not mapping and
+         windows_manage_cis__registry_observed.value | select('string') | list | length == windows_manage_cis__registry_observed.value | length)
+      - >-
+        windows_manage_cis__control.comparison | default('equal') != 'set' or
+        (windows_manage_cis__control.expected_type == 'REG_MULTI_SZ' and
+         windows_manage_cis__control.registry_type == 'multistring' and
+         windows_manage_cis__control.name is string and windows_manage_cis__control.name | length > 0 and
+         windows_manage_cis__control.value is sequence and windows_manage_cis__control.value is not string and
+         windows_manage_cis__control.value is not mapping and
+         windows_manage_cis__control.value | select('string') | list | length == windows_manage_cis__control.value | length)
+      - >-
+        windows_manage_cis__control.comparison | default('equal') != 'set' or
+        windows_manage_cis__registry_observed.exists or
+        (windows_manage_cis__registry_observed.type | default(none) is none and
+         windows_manage_cis__registry_observed.value | default(none) is none)
+      - >-
+        windows_manage_cis__control.comparison | default('equal') != 'dword_or_string' or
+        (windows_manage_cis__control.expected_type == 'REG_DWORD' and
+         windows_manage_cis__control.registry_type == 'dword' and
+         windows_manage_cis__control.value is integer and windows_manage_cis__control.value == 1)
+      - >-
+        windows_manage_cis__control.comparison | default('equal') != 'laps_password_age' or
+        (windows_manage_cis__control.expected_type == 'REG_DWORD' and
+         windows_manage_cis__control.registry_type == 'dword' and
+         windows_manage_cis__control.value is integer and
+         windows_manage_cis__control.minimum == 1 and windows_manage_cis__control.maximum == 30 and
+         windows_manage_cis__dependency_observed is mapping and
+         windows_manage_cis__dependency_observed.exists is boolean and
+         windows_manage_cis__dependency_observed.exists and
+         windows_manage_cis__dependency_observed.type == 'REG_DWORD' and
+         windows_manage_cis__dependency_observed.value is integer and
+         windows_manage_cis__dependency_observed.value is not boolean and
+         windows_manage_cis__dependency_observed.value in [1, 2])
     fail_msg: Missing or malformed registry evidence cannot establish compliance or authorize remediation.
 
 - name: CIS | Compare both registry type and value with the source
   ansible.builtin.set_fact:
     windows_manage_cis__registry_compliant: >-
-      {{ windows_manage_cis__registry_observed.exists and
-         windows_manage_cis__registry_observed.type == windows_manage_cis__control.expected_type and
-         windows_manage_cis__registry_observed.value == windows_manage_cis__control.value }}
+      {{ (not windows_manage_cis__registry_observed.exists)
+         if windows_manage_cis__control.comparison | default('equal') == 'absent' else
+         (windows_manage_cis__registry_observed.exists and
+         (((windows_manage_cis__registry_observed.type == 'REG_DWORD' and windows_manage_cis__registry_observed.value == 1) or
+           (windows_manage_cis__registry_observed.type == 'REG_SZ' and windows_manage_cis__registry_observed.value == '1'))
+          if windows_manage_cis__control.comparison | default('equal') == 'dword_or_string' else
+          (windows_manage_cis__registry_observed.type == windows_manage_cis__control.expected_type and
+         ((windows_manage_cis__control.comparison | default('equal') == 'set' and
+           windows_manage_cis__registry_observed.value | map('lower') | unique | sort ==
+           windows_manage_cis__control.value | map('lower') | unique | sort) or
+          (windows_manage_cis__control.comparison | default('equal') == 'equal' and
+           windows_manage_cis__registry_observed.value == windows_manage_cis__control.value) or
+          (windows_manage_cis__control.comparison | default('equal') == 'one_of' and
+           windows_manage_cis__registry_observed.value in windows_manage_cis__control.options) or
+          (windows_manage_cis__control.comparison | default('equal') == 'range' and
+           windows_manage_cis__registry_observed.value | string | trim is match('^[+-]?[0-9]+$') and
+           windows_manage_cis__registry_observed.value | int >= windows_manage_cis__control.minimum and
+           windows_manage_cis__registry_observed.value | int <= windows_manage_cis__control.maximum) or
+          (windows_manage_cis__control.comparison | default('equal') == 'laps_password_age' and
+           windows_manage_cis__registry_observed.value | string | trim is match('^[+-]?[0-9]+$') and
+           windows_manage_cis__registry_observed.value | int >=
+             (7 if windows_manage_cis__dependency_observed.value == 1 else 1) and
+           windows_manage_cis__registry_observed.value | int <= windows_manage_cis__control.maximum))))) }}
     windows_manage_cis__registry_state: >-
       {{ {'exists': windows_manage_cis__registry_observed.exists,
           'type': windows_manage_cis__registry_observed.type | default(none),
