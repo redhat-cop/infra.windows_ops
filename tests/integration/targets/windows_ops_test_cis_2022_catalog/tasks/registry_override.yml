@@ -1,0 +1,51 @@
+---
+- name: Validate selected 2022 inputs through the shared production resolver
+  vars:
+    windows_manage_cis_profile: Level 1
+    windows_manage_cis_categories: [security_options, event_log, administrative_templates, windows_firewall]
+    windows_manage_cis_only_rules: "{{ cis_override_case.rules | default(['18.10.26.1.2']) }}"
+    windows_manage_cis_skip_rules: []
+    windows_manage_cis_application_log_maximum_size: "{{ cis_override_case.value | default(32768) }}"
+    windows_manage_cis_application_log_retention_method: "{{ cis_override_case.retention | default('OverwriteAsNeeded') }}"
+    windows_manage_cis_mss_warningleveltcp: "{{ cis_override_case.warning | default(90) }}"
+    windows_manage_cis_mss_autoadminlogon: "{{ cis_override_case.autologon | default(false) }}"
+    windows_manage_cis_allow_windows_ink_workspace: "{{ cis_override_case.ink | default(false) }}"
+    windows_manage_cis_windows_firewall_domain_settings_display_notification: "{{ cis_override_case.notifications | default(false) }}"
+  block:
+    - name: Resolve actual selected 2022 source controls without Windows access
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_cis
+        tasks_from: 2022/prepare.yml
+
+    - name: Require caller targets, source limits and types to stay distinct
+      ansible.builtin.assert:
+        that:
+          - cis_override_case.guard is not defined
+          - windows_manage_cis__registry_controls | map(attribute='rule_id') | list == cis_override_case.expected_rules | default(['18.10.26.1.2'])
+          - windows_manage_cis__registry_controls | map(attribute='value') | list == cis_override_case.expected
+          - (windows_manage_cis__catalog | selectattr('rule_id', 'equalto', '18.10.26.1.2') | first).value == 32768
+          - windows_manage_cis__registry_controls | selectattr('override_variable', 'defined') | selectattr('source_value', 'defined') | list | length == windows_manage_cis__registry_controls | selectattr('override_variable', 'defined') | list | length
+          - windows_manage_cis__registry_controls | selectattr('registry_type', 'equalto', 'string') | map(attribute='value') | reject('string') | list | length == 0
+          - cis_override_case.minimum is not defined or windows_manage_cis__registry_controls[0].minimum == cis_override_case.minimum
+          - cis_override_case.maximum is not defined or windows_manage_cis__registry_controls[0].maximum == cis_override_case.maximum
+
+    - name: Assess actual values against the resolved target through production comparison
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_cis
+        tasks_from: benchmark/registry_compare.yml
+      vars:
+        windows_manage_cis__control: "{{ windows_manage_cis__registry_controls | first }}"
+        windows_manage_cis__registry_observed: "{{ cis_override_case.observed }}"
+      when: cis_override_case.observed is defined
+
+    - name: Require stricter targets while preserving stronger values and source alternatives
+      ansible.builtin.assert:
+        that: windows_manage_cis__registry_compliant == cis_override_case.compliant
+      when: cis_override_case.observed is defined
+
+  rescue:
+    - name: Require the exact shared input guard to reject the case
+      ansible.builtin.assert:
+        that:
+          - cis_override_case.guard is defined
+          - ansible_failed_task.name == cis_override_case.guard

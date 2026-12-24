@@ -1,0 +1,2 @@
+minor_changes:
+  - windows_manage_cis - remediate Windows Server 2022 CIS remote-registry-path and anonymous-share multi-string sets with explicit approval, typed independent read-back and preservation of compliant case and ordering.

@@ -1,0 +1,20 @@
+---
+- name: Bind one actual certificate-padding source setting to the shared comparator
+  ansible.builtin.set_fact:
+    cis_padding_source: "{{ windows_manage_cis__catalog | selectattr('rule_id', 'equalto', '18.4.4') | first }}"
+
+- name: Preserve the actual source union while exercising typed native observations
+  ansible.builtin.include_role:
+    name: infra.windows_ops.windows_manage_cis
+    tasks_from: benchmark/registry_compare.yml
+  vars:
+    windows_manage_cis__control: >-
+      {{ cis_padding_source | combine(cis_padding_source.settings[cis_padding_case.index]) |
+         combine({'expected_type': 'REG_DWORD', 'registry_type': 'dword'}) }}
+    windows_manage_cis__registry_observed: "{{ cis_padding_case.observed }}"
+
+- name: Require exact publisher-approved types and values without coercion
+  ansible.builtin.assert:
+    that:
+      - windows_manage_cis__registry_compliant == cis_padding_case.compliant
+      - windows_manage_cis__registry_state.exists == cis_padding_case.observed.exists

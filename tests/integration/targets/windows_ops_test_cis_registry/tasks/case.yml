@@ -60,4 +60,4 @@
       - windows_manage_cis_results[0].status == 'AUDITED'
       - windows_manage_cis_results[0].configuration_status == (cis_registry_case.configuration | default('PASS' if cis_registry_case.expected == 1 else 'FAIL'))
       - not windows_manage_cis_results[0].scored
-      - not windows_manage_cis_results[0].manual_remediation
+      - windows_manage_cis_results[0].manual_remediation == (cis_registry_case.manual | default(false))

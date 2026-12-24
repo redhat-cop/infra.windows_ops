@@ -68,10 +68,12 @@
     - not (windows_manage_cis_audit_only | bool)
 
 - name: CIS | Remediate only selected failing and approved account settings
-  community.windows.win_security_policy:
-    section: "{{ windows_manage_cis__planned_control.section }}"
-    key: "{{ windows_manage_cis__planned_control.key }}"
-    value: "{{ windows_manage_cis__planned_control.apply_value }}"
+  ansible.windows.win_powershell:
+    path: "{{ role_path }}/files/set_account_policy.ps1"
+    parameters:
+      Section: "{{ windows_manage_cis__planned_control.section }}"
+      Key: "{{ windows_manage_cis__planned_control.key }}"
+      Value: "{{ windows_manage_cis__planned_control.apply_value }}"
   loop: "{{ windows_manage_cis__account_plan }}"
   loop_control:
     loop_var: windows_manage_cis__planned_control
