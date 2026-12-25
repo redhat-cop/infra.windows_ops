@@ -21,11 +21,13 @@
       - windows_manage_cis__registry_group_spec.type in ['REG_DWORD', 'REG_SZ']
       - windows_manage_cis__registry_group_spec.comparison in ['equal', 'dword_or_string']
       - >-
-        (windows_manage_cis__registry_group_spec.value is integer and
+        (windows_manage_cis__registry_group_spec.type == 'REG_DWORD' and
+         windows_manage_cis__registry_group_spec.value is integer and
          windows_manage_cis__registry_group_spec.value >= 0 and
          windows_manage_cis__registry_group_spec.value <= 4294967295)
-        if windows_manage_cis__registry_group_spec.type == 'REG_DWORD' else
-        windows_manage_cis__registry_group_spec.value is string
+        or
+        (windows_manage_cis__registry_group_spec.type == 'REG_SZ' and
+         windows_manage_cis__registry_group_spec.value is string)
       - >-
         windows_manage_cis__registry_group_spec.comparison != 'dword_or_string' or
         (windows_manage_cis__registry_group_spec.type == 'REG_DWORD' and
