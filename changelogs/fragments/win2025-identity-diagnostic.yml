@@ -1,0 +1,3 @@
+---
+minor_changes:
+  - windows_manage_cis - Add a Windows 2025 identity-resolution diagnostic playbook for CIS qualification.
