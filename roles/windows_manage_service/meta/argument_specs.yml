@@ -67,7 +67,6 @@ argument_specs:
       windows_manage_service_password:
         type: str
         required: false
-        no_log: true
         description:
           - The password for the account the service runs as.
           - Should be supplied together with I(windows_manage_service_username)
