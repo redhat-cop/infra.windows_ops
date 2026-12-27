@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - windows_manage_cis - Fall back to the local Windows 2025 USER_RIGHTS export when a domain-joined /mergedpolicy export omits the Privilege Rights section, and expose the fallback in the reader result.

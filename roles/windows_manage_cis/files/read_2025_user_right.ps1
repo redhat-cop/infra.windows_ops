@@ -50,11 +50,21 @@ try {
     Set-Content -LiteralPath $path -Value '' -Encoding Unicode
     $domainJoined = (Get-CimInstance Win32_ComputerSystem -ErrorAction Stop).PartOfDomain
     $arguments = @('/export', '/cfg', $path, '/areas', 'USER_RIGHTS', '/quiet')
-    # A standalone /mergedpolicy export can succeed with only template headers.
+    # A domain /mergedpolicy export can succeed with only template headers when
+    # no domain GPO defines user rights. Fall back to the effective local view.
     if ($domainJoined) { $arguments += '/mergedpolicy' }
     & secedit.exe @arguments | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "secedit export failed: $LASTEXITCODE" }
     $text = Get-Content -LiteralPath $path -Raw -Encoding Unicode -ErrorAction Stop
+    $exportFallback = $false
+    if ($domainJoined -and $text -notmatch '(?m)^\[Privilege Rights\]\s*$') {
+        $exportFallback = $true
+        Set-Content -LiteralPath $path -Value '' -Encoding Unicode
+        $arguments = @('/export', '/cfg', $path, '/areas', 'USER_RIGHTS', '/quiet')
+        & secedit.exe @arguments | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "secedit export failed: $LASTEXITCODE" }
+        $text = Get-Content -LiteralPath $path -Raw -Encoding Unicode -ErrorAction Stop
+    }
     if ($text -notmatch '(?m)^\[Privilege Rights\]\s*$') { throw 'Missing Privilege Rights section' }
     $matchesForRight = @([regex]::Matches($text, '(?m)^' + [regex]::Escape($Right) + '[ \t]*=[ \t]*([^\r\n]*)'))
     if ($matchesForRight.Count -gt 1) { throw 'Ambiguous privilege export' }
@@ -73,6 +83,7 @@ try {
         review_required = $workloads.Count -gt 0 -and -not $ExceptionsReviewed
         workloads = @($workloads)
         policy_scope = $(if ($domainJoined) { 'merged_domain_and_local' } else { 'standalone_local' })
+        export_fallback = $exportFallback
     }
 }
 finally { Remove-Item -LiteralPath $path -Force -ErrorAction Stop }
