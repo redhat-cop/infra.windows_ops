@@ -17,8 +17,9 @@ digits, dots, underscores or hyphens; transport addresses belong in
 Provide the matching reviewed JSON/YAML recommendation metadata on the execution
 node. `ansible-doc infra.windows_ops.normalize_cis` describes its format. The
 metadata must match the active role benchmark name, version and PDF SHA256 and
-contain meaningful Description, Audit and Remediation sections. Local `docs/`
-is excluded from collection distributions; provision source metadata explicitly.
+contain meaningful Description, Audit and Remediation sections. Reviewed source
+metadata is packaged at `files/cis_metadata/` for AAP project checkouts; local
+`docs/` remains excluded from collection distributions.
 
 For example, save these non-secret inputs in `cis-inputs.yml`:
 
