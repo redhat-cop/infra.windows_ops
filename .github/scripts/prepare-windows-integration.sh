@@ -18,20 +18,8 @@ source "$HOME/ansible-test-venv/bin/activate"
 python -m pip install --disable-pip-version-check 'ansible-core>=2.22,<2.23' pywinrm
 export ANSIBLE_COLLECTIONS_PATH="$HOME:$HOME/.ansible/collections"
 cd "$collection_dir"
-python - <<'PY'
-import pathlib
-import yaml
-
-metadata = yaml.safe_load(pathlib.Path('galaxy.yml').read_text())
-requirements = {'collections': [
-    {'name': name, 'version': version}
-    for name, version in metadata['dependencies'].items()
-]}
-pathlib.Path('/tmp/collection-requirements.yml').write_text(
-    yaml.safe_dump(requirements))
-PY
 bash .github/scripts/retry-setup.sh \
-    ansible-galaxy collection install -r /tmp/collection-requirements.yml -p "$HOME"
+    ansible-galaxy collection install -r collections/requirements.yml --no-deps -p "$HOME"
 
 # Wait for the newly configured WinRM endpoint to be usable from WSL. This
 # checks transport readiness only; role failures are never retried or suppressed.
