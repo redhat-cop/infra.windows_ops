@@ -28,7 +28,7 @@ only manage state and start mode are unaffected.
 * **windows_manage_service_description**: The description to set for the service. Optional.
 * **windows_manage_service_dependencies**: A list of service names (not display names) this service depends on. Optional.
 * **windows_manage_service_username**: The account the service runs as (e.g. `LocalSystem`, a local/domain account, or a gMSA `DOMAIN\gMSA$`). Optional.
-* **windows_manage_service_password**: The password for the run-as account. Should be supplied together with `windows_manage_service_username` for a local or domain account. Marked `no_log`. Optional.
+* **windows_manage_service_password**: The password for the run-as account. Should be supplied together with `windows_manage_service_username` for a local or domain account. The service-management task runs with `no_log` to protect this value. Optional.
 * **windows_manage_service_force_dependent_services**: If `true`, stopping or restarting a service with dependent services forces those to stop or restart as well. Optional.
 
 Dependencies
