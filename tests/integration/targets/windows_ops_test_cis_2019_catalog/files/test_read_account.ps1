@@ -98,7 +98,7 @@ $results = foreach ($case in $cases) {
             $fixtureCapture.Paths = @($fixtureCapture.Paths + $exportPath)
             $fixtureCapture.UsedMerged = @($fixtureCapture.UsedMerged + $usedMerged)
             $fixtureCapture.Calls += 1
-            $lines = if ($usedMerged) { $Fixture.MergedLines } else { $Fixture.LocalLines }
+            $lines = if (-not $Fixture.Domain) { $Fixture.MergedLines } elseif ($usedMerged) { $Fixture.MergedLines } else { $Fixture.LocalLines }
             Set-Content -LiteralPath $exportPath -Value $lines -Encoding Unicode
             $exitCode = if ($usedMerged) { $Fixture.Exit } else { if ($Fixture.ContainsKey('LocalExit')) { $Fixture.LocalExit } else { $Fixture.Exit } }
             $global:LASTEXITCODE = $exitCode
@@ -120,7 +120,9 @@ $results = foreach ($case in $cases) {
             if ($Ansible.Result.policy_scope -ne $expectedScope) { throw 'Incorrect effective policy scope' }
         }
         if ($Ansible.Changed -ne $false) { throw 'Read-only policy query reported a change' }
-        $expectedCalls = if ($Fixture.Domain) { 2 } else { 1 }
+        $expectedCalls = if ($Fixture.Domain) {
+            if ($Fixture.ContainsKey('Failure') -and $Fixture.Failure -like 'merged secedit export failed*') { 1 } else { 2 }
+        } else { 1 }
         if ($fixtureCapture.Calls -ne $expectedCalls) { throw "Expected $expectedCalls secedit exports; received $($fixtureCapture.Calls)" }
         if ($Fixture.Domain) {
             if (-not $fixtureCapture.UsedMerged[0]) { throw 'Merged export was not requested first' }
