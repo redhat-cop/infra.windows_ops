@@ -1,9 +1,8 @@
 ---
 # Pin dependency repositories by commit so CI installs are reproducible and do
-# not depend on Galaxy availability.
+# not depend on Galaxy availability. The local collection is intentionally
+# omitted so dependency installation does not replace a repository checkout.
 collections:
-  - name: .
-    type: dir
   - name: https://github.com/ansible-collections/ansible.windows.git
     type: git
     version: 0e39b608990b4f9d2abcf623aa3610f901240122

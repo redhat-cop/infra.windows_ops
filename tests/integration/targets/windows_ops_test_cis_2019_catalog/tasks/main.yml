@@ -224,7 +224,7 @@
 - name: Require all read-scope, parsing, failure and cleanup contracts
   ansible.builtin.assert:
     that:
-      - (cis_reader_contract.stdout | from_json).count == 6
+      - (cis_reader_contract.stdout | from_json).count == 14
       - (cis_reader_contract.stdout | from_json).cases | rejectattr('passed') | list | length == 0
 
 - name: Model caller check mode independently of the CLI mode
