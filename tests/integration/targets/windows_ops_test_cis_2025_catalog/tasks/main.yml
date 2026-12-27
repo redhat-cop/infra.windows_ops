@@ -374,6 +374,25 @@
       - (cis_right_reader_contract.stdout | from_json).count == 19
       - (cis_right_reader_contract.stdout | from_json).cases | rejectattr('passed') | list | length == 0
 
+- name: Exercise the production native security-option export reader
+  ansible.builtin.command:
+    argv:
+      - pwsh
+      - -NoProfile
+      - -NonInteractive
+      - -File
+      - "{{ role_path }}/files/test_read_security_option.ps1"
+      - -SourceScript
+      - "{{ windows_manage_cis__role_path }}/files/read_2025_security_options.ps1"
+  register: cis_security_reader_contract
+  changed_when: false
+
+- name: Require exact policy, fallback, failure and cleanup contracts
+  ansible.builtin.assert:
+    that:
+      - (cis_security_reader_contract.stdout | from_json).count == 8
+      - (cis_security_reader_contract.stdout | from_json).cases | rejectattr('passed') | list | length == 0
+
 - name: Verify whitelist removal plans and every mutation guard
   ansible.builtin.include_tasks: right_plan.yml
   loop:

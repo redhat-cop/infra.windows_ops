@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - windows_manage_cis - Fall back to the local security-policy export when a Windows 2025 domain-joined merged export omits required System Access policies.
