@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - windows_manage_cis - Preserve local-only effective account policies on domain-joined systems by merging local and domain secedit exports.
