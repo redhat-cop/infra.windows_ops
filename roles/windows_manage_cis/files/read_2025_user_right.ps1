@@ -41,10 +41,28 @@ if ('sql' -in $ReviewWorkloads -or 'sql_integration' -in $ReviewWorkloads) {
     }
 }
 if ($workloads.Count) { $Principals = @($Principals) + @($ExceptionPrincipals) }
-$expected = @($Principals | ForEach-Object {
-        if ($_ -match '^S-1-') { $_ }
-        else { ([System.Security.Principal.NTAccount]::new($_)).Translate([System.Security.Principal.SecurityIdentifier]).Value }
-    })
+function ConvertTo-CisSid {
+    param([string]$Identity)
+    $value = $Identity.Trim().TrimStart('*')
+    if ($value -match '^S-1-(\d+-)+\d+$') { return $value }
+    try {
+        return ([System.Security.Principal.NTAccount]::new($value)).Translate([System.Security.Principal.SecurityIdentifier]).Value
+    }
+    catch {
+        $service = $null
+        if ($value -eq 'RESTRICTED SERVICES\PrintSpoolerService') { $service = 'Spooler' }
+        elseif ($value -like 'NT SERVICE\*') { $service = $value.Substring(11) }
+        if ($service) {
+            $output = @(& sc.exe showsid $service 2>$null)
+            if ($LASTEXITCODE -eq 0 -and (($output -join "`n") -match 'SERVICE SID:\s*(S-1-5-80-[0-9-]+)')) {
+                return $Matches[1]
+            }
+        }
+        throw "Cannot translate identity: $value"
+    }
+}
+
+$expected = @($Principals | ForEach-Object { ConvertTo-CisSid $_ })
 $path = [System.IO.Path]::GetTempFileName()
 try {
     Set-Content -LiteralPath $path -Value '' -Encoding Unicode
@@ -70,11 +88,7 @@ try {
     if ($matchesForRight.Count -gt 1) { throw 'Ambiguous privilege export' }
     $actual = @()
     if ($matchesForRight.Count -eq 1 -and $matchesForRight[0].Groups[1].Value.Trim()) {
-        $actual = @($matchesForRight[0].Groups[1].Value.Split(',') | ForEach-Object {
-                $principal = $_.Trim().TrimStart('*')
-                if ($principal -match '^S-1-') { $principal }
-                else { ([System.Security.Principal.NTAccount]::new($principal)).Translate([System.Security.Principal.SecurityIdentifier]).Value }
-            })
+        $actual = @($matchesForRight[0].Groups[1].Value.Split(',') | ForEach-Object { ConvertTo-CisSid $_ })
     }
     $Ansible.Result = @{
         right = $Right

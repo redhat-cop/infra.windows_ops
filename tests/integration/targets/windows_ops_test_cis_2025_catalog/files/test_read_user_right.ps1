@@ -15,6 +15,20 @@ $cases = @(
         Lines = @('[Privilege Rights]', 'SeTrustedCredManAccessPrivilege = *S-1-5-20,*S-1-5-19')
     },
     @{
+        Name = 'generic service SID fallback'; Right = 'SeAuditPrivilege'; Exit = 0
+        Expected = @('S-1-5-19')
+        Principals = @('S-1-5-19', 'NT SERVICE\FakeDiagnosticService')
+        ExpectedPrincipals = @('S-1-5-19', 'S-1-5-80-1111111111-2222222222-3333333333-4444444444-5555555555')
+        Lines = @('[Privilege Rights]', 'SeAuditPrivilege = *S-1-5-19')
+    },
+    @{
+        Name = 'print spooler service SID fallback'; Right = 'SeAuditPrivilege'; Exit = 0
+        Expected = @('S-1-5-19')
+        Principals = @('S-1-5-19', 'RESTRICTED SERVICES\PrintSpoolerService')
+        ExpectedPrincipals = @('S-1-5-19', 'S-1-5-80-3951239711-1671533544-1416304335-3763227691-3930497994')
+        Lines = @('[Privilege Rights]', 'SeAuditPrivilege = *S-1-5-19')
+    },
+    @{
         Name = 'missing section'; Exit = 0; Failure = 'Missing Privilege Rights section'
         Lines = @('[Other]', 'SeTrustedCredManAccessPrivilege = ')
     },
@@ -107,6 +121,21 @@ $results = foreach ($case in $cases) {
             [CmdletBinding()]
             param()
             foreach ($name in $Fixture.Services) { [PSCustomObject]@{ Name = $name } }
+        }
+        function sc.exe {
+            param([Parameter(ValueFromRemainingArguments = $true)][object[]]$Arguments)
+            if ($Arguments.Count -ge 2 -and [string]$Arguments[0] -eq 'showsid' -and [string]$Arguments[1] -eq 'FakeDiagnosticService') {
+                $global:LASTEXITCODE = 0
+                @('NAME: FakeDiagnosticService', 'SERVICE SID: S-1-5-80-1111111111-2222222222-3333333333-4444444444-5555555555', 'STATUS: Active')
+            }
+            elseif ($Arguments.Count -ge 2 -and [string]$Arguments[0] -eq 'showsid' -and [string]$Arguments[1] -eq 'Spooler') {
+                $global:LASTEXITCODE = 0
+                @('NAME: Spooler', 'SERVICE SID: S-1-5-80-3951239711-1671533544-1416304335-3763227691-3930497994', 'STATUS: Active')
+            }
+            else {
+                $global:LASTEXITCODE = 1
+                @()
+            }
         }
         function secedit.exe {
             param([Parameter(ValueFromRemainingArguments = $true)][object[]]$Arguments)
