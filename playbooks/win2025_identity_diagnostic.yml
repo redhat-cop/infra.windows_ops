@@ -13,26 +13,31 @@
         $results = foreach ($principal in $principals) {
           $sid = $null
           $resolved = $false
-          $error = $null
+          $message = $null
           try {
             $sid = ([System.Security.Principal.NTAccount]::new($principal)).Translate([System.Security.Principal.SecurityIdentifier]).Value
             $resolved = $true
           } catch {
-            $error = $_.Exception.Message
+            $message = $_.Exception.Message
           }
           [PSCustomObject]@{
             principal = $principal
             resolved = $resolved
             sid = $sid
-            error = $error
+            message = $message
           }
         }
-        $services = @(Get-Service -ErrorAction SilentlyContinue |
-          Where-Object { $_.Name -in @('WdiServiceHost', 'Spooler') } |
-          ForEach-Object { [PSCustomObject]@{ name = $_.Name; status = [string]$_.Status } })
+        $serviceNames = @('Spooler', 'WdiServiceHost')
+        $services = foreach ($service in $serviceNames) {
+          $showsid = (& sc.exe showsid $service 2>&1) -join "`n"
+          [PSCustomObject]@{
+            name = $service
+            showsid = $showsid
+          }
+        }
         [PSCustomObject]@{
-          services = $services
           identities = @($results)
+          services = @($services)
         } | ConvertTo-Json -Depth 4
       register: identity_diagnostic
 
