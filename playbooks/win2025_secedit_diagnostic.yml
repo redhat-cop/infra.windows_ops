@@ -1,0 +1,27 @@
+---
+- name: Diagnose the Windows 2025 secedit USER_RIGHTS export
+  hosts: "{{ target_hosts | default('windows_2025') }}"
+  gather_facts: false
+  vars:
+    secedit_merged_policy: true
+  tasks:
+    - name: Export USER_RIGHTS with or without merged policy
+      ansible.windows.win_shell: |
+        $path = [System.IO.Path]::GetTempFileName()
+        Set-Content -LiteralPath $path -Value '' -Encoding Unicode
+        $arguments = @('/export', '/cfg', $path, '/areas', 'USER_RIGHTS', '/quiet')
+        if ('{{ secedit_merged_policy }}' -eq 'true') { $arguments += '/mergedpolicy' }
+        & secedit.exe @arguments | Out-Null
+        $text = Get-Content -LiteralPath $path -Raw
+        Remove-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
+        [PSCustomObject]@{
+          exit_code = $LASTEXITCODE
+          merged_policy = ('{{ secedit_merged_policy }}' -eq 'true')
+          has_privilege_rights = [bool]($text -match '(?m)^\[Privilege Rights\]\s*$')
+          text_length = $text.Length
+          text = $text
+        } | ConvertTo-Json -Depth 3
+      register: secedit_export
+    - name: Show the diagnostic result
+      ansible.builtin.debug:
+        msg: "{{ secedit_export.stdout | from_json }}"
