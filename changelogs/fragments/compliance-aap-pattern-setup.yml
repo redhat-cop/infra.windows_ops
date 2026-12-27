@@ -1,3 +1,5 @@
 ---
 minor_changes:
-  - compliance - Added AAP pattern setup data for the three distinct Windows STIG, CIS Level 1 and CIS Level 2 assessment pipelines, including labels, execution environments, projects, variable prompting and audit-only job templates.
+  - compliance - Added AAP pattern setup data for the three distinct Windows STIG, CIS Level 1 and CIS Level 2 assessment pipelines, including labels, execution environments, projects, variable prompting, surveys and audit-only job templates.
+bugfixes:
+  - compliance - Corrected the AAP STIG certification metadata to uncertified and required assessment surveys to retain findings and supply optional ingestion inputs securely.

@@ -21,9 +21,16 @@ EXPECTED = {
         "framework": "DISA_STIG",
         "scanner": "scc",
         "cis_level": None,
-        "certification_status": "certified",
-        "certification_authority": "NIST SCAP 1.2",
+        "certification_status": "uncertified",
+        "certification_authority": "",
         "ask_variables": False,
+        "survey_variables": [
+            "compliance_target_hosts",
+            "scc_evidence_dir",
+            "backstage_api_url",
+            "scan_id",
+            "ingest_token",
+        ],
     },
     "compliance_cis_l1": {
         "template": "Windows Compliance / CIS Level 1 Assessment",
@@ -42,6 +49,13 @@ EXPECTED = {
         "certification_status": "uncertified",
         "certification_authority": "",
         "ask_variables": True,
+        "survey_variables": [
+            "compliance_target_hosts",
+            "cis_evidence_dir",
+            "backstage_api_url",
+            "scan_id",
+            "ingest_token",
+        ],
     },
     "compliance_cis_l2": {
         "template": "Windows Compliance / CIS Level 2 Assessment",
@@ -60,6 +74,13 @@ EXPECTED = {
         "certification_status": "uncertified",
         "certification_authority": "",
         "ask_variables": True,
+        "survey_variables": [
+            "compliance_target_hosts",
+            "cis_evidence_dir",
+            "backstage_api_url",
+            "scan_id",
+            "ingest_token",
+        ],
     },
 }
 
@@ -245,17 +266,21 @@ def validate_template(setup, expected, directory):
             "STIG template must not define CIS variables",
         )
         require(
-            extra.get("scc_certification_status") == "certified"
-            and extra.get("scc_certification_authority")
-            == "NIST SCAP 1.2",
+            extra.get("scc_certification_status") == "uncertified"
+            and extra.get("scc_certification_authority") == "",
             "STIG report certification variables are incorrect",
         )
     else:
         description = template.get("description", "")
+        required_tokens = (
+            "cis_rules_metadata_files",
+            "cis_evidence_dir",
+            "backstage_api_url",
+            "scan_id",
+            "ingest_token",
+        )
         require(
-            "cis_rules_metadata_files" in description
-            and "cis_evidence_dir" in description
-            and "backstage_api_url" in description,
+            all(token in description for token in required_tokens),
             f"{directory} must document its mandatory launch inputs",
         )
         require(
@@ -273,6 +298,51 @@ def validate_template(setup, expected, directory):
         )
 
 
+def validate_survey(setup, pattern, expected, directory):
+    template = require_one(
+        setup.get("controller_templates", []),
+        f"{directory} must define one job template",
+    )
+    require(
+        template.get("survey_enabled") is True,
+        f"{directory} must enable its assessment survey",
+    )
+
+    survey_name = f"{directory}.yml"
+    survey_expression = template.get("survey_spec", "")
+    require(
+        survey_name in survey_expression,
+        f"{directory} must reference {survey_name}",
+    )
+
+    survey = load_yaml(pattern / "template_surveys" / survey_name)
+    questions = survey.get("spec", [])
+    variables = [question.get("variable") for question in questions]
+    require(
+        variables == expected["survey_variables"],
+        f"{directory} survey variables are incorrect",
+    )
+
+    questions_by_variable = {
+        question.get("variable"): question for question in questions
+    }
+    mandatory = {
+        "compliance_target_hosts",
+        expected["survey_variables"][1],
+    }
+    require(
+        all(
+            questions_by_variable[variable].get("required") is True
+            for variable in mandatory
+        ),
+        f"{directory} mandatory survey inputs must be required",
+    )
+    require(
+        questions_by_variable["ingest_token"].get("type") == "password",
+        f"{directory} ingest token must use a password survey field",
+    )
+
+
 def validate_pattern(root, directory, expected):
     pattern = root / "extensions" / "patterns" / directory
     setup = load_yaml(pattern / "setup.yml")
@@ -281,6 +351,7 @@ def validate_pattern(root, directory, expected):
     validate_environment(setup, expected, directory)
     validate_project(setup, directory)
     validate_template(setup, expected, directory)
+    validate_survey(setup, pattern, expected, directory)
 
 
 def main(root):

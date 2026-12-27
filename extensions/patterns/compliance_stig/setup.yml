@@ -31,6 +31,9 @@ controller_templates:
   - name: Windows Compliance / STIG Assessment
     description: >-
       Audit-only DISA STIG assessment for Windows Server 2019, 2022 and 2025.
+      The survey requires an existing scc_evidence_dir. Optional ingestion
+      requires backstage_api_url, scan_id, and the password-protected
+      ingest_token.
     ask_inventory_on_launch: true
     ask_credential_on_launch: true
     ask_limit_on_launch: false
@@ -42,14 +45,16 @@ controller_templates:
     project: Windows Compliance / Project
     execution_environment: apd-ee-25-windows-stig
     use_fact_cache: true
+    survey_enabled: true
+    survey_spec: "{{ lookup('file', pattern.path.replace('setup.yml', '') + 'template_surveys/compliance_stig.yml') | from_yaml }}"
     extra_vars:
       profile_name: Windows Server STIG
       framework: DISA_STIG
       scanner: scc
-      certification_status: certified
-      certification_authority: NIST SCAP 1.2
-      scc_certification_status: certified
-      scc_certification_authority: NIST SCAP 1.2
+      certification_status: uncertified
+      certification_authority: ""
+      scc_certification_status: uncertified
+      scc_certification_authority: ""
       compliance_target_hosts: all:!localhost:!127.0.0.1
       platform_spec:
         os_family:

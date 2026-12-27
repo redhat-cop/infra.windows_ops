@@ -3,3 +3,6 @@ context/controller
 needs/file/extensions/patterns/compliance_stig/setup.yml
 needs/file/extensions/patterns/compliance_cis_l1/setup.yml
 needs/file/extensions/patterns/compliance_cis_l2/setup.yml
+needs/file/extensions/patterns/compliance_stig/template_surveys/compliance_stig.yml
+needs/file/extensions/patterns/compliance_cis_l1/template_surveys/compliance_cis_l1.yml
+needs/file/extensions/patterns/compliance_cis_l2/template_surveys/compliance_cis_l2.yml
