@@ -11,22 +11,24 @@ on:
 jobs:
   ansible-lint:
     runs-on: ubuntu-latest
+    env:
+      ANSIBLE_COLLECTIONS_PATH: ${{ github.workspace }}:/tmp/ci-collections
     steps:
       - uses: actions/checkout@v7
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
         with:
-          python-version: '3.14'
-
-      - name: Install ansible-lint
-        run: python -m pip install ansible-lint==26.11.1
+          path: ansible_collections/infra/windows_ops
 
       - name: Install collection dependencies from Git
-        run: ansible-galaxy collection install -r collections/requirements.yml
+        working-directory: ansible_collections/infra/windows_ops
+        run: |
+          python -m venv /tmp/ansible-galaxy-venv
+          /tmp/ansible-galaxy-venv/bin/python -m pip install 'ansible-core>=2.22,<2.23'
+          PATH="/tmp/ansible-galaxy-venv/bin:$PATH" .github/scripts/install-ci-dependencies.sh "/tmp/ci-collections"
 
       - name: Run ansible-lint
-        run: ansible-lint
+        uses: ansible/ansible-lint@v26.11.1
+        with:
+          working_directory: ansible_collections/infra/windows_ops
 
   tox-linters:
     uses: ansible-network/github_actions/.github/workflows/tox-linters.yml@main

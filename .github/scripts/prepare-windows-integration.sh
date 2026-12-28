@@ -19,7 +19,7 @@ python -m pip install --disable-pip-version-check 'ansible-core>=2.22,<2.23' pyw
 export ANSIBLE_COLLECTIONS_PATH="$HOME:$HOME/.ansible/collections"
 cd "$collection_dir"
 bash .github/scripts/retry-setup.sh \
-    ansible-galaxy collection install -r collections/requirements.yml -p "$HOME"
+    .github/scripts/install-ci-dependencies.sh "$HOME"
 
 # Wait for the newly configured WinRM endpoint to be usable from WSL. This
 # checks transport readiness only; role failures are never retried or suppressed.
@@ -28,7 +28,7 @@ for attempt in {1..10}; do
         -m ansible.windows.win_ping -v; then
         exit 0
     fi
-    echo "WinRM is not ready from WSL (attempt $attempt/10)" >&2
+    echo "WinRM is not ready from the WSL controller (attempt $attempt/10)" >&2
     sleep 3
 done
 echo 'WinRM transport did not become ready from the WSL controller' >&2
