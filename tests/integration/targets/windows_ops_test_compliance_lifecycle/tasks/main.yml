@@ -196,12 +196,18 @@
         that:
           - lifecycle_state.profiles | length == 3
           - lifecycle_state.profiles['windows-server-stig'].connectionStatus == 'connected'
+          - lifecycle_state.profiles['windows-server-stig'].framework == 'DISA_STIG'
+          - lifecycle_state.profiles['windows-server-stig'].displayName == 'Windows Server STIG'
           - lifecycle_state.profiles['windows-server-stig'].currentVersion.version == '1.0.0'
           - lifecycle_state.profiles['windows-server-stig'].versionHistory | length == 1
           - lifecycle_state.profiles['windows-server-cis-l2'].connectionStatus == 'connected'
+          - lifecycle_state.profiles['windows-server-cis-l2'].framework == 'CIS_BENCHMARK'
+          - lifecycle_state.profiles['windows-server-cis-l2'].displayName == 'Windows Server CIS Level 2'
           - lifecycle_state.profiles['windows-server-cis-l2'].currentVersion.version == '5.1.0'
           - lifecycle_state.profiles['windows-server-cis-l2'].versionHistory | length == 1
           - lifecycle_state.profiles['windows-server-cis-l1'].connectionStatus == 'connected'
+          - lifecycle_state.profiles['windows-server-cis-l1'].framework == 'CIS_BENCHMARK'
+          - lifecycle_state.profiles['windows-server-cis-l1'].displayName == 'Windows Server CIS Level 1'
           - lifecycle_state.profiles['windows-server-cis-l1'].currentVersion.version == '5.1.0'
           - lifecycle_state.profiles['windows-server-cis-l1'].versionHistory | length == 3
           - lifecycle_state.profiles['windows-server-cis-l1'].versionHistory[1].previousVersion == '5.1.0'
@@ -215,6 +221,7 @@
         that:
           - lifecycle_requests | length == 9
           - lifecycle_requests | map(attribute='status') | list == [201, 200, 201, 201, 200, 204, 201, 201, 201]
+          - lifecycle_requests | map(attribute='path') | list == ['/api/compliance/profiles/connect', '/api/compliance/profiles/connect', '/api/compliance/profiles/connect', '/api/compliance/profiles/connect', '/api/compliance/profiles/disconnect', '/api/compliance/profiles/disconnect', '/api/compliance/profiles/connect', '/api/compliance/profiles/connect', '/api/compliance/profiles/connect']
           - lifecycle_requests | map(attribute='changed') | list == [true, false, true, true, true, false, true, true, true]
           - lifecycle_initial_change_counts == [1, 0, 1, 1]
           - lifecycle_absent_change_counts == [1, 0]
@@ -289,6 +296,8 @@
           - lifecycle_inventory_disconnect.stdout | regex_findall('changed=([0-9]+)') | last | default('0') | int == 1
           - lifecycle_inventory_requests | length == lifecycle_requests | length + 2
           - lifecycle_inventory_requests[-1].path is search('/disconnect')
+          - lifecycle_inventory_state.profiles['windows-server-inventory-test'].framework == 'CIS_BENCHMARK'
+          - lifecycle_inventory_state.profiles['windows-server-inventory-test'].displayName == 'Inventory Precedence Test'
           - lifecycle_inventory_state.profiles['windows-server-inventory-test'].connectionStatus == 'disconnected'
           - lifecycle_inventory_state.profiles['windows-server-inventory-test'].disconnectedAt is not none
         fail_msg: Inventory-provided lifecycle inputs were not honored.
