@@ -6,7 +6,7 @@
   gather_facts: false
   vars:
     ansible_python_interpreter: "{{ ansible_playbook_python }}"
-    role_path: /usr/share/ansible/collections/ansible_collections/infra/windows_ops/tests/integration/targets/windows_ops_test_compliance_lifecycle
+    role_path: /runner/project/tests/integration/targets/windows_ops_test_compliance_lifecycle
   tasks:
     - name: Exercise the owned lifecycle qualification target
       ansible.builtin.include_tasks: >-
