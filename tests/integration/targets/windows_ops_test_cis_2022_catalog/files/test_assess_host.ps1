@@ -271,7 +271,7 @@ $script:exportMode = 'valid'
 $script:exportPath = ''
 function secedit.exe {
     $script:exportPath = $args[[array]::IndexOf($args, '/cfg') + 1]
-    if ('/mergedpolicy' -notin $args -or 'USER_RIGHTS' -notin $args) { throw 'Incomplete native export scope.' }
+    if ('SECURITYPOLICY' -notin $args -or 'USER_RIGHTS' -notin $args) { throw 'Incomplete native export scope.' }
     $global:LASTEXITCODE = 0
     switch ($script:exportMode) {
         'valid' {
@@ -280,6 +280,16 @@ function secedit.exe {
                 '[Privilege Rights]', 'SeNetworkLogonRight = *S-1-5-32-544,*S-1-5-11')
         }
         'missing' { Set-Content -LiteralPath $script:exportPath -WhatIf:$false -Value '[System Access]' }
+        'fallback' {
+            if ('/mergedpolicy' -in $args) {
+                Set-Content -LiteralPath $script:exportPath -WhatIf:$false -Value '[System Access]'
+            }
+            else {
+                Set-Content -LiteralPath $script:exportPath -WhatIf:$false -Value @(
+                    '[System Access]', 'EnableGuestAccount = 0', 'LSAAnonymousNameLookup = 0',
+                    '[Privilege Rights]', 'SeNetworkLogonRight = *S-1-5-32-544,*S-1-5-11')
+            }
+        }
         'duplicate' {
             Set-Content -LiteralPath $script:exportPath -WhatIf:$false -Value @(
                 '[System Access]', 'EnableGuestAccount=0', 'EnableGuestAccount=1', '[Privilege Rights]')
@@ -287,9 +297,18 @@ function secedit.exe {
         'failed' { $global:LASTEXITCODE = 5 }
     }
 }
-$security = Get-CisSecurityExport
+$securityExport = Get-CisSecurityExport
+$security = $securityExport.sections
 Assert-Case 'complete effective export parsed' ($security['System Access']['EnableGuestAccount'] -eq '0')
+Assert-Case 'complete effective export does not require fallback' (-not $securityExport.export_fallback)
 Assert-Case 'native export temp file removed after success' (-not (Test-Path -LiteralPath $script:exportPath))
+$script:exportMode = 'fallback'
+$securityExport = Get-CisSecurityExport
+$security = $securityExport.sections
+Assert-Case 'incomplete merged export falls back to local policy' $securityExport.export_fallback
+Assert-Case 'fallback preserves complete effective sections' ($security['System Access']['EnableGuestAccount'] -eq '0')
+Assert-Case 'fallback removes owned export file' (-not (Test-Path -LiteralPath $script:exportPath))
+$script:exportMode = 'valid'
 foreach ($mode in @('missing', 'duplicate', 'failed')) {
     $script:exportMode = $mode
     $rejected = $false
@@ -299,7 +318,7 @@ foreach ($mode in @('missing', 'duplicate', 'failed')) {
 }
 $script:exportMode = 'valid'
 $WhatIfPreference = $true
-try { $security = Get-CisSecurityExport }
+try { $security = (Get-CisSecurityExport).sections }
 finally { $WhatIfPreference = $false }
 Assert-Case 'effective export still reads under caller WhatIf' ($security['System Access']['EnableGuestAccount'] -eq '0')
 Assert-Case 'owned export cleanup runs under caller WhatIf' (-not (Test-Path -LiteralPath $script:exportPath))

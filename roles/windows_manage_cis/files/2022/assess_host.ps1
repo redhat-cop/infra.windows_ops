@@ -144,17 +144,38 @@ function Get-CisSecurityExport {
                 $sections[$section][$key] = $Matches[2].Trim()
             }
         }
+        $exportFallback = $false
+        if ($domain -and (-not $sections.ContainsKey('Privilege Rights') -or -not $sections.ContainsKey('System Access'))) {
+            $exportFallback = $true
+            Set-Content -LiteralPath $file -Value '' -Encoding Unicode
+            $arguments = @('/export', '/cfg', $file, '/areas', 'SECURITYPOLICY', 'USER_RIGHTS', '/quiet')
+            & secedit.exe @arguments | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "secedit export failed: $LASTEXITCODE" }
+            $sections = @{}
+            $section = ''
+            foreach ($line in Get-Content -LiteralPath $file) {
+                if ($line -match '^\[(.+)\]$') {
+                    $section = $Matches[1]
+                    if ($sections.ContainsKey($section)) { throw "Duplicate export section: $section" }
+                    $sections[$section] = @{}
+                }
+                elseif ($line -match '^([^=]+?)\s*=\s*(.*)$' -and $sections.ContainsKey($section)) {
+                    $key = $Matches[1].Trim()
+                    if ($sections[$section].ContainsKey($key)) { throw "Duplicate policy key: $key" }
+                    $sections[$section][$key] = $Matches[2].Trim()
+                }
+            }
+        }
         if (-not $sections.ContainsKey('Privilege Rights') -or -not $sections.ContainsKey('System Access')) {
             throw 'The security export lacks required sections.'
         }
-        return $sections
+        return @{ sections = $sections; export_fallback = $exportFallback }
     }
     finally {
         # Remove only our owned export, including when the caller requests WhatIf.
         Remove-Item -LiteralPath $file -Force -ErrorAction Stop -WhatIf:$false
     }
 }
-
 function ConvertTo-CisSid {
     param([string]$Identity)
     $value = $Identity.Trim().TrimStart('*')
@@ -168,8 +189,11 @@ function ConvertTo-CisSid {
 $descriptors = ConvertFrom-Json -InputObject $DescriptorsJson
 $findings = @{}
 $security = $null
+$exportFallback = $false
 if (@($descriptors | Where-Object { $_.mechanism -in @('user_right', 'security_policy') }).Count -gt 0) {
-    $security = Get-CisSecurityExport
+    $securityExport = Get-CisSecurityExport
+    $security = $securityExport.sections
+    $exportFallback = [bool]$securityExport.export_fallback
 }
 foreach ($descriptor in $descriptors) {
     $id = [string]$descriptor.rule_id
@@ -213,4 +237,4 @@ foreach ($descriptor in $descriptors) {
     }
     $findings[$id] = @{ compliant = [bool]$compliant; observations = @($observations); changed = $false }
 }
-$Ansible.Result = @{ findings = $findings; count = $findings.Count }
+$Ansible.Result = @{ findings = $findings; count = $findings.Count; export_fallback = $exportFallback }

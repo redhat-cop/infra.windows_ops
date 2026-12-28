@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - windows_manage_cis - Fall back to the local Windows Server 2022 security export when a domain-joined merged export omits required sections.
