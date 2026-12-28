@@ -1,0 +1,148 @@
+---
+- name: Qualify the CIS Level 1 export source
+  hosts: win2022-member
+  gather_facts: false
+  vars:
+    windows_manage_cis_profile: Level 1
+    windows_manage_cis_only_rules: ['18.10.93.2.1']
+    windows_manage_cis_skip_rules: []
+    windows_manage_cis_categories: [administrative_templates]
+    windows_manage_cis_audit_only: true
+    windows_manage_cis_generate_report: false
+  tasks:
+    - name: Assess one CIS Level 1 rule
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_cis
+
+    - name: Retain the CIS Level 1 findings for export
+      ansible.builtin.set_fact:
+        _cis_l1_export_results: "{{ windows_manage_cis_results }}"
+
+- name: Qualify the CIS Level 2 export source
+  hosts: win2022-member
+  gather_facts: false
+  vars:
+    windows_manage_cis_profile: Level 2
+    windows_manage_cis_only_rules: ['18.10.18.1']
+    windows_manage_cis_skip_rules: []
+    windows_manage_cis_categories: [administrative_templates]
+    windows_manage_cis_audit_only: true
+    windows_manage_cis_generate_report: false
+  tasks:
+    - name: Assess one CIS Level 2 rule
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_cis
+
+    - name: Retain the CIS Level 2 findings for export
+      ansible.builtin.set_fact:
+        _cis_l2_export_results: "{{ windows_manage_cis_results }}"
+
+- name: Qualify the STIG export source
+  hosts: win2022-dc
+  gather_facts: false
+  vars:
+    windows_manage_stig_only_rules: ['V-254341']
+    windows_manage_stig_skip_rules: []
+    windows_manage_stig_categories: [security_options]
+    windows_manage_stig_2022_audit_only: true
+    windows_manage_stig_generate_report: false
+  tasks:
+    - name: Assess one STIG rule
+      ansible.builtin.include_role:
+        name: infra.windows_ops.windows_manage_stig
+
+    - name: Retain the STIG findings for export
+      ansible.builtin.set_fact:
+        _stig_export_results: "{{ windows_manage_stig_results }}"
+
+- name: Export the qualified inventory-scoped compliance findings
+  hosts: localhost
+  connection: local
+  become: false
+  gather_facts: false
+  vars:
+    _cis_l1_inventory: windows-member-qual
+    _cis_l1_host: win2022-member
+    _cis_l2_inventory: windows-member-qual
+    _cis_l2_host: win2022-member
+    _stig_inventory: windows-supported-qual
+    _stig_host: win2022-dc
+    _export_root: /runner/artifacts/compliance-export-qualification
+  tasks:
+    - name: Build the CIS Level 1 portable findings
+      ansible.builtin.set_fact:
+        _cis_l1_portable_results: |-
+          {% set portable = [] %}
+          {% for result in hostvars[_cis_l1_host]._cis_l1_export_results %}
+          {% set _ = portable.append({
+               'host': _cis_l1_host,
+               'rule_id': result.rule_id,
+               'title': result.rule_title,
+               'status': result.status,
+               'severity': 'Medium',
+               'actual_value': result.current_value,
+               'expected_value': result.expected_value
+             }) %}
+          {% endfor %}
+          {{ portable | to_json }}
+
+    - name: Build the CIS Level 2 portable findings
+      ansible.builtin.set_fact:
+        _cis_l2_portable_results: |-
+          {% set portable = [] %}
+          {% for result in hostvars[_cis_l2_host]._cis_l2_export_results %}
+          {% set _ = portable.append({
+               'host': _cis_l2_host,
+               'rule_id': result.rule_id,
+               'title': result.rule_title,
+               'status': result.status,
+               'severity': 'Medium',
+               'actual_value': result.current_value,
+               'expected_value': result.expected_value
+             }) %}
+          {% endfor %}
+          {{ portable | to_json }}
+
+    - name: Build the STIG portable findings
+      ansible.builtin.set_fact:
+        _stig_portable_results: |-
+          {% set portable = [] %}
+          {% for result in hostvars[_stig_host]._stig_export_results %}
+          {% set _ = portable.append({
+               'host': _stig_host,
+               'rule_id': result.rule_id,
+               'title': result.title,
+               'status': result.status,
+               'severity': result.severity,
+               'actual_value': result.current_value,
+               'expected_value': result.expected_value
+             }) %}
+          {% endfor %}
+          {{ portable | to_json }}
+
+    - name: Export the CIS Level 1 inventory
+      ansible.builtin.import_tasks: tasks/compliance/export.yml
+      vars:
+        compliance_profile: cis_l1
+        compliance_inventory_name: "{{ _cis_l1_inventory }}"
+        compliance_allowed_hosts: ["{{ _cis_l1_host }}"]
+        compliance_results: "{{ _cis_l1_portable_results }}"
+        compliance_export_dir: "{{ _export_root }}/cis-l1"
+
+    - name: Export the CIS Level 2 inventory
+      ansible.builtin.import_tasks: tasks/compliance/export.yml
+      vars:
+        compliance_profile: cis_l2
+        compliance_inventory_name: "{{ _cis_l2_inventory }}"
+        compliance_allowed_hosts: ["{{ _cis_l2_host }}"]
+        compliance_results: "{{ _cis_l2_portable_results }}"
+        compliance_export_dir: "{{ _export_root }}/cis-l2"
+
+    - name: Export the STIG inventory
+      ansible.builtin.import_tasks: tasks/compliance/export.yml
+      vars:
+        compliance_profile: stig
+        compliance_inventory_name: "{{ _stig_inventory }}"
+        compliance_allowed_hosts: ["{{ _stig_host }}"]
+        compliance_results: "{{ _stig_portable_results }}"
+        compliance_export_dir: "{{ _export_root }}/stig"
