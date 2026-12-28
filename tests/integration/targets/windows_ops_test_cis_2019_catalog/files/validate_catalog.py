@@ -62,7 +62,8 @@ for control in actual:
         assert control['manual_reason']
         assert control['manual_procedure'] and control['manual_evidence']
     assert control['documentation'].startswith(
-        'docs/cis-2019-coverage.md#control-')
+        'roles/windows_manage_cis/docs/'
+        'windows-server-2019/coverage.md#control-')
     document, anchor = control['documentation'].split('#')
     assert ('id="' + anchor + '"') in (repo / document).read_text()
 for label, expected in source['member_profiles'].items():

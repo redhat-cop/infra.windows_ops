@@ -23,7 +23,9 @@ mistakes = [
 ]
 with tempfile.TemporaryDirectory(prefix='cis2019-regressions-') as directory:
     root = Path(directory)
-    for relative in [catalog, canonical, Path('docs/cis-2019-coverage.md'),
+    for relative in [catalog, canonical,
+                     Path('roles/windows_manage_cis/docs/'
+                          'windows-server-2019/coverage.md'),
                      target / 'files/validate_catalog.py',
                      target / 'files/source-index.json.gz']:
         destination = root / relative

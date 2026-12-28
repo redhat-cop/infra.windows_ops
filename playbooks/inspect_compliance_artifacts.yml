@@ -1,0 +1,13 @@
+---
+# Inspect retained compliance artifacts on the execution node.
+#
+# Required variables:
+# - compliance_artifact_dir: existing directory to inspect.
+- name: Inspect retained compliance artifacts
+  hosts: localhost
+  connection: local
+  become: false
+  gather_facts: false
+  tasks:
+    - name: Inspect retained compliance artifacts
+      ansible.builtin.import_tasks: tasks/compliance/inspect_artifacts.yml

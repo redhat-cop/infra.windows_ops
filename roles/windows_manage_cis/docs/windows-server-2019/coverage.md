@@ -27,7 +27,7 @@ For each operator workflow, retain the required value, actual evidence, scope, o
 
 ## Source comparison
 
-Compared the supplied PDF identities, assessment labels, profiles and physical pages with the committed catalog and compressed source index. Compared the older local research inventories against that source: their L1/L2 ID sets match 297/366, but their gap summaries still describe the previous 36-handler implementation. This committed register supersedes those local gap summaries for this PR. In particular, administrator lockout is 1.2.3 and reset-counter duration is 1.2.4; Level 2 inherits Level 1. Source recommendations 2.2.32/2.2.33 prescribe different exact assignments for the same Member Server privilege. Both remain unresolved operator workflows pending an accepted interpretation, including IIS and SQL service exceptions. No other Windows release supplies recommendation IDs or values for this register.
+Compared the supplied PDF identities, assessment labels, profiles and physical pages with the committed catalog and compressed source index. Compared the older local research inventories against that source: their L1/L2 ID sets match 297/366, but their gap summaries still describe the previous 36-handler implementation. This committed register supersedes those local gap summaries. In particular, administrator lockout is 1.2.3 and reset-counter duration is 1.2.4; Level 2 inherits Level 1. Source recommendations 2.2.32/2.2.33 prescribe different exact assignments for the same Member Server privilege. Both remain unresolved operator workflows pending an accepted interpretation, including IIS and SQL service exceptions. No other Windows release supplies recommendation IDs or values for this register.
 
 ## Per-control register
 

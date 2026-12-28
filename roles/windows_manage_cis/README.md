@@ -1,7 +1,11 @@
 windows_manage_cis
 ==================
 
-A role for CIS Windows Server assessment, selected remediation and reporting. It uses source-pinned 2019/2022/2025 implementations; automation and native qualification remain partial.
+A role for CIS Windows Server assessment, selected remediation and reporting.
+It uses source-pinned 2019/2022/2025 implementations. Member Server assessment,
+reporting, and selective remediation workflows are qualified; full
+all-rule remediation, Server Core, domain-controller execution, and additional
+transports remain outside the current scope.
 
 Requirements
 ------------
@@ -12,7 +16,7 @@ Requirements
 * Collection dependencies (see `galaxy.yml` and `meta/runtime.yml` for version requirements)
 
 **Source and implementation scope:**
-* Windows Server 2019: source-pinned CIS **v5.0.1**, with **297 Level 1 - Member Server** recommendations and **366 Level 2 - Member Server** recommendations including L1. Nine account-policy controls, all 27 Member Server advanced-audit controls and 255 registry recommendations have configuration handlers. L1 selects 227 automated configuration recommendations and 70 operator workflows; L2 selects 291 and 75 respectively. The [2019 coverage register](../../docs/cis-2019-coverage.md) accounts for all 400 source recommendations, including the separate DC/Next Generation dispositions. Every operator workflow has a reason, policy location, procedure and evidence requirements. Documentation coverage does not establish host compliance or full native qualification.
+* Windows Server 2019: source-pinned CIS **v5.0.1**, with **297 Level 1 - Member Server** recommendations and **366 Level 2 - Member Server** recommendations including L1. Nine account-policy controls, all 27 Member Server advanced-audit controls and 255 registry recommendations have configuration handlers. L1 selects 227 automated configuration recommendations and 70 operator workflows; L2 selects 291 and 75 respectively. The [2019 coverage register](docs/windows-server-2019/coverage.md) accounts for all 400 source recommendations, including the separate DC/Next Generation dispositions. Every operator workflow has a reason, policy location, procedure and evidence requirements. Documentation coverage does not establish host compliance or full native qualification.
 * Windows Server 2022: **v5.1.0**, 299 L1 Member Server recommendations and 371 L2 including L1. **310 configured-value remediation handlers**, **41 additional read-only L2 assessments** and **20 documented owner/manual findings**; all 408 source recommendations have audit/remediation runbooks. See the [2022 coverage matrix](docs/windows-server-2022/README.md) for exact assessment and qualification scope.
 * Windows Server 2025: source-pinned CIS **v2.1.1**, with complete recommendation accounting and manual procedures in the [2025 coverage register](CIS_2025_COVERAGE.md).
 
@@ -77,12 +81,15 @@ Domain-joined account/audit results describe effective host policy. They do not 
 Default Domain Policy placement or domain-user Password Settings Objects.
 Standalone hosts expose configuration evidence as unscored `AUDITED`, rather
 than claiming Member Server compliance. Domain-controller and client execution
-are rejected by the 2019 entry point. Full Member/Core/transport qualification
-remains pending.
+are rejected by the 2019 entry point. The current release scope is Member Server
+assessment; Server Core, additional transports, and domain-controller execution
+are outside this workflow.
 
 2019 JSON and HTML reports retain source/profile identity, all selected outcomes
-and configuration/operator-workflow coverage. An unresolved recommendation never becomes
-PASS, and selecting no recommendations never produces a 100% score.
+and configuration/operator-workflow coverage. Every selected recommendation must
+appear exactly once; a missing or duplicate selected recommendation fails before
+report generation. An unresolved recommendation never becomes PASS, and selecting
+no recommendations never produces a 100% score.
 
 Run controller regressions with:
 
@@ -139,8 +146,9 @@ manual boundaries. Read-only assessments perform no policy writes in any mode an
 remain unscored `AUDITED` findings with separate configuration PASS/FAIL evidence.
 Their remediation, policy persistence, restart/application requirements and domain
 backend prerequisites require the approved policy owner. All selected Member Server
-controls have an assessment or a specific manual boundary; full remediation and
-benchmark qualification remain partial.
+controls have an assessment or a specific manual boundary. Selective remediation
+and reporting are qualified; complete all-rule remediation remains outside the
+current release scope.
 
 The legacy version-specific features and tag interface described later do not run
 in the 2022 source-pinned path. For 2022 use rule-ID selectors, not CIS rule tags.
@@ -155,7 +163,8 @@ ansible-test integration windows_ops_test_cis_2022_catalog --docker default --re
 The Windows target `windows_ops_test_windows_manage_cis` selects 2022 fixtures by
 native build. They exercise audit, caller check mode, apply, repeat, skip, report
 serialization, policy preservation and independently verified original-state restoration.
-Native qualification remains limited to the environments actually tested in CI.
+Native qualification is limited to the supported Member Server fixtures and
+transports exercised by the retained test matrix.
 
 Role Variables
 --------------
@@ -286,7 +295,7 @@ License
 
 GNU General Public License v3.0 or later
 
-See [LICENCE](https://github.com/redhat-cop/infra.windows_ops/blob/main/LICENSE) to see the full text.
+See [LICENSE](https://github.com/redhat-cop/infra.windows_ops/blob/main/LICENSE) to see the full text.
 
 Author Information
 ------------------

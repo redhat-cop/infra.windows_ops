@@ -1,0 +1,5 @@
+---
+minor_changes:
+  - inspect_compliance_artifacts - Add an execution-node artifact inspection playbook that includes hidden files and rejects inaccessible paths.
+  - windows_manage_stig - Replace development-process manual-procedure links with finding-local instructions.
+  - compliance - Update qualification, AAP workflow, CI dependency, and selected-rule reporting documentation.
