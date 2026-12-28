@@ -84,7 +84,7 @@
                'expected_value': result.expected_value
              }) %}
           {% endfor %}
-          {{ portable | to_json }}
+          {{ portable }}
 
     - name: Build the CIS Level 2 portable findings
       ansible.builtin.set_fact:
@@ -101,7 +101,7 @@
                'expected_value': result.expected_value
              }) %}
           {% endfor %}
-          {{ portable | to_json }}
+          {{ portable }}
 
     - name: Build the STIG portable findings
       ansible.builtin.set_fact:
@@ -118,7 +118,7 @@
                'expected_value': result.expected_value
              }) %}
           {% endfor %}
-          {{ portable | to_json }}
+          {{ portable }}
 
     - name: Export the CIS Level 1 inventory
       ansible.builtin.import_tasks: tasks/compliance/export.yml
