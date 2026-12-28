@@ -13,6 +13,7 @@
     username: "{{ windows_manage_service_username | default(omit) }}"
     password: "{{ windows_manage_service_password | default(omit) }}"
     force_dependent_services: "{{ windows_manage_service_force_dependent_services | default(omit) }}"
+  no_log: true
 
 - name: Check Win Service
   ansible.windows.win_service_info:

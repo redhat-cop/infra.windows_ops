@@ -1,0 +1,34 @@
+---
+name: "Windows Server STIG Assessment Survey"
+description: "Audit-only SCC assessment inputs"
+spec:
+  - question_name: "Inventory Target"
+    question_description: "Inventory group or pattern to assess"
+    required: true
+    variable: "compliance_target_hosts"
+    type: "text"
+    default: "all:!localhost:!127.0.0.1"
+
+  - question_name: "Evidence Directory"
+    question_description: "Existing private parent for retained result XML and provenance"
+    required: true
+    variable: "scc_evidence_dir"
+    type: "text"
+
+  - question_name: "Backstage API URL"
+    question_description: "Optional HTTPS ingestion endpoint"
+    required: false
+    variable: "backstage_api_url"
+    type: "text"
+
+  - question_name: "Scan ID"
+    question_description: "Unique scan identifier required for ingestion"
+    required: false
+    variable: "scan_id"
+    type: "text"
+
+  - question_name: "Ingest Token"
+    question_description: "Per-scan authorization token required for ingestion"
+    required: false
+    variable: "ingest_token"
+    type: "password"
