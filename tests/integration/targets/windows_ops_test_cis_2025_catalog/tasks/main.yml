@@ -371,7 +371,7 @@
 - name: Require exact empty-right, SID, failure and cleanup contracts
   ansible.builtin.assert:
     that:
-      - (cis_right_reader_contract.stdout | from_json).count == 19
+      - (cis_right_reader_contract.stdout | from_json).count == 21
       - (cis_right_reader_contract.stdout | from_json).cases | rejectattr('passed') | list | length == 0
 
 - name: Exercise the production native security-option export reader
@@ -390,7 +390,7 @@
 - name: Require exact policy, fallback, failure and cleanup contracts
   ansible.builtin.assert:
     that:
-      - (cis_security_reader_contract.stdout | from_json).count == 8
+      - (cis_security_reader_contract.stdout | from_json).count == 9
       - (cis_security_reader_contract.stdout | from_json).cases | rejectattr('passed') | list | length == 0
 
 - name: Verify whitelist removal plans and every mutation guard

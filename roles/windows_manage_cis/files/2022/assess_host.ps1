@@ -122,7 +122,47 @@ function Test-CisRegistryValue {
     }
 }
 
+function Read-CisSecurityExport {
+    param([Parameter(Mandatory = $true)][string]$Path)
+    $sections = @{}
+    $section = ''
+    foreach ($line in Get-Content -LiteralPath $Path) {
+        if ($line -match '^\[(.+)\]$') {
+            $section = $Matches[1]
+            if ($sections.ContainsKey($section)) { throw "Duplicate export section: $section" }
+            $sections[$section] = @{}
+        }
+        elseif ($line -match '^([^=]+?)\s*=\s*(.*)$' -and $sections.ContainsKey($section)) {
+            $key = $Matches[1].Trim()
+            if ($sections[$section].ContainsKey($key)) { throw "Duplicate policy key: $key" }
+            $sections[$section][$key] = $Matches[2].Trim()
+        }
+    }
+    return $sections
+}
+
+function Get-CisMissingSecurityEntry {
+    param(
+        [Parameter(Mandatory = $true)][hashtable]$Sections,
+        [Parameter(Mandatory = $true)][object[]]$Requirements
+    )
+    $missing = @()
+    foreach ($requirement in $Requirements) {
+        $section = [string]$requirement.section
+        $key = [string]$requirement.key
+        if (-not $Sections.ContainsKey($section) -or -not $Sections[$section].ContainsKey($key)) {
+            $missing += $requirement
+            continue
+        }
+        if ([bool]$requirement.numeric -and [string]$Sections[$section][$key] -notmatch '^\d+$') {
+            throw "Malformed effective security policy: $key"
+        }
+    }
+    return $missing
+}
+
 function Get-CisSecurityExport {
+    param([Parameter(Mandatory = $true)][object[]]$Requirements)
     $file = [IO.Path]::GetTempFileName()
     try {
         $domain = (Get-CimInstance Win32_ComputerSystem -ErrorAction Stop).PartOfDomain
@@ -130,45 +170,34 @@ function Get-CisSecurityExport {
         if ($domain) { $arguments += '/mergedpolicy' }
         & secedit.exe @arguments | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "secedit export failed: $LASTEXITCODE" }
-        $sections = @{}
-        $section = ''
-        foreach ($line in Get-Content -LiteralPath $file) {
-            if ($line -match '^\[(.+)\]$') {
-                $section = $Matches[1]
-                if ($sections.ContainsKey($section)) { throw "Duplicate export section: $section" }
-                $sections[$section] = @{}
-            }
-            elseif ($line -match '^([^=]+?)\s*=\s*(.*)$' -and $sections.ContainsKey($section)) {
-                $key = $Matches[1].Trim()
-                if ($sections[$section].ContainsKey($key)) { throw "Duplicate policy key: $key" }
-                $sections[$section][$key] = $Matches[2].Trim()
-            }
-        }
+
+        $sections = Read-CisSecurityExport -Path $file
+        $missingEntries = Get-CisMissingSecurityEntry -Sections $sections -Requirements $Requirements
         $exportFallback = $false
-        if ($domain -and (-not $sections.ContainsKey('Privilege Rights') -or -not $sections.ContainsKey('System Access'))) {
+
+        if ($domain -and $missingEntries.Count -gt 0) {
             $exportFallback = $true
             Set-Content -LiteralPath $file -Value '' -Encoding Unicode
             $arguments = @('/export', '/cfg', $file, '/areas', 'SECURITYPOLICY', 'USER_RIGHTS', '/quiet')
             & secedit.exe @arguments | Out-Null
             if ($LASTEXITCODE -ne 0) { throw "secedit export failed: $LASTEXITCODE" }
-            $sections = @{}
-            $section = ''
-            foreach ($line in Get-Content -LiteralPath $file) {
-                if ($line -match '^\[(.+)\]$') {
-                    $section = $Matches[1]
-                    if ($sections.ContainsKey($section)) { throw "Duplicate export section: $section" }
-                    $sections[$section] = @{}
+            $localSections = Read-CisSecurityExport -Path $file
+            foreach ($entry in $missingEntries) {
+                $section = [string]$entry.section
+                $key = [string]$entry.key
+                if (-not $localSections.ContainsKey($section) -or -not $localSections[$section].ContainsKey($key)) {
+                    throw "Missing or malformed effective security policy: $key"
                 }
-                elseif ($line -match '^([^=]+?)\s*=\s*(.*)$' -and $sections.ContainsKey($section)) {
-                    $key = $Matches[1].Trim()
-                    if ($sections[$section].ContainsKey($key)) { throw "Duplicate policy key: $key" }
-                    $sections[$section][$key] = $Matches[2].Trim()
-                }
+                if (-not $sections.ContainsKey($section)) { $sections[$section] = @{} }
+                $sections[$section][$key] = $localSections[$section][$key]
             }
+            $missingEntries = Get-CisMissingSecurityEntry -Sections $sections -Requirements $Requirements
         }
-        if (-not $sections.ContainsKey('Privilege Rights') -or -not $sections.ContainsKey('System Access')) {
+
+        if ($missingEntries.Count -gt 0) {
             throw 'The security export lacks required sections.'
         }
+
         return @{ sections = $sections; export_fallback = $exportFallback }
     }
     finally {
@@ -190,8 +219,27 @@ $descriptors = ConvertFrom-Json -InputObject $DescriptorsJson
 $findings = @{}
 $security = $null
 $exportFallback = $false
-if (@($descriptors | Where-Object { $_.mechanism -in @('user_right', 'security_policy') }).Count -gt 0) {
-    $securityExport = Get-CisSecurityExport
+$securityRequirements = @()
+foreach ($descriptor in $descriptors) {
+    switch ($descriptor.mechanism) {
+        'user_right' {
+            $securityRequirements += @{
+                section = 'Privilege Rights'
+                key = [string]$descriptor.key
+                numeric = $false
+            }
+        }
+        'security_policy' {
+            $securityRequirements += @{
+                section = 'System Access'
+                key = [string]$descriptor.key
+                numeric = $true
+            }
+        }
+    }
+}
+if ($securityRequirements.Count -gt 0) {
+    $securityExport = Get-CisSecurityExport -Requirements $securityRequirements
     $security = $securityExport.sections
     $exportFallback = [bool]$securityExport.export_fallback
 }

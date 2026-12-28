@@ -1,7 +1,8 @@
 ---
 - name: Qualify the CIS Level 1 export source
-  hosts: win2022-member
+  hosts: "{{ _cis_l1_host | default('win2022-member') }}"
   gather_facts: false
+  tags: [qualification, source]
   vars:
     windows_manage_cis_profile: Level 1
     windows_manage_cis_only_rules: ['18.10.93.2.1']
@@ -19,8 +20,9 @@
         _cis_l1_export_results: "{{ windows_manage_cis_results }}"
 
 - name: Qualify the CIS Level 2 export source
-  hosts: win2022-member
+  hosts: "{{ _cis_l2_host | default('win2022-member') }}"
   gather_facts: false
+  tags: [qualification, source]
   vars:
     windows_manage_cis_profile: Level 2
     windows_manage_cis_only_rules: ['18.10.18.1']
@@ -38,8 +40,9 @@
         _cis_l2_export_results: "{{ windows_manage_cis_results }}"
 
 - name: Qualify the STIG export source
-  hosts: win2022-dc
+  hosts: "{{ _stig_host | default('win2022-dc') }}"
   gather_facts: false
+  tags: [qualification, source]
   vars:
     windows_manage_stig_only_rules: ['V-254341']
     windows_manage_stig_skip_rules: []
@@ -60,7 +63,9 @@
   connection: local
   become: false
   gather_facts: false
+  tags: [qualification, export]
   vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
     _cis_l1_inventory: windows-member-qual
     _cis_l1_host: win2022-member
     _cis_l2_inventory: windows-member-qual
@@ -76,6 +81,8 @@
           {% for result in hostvars[_cis_l1_host]._cis_l1_export_results %}
           {% set _ = portable.append({
                'host': _cis_l1_host,
+               'inventory': _cis_l1_inventory,
+               'profile': 'cis_l1',
                'rule_id': result.rule_id,
                'title': result.rule_title,
                'status': result.status,
@@ -93,6 +100,8 @@
           {% for result in hostvars[_cis_l2_host]._cis_l2_export_results %}
           {% set _ = portable.append({
                'host': _cis_l2_host,
+               'inventory': _cis_l2_inventory,
+               'profile': 'cis_l2',
                'rule_id': result.rule_id,
                'title': result.rule_title,
                'status': result.status,
@@ -110,6 +119,8 @@
           {% for result in hostvars[_stig_host]._stig_export_results %}
           {% set _ = portable.append({
                'host': _stig_host,
+               'inventory': _stig_inventory,
+               'profile': 'stig',
                'rule_id': result.rule_id,
                'title': result.title,
                'status': result.status,
