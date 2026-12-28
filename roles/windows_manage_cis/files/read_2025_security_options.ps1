@@ -16,7 +16,7 @@ function Test-PoliciesComplete {
     }
     return $true
 }
-function Read-Policies {
+function Read-Policy {
     param([string]$Path)
     $policies = @{}
     $inSection = $false
@@ -39,7 +39,7 @@ try {
     if ($domainJoined) { $arguments += '/mergedpolicy' }
     & secedit.exe @arguments | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "secedit export failed with exit code $LASTEXITCODE" }
-    $policies = Read-Policies -Path $tempFile
+    $policies = Read-Policy -Path $tempFile
     $exportFallback = $false
     if ($domainJoined -and -not (Test-PoliciesComplete -Policies $policies)) {
         $exportFallback = $true
@@ -47,7 +47,7 @@ try {
         $arguments = @('/export', '/cfg', $tempFile, '/areas', 'SECURITYPOLICY', '/quiet')
         & secedit.exe @arguments | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "secedit export failed with exit code $LASTEXITCODE" }
-        $policies = Read-Policies -Path $tempFile
+        $policies = Read-Policy -Path $tempFile
     }
     if (-not (Test-PoliciesComplete -Policies $policies)) {
         foreach ($key in $Keys) {

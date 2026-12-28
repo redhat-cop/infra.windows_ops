@@ -55,11 +55,13 @@ try {
         foreach ($key in $Keys) {
             if ($mergedPolicies.ContainsKey($key)) {
                 $policies[$key] = $mergedPolicies[$key]
-            } elseif ($localPolicies.ContainsKey($key)) {
+            }
+            elseif ($localPolicies.ContainsKey($key)) {
                 $policies[$key] = $localPolicies[$key]
             }
         }
-    } else {
+    }
+    else {
         $arguments = @('/export', '/cfg', $mergedFile, '/areas', 'SECURITYPOLICY', '/quiet')
         & secedit.exe @arguments | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "secedit export failed with exit code $LASTEXITCODE" }

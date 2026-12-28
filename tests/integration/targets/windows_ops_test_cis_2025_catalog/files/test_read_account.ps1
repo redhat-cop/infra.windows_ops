@@ -122,7 +122,8 @@ $results = foreach ($case in $cases) {
         if ($Ansible.Changed -ne $false) { throw 'Read-only policy query reported a change' }
         $expectedCalls = if ($Fixture.Domain) {
             if ($Fixture.ContainsKey('Failure') -and $Fixture.Failure -like 'merged secedit export failed*') { 1 } else { 2 }
-        } else { 1 }
+        }
+        else { 1 }
         if ($fixtureCapture.Calls -ne $expectedCalls) { throw "Expected $expectedCalls secedit exports; received $($fixtureCapture.Calls)" }
         if ($Fixture.Domain) {
             if (-not $fixtureCapture.UsedMerged[0]) { throw 'Merged export was not requested first' }

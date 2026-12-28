@@ -183,7 +183,8 @@ $results = foreach ($case in $cases) {
         $expectedCalls = if ($Fixture.Domain) {
             if ($Fixture.ContainsKey('MergedLines') -and (($Fixture.MergedLines -join "`r`n") -notmatch '(?m)^\[Privilege Rights\]\s*$')) { @($true, $false) }
             else { @($true) }
-        } else { @($false) }
+        }
+        else { @($false) }
         if (($capture.Calls -join ',') -cne ($expectedCalls -join ',')) { throw 'Incorrect secedit export sequence' }
         if (-not $Fixture.ContainsKey('Failure')) {
             $expectedFallback = $expectedCalls.Count -eq 2

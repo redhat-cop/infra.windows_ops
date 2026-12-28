@@ -111,7 +111,8 @@ $results = foreach ($case in $cases) {
         $expectedCalls = if ($Fixture.Domain) {
             if ($Fixture.ContainsKey('MergedLines') -and ($Fixture.ExpectedFallback -or $Fixture.ContainsKey('Failure'))) { @($true, $false) }
             else { @($true) }
-        } else { @($false) }
+        }
+        else { @($false) }
         if (($capture.Calls -join ',') -cne ($expectedCalls -join ',')) { throw 'Incorrect secedit export sequence' }
         if ($Ansible.Changed -ne $false) { throw 'Read-only policy query reported a change' }
         if (-not $capture.Path -or (Test-Path -LiteralPath $capture.Path)) { throw 'Export file was not removed' }
