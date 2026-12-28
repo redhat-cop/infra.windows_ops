@@ -24,30 +24,47 @@ workflow is being tested.
    hosts and, unless SCC content is pre-staged, to the pinned DISA artifact
    URLs.
 3. Windows credentials stored in AAP.
-4. A project that points to this collection repository.
-5. Built and published profile-specific execution environments.
+4. A project that points to this collection repository and is pinned to an
+   immutable commit or tag.
+5. Built and published profile-specific execution environments that do not
+   bundle a duplicate copy of `infra.windows_ops`.
 6. At least one reachable supported Windows Server Member Server for each
    advertised OS version: 2019, 2022, and 2025.
 7. A dedicated domain-controller fixture only when STIG domain controls are in
    scope. The CIS pipeline rejects domain controllers and workstations.
-8. An existing private CIS evidence directory, an HTTPS compliance ingestion
-   endpoint, or both.
-9. Reviewed CIS recommendation metadata that is accessible to the CIS
-   execution environment and matches each active benchmark name, version, and
-   PDF SHA256.
+8. An existing private, persistent evidence volume or an HTTPS compliance
+   ingestion endpoint that can retain and export findings.
+9. Reviewed CIS recommendation metadata from an approved source, accessible to
+   the CIS execution environment, that matches each active benchmark name,
+   version, and PDF SHA256.
 
-## 1. Install the collection twice
+## 1. Pin the collection and install it twice
 
-1. Create or select an AAP project for this repository.
+1. Pin the AAP project to an immutable commit or tag. Do not qualify against a
+   moving branch such as `main`.
 2. Sync the project.
-3. Install the collection and its dependencies from
+3. Let AAP install the collection and its dependencies from
    `collections/requirements.yml` into the selected execution environment.
 4. Run the same installation a second time.
 5. Verify that the second run is idempotent and does not create duplicate
    resources.
 
-Capture the project-sync log, both installation job IDs, and evidence that
-the second run made no unintended changes.
+AAP processes `collections/requirements.yml` before a job run. If a collection
+is also installed in the execution environment, the copy from the project's
+requirements file takes precedence regardless of version. This is documented
+by
+[Red Hat for AAP 2.7](https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform/2.7/develop-ref_projects_collections_support).
+For that reason, the compliance EEs intentionally omit `infra.windows_ops`;
+the project revision is the authoritative source.
+
+Record both installation job IDs, the project revision, and the output of:
+
+```bash
+ansible-galaxy collection list infra.windows_ops
+```
+
+Retain the reported collection version and installation path as evidence of
+the collection revision actually loaded by the job.
 
 ## 2. Build and publish the three execution environments
 
@@ -56,6 +73,10 @@ Build a separate execution environment for each profile:
 - `extensions/patterns/compliance_stig/exec_env/execution-environment.yml`
 - `extensions/patterns/compliance_cis_l1/exec_env/execution-environment.yml`
 - `extensions/patterns/compliance_cis_l2/exec_env/execution-environment.yml`
+
+The profile EEs intentionally do not bundle `infra.windows_ops`. AAP installs
+the collection from the pinned project at runtime, eliminating ambiguity about
+which source the job loaded.
 
 For each image:
 
@@ -76,10 +97,22 @@ For each CIS job template, provide:
 - `cis_level`: `1` or `2`.
 - `compliance_target_hosts`: an inventory group or pattern.
 - `cis_rules_metadata_files`: an OS-to-path mapping for every OS represented
-  in the selected inventory. Each reviewed JSON/YAML file must match the active
-  benchmark name, version, and PDF SHA256.
+  in the selected inventory. Obtain each reviewed JSON/YAML file from the
+  approved CIS benchmark source or your organization's approved internal
+  mirror. Record the benchmark name, version, PDF SHA256, and review approval
+  for every file. Do not use placeholder paths or unreviewed exports.
 - Either an existing private `cis_evidence_dir`, or the secure-ingestion set
   `backstage_api_url`, `scan_id`, and `ingest_token`.
+
+When using `cis_evidence_dir`, mount a private, persistent volume at that
+path and ensure the job can create child directories and write files. Do not
+rely on the ephemeral container filesystem for qualification evidence. The
+parent directory must already exist before the job starts.
+
+For ingestion-only CIS runs, omit `cis_evidence_dir`, provide the ingestion
+inputs, and retrieve the CFF output after the job by querying the ingestion
+service's documented scan-state or export API with the same `scan_id` and
+authorized token.
 
 For example, provide non-secret assessment inputs through AAP extra vars or a
 survey:
@@ -102,8 +135,8 @@ store the token only in an approved AAP credential or Vault-backed input.
 For the STIG job template, provide:
 
 - `compliance_target_hosts`: an inventory group or pattern.
-- `scc_evidence_dir`: an existing private parent required to retain result
-  XML and provenance for qualification evidence.
+- `scc_evidence_dir`: an existing private, persistent parent used to retain
+  result XML and provenance for qualification evidence.
 - If secure ingestion is in scope, also provide `backstage_api_url`,
   `scan_id`, and `ingest_token` through approved AAP credentials.
 - Pre-staged pinned SCC content, or network access to the pinned DISA artifact
@@ -199,7 +232,8 @@ Run each profile against the supported inventory:
 
 For each run, verify:
 
-- The intended playbook, project revision, and EE digest were used.
+- The intended playbook, project revision, EE digest, and loaded collection
+  revision were used.
 - The benchmark version, profile level, and host OS match section 5.
 - Assessment remained audit-only.
 - Temporary staging was cleaned on success and on the deliberate failure run.
@@ -209,31 +243,45 @@ For each run, verify:
 - CFF `certification.status` is the expected `uncertified` value.
 
 Save the job ID, job log, inventory name, host list, EE digest, project SHA,
-benchmark/version metadata, and evidence location. For CIS, retain the private
-CFF JSON. For SCC, retain the result XML and provenance and retain either the
-accepted CFF/NDJSON receipt or an independently reproduced CFF JSON produced
-from that retained XML with the pinned normalizer.
+collection revision and path, benchmark/version metadata, and evidence
+location. For CIS, retain the private CFF JSON. For SCC, retain the result XML
+and provenance and retain either the accepted CFF/NDJSON receipt or an
+independently reproduced CFF JSON produced from that retained XML with the
+pinned normalizer.
 
 ## 8. Qualify lifecycle, update, and rollback
+
+The profile's AAP lifecycle operation is the job template. Use the supported
+`ansible.platform.job_template` resource, or the equivalent AAP UI operation,
+to manage its state:
+
+- **Connect:** create or restore the job template with `state: present`.
+- **Disconnect:** remove it with `state: absent`.
+- **Reconnect:** create it again with the recorded definition and
+  `state: present`.
 
 For each profile:
 
 1. Connect the profile and record its identity, AAP profile name, project
    revision, EE digest, historical data, and evidence location.
 2. Upgrade the profile content by moving the project to the selected newer
-   collection revision and the EE to the matching new image digest.
+   immutable collection revision and the EE to the matching new image digest.
 3. Run a representative assessment and verify the benchmark, profile, scanner,
    and host metadata remain correct.
 4. Roll back the project revision and EE digest to the recorded baseline.
 5. Run the representative assessment again and verify that profile identity is
    stable, historical data is preserved, and no duplicate resources were
    created.
-6. Disconnect the profile and verify that it cannot launch new operations.
-7. Reconnect the profile and verify that identity, history, and evidence remain
-   unchanged and that another profile is not affected.
+6. Disconnect the profile by removing its job template with `state: absent`.
+7. Attempt to launch the removed template from the AAP job-template Launch
+   action or the platform-gateway job-template launch endpoint. The launch
+   must fail with a not-found error and must not start a new job.
+8. Reconnect the profile by recreating the job template with `state: present`.
+   Verify that identity, history, and evidence remain unchanged and that
+   another profile is not affected.
 
-Retain the update and rollback job IDs, project revisions, EE digests, and
-before/after evidence for the receiving engineer.
+Retain the update and rollback job IDs, project revisions, EE digests, loaded
+collection revisions, and before/after evidence for the receiving engineer.
 
 ## 9. Qualify secure ingestion
 
@@ -243,13 +291,20 @@ For each profile, test ingestion with:
 - An invalid token
 - A failed POST
 - A partial host failure
-- A timeout
+- A timeout before the endpoint commits
+- A lost acknowledgement after the endpoint commits
 - Missing output
 - A TLS or redirect failure
 
-Use distinct scan IDs for repeated cases. Require every failed case to remain
-incomplete. Never accept a partial scan as a successful assessment. Inspect
-the endpoint's recorded scan state after an ambiguous timeout before retrying.
+Use distinct scan IDs for repeated cases.
+
+For a timeout before commit, require the endpoint's authoritative scan state
+to remain incomplete. For a lost acknowledgement after commit, do not treat
+the client timeout alone as failure. Query the endpoint's recorded scan state
+using the same `scan_id` before retrying, and accept the run only if that
+authoritative state is complete.
+
+Never accept a partial scan as a successful assessment.
 
 ## 10. Qualify concurrency and scale
 
@@ -265,6 +320,7 @@ For every acceptance test, retain:
 
 - AAP job ID
 - Collection commit SHA
+- Loaded collection version and path
 - EE image digest
 - Inventory name and host list
 - Profile and benchmark version

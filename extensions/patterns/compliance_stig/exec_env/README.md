@@ -1,5 +1,10 @@
 # Windows STIG Execution Environment
 
+This image intentionally does not bundle `infra.windows_ops`. AAP installs the
+collection and its dependencies from the project's `collections/requirements.yml`;
+those project requirements take precedence over any collection copied into the
+image.
+
 Build the execution environment manually and push it to Quay:
 
 ```bash
