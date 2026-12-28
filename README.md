@@ -88,6 +88,12 @@ Name | Description
 [infra.windows_ops.windows_manage_stig](https://github.com/redhat-cop/infra.windows_ops/blob/main/roles/windows_manage_stig/README.md)|A role to enforce DISA STIG compliance for Windows Server 2019, 2022, and 2025.
 
 
+### Playbooks
+Name | Description
+--- | ---
+[infra.windows_ops.compliance_lifecycle](https://github.com/redhat-cop/infra.windows_ops/blob/main/playbooks/compliance_lifecycle.yml)|Manage compliance profile connect, disconnect and reconnect lifecycle state transitions.
+
+
 ## Supported Platforms
 
 ### CIS Compliance

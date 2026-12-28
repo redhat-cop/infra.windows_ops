@@ -18,8 +18,7 @@ source "$HOME/ansible-test-venv/bin/activate"
 python -m pip install --disable-pip-version-check 'ansible-core>=2.22,<2.23' pywinrm
 export ANSIBLE_COLLECTIONS_PATH="$HOME:$HOME/.ansible/collections"
 cd "$collection_dir"
-bash .github/scripts/retry-setup.sh \
-    ansible-galaxy collection install -r collections/requirements.yml --no-deps -p "$HOME"
+.github/scripts/install-ci-dependencies.sh "$HOME"
 
 # Wait for the newly configured WinRM endpoint to be usable from WSL. This
 # checks transport readiness only; role failures are never retried or suppressed.

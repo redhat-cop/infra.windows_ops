@@ -37,6 +37,8 @@ class RunnerTests(unittest.TestCase):
                 'printf "%s\\n" "$@" > invocation\n'
                 '[[ -f tests/integration/inventory.winrm ]] || exit 99\n'
                 'phase=default\n'
+                '[[ " $* " != *stig_2022_catalog_only* ]] || phase=catalog\n'
+                '[[ " $* " != *stig_2022_fixtures_only* ]] || phase=fixtures\n'
                 '[[ " $* " != *stig_2025_catalog_only* ]] || phase=catalog\n'
                 '[[ " $* " != *stig_2025_fixtures_only* ]] || phase=fixtures\n'
                 'printf "%s\\n" "$phase" >> executed\n'
@@ -108,12 +110,13 @@ class RunnerTests(unittest.TestCase):
             with self.subTest(fixture=fixture):
                 self.assertEqual(full.count(fixture), 1)
 
-    def test_2022_stig_runs_full_coverage_without_repeating_fixtures(self):
+    def test_2022_stig_split_preserves_full_coverage(self):
         target = 'windows_ops_test_windows_manage_stig'
         self.assertEqual(self.run_fixture(target=target, selection=target),
-                         (0, False, True, True))
+                         (0, False, False, True))
         tags = self.arguments[self.arguments.index('--tags') + 1]
-        self.assertEqual(tags.split(','), ['all', 'stig_feature_info'])
+        self.assertEqual(tags.split(','), [
+            'all', 'stig_feature_info', 'stig_2022_fixtures_only'])
 
     def test_other_stig_versions_keep_their_explicit_fixture_tags(self):
         target = 'windows_ops_test_windows_manage_stig'
@@ -140,41 +143,52 @@ class RunnerTests(unittest.TestCase):
         target = 'windows_ops_test_windows_manage_stig'
         self.assertEqual(self.run_fixture(
             target=target, selection=target, status=7, diagnostic_status=9),
-            (7, False, True, True))
+            (7, False, False, True))
+        self.assertIn('catalog-result.xml', self.artifacts)
 
-    def test_2025_stig_uses_fresh_processes_and_retains_both_results(self):
+    def test_split_stig_versions_use_fresh_processes_and_retain_results(self):
         target = 'windows_ops_test_windows_manage_stig'
-        result = self.run_fixture(selection=target, target=target,
-                                  version='2025')
-        self.assertEqual(result, (0, False, False, True))
-        self.assertEqual(self.phases, ['catalog', 'fixtures'])
-        self.assertEqual(self.artifacts, {
-            'catalog-result.xml': '<testsuite name="catalog"/>\n',
-            'fixtures-result.xml': '<testsuite name="fixtures"/>\n',
-        })
-
-    def test_2025_stig_stops_on_failure_and_preserves_completed_results(self):
-        target = 'windows_ops_test_windows_manage_stig'
-        for phase, expected in [('catalog', ['catalog']),
-                                ('fixtures', ['catalog', 'fixtures'])]:
-            with self.subTest(phase=phase):
+        for version in ('2022', '2025'):
+            with self.subTest(version=version):
                 result = self.run_fixture(selection=target, target=target,
-                                          version='2025', fail_phase=phase)
-                self.assertEqual(result[0:2], (7, False))
-                self.assertEqual(self.phases, expected)
-                self.assertEqual(set(self.artifacts),
-                                 {f'{item}-result.xml' for item in expected})
+                                          version=version)
+                self.assertEqual(result, (0, False, False, True))
+                self.assertEqual(self.phases, ['catalog', 'fixtures'])
+                self.assertEqual(self.artifacts, {
+                    'catalog-result.xml': '<testsuite name="catalog"/>\n',
+                    'fixtures-result.xml': '<testsuite name="fixtures"/>\n',
+                })
+
+    def test_split_stig_stops_on_failure_and_preserves_results(self):
+        target = 'windows_ops_test_windows_manage_stig'
+        for version in ('2022', '2025'):
+            for phase, expected in [('catalog', ['catalog']),
+                                    ('fixtures', ['catalog', 'fixtures'])]:
+                with self.subTest(version=version, phase=phase):
+                    result = self.run_fixture(selection=target, target=target,
+                                              version=version,
+                                              fail_phase=phase)
+                    self.assertEqual(result[0:2], (7, False))
+                    self.assertEqual(self.phases, expected)
+                    self.assertEqual(set(self.artifacts),
+                                     {f'{item}-result.xml'
+                                      for item in expected})
 
     def test_prior_phase_junit_cannot_mask_missing_later_results(self):
         target = 'windows_ops_test_windows_manage_stig'
-        result = self.run_fixture(selection=target, target=target,
-                                  version='2025', missing_phase='fixtures')
-        self.assertEqual(result[0:2], (1, False))
-        self.assertEqual(self.phases, ['catalog', 'fixtures'])
-        self.assertEqual(set(self.artifacts), {'catalog-result.xml'})
+        for version in ('2022', '2025'):
+            with self.subTest(version=version):
+                result = self.run_fixture(selection=target, target=target,
+                                          version=version,
+                                          missing_phase='fixtures')
+                self.assertEqual(result[0:2], (1, False))
+                self.assertEqual(self.phases, ['catalog', 'fixtures'])
+                self.assertEqual(set(self.artifacts),
+                                 {'catalog-result.xml'})
 
     def test_other_stig_versions_run_once(self):
         target = 'windows_ops_test_windows_manage_stig'
-        self.assertEqual(self.run_fixture(selection=target, target=target),
+        self.assertEqual(self.run_fixture(selection=target, target=target,
+                                          version='2019'),
                          (0, False, True, True))
         self.assertEqual(self.phases, ['default'])

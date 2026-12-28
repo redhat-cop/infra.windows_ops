@@ -1,20 +1,14 @@
 ---
-# Pin dependency repositories by commit so CI installs are reproducible and do
-# not depend on Galaxy availability. The local collection is intentionally
-# omitted so dependency installation does not replace a repository checkout.
 collections:
-  - name: https://github.com/ansible-collections/ansible.windows.git
-    type: git
-    version: 0e39b608990b4f9d2abcf623aa3610f901240122
-  - name: https://github.com/ansible-collections/microsoft.iis.git
-    type: git
-    version: 8afc70a26fef54d8461138fc845b65a2135e4a92
-  - name: https://github.com/ansible-collections/community.windows.git
-    type: git
-    version: 20464e72482c5d4c75af13a2fd62966339cf5ffc
-  - name: https://github.com/ansible-collections/microsoft.ad.git
-    type: git
-    version: 0449b870af3054ea8b02c5d5b70764138ce34bb7
-  - name: https://github.com/ansible-collections/community.general.git
-    type: git
-    version: 2f69bcbc5495ca1b4c5c000b2e118a7c3836eaa4
+  - name: .
+    type: dir
+  - name: ansible.windows
+    version: ">=3.6.0"
+  - name: microsoft.iis
+    version: ">=1.0.2"
+  - name: community.windows
+    version: ">=3.0.0"
+  - name: microsoft.ad
+    version: ">=1.12.1,<2.0.0"
+  - name: community.general
+    version: ">=10.6.0,<12.0.0"
