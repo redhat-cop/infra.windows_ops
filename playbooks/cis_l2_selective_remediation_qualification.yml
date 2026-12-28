@@ -1,0 +1,136 @@
+---
+- name: Qualify selective CIS remediation with independent read-back and restoration
+  hosts: "{{ target_hosts | default('windows_2022_member') }}"
+  gather_facts: false
+  vars:
+    _qualification_rule: 18.10.18.1
+    _qualification_path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppInstaller
+    _qualification_name: EnableAppInstaller
+    _qualification_type: dword
+    _qualification_noncompliant_value: 1
+    _qualification_expected_value: 0
+  tasks:
+    - name: Snapshot the registry key before qualification
+      ansible.windows.win_reg_stat:
+        path: "{{ _qualification_path }}"
+      register: _qualification_key_before
+
+    - name: Snapshot the selected registry value before qualification
+      ansible.windows.win_reg_stat:
+        path: "{{ _qualification_path }}"
+        name: "{{ _qualification_name }}"
+      register: _qualification_value_before
+
+    - name: Exercise selective remediation with an owned fixture
+      block:
+        - name: Seed the selected noncompliant registry value
+          ansible.windows.win_regedit:
+            path: "{{ _qualification_path }}"
+            name: "{{ _qualification_name }}"
+            type: "{{ _qualification_type }}"
+            data: "{{ _qualification_noncompliant_value }}"
+
+        - name: Predict only the selected rule in actual check mode
+          ansible.builtin.include_role:
+            name: infra.windows_ops.windows_manage_cis
+            apply:
+              check_mode: true
+          vars:
+            windows_manage_cis_profile: Level 2
+            windows_manage_cis_only_rules: ["{{ _qualification_rule }}"]
+            windows_manage_cis_skip_rules: []
+            windows_manage_cis_categories: [administrative_templates]
+            windows_manage_cis_generate_report: false
+            windows_manage_cis_audit_only: false
+            windows_manage_cis_allow_disruptive: true
+
+        - name: Independently verify check-mode immutability
+          ansible.windows.win_reg_stat:
+            path: "{{ _qualification_path }}"
+            name: "{{ _qualification_name }}"
+          register: _qualification_after_check
+
+        - name: Require truthful check-mode failure evidence
+          ansible.builtin.assert:
+            that:
+              - _qualification_after_check.value == _qualification_noncompliant_value
+              - windows_manage_cis_results | length == 1
+              - windows_manage_cis_results[0].rule_id == _qualification_rule | string
+              - windows_manage_cis_results[0].status == 'FAIL'
+              - not windows_manage_cis_results[0].changed
+
+        - name: Apply only the selected rule
+          ansible.builtin.include_role:
+            name: infra.windows_ops.windows_manage_cis
+          vars:
+            windows_manage_cis_profile: Level 2
+            windows_manage_cis_only_rules: ["{{ _qualification_rule }}"]
+            windows_manage_cis_skip_rules: []
+            windows_manage_cis_categories: [administrative_templates]
+            windows_manage_cis_generate_report: false
+            windows_manage_cis_audit_only: false
+            windows_manage_cis_allow_disruptive: true
+
+        - name: Independently verify actual remediation
+          ansible.windows.win_reg_stat:
+            path: "{{ _qualification_path }}"
+            name: "{{ _qualification_name }}"
+          register: _qualification_after_apply
+
+        - name: Require exact selected-rule remediation evidence
+          ansible.builtin.assert:
+            that:
+              - _qualification_after_apply.value == _qualification_expected_value
+              - windows_manage_cis_results | map(attribute='rule_id') | list == [_qualification_rule | string]
+              - windows_manage_cis_results[0].status == 'PASS'
+              - windows_manage_cis_results[0].changed
+
+        - name: Repeat only the selected rule
+          ansible.builtin.include_role:
+            name: infra.windows_ops.windows_manage_cis
+          vars:
+            windows_manage_cis_profile: Level 2
+            windows_manage_cis_only_rules: ["{{ _qualification_rule }}"]
+            windows_manage_cis_skip_rules: []
+            windows_manage_cis_categories: [administrative_templates]
+            windows_manage_cis_generate_report: false
+            windows_manage_cis_audit_only: false
+            windows_manage_cis_allow_disruptive: true
+
+        - name: Require repeat idempotence and continued PASS evidence
+          ansible.builtin.assert:
+            that:
+              - windows_manage_cis_results | length == 1
+              - windows_manage_cis_results[0].rule_id == _qualification_rule | string
+              - not windows_manage_cis_results[0].changed
+              - windows_manage_cis_results[0].status == 'PASS'
+
+      always:
+        - name: Restore the exact original property state
+          ansible.windows.win_regedit:
+            path: "{{ _qualification_path }}"
+            name: "{{ _qualification_name }}"
+            state: "{{ 'present' if _qualification_value_before.exists else 'absent' }}"
+            type: "{{ {'REG_DWORD': 'dword', 'REG_QWORD': 'qword', 'REG_SZ': 'string', 'REG_EXPAND_SZ': 'expandstring', 'REG_MULTI_SZ': 'multistring', 'REG_BINARY': 'binary', 'REG_NONE': 'none'}[_qualification_value_before.type] if _qualification_value_before.exists else omit }}"
+            data: "{{ _qualification_value_before.raw_value if _qualification_value_before.exists else omit }}"
+          failed_when: false
+
+        - name: Remove the test-created key if it was originally absent
+          ansible.windows.win_regedit:
+            path: "{{ _qualification_path }}"
+            state: absent
+          when: not _qualification_key_before.exists
+          failed_when: false
+
+        - name: Independently verify restoration
+          ansible.windows.win_reg_stat:
+            path: "{{ _qualification_path }}"
+            name: "{{ _qualification_name }}"
+          register: _qualification_value_restored
+
+        - name: Require exact original-state restoration
+          ansible.builtin.assert:
+            that:
+              - _qualification_value_restored.exists == _qualification_value_before.exists
+              - not _qualification_value_before.exists or _qualification_value_restored.raw_value == _qualification_value_before.raw_value
+              - not _qualification_value_before.exists or _qualification_value_restored.type == _qualification_value_before.type
