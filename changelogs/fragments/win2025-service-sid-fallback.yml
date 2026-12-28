@@ -1,3 +1,3 @@
 ---
 bugfixes:
-  - windows_manage_cis - Resolve Windows 2025 service principals through the Service Control Manager when direct SID translation fails.
+  - windows_manage_cis - Resolve Windows Server 2025 service principals through the Service Control Manager when direct SID translation fails.

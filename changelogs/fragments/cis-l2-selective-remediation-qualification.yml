@@ -1,3 +1,0 @@
----
-minor_changes:
-  - windows_manage_cis - Add a Level 2 selective-remediation qualification playbook with check-mode, apply, repeat and restoration evidence.

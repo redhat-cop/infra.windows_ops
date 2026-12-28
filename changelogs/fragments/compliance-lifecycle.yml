@@ -1,3 +1,4 @@
 ---
 minor_changes:
-  - compliance_lifecycle - Added a controller playbook for stable profile connect, disconnect and reconnect lifecycle state transitions with enforced HTTPS endpoints and private authorization.
+  - compliance_lifecycle - Add stable HTTPS profile lifecycle transitions for connect, disconnect, and reconnect with private authorization (https://github.com/redhat-cop/infra.windows_ops/pull/150).
+  - compliance_lifecycle_qualification - Add an AAP-runnable lifecycle qualification workflow that exercises connect, content update, rollback, disconnect, history preservation, and owned cleanup (https://github.com/redhat-cop/infra.windows_ops/pull/150).

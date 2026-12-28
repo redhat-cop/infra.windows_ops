@@ -1,3 +1,0 @@
----
-minor_changes:
-  - compliance - Add an AAP-runnable lifecycle qualification wrapper for the owned connect, disconnect, reconnect and cleanup target.

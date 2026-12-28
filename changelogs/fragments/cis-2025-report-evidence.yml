@@ -1,2 +1,3 @@
+---
 bugfixes:
-  - windows_manage_cis - retain benchmark version, publisher profile and explicit expected values in Windows Server 2025 registry-policy, user-right, security-option and service results (https://github.com/redhat-cop/infra.windows_ops/pull/137).
+  - windows_manage_cis - Retain benchmark version, publisher profile, and explicit expected values in Windows Server 2025 registry-policy, user-right, security-option, and service results (https://github.com/redhat-cop/infra.windows_ops/pull/137).

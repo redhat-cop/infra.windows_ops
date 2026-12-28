@@ -1,3 +1,4 @@
 ---
 minor_changes:
-  - compliance - Added an inventory-scoped JSON/CSV export workflow that validates portable finding metadata, rejects cross-inventory leakage, preserves the complete JSON document on read-back, emits RFC 4180 CSV with JSON-encoded cells, and supports check mode without reading stale files.
+  - compliance_export - Add inventory-scoped JSON and CSV exports with portable finding validation, cross-inventory rejection, RFC 4180 CSV cells, check-mode support, and complete JSON read-back (https://github.com/redhat-cop/infra.windows_ops/pull/155).
+  - compliance_export_qualification - Add an end-to-end export qualification workflow for STIG, CIS Level 1, and CIS Level 2 findings (https://github.com/redhat-cop/infra.windows_ops/pull/155).
