@@ -240,6 +240,16 @@ def serve(root, plain=False):
 
 
 def owned_server_command(pid):
+    # Linux containers may not expose the expected BusyBox/procps command
+    # format. Prefer /proc because AAP execution environments provide it.
+    try:
+        cmdline = Path(f"/proc/{pid}/cmdline").read_bytes()
+        if cmdline:
+            return b" ".join(
+                part for part in cmdline.split(b"\0") if part
+            ).decode(errors="replace")
+    except OSError:
+        pass
     try:
         result = subprocess.run(
             ["ps", "-p", str(pid), "-o", "command="],
