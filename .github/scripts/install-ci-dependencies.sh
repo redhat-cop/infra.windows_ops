@@ -4,7 +4,8 @@ set -euo pipefail
 path="${1:?collections path is required}"
 mkdir -p "$path"
 
-# Install the pinned collection dependencies from collections/requirements.yml.
-# The requirements file uses direct Git sources so CI remains usable when
-# Ansible Galaxy is unavailable.
-ansible-galaxy collection install -r collections/requirements.yml -p "$path" --no-deps
+# Install the pinned CI collection dependencies without replacing the local
+# checkout. The separate CI requirements file keeps Galaxy-independent pins
+# away from the AAP project-sync requirements, which must include the local
+# collection entry.
+ansible-galaxy collection install -r collections/ci-requirements.yml -p "$path" --no-deps
