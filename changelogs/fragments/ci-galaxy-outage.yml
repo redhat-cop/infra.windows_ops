@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - ci - Install collection dependencies from direct Git tags and run lint and docs jobs without contacting Galaxy, keeping lint and integration jobs available during Galaxy outages.
