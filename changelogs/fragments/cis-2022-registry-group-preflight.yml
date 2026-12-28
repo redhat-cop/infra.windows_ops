@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - windows_manage_cis - Fixed the Windows Server 2022 registry-group preflight so valid mixed DWORD and string settings evaluate without a Jinja syntax error.
