@@ -102,7 +102,7 @@ CASES = [
     ("zero-timeout", {"compliance_ingest_timeout": 0}, [], 2, INGESTION),
     ("excess-timeout", {"compliance_ingest_timeout": 301}, [], 2, INGESTION),
     ("limit", {}, ["--limit", "localhost"], 2, "Reject limits"),
-    ("target-limit", {}, ["--limit", "fixture_a"], 2, "Reject limits"),
+    ("target-limit", {}, ["--limit", "fixture_a,localhost"], 2, "Reject limits"),
     ("tags", {}, ["--tags", "partial"], 2, "Reject limits"),
     ("skip-tags", {}, ["--skip-tags", "partial"], 2, "Reject limits"),
 ]
