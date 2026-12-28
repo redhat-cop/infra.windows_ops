@@ -6,8 +6,6 @@ on:
     branches:
       - main
       - stable-*
-  # Nightly run catches new sanity tests and lint rules added upstream even
-  # when there are no pull requests.
   schedule:
     - cron: "0 6 * * *"
   workflow_dispatch:
@@ -20,5 +18,112 @@ permissions:
   contents: read
 
 jobs:
-  certification:
-    uses: eco-ansible-content/collections-standards/.github/workflows/certification.yml@49c5370064753b62b01792f25473cf58b05b5d47 # 0.0.3
+  build-import:
+    name: Build & import collection
+    runs-on: ubuntu-latest
+    env:
+      CHECK_REQUIRED_TAGS: "True"
+      RUN_ANSIBLE_LINT: "False"
+      CORE_VER: "2.16.19"
+      COLLECTION_ROOT: "."
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12"
+
+      - name: Install ansible-core
+        run: pip install ansible-core=="${CORE_VER}"
+
+      - name: Install distlib required by ansible-galaxy build
+        run: pip install "distlib>=0.3.9"
+
+      - name: Install galaxy-importer
+        run: pip install galaxy-importer=="0.4.39"
+
+      - name: Update galaxy-importer.cfg
+        run: |
+          cat > /tmp/galaxy-importer.cfg << EOF
+          [galaxy-importer]
+          CHECK_REQUIRED_TAGS=${{ env.CHECK_REQUIRED_TAGS }}
+          RUN_ANSIBLE_LINT=${{ env.RUN_ANSIBLE_LINT }}
+          EOF
+
+          echo "GALAXY_IMPORTER_CONFIG=/tmp/galaxy-importer.cfg" >> "${GITHUB_ENV}"
+
+      - name: Build the collection tarball and run galaxy importer on it
+        run: python -m galaxy_importer.main --git-clone-path "${COLLECTION_ROOT}" --output-path /tmp
+
+  lint:
+    name: Lint production
+    runs-on: ubuntu-latest
+    env:
+      CORE_VER: "2.16.19"
+      COLLECTION_ROOT: "."
+      ANSIBLE_COLLECTIONS_PATH: ${{ github.workspace }}:/tmp/ci-collections
+    steps:
+      - name: Check out code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          path: ansible_collections/infra/windows_ops
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12"
+
+      - name: Install ansible-lint and ansible-core
+        run: pip install ansible-lint=="26.4.0" ansible-core=="${CORE_VER}"
+
+      - name: Install distlib required by ansible-galaxy build
+        run: pip install "distlib>=0.3.9"
+
+      - name: Install collection dependencies from Git
+        working-directory: ansible_collections/infra/windows_ops
+        run: .github/scripts/install-ci-dependencies.sh "/tmp/ci-collections"
+
+      - name: Run ansible-lint
+        working-directory: ansible_collections/infra/windows_ops
+        run: ansible-lint --profile=production
+
+  sanity:
+    name: Sanity (Ⓐ${{ matrix.ansible }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ansible:
+          - stable-2.18
+          - stable-2.19
+          - stable-2.20
+          - stable-2.21
+          - stable-2.22
+          - devel
+    steps:
+      - name: Perform sanity testing
+        uses: ansible-community/ansible-test-gh-action@6ded727edb598e670ac056a8e680ca4050bac0a3 # v1.18.0
+        with:
+          ansible-core-version: ${{ matrix.ansible }}
+          testing-type: sanity
+          pull-request-change-detection: false
+          coverage: never
+
+  certification-check:
+    name: certification-check
+    if: always()
+    needs:
+      - build-import
+      - lint
+      - sanity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Decide whether the needed jobs succeeded or failed
+        uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
+        with:
+          jobs: ${{ toJSON(needs) }}

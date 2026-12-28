@@ -73,12 +73,12 @@ run_target() {
     collect_results
 }
 
-if [[ "$TEST_TARGET" == windows_ops_test_windows_manage_stig && "$WINDOWS_VERSION" == 2025 ]]; then
+if [[ "$TEST_TARGET" == windows_ops_test_windows_manage_stig && ( "$WINDOWS_VERSION" == 2022 || "$WINDOWS_VERSION" == 2025 ) ]]; then
     # Release the full catalog's controller/callback state before remediation.
     # Both invocations snapshot and independently verify security-state restoration.
     for phase in catalog fixtures; do
         result_prefix="$phase-"
-        run_target "$test_tags,stig_2025_${phase}_only"
+        run_target "$test_tags,stig_${WINDOWS_VERSION}_${phase}_only"
     done
 else
     run_target "$test_tags"
