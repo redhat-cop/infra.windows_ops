@@ -1,4 +1,20 @@
 ---
+- name: Reject caller-supplied workflow variables
+  ansible.builtin.assert:
+    that:
+      - compliance_job_rule_candidates is not defined or compliance_job_rule_candidates is none
+      - compliance_selected_rules is not defined or compliance_selected_rules is none
+      - compliance_rule_id_field is not defined or compliance_rule_id_field is none
+      - compliance_before_results is not defined or compliance_before_results is none
+      - compliance_remediation_results is not defined or compliance_remediation_results is none
+      - compliance_repeat_results is not defined or compliance_repeat_results is none
+      - compliance_after_results is not defined or compliance_after_results is none
+      - compliance_verification_rows is not defined or compliance_verification_rows is none
+      - compliance_verification_summary is not defined or compliance_verification_summary is none
+      - windows_manage_stig_results is not defined or windows_manage_stig_results is none
+      - windows_manage_cis_results is not defined or windows_manage_cis_results is none
+    fail_msg: Selective remediation owns its workflow variables; do not supply them as extra variables.
+
 - name: Validate the selective remediation profile
   ansible.builtin.assert:
     that:

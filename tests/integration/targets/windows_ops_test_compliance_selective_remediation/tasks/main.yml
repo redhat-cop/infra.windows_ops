@@ -114,8 +114,57 @@
       skip_rules: [V-254238]
       expected_failure: Reject an empty effective selection
 
+- name: Reject caller-supplied selected rules
+  block:
+    - name: Reset the workflow contract
+      ansible.builtin.include_tasks: "{{ role_path }}/tasks/reset_workflow.yml"
+    - name: Supply a caller-owned selected-rules value
+      ansible.builtin.set_fact:
+        compliance_selected_rules: ['1.1.2']
+    - name: Exercise the invalid selective-input contract
+      ansible.builtin.include_tasks: "{{ role_path }}/../../../../playbooks/tasks/compliance/selective_inputs.yml"
+      vars:
+        compliance_profile: cis_l1
+        compliance_only_rules: ['1.1.1']
+        compliance_job_tags: []
+        compliance_skip_rules: []
+    - name: Reject unexpected production success
+      ansible.builtin.fail:
+        msg: The invalid selective-input contract unexpectedly succeeded.
+  rescue:
+    - name: Require the expected selective-input failure boundary
+      ansible.builtin.assert:
+        that:
+          - ansible_failed_task.name == 'Reject caller-supplied workflow variables'
+
+- name: Reject caller-supplied verification summaries
+  block:
+    - name: Reset the workflow contract
+      ansible.builtin.include_tasks: "{{ role_path }}/tasks/reset_workflow.yml"
+    - name: Supply a caller-owned verification summary
+      ansible.builtin.set_fact:
+        compliance_verification_summary:
+          verified_rules: 1
+    - name: Exercise the invalid selective-input contract
+      ansible.builtin.include_tasks: "{{ role_path }}/../../../../playbooks/tasks/compliance/selective_inputs.yml"
+      vars:
+        compliance_profile: stig
+        compliance_only_rules: [V-254238]
+        compliance_job_tags: []
+        compliance_skip_rules: []
+    - name: Reject unexpected production success
+      ansible.builtin.fail:
+        msg: The invalid selective-input contract unexpectedly succeeded.
+  rescue:
+    - name: Require the expected selective-input failure boundary
+      ansible.builtin.assert:
+        that:
+          - ansible_failed_task.name == 'Reject caller-supplied workflow variables'
+
 - name: Reject a conflicting CIS only-rule override
   block:
+    - name: Reset the workflow contract
+      ansible.builtin.include_tasks: "{{ role_path }}/tasks/reset_workflow.yml"
     - name: Exercise the invalid selective-input contract
       ansible.builtin.include_tasks: "{{ role_path }}/../../../../playbooks/tasks/compliance/selective_inputs.yml"
       vars:
@@ -135,6 +184,8 @@
 
 - name: Reject a conflicting CIS skip-rule override
   block:
+    - name: Reset the workflow contract
+      ansible.builtin.include_tasks: "{{ role_path }}/tasks/reset_workflow.yml"
     - name: Exercise the invalid selective-input contract
       ansible.builtin.include_tasks: "{{ role_path }}/../../../../playbooks/tasks/compliance/selective_inputs.yml"
       vars:
@@ -154,6 +205,8 @@
 
 - name: Reject a conflicting CIS profile override
   block:
+    - name: Reset the workflow contract
+      ansible.builtin.include_tasks: "{{ role_path }}/tasks/reset_workflow.yml"
     - name: Exercise the invalid selective-input contract
       ansible.builtin.include_tasks: "{{ role_path }}/../../../../playbooks/tasks/compliance/selective_inputs.yml"
       vars:
@@ -173,6 +226,8 @@
 
 - name: Reject a conflicting CIS audit-mode override
   block:
+    - name: Reset the workflow contract
+      ansible.builtin.include_tasks: "{{ role_path }}/tasks/reset_workflow.yml"
     - name: Exercise the invalid selective-input contract
       ansible.builtin.include_tasks: "{{ role_path }}/../../../../playbooks/tasks/compliance/selective_inputs.yml"
       vars:
@@ -192,6 +247,8 @@
 
 - name: Reject a conflicting STIG audit-mode override
   block:
+    - name: Reset the workflow contract
+      ansible.builtin.include_tasks: "{{ role_path }}/tasks/reset_workflow.yml"
     - name: Exercise the invalid selective-input contract
       ansible.builtin.include_tasks: "{{ role_path }}/../../../../playbooks/tasks/compliance/selective_inputs.yml"
       vars:

@@ -1,9 +1,6 @@
 ---
-- name: Reset the selection contract
-  ansible.builtin.set_fact:
-    compliance_selected_rules: []
-    compliance_rule_id_field: ''
-
+- name: Reset the workflow contract
+  ansible.builtin.include_tasks: "{{ role_path }}/tasks/reset_workflow.yml"
 - name: Preserve the expected production failure
   block:
     - name: Exercise the invalid selective-input contract
