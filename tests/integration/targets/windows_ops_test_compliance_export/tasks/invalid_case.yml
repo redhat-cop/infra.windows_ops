@@ -1,0 +1,47 @@
+---
+- name: Create the invalid case-owned export directory
+  ansible.builtin.file:
+    path: "{{ invalid_case.export_dir }}"
+    state: directory
+    mode: '0700'
+  when: invalid_case.export_dir | trim | length > 0
+
+- name: Require the invalid export to fail
+  block:
+    - name: Exercise the invalid export contract
+      ansible.builtin.include_tasks: "{{ role_path }}/../../../../playbooks/tasks/compliance/export.yml"
+      vars:
+        compliance_profile: "{{ invalid_case.profile }}"
+        compliance_inventory_name: "{{ invalid_case.inventory }}"
+        compliance_allowed_hosts: "{{ invalid_case.allowed_hosts }}"
+        compliance_results: "{{ invalid_case.results }}"
+        compliance_export_dir: "{{ invalid_case.export_dir }}"
+      no_log: true
+
+    - name: Fail because the invalid export unexpectedly succeeded
+      ansible.builtin.fail:
+        msg: Invalid compliance export unexpectedly succeeded.
+  rescue:
+    - name: Require the expected export failure boundary
+      ansible.builtin.assert:
+        that:
+          - ansible_failed_task.name == invalid_case.expected_failure
+
+- name: Check whether invalid input created the JSON export
+  ansible.builtin.stat:
+    path: "{{ invalid_case.export_dir }}/compliance-findings.json"
+  register: compliance_invalid_json_export
+  when: invalid_case.export_dir | trim | length > 0
+
+- name: Check whether invalid input created the CSV export
+  ansible.builtin.stat:
+    path: "{{ invalid_case.export_dir }}/compliance-findings.csv"
+  register: compliance_invalid_csv_export
+  when: invalid_case.export_dir | trim | length > 0
+
+- name: Require invalid input to create no export files
+  ansible.builtin.assert:
+    that:
+      - not compliance_invalid_json_export.stat.exists
+      - not compliance_invalid_csv_export.stat.exists
+  when: invalid_case.export_dir | trim | length > 0
