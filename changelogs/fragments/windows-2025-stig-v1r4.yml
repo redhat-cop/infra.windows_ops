@@ -1,10 +1,10 @@
 ---
 minor_changes:
-  - windows_manage_stig - Update Windows Server 2025 to the independent DISA STIG V1R4 catalog of 291 canonical rules with exact provenance and per-rule applicability (https://github.com/redhat-cop/infra.windows_ops/pull/122).
-  - windows_manage_stig - Add Windows Server 2025 audit-only execution, source-specific policy bounds, evidence-backed manual review, and native wireless and OpenSSH assessment (https://github.com/redhat-cop/infra.windows_ops/pull/122).
-  - windows_manage_stig - Implement remaining Windows Server 2025 account, directory, protection, certificate, firmware, and OpenSSH controls while retaining owner procedures and qualification gaps (https://github.com/redhat-cop/infra.windows_ops/pull/122).
+  - windows_manage_stig - Update Windows Server 2025 to the independent DISA STIG V1R4 catalog of 291 canonical rules with exact provenance and per-rule applicability.
+  - windows_manage_stig - Add Windows Server 2025 audit-only execution, source-specific policy bounds, evidence-backed manual review, and native wireless and OpenSSH assessment.
+  - windows_manage_stig - Implement remaining Windows Server 2025 account, directory, protection, certificate, firmware, and OpenSSH controls while retaining owner procedures and qualification gaps.
 
 bugfixes:
-  - windows_manage_stig - Correct Windows Server 2025 rule associations, selectors, evidence validation, product and build guards, and isolation from the 2019 and 2022 implementations (https://github.com/redhat-cop/infra.windows_ops/pull/122).
-  - windows_manage_stig - Preserve source-permitted alternatives, coherent Device Guard evidence, removable local volumes, and verified audit-forwarding applicability (https://github.com/redhat-cop/infra.windows_ops/pull/122).
-  - windows_manage_stig - Execute applicable Windows Server 2025 domain-controller controls and enforce the complete strong certificate-mapping tuple requirement (https://github.com/redhat-cop/infra.windows_ops/pull/122).
+  - windows_manage_stig - Correct Windows Server 2025 rule associations, selectors, evidence validation, product and build guards, and isolation from the 2019 and 2022 implementations.
+  - windows_manage_stig - Preserve source-permitted alternatives, coherent Device Guard evidence, removable local volumes, and verified audit-forwarding applicability.
+  - windows_manage_stig - Execute applicable Windows Server 2025 domain-controller controls and enforce the complete strong certificate-mapping tuple requirement.

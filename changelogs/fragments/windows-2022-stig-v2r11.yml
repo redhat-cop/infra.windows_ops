@@ -1,10 +1,10 @@
 ---
 minor_changes:
-  - windows_manage_stig - Update Windows Server 2022 to DISA STIG V2R11 with 277 source rules, version-specific policy values, expanded automation, and audit-only execution (https://github.com/redhat-cop/infra.windows_ops/pull/117).
-  - windows_manage_stig - Add microsoft.ad and community.general dependencies for Windows Server 2022 domain and firmware management (https://github.com/redhat-cop/infra.windows_ops/pull/117).
+  - windows_manage_stig - Update Windows Server 2022 to DISA STIG V2R11 with 277 source rules, version-specific policy values, expanded automation, and audit-only execution.
+  - windows_manage_stig - Add microsoft.ad and community.general dependencies for Windows Server 2022 domain and firmware management.
 
 bugfixes:
-  - windows_manage_stig - Correct Windows Server 2022 rule mappings and honor source-permitted UAC, Delivery Optimization, indefinite-lockout, and LSA anonymous-lookup alternatives (https://github.com/redhat-cop/infra.windows_ops/pull/117).
-  - windows_manage_stig - Preserve unrelated security options and multiline legal notices, enforce disruptive-change approval, and assess removable, unknown, and unlettered local volumes (https://github.com/redhat-cop/infra.windows_ops/pull/117).
-  - windows_manage_stig - Validate forwarding operations and certificates, harden LAPS settings, coordinate krbtgt rotation, and preserve source-required deny entries (https://github.com/redhat-cop/infra.windows_ops/pull/117).
-  - windows_manage_stig - Exclude local planning documentation from collection packages and remove runtime dependencies on local planning files (https://github.com/redhat-cop/infra.windows_ops/pull/117).
+  - windows_manage_stig - Correct Windows Server 2022 rule mappings and honor source-permitted UAC, Delivery Optimization, indefinite-lockout, and LSA anonymous-lookup alternatives.
+  - windows_manage_stig - Preserve unrelated security options and multiline legal notices, enforce disruptive-change approval, and assess removable, unknown, and unlettered local volumes.
+  - windows_manage_stig - Validate forwarding operations and certificates, harden LAPS settings, coordinate krbtgt rotation, and preserve source-required deny entries.
+  - windows_manage_stig - Exclude local planning documentation from collection packages and remove runtime dependencies on local planning files.

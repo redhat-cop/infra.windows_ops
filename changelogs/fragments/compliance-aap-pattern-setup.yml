@@ -1,7 +1,7 @@
 ---
 minor_changes:
-  - compliance - Add AAP setup data for distinct STIG, CIS Level 1, and CIS Level 2 assessment pipelines, including labels, execution environments, projects, surveys, and audit-only job templates (https://github.com/redhat-cop/infra.windows_ops/pull/152).
+  - compliance - Add AAP setup data for distinct STIG, CIS Level 1, and CIS Level 2 assessment pipelines, including labels, execution environments, projects, surveys, and audit-only job templates.
 
 bugfixes:
-  - compliance - Mark the STIG profile uncertified and require assessment surveys to retain findings and supply optional ingestion inputs securely (https://github.com/redhat-cop/infra.windows_ops/pull/152).
-  - windows_manage_service - Protect the service account password with task-level no_log and remove the unsupported role argument-spec field (https://github.com/redhat-cop/infra.windows_ops/pull/152).
+  - compliance - Mark the STIG profile uncertified and require assessment surveys to retain findings and supply optional ingestion inputs securely.
+  - windows_manage_service - Protect the service account password with task-level no_log and remove the unsupported role argument-spec field.

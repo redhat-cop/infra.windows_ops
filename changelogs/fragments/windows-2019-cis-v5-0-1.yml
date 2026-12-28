@@ -1,10 +1,10 @@
 ---
 minor_changes:
-  - windows_manage_cis - Add the source-pinned Windows Server 2019 CIS v5.0.1 catalog with 297 Level 1 and 366 cumulative Level 2 Member Server recommendations and complete automation or operator dispositions (https://github.com/redhat-cop/infra.windows_ops/pull/123).
-  - windows_manage_cis - Implement source-bound account, advanced-audit, and registry handlers with exact selectors, stronger permitted values, disruption approval, and independent effective-state read-back (https://github.com/redhat-cop/infra.windows_ops/pull/123).
+  - windows_manage_cis - Add the source-pinned Windows Server 2019 CIS v5.0.1 catalog with 297 Level 1 and 366 cumulative Level 2 Member Server recommendations and complete automation or operator dispositions.
+  - windows_manage_cis - Implement source-bound account, advanced-audit, and registry handlers with exact selectors, stronger permitted values, disruption approval, and independent effective-state read-back.
 
 bugfixes:
-  - windows_manage_cis - Correct Windows Server 2019 registry destinations, policy identities, change reporting, check-mode handling, structured evidence validation, and standalone-versus-Member Server scope (https://github.com/redhat-cop/infra.windows_ops/pull/123).
+  - windows_manage_cis - Correct Windows Server 2019 registry destinations, policy identities, change reporting, check-mode handling, structured evidence validation, and standalone-versus-Member Server scope.
 
 deprecated_features:
-  - windows_manage_cis - Deprecate legacy 2019 inputs replaced by operator workflows or absent from CIS v5.0.1; use exact source IDs, supported public inputs, and documented skipped-rule exceptions (https://github.com/redhat-cop/infra.windows_ops/pull/123).
+  - windows_manage_cis - Deprecate legacy 2019 inputs replaced by operator workflows or absent from CIS v5.0.1; use exact source IDs, supported public inputs, and documented skipped-rule exceptions.

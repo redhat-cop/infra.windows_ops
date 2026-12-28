@@ -1,4 +1,4 @@
 ---
 minor_changes:
-  - compliance - Add discoverable execution-environment definitions for STIG, CIS Level 1, and CIS Level 2, pinned to ansible-core 2.18 or newer with Python 3.12 and pywinrm dependencies (https://github.com/redhat-cop/infra.windows_ops/pull/146).
-  - compliance - Acquire SCC content at runtime according to ADR-038 instead of embedding SCC binaries in the execution environments (https://github.com/redhat-cop/infra.windows_ops/pull/146).
+  - compliance - Add discoverable execution-environment definitions for STIG, CIS Level 1, and CIS Level 2, pinned to ansible-core 2.18 or newer with Python 3.12 and pywinrm dependencies.
+  - compliance - Acquire SCC content at runtime according to ADR-038 instead of embedding SCC binaries in the execution environments.

@@ -1,7 +1,7 @@
 ---
 minor_changes:
-  - windows_manage_stig - Update Windows Server 2019 to DISA STIG V3R9 with 282 canonical rule identities, complete provenance, explicit applicability, and audit-only execution (https://github.com/redhat-cop/infra.windows_ops/pull/116).
-  - windows_manage_stig - Add approval-gated remediation, documented one-week security-log sizing, and organizational-exception workflows (https://github.com/redhat-cop/infra.windows_ops/pull/116).
+  - windows_manage_stig - Update Windows Server 2019 to DISA STIG V3R9 with 282 canonical rule identities, complete provenance, explicit applicability, and audit-only execution.
+  - windows_manage_stig - Add approval-gated remediation, documented one-week security-log sizing, and organizational-exception workflows.
 
 bugfixes:
-  - windows_manage_stig - Correct Windows Server 2019 rule mappings, selection, paired audit flags, registry and privilege behavior, report serialization, and independent before-and-after change verification (https://github.com/redhat-cop/infra.windows_ops/pull/116).
+  - windows_manage_stig - Correct Windows Server 2019 rule mappings, selection, paired audit flags, registry and privilege behavior, report serialization, and independent before-and-after change verification.

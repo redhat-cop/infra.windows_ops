@@ -1,8 +1,8 @@
 ---
 minor_changes:
-  - windows_manage_stig - Expand Windows Server 2019 automation for certificates, integrity monitoring, audit retention, storage, permissions, Windows LAPS, guarded krbtgt rotation, and verified HTTPS event forwarding (https://github.com/redhat-cop/infra.windows_ops/pull/128).
+  - windows_manage_stig - Expand Windows Server 2019 automation for certificates, integrity monitoring, audit retention, storage, permissions, Windows LAPS, guarded krbtgt rotation, and verified HTTPS event forwarding.
 
 bugfixes:
-  - windows_manage_stig - Preserve unrelated security-template entries and multiline legal notices while supporting indefinite lockout (https://github.com/redhat-cop/infra.windows_ops/pull/128).
-  - windows_manage_stig - Include removable local volumes in filesystem assessment and protect artifacts used by running integrity-monitoring tasks (https://github.com/redhat-cop/infra.windows_ops/pull/128).
-  - windows_manage_stig - Prevent extra variables from bypassing disruptive-change approval (https://github.com/redhat-cop/infra.windows_ops/pull/128).
+  - windows_manage_stig - Preserve unrelated security-template entries and multiline legal notices while supporting indefinite lockout.
+  - windows_manage_stig - Include removable local volumes in filesystem assessment and protect artifacts used by running integrity-monitoring tasks.
+  - windows_manage_stig - Prevent extra variables from bypassing disruptive-change approval.

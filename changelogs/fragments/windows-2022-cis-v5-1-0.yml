@@ -1,7 +1,7 @@
 ---
 minor_changes:
-  - windows_manage_cis - Add the source-pinned Windows Server 2022 CIS v5.1.0 catalog with 299 Level 1 and 371 cumulative Level 2 Member Server recommendations and complete runbooks (https://github.com/redhat-cop/infra.windows_ops/pull/124).
-  - windows_manage_cis - Implement account-policy, advanced-audit, registry, privilege, and security-policy handlers with typed evidence, source bounds, guarded remediation, and explicit unresolved outcomes (https://github.com/redhat-cop/infra.windows_ops/pull/124).
+  - windows_manage_cis - Add the source-pinned Windows Server 2022 CIS v5.1.0 catalog with 299 Level 1 and 371 cumulative Level 2 Member Server recommendations and complete runbooks.
+  - windows_manage_cis - Implement account-policy, advanced-audit, registry, privilege, and security-policy handlers with typed evidence, source bounds, guarded remediation, and explicit unresolved outcomes.
 
 bugfixes:
-  - windows_manage_cis - Correct Windows Server 2022 dispatcher integration, threshold behavior, collection packaging, Windows PowerShell 5.1 serialization, check-mode context, typed registry state, and expected-failure CI classification (https://github.com/redhat-cop/infra.windows_ops/pull/124).
+  - windows_manage_cis - Correct Windows Server 2022 dispatcher integration, threshold behavior, collection packaging, Windows PowerShell 5.1 serialization, check-mode context, typed registry state, and expected-failure CI classification.
