@@ -1,3 +1,4 @@
 ---
 minor_changes:
-  - windows_manage_cis - add disruption-gated configured-value remediation for 260 Windows Server 2022 CIS single-value DWORD/string recommendations through the existing registry transaction, preserving permitted ranges/alternatives, source selection, audit/check mode and independent read-back. Windows LAPS backup-directory changes require an explicit compatible administrator selection, and LAPS length/age checks enforce Windows platform limits.
+  - windows_manage_cis - Add disruption-gated remediation for 260 Windows Server 2022 CIS single-value DWORD and string recommendations, preserving source bounds and alternatives, supporting audit and check modes, and requiring independent read-back.
+  - windows_manage_cis - Require an explicit compatible administrator selection for Windows LAPS backup-directory changes and enforce Windows platform limits for LAPS password length and age.

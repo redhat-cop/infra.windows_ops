@@ -82,7 +82,7 @@ jobs:
           & ./ansible_collections/infra/windows_ops/.github/scripts/setup-windows-integration.ps1
 
       - name: Install the controller and collection dependencies
-        timeout-minutes: 10
+        timeout-minutes: 15
         shell: wsl-bash {0}
         run: bash "$GITHUB_WORKSPACE/ansible_collections/infra/windows_ops/.github/scripts/prepare-windows-integration.sh"
 

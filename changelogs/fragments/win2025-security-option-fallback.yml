@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - windows_manage_cis - Preserve valid Windows Server 2025 domain-merged security-policy entries, use the local export only when the merged export lacks the System Access section, and fail closed when requested policy values are missing or malformed.

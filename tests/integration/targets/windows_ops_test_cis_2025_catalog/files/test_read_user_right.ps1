@@ -15,6 +15,20 @@ $cases = @(
         Lines = @('[Privilege Rights]', 'SeTrustedCredManAccessPrivilege = *S-1-5-20,*S-1-5-19')
     },
     @{
+        Name = 'generic service SID fallback'; Right = 'SeAuditPrivilege'; Exit = 0
+        Expected = @('S-1-5-19')
+        Principals = @('S-1-5-19', 'NT SERVICE\FakeDiagnosticService')
+        ExpectedPrincipals = @('S-1-5-19', 'S-1-5-80-1111111111-2222222222-3333333333-4444444444-5555555555')
+        Lines = @('[Privilege Rights]', 'SeAuditPrivilege = *S-1-5-19')
+    },
+    @{
+        Name = 'print spooler service SID fallback'; Right = 'SeAuditPrivilege'; Exit = 0
+        Expected = @('S-1-5-19')
+        Principals = @('S-1-5-19', 'RESTRICTED SERVICES\PrintSpoolerService')
+        ExpectedPrincipals = @('S-1-5-19', 'S-1-5-80-3951239711-1671533544-1416304335-3763227691-3930497994')
+        Lines = @('[Privilege Rights]', 'SeAuditPrivilege = *S-1-5-19')
+    },
+    @{
         Name = 'missing section'; Exit = 0; Failure = 'Missing Privilege Rights section'
         Lines = @('[Other]', 'SeTrustedCredManAccessPrivilege = ')
     },
@@ -29,6 +43,11 @@ $cases = @(
     @{
         Name = 'merged domain scope'; Domain = $true; Expected = @(); Exit = 0
         Lines = @('[Privilege Rights]', 'SeTrustedCredManAccessPrivilege = ')
+    },
+    @{
+        Name = 'merged empty falls back to local'; Domain = $true; Expected = @('S-1-5-19'); Exit = 0
+        MergedLines = @('[Unicode]', 'Unicode=yes', '[Version]')
+        Lines = @('[Privilege Rights]', 'SeTrustedCredManAccessPrivilege = *S-1-5-19')
     },
     @{
         Name = 'IIS impersonation principal is required'; Right = 'SeImpersonatePrivilege'; Exit = 0; Expected = @()
@@ -79,7 +98,7 @@ $results = foreach ($case in $cases) {
     & {
         param($Fixture, $ScriptPath)
         $Ansible = @{ Changed = $null }
-        $capture = @{ Path = $null; Merged = $false }
+        $capture = @{ Path = $null; Calls = @() }
         function Get-CimInstance {
             [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidOverwritingBuiltInCmdlets', '',
                 Justification = 'Nested test-only CIM mock validates production scope selection.')]
@@ -103,15 +122,34 @@ $results = foreach ($case in $cases) {
             param()
             foreach ($name in $Fixture.Services) { [PSCustomObject]@{ Name = $name } }
         }
+        function sc.exe {
+            param([Parameter(ValueFromRemainingArguments = $true)][object[]]$Arguments)
+            if ($Arguments.Count -ge 2 -and [string]$Arguments[0] -eq 'showsid' -and [string]$Arguments[1] -eq 'FakeDiagnosticService') {
+                $global:LASTEXITCODE = 0
+                @('NAME: FakeDiagnosticService', 'SERVICE SID: S-1-5-80-1111111111-2222222222-3333333333-4444444444-5555555555', 'STATUS: Active')
+            }
+            elseif ($Arguments.Count -ge 2 -and [string]$Arguments[0] -eq 'showsid' -and [string]$Arguments[1] -eq 'Spooler') {
+                $global:LASTEXITCODE = 0
+                @('NAME: Spooler', 'SERVICE SID: S-1-5-80-3951239711-1671533544-1416304335-3763227691-3930497994', 'STATUS: Active')
+            }
+            else {
+                $global:LASTEXITCODE = 1
+                @()
+            }
+        }
         function secedit.exe {
             param([Parameter(ValueFromRemainingArguments = $true)][object[]]$Arguments)
             $index = [Array]::IndexOf($Arguments, '/cfg')
             if ($index -lt 0) { throw 'Missing export path' }
             $capture.Path = [string]$Arguments[$index + 1]
-            $capture.Merged = '/mergedpolicy' -in $Arguments
-            if ($capture.Merged -and -not $Fixture.Domain) {
+            $merged = '/mergedpolicy' -in $Arguments
+            $capture.Calls = @($capture.Calls + $merged)
+            if ($merged -and -not $Fixture.Domain) {
                 # Match native standalone behavior: success with no privilege data.
                 Set-Content -LiteralPath $capture.Path -Value @('[Unicode]', 'Unicode=yes', '[Version]') -Encoding Unicode
+            }
+            elseif ($merged -and $Fixture.ContainsKey('MergedLines')) {
+                Set-Content -LiteralPath $capture.Path -Value $Fixture.MergedLines -Encoding Unicode
             }
             elseif ($Fixture.NoBom) {
                 [System.IO.File]::WriteAllBytes($capture.Path, [System.Text.Encoding]::Unicode.GetBytes(($Fixture.Lines -join "`r`n")))
@@ -142,7 +180,17 @@ $results = foreach ($case in $cases) {
             $scope = if ($Fixture.Domain) { 'merged_domain_and_local' } else { 'standalone_local' }
             if ($Ansible.Result.policy_scope -ne $scope) { throw 'Incorrect policy evidence scope' }
         }
-        if ($Ansible.Changed -ne $false -or $capture.Merged -ne [bool]$Fixture.Domain) { throw 'Incorrect read-only export contract' }
+        $expectedCalls = if ($Fixture.Domain) {
+            if ($Fixture.ContainsKey('MergedLines') -and (($Fixture.MergedLines -join "`r`n") -notmatch '(?m)^\[Privilege Rights\]\s*$')) { @($true, $false) }
+            else { @($true) }
+        }
+        else { @($false) }
+        if (($capture.Calls -join ',') -cne ($expectedCalls -join ',')) { throw 'Incorrect secedit export sequence' }
+        if (-not $Fixture.ContainsKey('Failure')) {
+            $expectedFallback = $expectedCalls.Count -eq 2
+            if ($Ansible.Result.export_fallback -ne $expectedFallback) { throw 'Incorrect export fallback marker' }
+        }
+        if ($Ansible.Changed -ne $false) { throw 'Read-only policy query reported a change' }
         if (-not $capture.Path -or (Test-Path -LiteralPath $capture.Path)) { throw 'Export file was not removed' }
         @{ name = $Fixture.Name; passed = $true }
     } $case $SourceScript

@@ -13,6 +13,7 @@
   environment:
     no_proxy: 127.0.0.1,localhost
     NO_PROXY: 127.0.0.1,localhost
+    ANSIBLE_COLLECTIONS_PATH: "{{ windows_manage_cis__role_path | dirname | dirname | dirname | dirname }}"
     JUNIT_OUTPUT_DIR: "{{ cis_pipeline_test_root.path }}/child-junit"
   register: cis_pipeline_prepare_child
   changed_when: false

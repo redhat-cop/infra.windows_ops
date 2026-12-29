@@ -34,6 +34,11 @@
         version: '5.2.0'
         display_name: Windows Server CIS Level 1
         state: present
+      - profile_id: windows-server-cis-l1
+        framework: CIS_BENCHMARK
+        version: '5.1.0'
+        display_name: Windows Server CIS Level 1
+        state: present
 
 - name: Create the owned lifecycle fixture root
   ansible.builtin.tempfile:
@@ -203,9 +208,10 @@
           - lifecycle_state.profiles['windows-server-cis-l1'].connectionStatus == 'connected'
           - lifecycle_state.profiles['windows-server-cis-l1'].framework == 'CIS_BENCHMARK'
           - lifecycle_state.profiles['windows-server-cis-l1'].displayName == 'Windows Server CIS Level 1'
-          - lifecycle_state.profiles['windows-server-cis-l1'].currentVersion.version == '5.2.0'
-          - lifecycle_state.profiles['windows-server-cis-l1'].versionHistory | length == 2
+          - lifecycle_state.profiles['windows-server-cis-l1'].currentVersion.version == '5.1.0'
+          - lifecycle_state.profiles['windows-server-cis-l1'].versionHistory | length == 3
           - lifecycle_state.profiles['windows-server-cis-l1'].versionHistory[1].previousVersion == '5.1.0'
+          - lifecycle_state.profiles['windows-server-cis-l1'].versionHistory[2].previousVersion == '5.2.0'
           - lifecycle_state.profiles['windows-server-cis-l1'].disconnectedAt is none
           - lifecycle_state.profiles['windows-server-cis-l1'].disconnectedBy is none
         fail_msg: Lifecycle state did not preserve stable identity, history and profile isolation.
@@ -213,13 +219,13 @@
     - name: Verify lifecycle response codes and Ansible change semantics
       ansible.builtin.assert:
         that:
-          - lifecycle_requests | length == 8
-          - lifecycle_requests | map(attribute='status') | list == [201, 200, 201, 201, 200, 204, 201, 201]
-          - lifecycle_requests | map(attribute='path') | list == ['/api/compliance/profiles/connect', '/api/compliance/profiles/connect', '/api/compliance/profiles/connect', '/api/compliance/profiles/connect', '/api/compliance/profiles/disconnect', '/api/compliance/profiles/disconnect', '/api/compliance/profiles/connect', '/api/compliance/profiles/connect']
-          - lifecycle_requests | map(attribute='changed') | list == [true, false, true, true, true, false, true, true]
+          - lifecycle_requests | length == 9
+          - lifecycle_requests | map(attribute='status') | list == [201, 200, 201, 201, 200, 204, 201, 201, 201]
+          - lifecycle_requests | map(attribute='path') | list == ['/api/compliance/profiles/connect', '/api/compliance/profiles/connect', '/api/compliance/profiles/connect', '/api/compliance/profiles/connect', '/api/compliance/profiles/disconnect', '/api/compliance/profiles/disconnect', '/api/compliance/profiles/connect', '/api/compliance/profiles/connect', '/api/compliance/profiles/connect']
+          - lifecycle_requests | map(attribute='changed') | list == [true, false, true, true, true, false, true, true, true]
           - lifecycle_initial_change_counts == [1, 0, 1, 1]
           - lifecycle_absent_change_counts == [1, 0]
-          - lifecycle_reconnect_change_counts == [1, 1]
+          - lifecycle_reconnect_change_counts == [1, 1, 1]
           - lifecycle_initial_runs.results | length == lifecycle_initial_cases | length
           - lifecycle_initial_runs.results | selectattr('rc', 'ne', 0) | list | length == 0
           - lifecycle_reconnect_runs.results | length == lifecycle_reconnect_cases | length

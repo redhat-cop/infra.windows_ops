@@ -1,0 +1,112 @@
+---
+- name: Resolve the collection root
+  ansible.builtin.set_fact:
+    collection_root: "{{ role_path | dirname | dirname | dirname | dirname }}"
+
+- name: Create the owned qualification export root
+  ansible.builtin.tempfile:
+    state: directory
+    prefix: compliance-export-qualification-
+  register: compliance_export_qualification_root
+
+- name: Run the qualification playbook through its export play
+  ansible.builtin.command:
+    argv:
+      - ansible-playbook
+      - "{{ collection_root }}/playbooks/compliance_export_qualification.yml"
+      - -i
+      - localhost,
+      - --tags
+      - export
+      - -e
+      - >-
+        {{ {
+             '_cis_l1_host': 'localhost',
+             '_cis_l1_inventory': 'qualification-inventory',
+             '_cis_l1_export_results': [{
+               'rule_id': '1.1.1',
+               'rule_title': 'Qualification CIS Level 1 finding',
+               'status': 'PASS',
+               'severity': 'Medium',
+               'current_value': 24,
+               'expected_value': 24
+             }],
+             '_cis_l2_host': 'localhost',
+             '_cis_l2_inventory': 'qualification-inventory',
+             '_cis_l2_export_results': [{
+               'rule_id': '1.1.2',
+               'rule_title': 'Qualification CIS Level 2 finding',
+               'status': 'FAIL',
+               'severity': 'High',
+               'current_value': 0,
+               'expected_value': 1
+             }],
+             '_stig_host': 'localhost',
+             '_stig_inventory': 'qualification-inventory',
+             '_stig_export_results': [{
+               'rule_id': 'V-254341',
+               'title': 'Qualification STIG finding',
+               'status': 'PASS',
+               'severity': 'CAT II',
+               'current_value': 1,
+               'expected_value': 1
+             }],
+             '_export_root': compliance_export_qualification_root.path
+           } | to_json }}
+  register: compliance_export_qualification_run
+  changed_when: false
+  failed_when: false
+
+- name: Require the qualification export to complete
+  ansible.builtin.assert:
+    that:
+      - compliance_export_qualification_run.rc == 0
+    fail_msg: >-
+      {{ compliance_export_qualification_run.stdout }}{{ compliance_export_qualification_run.stderr }}
+
+- name: Read the CIS Level 1 qualification export
+  ansible.builtin.slurp:
+    src: "{{ compliance_export_qualification_root.path }}/cis-l1/compliance-findings.json"
+  register: cis_l1_qualification_export
+
+- name: Read the CIS Level 2 qualification export
+  ansible.builtin.slurp:
+    src: "{{ compliance_export_qualification_root.path }}/cis-l2/compliance-findings.json"
+  register: cis_l2_qualification_export
+
+- name: Read the STIG qualification export
+  ansible.builtin.slurp:
+    src: "{{ compliance_export_qualification_root.path }}/stig/compliance-findings.json"
+  register: stig_qualification_export
+
+- name: Require qualification exports to preserve inventory and profile scope
+  ansible.builtin.assert:
+    that:
+      - (cis_l1_qualification_export.content | b64decode | from_json).inventory == 'qualification-inventory'
+      - (cis_l1_qualification_export.content | b64decode | from_json).profile == 'cis_l1'
+      - (cis_l1_qualification_export.content | b64decode | from_json).findings[0].inventory == 'qualification-inventory'
+      - (cis_l1_qualification_export.content | b64decode | from_json).findings[0].profile == 'cis_l1'
+      - (cis_l2_qualification_export.content | b64decode | from_json).inventory == 'qualification-inventory'
+      - (cis_l2_qualification_export.content | b64decode | from_json).profile == 'cis_l2'
+      - (cis_l2_qualification_export.content | b64decode | from_json).findings[0].inventory == 'qualification-inventory'
+      - (cis_l2_qualification_export.content | b64decode | from_json).findings[0].profile == 'cis_l2'
+      - (stig_qualification_export.content | b64decode | from_json).inventory == 'qualification-inventory'
+      - (stig_qualification_export.content | b64decode | from_json).profile == 'stig'
+      - (stig_qualification_export.content | b64decode | from_json).findings[0].inventory == 'qualification-inventory'
+      - (stig_qualification_export.content | b64decode | from_json).findings[0].profile == 'stig'
+
+- name: Remove only the owned qualification export fixture
+  ansible.builtin.file:
+    path: "{{ compliance_export_qualification_root.path }}"
+    state: absent
+  failed_when: false
+
+- name: Independently verify qualification export cleanup
+  ansible.builtin.stat:
+    path: "{{ compliance_export_qualification_root.path }}"
+  register: compliance_export_qualification_cleanup
+
+- name: Require qualification export cleanup
+  ansible.builtin.assert:
+    that:
+      - not compliance_export_qualification_cleanup.stat.exists

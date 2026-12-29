@@ -1,0 +1,4 @@
+---
+minor_changes:
+  - windows_manage_cis - Package the reviewed CIS catalogs for Windows Server 2019, 2022, and 2025 so AAP jobs can use it directly from the project checkout.
+  - windows_manage_cis - Document the CC BY-NC-SA 4.0 terms that apply to CIS-derived benchmark content.

@@ -1,5 +1,7 @@
 ---
 minor_changes:
-  - compliance_lifecycle - Added a controller playbook for stable profile connect, disconnect and reconnect lifecycle state transitions with enforced HTTPS endpoints and private authorization.
+  - compliance_lifecycle - Add stable HTTPS profile lifecycle transitions for connect, disconnect, and reconnect with private authorization.
+  - compliance_lifecycle_qualification - Add an AAP-runnable lifecycle qualification workflow that invokes the integration role entry point and exercises connect, content update, rollback, disconnect, history preservation, and owned cleanup.
+
 bugfixes:
-  - compliance_lifecycle - Prevented controller .netrc credentials from overriding the explicit lifecycle authorization token.
+  - compliance_lifecycle - Prevent controller .netrc credentials from overriding the explicit lifecycle authorization token.

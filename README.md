@@ -126,6 +126,8 @@ artifact-inspection workflows are the supported qualification path.
 
 ### CIS Compliance
 
+CIS-derived benchmark content is distributed under the publisher's CC BY-NC-SA 4.0 terms; see [CIS_LICENSE.md](CIS_LICENSE.md).
+
 For the AAP qualification procedure, see the
 [AAP qualification runbook](playbooks/README_AAP.md).
 

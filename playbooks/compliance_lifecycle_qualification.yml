@@ -1,0 +1,12 @@
+---
+- name: Qualify the compliance lifecycle state transitions
+  hosts: localhost
+  connection: local
+  become: false
+  gather_facts: false
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+  tasks:
+    - name: Exercise the owned lifecycle qualification target
+      ansible.builtin.include_role:
+        name: windows_ops_test_compliance_lifecycle
