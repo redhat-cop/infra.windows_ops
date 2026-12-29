@@ -106,11 +106,13 @@ The pinned CFF schema used by tests comes from the
 [profile developer guide](https://gitlab.cee.redhat.com/mferrari/aap-compliance-pipelines/-/blob/dbfbeaf487f4a0ff815365d8e1c4b698d6be6766/docs/compliance-profile-developer-guide.md).
 XCCDF outcome semantics are defined by
 [NIST IR 7275 Revision 4](https://csrc.nist.gov/pubs/ir/7275/r4/upd1/final).
+Every selected rule must appear exactly once in the generated reports; missing or
+duplicate selected rules fail before report generation.
 
 ## Validation status
 
-This change is under draft review. Qualification performed before the namespace
-port is reference evidence; native and CI qualification must be repeated against
-the `infra.windows_ops` revision. AAP 2.7 EE builds/registration, domain/DC and
-additional transport/profile qualification remain separate work-plan gates.
-The OCSF transition is separate; this change retains the current CFF interface.
+The current AAP 2.7 qualification covers the supported Windows Server Member
+Server matrix and profile-specific execution environments. Domain-controller
+coverage, additional transports, and future OCSF integration remain separate
+work-plan items. This change retains the current CFF interface and does not
+claim formal scanner certification.

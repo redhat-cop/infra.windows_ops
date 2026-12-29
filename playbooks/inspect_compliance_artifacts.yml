@@ -1,28 +1,13 @@
 ---
-- name: Inspect retained compliance artifacts on the execution node
+# Inspect retained compliance artifacts on the execution node.
+#
+# Required variables:
+# - compliance_artifact_dir: existing directory to inspect.
+- name: Inspect retained compliance artifacts
   hosts: localhost
   connection: local
   become: false
   gather_facts: false
-  vars:
-    compliance_artifact_dir: ''
   tasks:
-    - name: Require an artifact directory
-      ansible.builtin.assert:
-        that:
-          - compliance_artifact_dir is string
-          - compliance_artifact_dir | trim | length > 0
-        fail_msg: Provide the compliance_artifact_dir to inspect.
-
-    - name: Inspect the caller-owned artifact directory
-      ansible.builtin.find:
-        paths: "{{ compliance_artifact_dir }}"
-        file_type: file
-        recurse: true
-      register: compliance_artifact_files
-
-    - name: Report every retained artifact path and size
-      ansible.builtin.debug:
-        msg: >-
-          {{ compliance_artifact_files.files
-             | map(attribute='path') | list }}
+    - name: Inspect retained compliance artifacts
+      ansible.builtin.import_tasks: tasks/compliance/inspect_artifacts.yml

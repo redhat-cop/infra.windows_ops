@@ -1,0 +1,98 @@
+---
+- name: Create the owned artifact inspection root
+  ansible.builtin.tempfile:
+    state: directory
+    prefix: inspect-compliance-artifacts-
+  register: inspect_artifacts_test_root
+
+- name: Create the nested artifact directory
+  ansible.builtin.file:
+    path: "{{ inspect_artifacts_test_root.path }}/nested"
+    state: directory
+    mode: '0700'
+
+- name: Create a known retained artifact
+  ansible.builtin.copy:
+    content: hello
+    dest: "{{ inspect_artifacts_test_root.path }}/nested/artifact.txt"
+    mode: '0600'
+
+- name: Create a hidden retained artifact
+  ansible.builtin.copy:
+    content: hidden
+    dest: "{{ inspect_artifacts_test_root.path }}/nested/.hidden"
+    mode: '0600'
+
+- name: Inspect the retained artifacts
+  ansible.builtin.include_tasks: "{{ role_path }}/../../../../playbooks/tasks/compliance/inspect_artifacts.yml"
+  vars:
+    compliance_artifact_dir: "{{ inspect_artifacts_test_root.path }}"
+
+- name: Require the exact retained artifact inventory
+  ansible.builtin.assert:
+    that:
+      - not compliance_artifact_files.changed
+      - compliance_artifact_files.files | length == 2
+      - compliance_artifact_files.files | selectattr('path', 'equalto', inspect_artifacts_test_root.path ~ '/nested/artifact.txt') | map(attribute='size') | list == [5]
+      - compliance_artifact_files.files | selectattr('path', 'equalto', inspect_artifacts_test_root.path ~ '/nested/.hidden') | map(attribute='size') | list == [6]
+
+- name: Inspect the retained artifacts again
+  ansible.builtin.include_tasks: "{{ role_path }}/../../../../playbooks/tasks/compliance/inspect_artifacts.yml"
+  vars:
+    compliance_artifact_dir: "{{ inspect_artifacts_test_root.path }}"
+
+- name: Require a stable idempotent artifact inventory
+  ansible.builtin.assert:
+    that:
+      - not compliance_artifact_files.changed
+      - compliance_artifact_files.files | length == 2
+      - compliance_artifact_files.files | selectattr('path', 'equalto', inspect_artifacts_test_root.path ~ '/nested/artifact.txt') | map(attribute='size') | list == [5]
+      - compliance_artifact_files.files | selectattr('path', 'equalto', inspect_artifacts_test_root.path ~ '/nested/.hidden') | map(attribute='size') | list == [6]
+
+- name: Reject a missing artifact directory
+  block:
+    - name: Exercise inspection with a missing directory
+      ansible.builtin.include_tasks: "{{ role_path }}/../../../../playbooks/tasks/compliance/inspect_artifacts.yml"
+      vars:
+        compliance_artifact_dir: "{{ inspect_artifacts_test_root.path }}/missing"
+
+    - name: Fail because a missing directory unexpectedly passed
+      ansible.builtin.fail:
+        msg: Missing compliance_artifact_dir unexpectedly passed inspection.
+  rescue:
+    - name: Require the missing-directory failure boundary
+      ansible.builtin.assert:
+        that:
+          - ansible_failed_task.name == 'Require an existing artifact directory'
+
+- name: Reject a non-directory artifact path
+  block:
+    - name: Exercise inspection with a file instead of a directory
+      ansible.builtin.include_tasks: "{{ role_path }}/../../../../playbooks/tasks/compliance/inspect_artifacts.yml"
+      vars:
+        compliance_artifact_dir: "{{ inspect_artifacts_test_root.path }}/nested/artifact.txt"
+
+    - name: Fail because a non-directory path unexpectedly passed
+      ansible.builtin.fail:
+        msg: Non-directory compliance_artifact_dir unexpectedly passed inspection.
+  rescue:
+    - name: Require the non-directory failure boundary
+      ansible.builtin.assert:
+        that:
+          - ansible_failed_task.name == 'Require an existing artifact directory'
+
+- name: Reject an empty artifact directory
+  block:
+    - name: Exercise inspection with an empty variable
+      ansible.builtin.include_tasks: "{{ role_path }}/../../../../playbooks/tasks/compliance/inspect_artifacts.yml"
+      vars:
+        compliance_artifact_dir: ''
+
+    - name: Fail because an empty value unexpectedly passed
+      ansible.builtin.fail:
+        msg: Empty compliance_artifact_dir unexpectedly passed inspection.
+  rescue:
+    - name: Require the empty-value failure boundary
+      ansible.builtin.assert:
+        that:
+          - ansible_failed_task.name == 'Require an artifact directory'

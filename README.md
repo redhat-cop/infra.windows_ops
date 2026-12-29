@@ -106,15 +106,21 @@ profile display labels.
 
 Name | Description
 --- | ---
-[infra.windows_ops.run_cis](https://github.com/redhat-cop/infra.windows_ops/blob/main/playbooks/run_cis.yml)|Run the source-bound CIS assessment, normalization, and optional ingestion workflow.
-[infra.windows_ops.run_scc](https://github.com/redhat-cop/infra.windows_ops/blob/main/playbooks/run_scc.yml)|Run native DISA SCC assessment and normalize results without invoking the remediation role.
-[infra.windows_ops.compliance_export](https://github.com/redhat-cop/infra.windows_ops/blob/main/playbooks/compliance_export.yml)|Export inventory- and profile-scoped compliance findings to portable JSON and CSV.
-[infra.windows_ops.compliance_lifecycle](https://github.com/redhat-cop/infra.windows_ops/blob/main/playbooks/compliance_lifecycle.yml)|Manage compliance profile connect, disconnect, and reconnect lifecycle state transitions.
-[infra.windows_ops.compliance_audit_report](https://github.com/redhat-cop/infra.windows_ops/blob/main/playbooks/compliance_audit_report.yml)|Generate audit-ready compliance reports for CIS and STIG.
-[infra.windows_ops.compliance_drift_detection](https://github.com/redhat-cop/infra.windows_ops/blob/main/playbooks/compliance_drift_detection.yml)|Detect configuration drift from the CIS baseline.
-[infra.windows_ops.compliance_hardening](https://github.com/redhat-cop/infra.windows_ops/blob/main/playbooks/compliance_hardening.yml)|Apply DISA STIG hardening.
-[infra.windows_ops.inspect_compliance_artifacts](https://github.com/redhat-cop/infra.windows_ops/blob/main/playbooks/inspect_compliance_artifacts.yml)|Inspect retained compliance artifacts on the execution node.
+[infra.windows_ops.run_cis](playbooks/run_cis.yml)|Run the source-bound CIS assessment, normalization, and optional ingestion workflow.
+[infra.windows_ops.run_scc](playbooks/run_scc.yml)|Run native DISA SCC assessment and normalize results without invoking the remediation role.
+[infra.windows_ops.compliance_export](playbooks/compliance_export.yml)|Export inventory-scoped compliance findings to portable JSON and CSV files.
+[infra.windows_ops.compliance_lifecycle](playbooks/compliance_lifecycle.yml)|Manage compliance profile connect, disconnect, and reconnect lifecycle state transitions.
+[infra.windows_ops.compliance_selective_remediation](playbooks/compliance_selective_remediation.yml)|Selectively remediate exact CIS or STIG rules and independently verify the results.
+[infra.windows_ops.compliance_audit_report](playbooks/compliance_audit_report.yml)|Generate audit-ready CIS and STIG reports.
+[infra.windows_ops.compliance_drift_detection](playbooks/compliance_drift_detection.yml)|Detect configuration drift from the CIS baseline.
+[infra.windows_ops.compliance_hardening](playbooks/compliance_hardening.yml)|Apply DISA STIG hardening.
+[infra.windows_ops.inspect_compliance_artifacts](playbooks/inspect_compliance_artifacts.yml)|Inspect retained compliance artifacts on the execution node.
 
+The generic `compliance_audit_report`, `compliance_drift_detection`, and
+`compliance_hardening` playbooks are retained for compatibility but are not
+required for the current AAP qualification workflow. The source-bound
+`run_cis`, `run_scc`, export, lifecycle, selective-remediation, and
+artifact-inspection workflows are the supported qualification path.
 
 ## Supported Platforms
 
@@ -136,6 +142,7 @@ The `windows_manage_cis` role supports the following Windows Server versions:
 *   **Multi-Version Support:** Single role supports Windows Server 2019, 2022, and 2025 with automatic version detection.
 *   **Drift Detection:** Run in check mode to generate compliance reports without applying changes.
 *   **Comprehensive Reporting:** Generates detailed JSON/HTML reports showing pass/fail status for every control.
+*   **Exact Selected-Rule Reporting:** JSON and HTML reports contain one finding for every selected rule; missing or duplicate selected rules fail before report generation.
 *   **Windows 2025 CIS Scope:** Source-pinned Member Server v2.1.1 selection, independent configuration evidence and explicit manual dispositions. Legacy feature flags do not establish recommendation coverage.
 
 ### DISA STIG Compliance
@@ -170,6 +177,7 @@ outcomes separately. See the role README for qualification scope and limitations
     *   **Failed Controls Summary:** A specific list of controls that failed automation, with "Expected" vs "Current" values.
     *   **Manual Controls List:** A clear checklist of items requiring administrative action.
     *   **Advanced Audit Compliance:** Smart validation that accepts "over-compliant" settings (e.g., "Success and Failure" when only "Failure" is required).
+    *   **Exact Selected-Rule Reporting:** JSON and HTML reports contain one finding for every selected rule; missing or duplicate selected rules fail before report generation.
 *   **Advanced Security Features:** Supports modern Windows security features including DNS-over-HTTPS (DoH), SMB QUIC, TLS 1.3, and Hotpatching.
 
 ## Installation and Usage
@@ -228,4 +236,4 @@ Once installed, you can reference the infra.windows_ops collection content by it
 
 GNU General Public License v3.0 or later
 
-See [LICENCE](https://github.com/redhat-cop/infra.windows_ops/blob/main/LICENSE) to see the full text.
+See [LICENSE](https://github.com/redhat-cop/infra.windows_ops/blob/main/LICENSE) to see the full text.

@@ -1,3 +1,4 @@
 ---
 bugfixes:
   - ci - Install collection dependencies from direct Git tags and run lint and docs jobs without contacting Galaxy, keeping lint and integration jobs available during Galaxy outages.
+  - ci - Allow Windows controller dependency installation up to fifteen minutes so transient Git or network stalls do not fail provisioning before integration starts.
