@@ -1,0 +1,14 @@
+---
+- name: Reset the selective workflow contract
+  ansible.builtin.set_fact:
+    compliance_job_rule_candidates: null
+    compliance_selected_rules: null
+    compliance_rule_id_field: null
+    compliance_before_results: null
+    compliance_remediation_results: null
+    compliance_repeat_results: null
+    compliance_after_results: null
+    compliance_verification_rows: null
+    compliance_verification_summary: null
+    windows_manage_stig_results: null
+    windows_manage_cis_results: null

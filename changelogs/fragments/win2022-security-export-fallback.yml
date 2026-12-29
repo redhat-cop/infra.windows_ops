@@ -1,3 +1,3 @@
 ---
 bugfixes:
-  - windows_manage_cis - Preserve valid entries from a Windows Server 2022 domain-merged security export, fill only missing entries from the local export, and fail closed when merged values are malformed.
+  - windows_manage_cis - Preserve valid entries from a Windows Server 2022 domain-merged security export, fill only missing sections or required policy keys from the local export, and fail closed when required security-policy values are malformed.

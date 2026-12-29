@@ -12,4 +12,4 @@ Source: https://www.cisecurity.org/cis-benchmarks
 License: https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 The collection code is licensed under GPL-3.0-or-later. The CIS-derived
-benchmark content remains subject to the publisher’s CC BY-NC-SA 4.0 terms.
+benchmark content remains subject to the publisher's CC BY-NC-SA 4.0 terms.

@@ -14,7 +14,7 @@ $cases = @(
         Name = 'standalone missing policy'; Exit = 0
         Keys = @('EnableGuestAccount', 'LSAAnonymousNameLookup')
         Lines = @('[System Access]', 'EnableGuestAccount = 0')
-        Failure = 'Missing or malformed effective policy: LSAAnonymousNameLookup'
+        Failure = 'Missing effective policy: LSAAnonymousNameLookup'
         ExpectedCalls = @($false)
     },
     @{
@@ -36,13 +36,12 @@ $cases = @(
         ExpectedCalls = @($true, $false)
     },
     @{
-        Name = 'merged partial missing fills from local'; Domain = $true; Exit = 0
+        Name = 'merged partial missing fails closed'; Domain = $true; Exit = 0
         Keys = @('EnableGuestAccount', 'LSAAnonymousNameLookup')
         MergedLines = @('[System Access]', 'EnableGuestAccount = 0')
         Lines = @('[System Access]', 'EnableGuestAccount = 1', 'LSAAnonymousNameLookup = 1')
-        Expected = @{ EnableGuestAccount = '0'; LSAAnonymousNameLookup = '1' }
-        ExpectedFallback = $true
-        ExpectedCalls = @($true, $false)
+        Failure = 'Missing effective policy: LSAAnonymousNameLookup'
+        ExpectedCalls = @($true)
     },
     @{
         Name = 'merged malformed fails closed'; Domain = $true; Exit = 0
@@ -57,7 +56,7 @@ $cases = @(
         Keys = @('EnableGuestAccount', 'LSAAnonymousNameLookup')
         MergedLines = @('[Unicode]', 'Unicode=yes')
         Lines = @('[System Access]', 'EnableGuestAccount = 0')
-        Failure = 'Missing or malformed effective policy: LSAAnonymousNameLookup'
+        Failure = 'Missing effective policy: LSAAnonymousNameLookup'
         ExpectedCalls = @($true, $false)
     },
     @{

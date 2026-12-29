@@ -8,27 +8,14 @@ $ErrorActionPreference = 'Stop'
 $Ansible.Changed = $false
 $tempFile = [System.IO.Path]::GetTempFileName()
 
-function Get-MissingPolicy {
-    param([hashtable]$Policies)
-    $missing = @()
-    foreach ($key in $Keys) {
-        if (-not $Policies.ContainsKey($key)) {
-            $missing += $key
-            continue
-        }
-        if ($Policies[$key] -notmatch '^-?\d+$') {
-            throw "Malformed effective policy: $key"
-        }
-    }
-    return $missing
-}
-
 function Read-Policy {
     param([string]$Path)
     $policies = @{}
+    $sectionPresent = $false
     $inSection = $false
     foreach ($line in Get-Content -LiteralPath $Path) {
         if ($line -match '^\[(.+)\]$') {
+            if ($Matches[1] -eq 'System Access') { $sectionPresent = $true }
             $inSection = $Matches[1] -eq 'System Access'
             continue
         }
@@ -37,9 +24,18 @@ function Read-Policy {
             if ($key -in $Keys) { $policies[$key] = $Matches[2].Trim() }
         }
     }
-    return $policies
+    return @{ Policies = $policies; SectionPresent = $sectionPresent }
 }
 
+function Test-PoliciesComplete {
+    param([hashtable]$Policies)
+    foreach ($key in $Keys) {
+        if (-not $Policies.ContainsKey($key) -or $Policies[$key] -notmatch '^-?\d+$') {
+            return $false
+        }
+    }
+    return $true
+}
 try {
     Set-Content -LiteralPath $tempFile -Value '' -Encoding Unicode
     $domainJoined = (Get-CimInstance Win32_ComputerSystem -ErrorAction Stop).PartOfDomain
@@ -48,29 +44,28 @@ try {
     & secedit.exe @arguments | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "secedit export failed with exit code $LASTEXITCODE" }
 
-    $policies = Read-Policy -Path $tempFile
-    $missingPolicies = Get-MissingPolicy -Policies $policies
+    $policyExport = Read-Policy -Path $tempFile
+    $policies = $policyExport.Policies
     $exportFallback = $false
 
-    if ($domainJoined -and $missingPolicies.Count -gt 0) {
+    if ($domainJoined -and -not $policyExport.SectionPresent) {
         $exportFallback = $true
         Set-Content -LiteralPath $tempFile -Value '' -Encoding Unicode
         $arguments = @('/export', '/cfg', $tempFile, '/areas', 'SECURITYPOLICY', '/quiet')
         & secedit.exe @arguments | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "secedit export failed with exit code $LASTEXITCODE" }
-        $localPolicies = Read-Policy -Path $tempFile
-        foreach ($key in $missingPolicies) {
-            if (-not $localPolicies.ContainsKey($key) -or $localPolicies[$key] -notmatch '^-?\d+$') {
-                throw "Missing or malformed effective policy: $key"
-            }
-            $policies[$key] = $localPolicies[$key]
-        }
-        $missingPolicies = Get-MissingPolicy -Policies $policies
+        $policyExport = Read-Policy -Path $tempFile
+        $policies = $policyExport.Policies
     }
 
-    if ($missingPolicies.Count -gt 0) {
-        foreach ($key in $missingPolicies) {
-            throw "Missing or malformed effective policy: $key"
+    if (-not (Test-PoliciesComplete -Policies $policies)) {
+        foreach ($key in $Keys) {
+            if (-not $policies.ContainsKey($key)) {
+                throw "Missing effective policy: $key"
+            }
+            if ($policies[$key] -notmatch '^-?\d+$') {
+                throw "Malformed effective policy: $key"
+            }
         }
     }
 
