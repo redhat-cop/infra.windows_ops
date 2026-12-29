@@ -7708,7 +7708,7 @@ Domain evidence: **PENDING CONTEXT QUALIFICATION**. Focused native fixtures do n
 ````text
 If the system is configured to write events directly to an audit server, this is not applicable.
 
-The registry configuration setting below must be set (at least) to a value equal to the size needed to contain one week's worth of audit records in the security event log. The value used below is an example that assumes a typical week’s log size of 5GB.
+The registry configuration setting below must be set (at least) to a value equal to the size needed to contain one week's worth of audit records in the security event log. The value used below is an example that assumes a typical week's log size of 5GB.
 
 If the following registry value does not exist or is not configured as specified, this is a finding:
 
@@ -9419,15 +9419,15 @@ Verify if Windows Defender is in use or enabled:
 
 Open "PowerShell".
 
-Enter “get-service | where {$_.DisplayName -Like "*Defender*"} | Select Status,DisplayName”
+Enter "get-service | where {$_.DisplayName -Like "*Defender*"} | Select Status,DisplayName"
 
 Verify if third-party anti-virus is in use or enabled:
 
 Open "PowerShell".
 
-Enter "get-service | where {$_.DisplayName -Like "*mcafee*"} | Select Status,DisplayName”
+Enter "get-service | where {$_.DisplayName -Like "*mcafee*"} | Select Status,DisplayName"
 
-Enter "get-service | where {$_.DisplayName -Like "*symantec*"} | Select Status,DisplayName”
+Enter "get-service | where {$_.DisplayName -Like "*symantec*"} | Select Status,DisplayName"
 ````
 
 ### Official fix
@@ -9437,13 +9437,13 @@ If no anti-virus software is in use, install Windows Defender or third-party ant
 
 Open "PowerShell".
 
-Enter "Install-WindowsFeature -Name Windows-Defender”.
+Enter "Install-WindowsFeature -Name Windows-Defender".
 
 For third-party anti-virus, install per anti-virus instructions and disable Windows Defender.
 
 Open "PowerShell".
 
-Enter "Uninstall-WindowsFeature -Name Windows-Defender”.
+Enter "Uninstall-WindowsFeature -Name Windows-Defender".
 ````
 
 Evidence to retain: observed configuration before/after, the independent read-back result, source applicability/exception justification, and the change/approval reference. Missing external inputs or unavailable domain fixtures remain open; they are not passes.

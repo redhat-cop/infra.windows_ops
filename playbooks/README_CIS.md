@@ -74,7 +74,10 @@ The pipeline validates every available report before the first POST, streams
 one host's NDJSON from disk at a time and stops at the first failed POST. Only
 the last body can finalize, and only when every selected host completed. Failed
 HTTP/transport confirmation fails the job; verify API state before retrying an
-ambiguous response. Live AAP/API compatibility remains a separate qualification.
+ambiguous response. Live AAP/API compatibility is exercised by the AAP
+qualification runbook; a successful run does not certify benchmark compliance.
+Every selected rule must appear exactly once in the generated reports; missing
+or duplicate selected rules fail before report generation.
 
 Unreachable, unsupported, incomplete and corrupt host results cannot finalize a
 partial assessment. Owned local staging cleanup is attempted and independently

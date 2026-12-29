@@ -1,0 +1,45 @@
+---
+- name: Require an artifact directory
+  ansible.builtin.assert:
+    that:
+      - compliance_artifact_dir is defined
+      - compliance_artifact_dir | default('') is string
+      - compliance_artifact_dir | default('') | trim | length > 0
+    fail_msg: Define compliance_artifact_dir as a non-empty directory path.
+
+- name: Check the caller-owned artifact directory
+  ansible.builtin.stat:
+    path: "{{ compliance_artifact_dir }}"
+  register: compliance_artifact_directory
+
+- name: Require an existing artifact directory
+  ansible.builtin.assert:
+    that:
+      - compliance_artifact_directory.stat.exists
+      - compliance_artifact_directory.stat.isdir
+    fail_msg: The compliance_artifact_dir must be an existing directory.
+
+- name: Inspect the caller-owned artifact directory
+  ansible.builtin.find:
+    paths: "{{ compliance_artifact_dir }}"
+    file_type: file
+    hidden: true
+    recurse: true
+  register: compliance_artifact_files
+
+- name: Require a complete artifact inventory
+  ansible.builtin.assert:
+    that:
+      - compliance_artifact_files.skipped_paths | default([]) | length == 0
+    fail_msg: >-
+      Artifact inspection skipped inaccessible paths:
+      {{ compliance_artifact_files.skipped_paths | default([]) | join(', ') }}
+
+- name: Report retained artifact paths and sizes
+  ansible.builtin.debug:
+    msg:
+      - path: "{{ item.path }}"
+        size: "{{ item.size }}"
+  loop: "{{ compliance_artifact_files.files }}"
+  loop_control:
+    label: "{{ item.path }}"

@@ -336,7 +336,7 @@
     msg: >-
       {{ (windows_manage_stig_manual_msg_lines | map('replace',
            'For detailed procedures, see MANUAL_CONTROLS.md documentation',
-           'For Windows Server 2019 procedures, see docs/compliance-2026-12-01/stig/windows-server-2019/validation/manual-configuration.md') | list)
+           'Follow check_content and fix_text in each finding; see roles/windows_manage_stig/README.md for required owner inputs.') | list)
          if windows_manage_stig_detected_version == '2019' else windows_manage_stig_manual_msg_lines }}
   when: windows_manage_stig_manual_controls | length > 0
 

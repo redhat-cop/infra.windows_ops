@@ -113,7 +113,10 @@ temporary local administrator account and inventory are created for the test;
 the password is masked, inventories are removed, and the account is deleted after
 execution. Only JUnit XML results are uploaded, never inventories or credentials.
 The collection is copied into WSL's native filesystem in the required
-`ansible_collections/infra/windows_ops` layout. Dependencies come from `galaxy.yml`.
+`ansible_collections/infra/windows_ops` layout. Dependencies are installed from
+`collections/requirements.yml` through `.github/scripts/install-ci-dependencies.sh`.
+Integration and lint jobs use ansible-core 2.22, while certification covers
+stable 2.18 through 2.22 and devel.
 Runner setup supplies a compliant Administrator password for CIS and the actual
 primary network adapter/DNS settings for the DNS target, preserving the working
 DNS server. Adapter discovery uses default routes and interface indices and runs

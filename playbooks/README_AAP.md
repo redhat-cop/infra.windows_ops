@@ -13,6 +13,9 @@ changing job-template variables:
 - [CIS assessment pipeline](README_CIS.md)
 - [Native DISA SCC assessment](README_SCC.md)
 
+The runbook also documents the export, selective remediation, lifecycle, and
+artifact-inspection workflows used to retain qualification evidence.
+
 This is a qualification procedure, not a production hardening guide. Every
 assessment must remain audit-only unless a separate, approved remediation
 workflow is being tested.
@@ -331,3 +334,49 @@ For every acceptance test, retain:
 The receiving engineer must independently reproduce the installation,
 assessment, lifecycle, ingestion, concurrency, update, and rollback workflows
 before release acceptance.
+
+## 12. Qualify portable exports
+
+Use `playbooks/compliance_export.yml` to exercise the inventory-scoped JSON
+and CSV export workflow for CIS Level 1, CIS Level 2, and STIG.
+
+Retain:
+
+- AAP job ID
+- Inventory name and host list
+- Profile and benchmark version
+- Export directory
+- JSON and CSV output hashes
+- Independent JSON read-back result
+- Cross-inventory leakage check result
+
+## 13. Qualify selective remediation
+
+Use `playbooks/compliance_selective_remediation.yml` to exercise exact
+selected-rule remediation.
+
+Run this qualification only on a disposable host. Before check mode, capture and
+hash the exact original configuration for every selected rule. After the apply,
+repeat, verification, and cleanup phases—whether they succeed or fail—restore the
+captured original values through the same approved native interface used by the
+role. Then independently read the settings back, compare them byte-for-byte with
+the before-state evidence, rerun the assessment, and retain the restoration
+command output, post-restoration evidence, and final cleanup result.
+
+For each selected rule, retain:
+
+- Before-state evidence
+- Check-mode result
+- Apply result
+- Repeat/idempotence result
+- Independent post-remediation verification
+- Exact restoration evidence
+- Cleanup result
+
+## 14. Inspect retained artifacts
+
+Use `playbooks/inspect_compliance_artifacts.yml` with an existing
+`compliance_artifact_dir` to inspect retained execution-node artifacts.
+
+Retain the reported file paths and sizes, and verify that only the expected
+owned artifacts remain.

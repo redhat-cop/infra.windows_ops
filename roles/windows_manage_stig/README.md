@@ -147,8 +147,7 @@ execution alone never substitutes for read-back or owner-supplied inputs.
 
 Each finding includes its official check/fix instructions, source identity and
 operational impact. Source instructions are maintained in the catalog and
-validated against an independent XML fixture. Internal planning and host-audit
-notes under the repository root `docs/` directory are not required at runtime.
+validated against an independent XML fixture.
 
 #### Windows Server 2022 operating inputs and manual responsibilities
 
@@ -347,9 +346,8 @@ For Windows Server 2019:
   `DoD Notice and Consent Banner`; source-equivalent organization-defined
   captions require manual review.
 
-The [2019 validation table](../../docs/compliance-2026-12-01/stig/windows-server-2019/validation/RESULTS.md)
-accounts for all 282 rules, with per-rule code paths, source check/fix procedures,
-main audit outcomes, pending domain tests, and explicit owner decisions. Code
+The 2019 implementation accounts for all 282 source rules through its catalog.
+Each finding retains the exact source identity and check/fix instructions. Code
 presence and a documented procedure do not establish successful remediation.
 
 `windows_manage_stig_2019_rule_options` maps canonical 2019 V-IDs to the typed,
@@ -363,16 +361,40 @@ for each enabled user before the assessment is complete. Standard NIPR identitie
 use the source's ten-digit EDI-PI with `@mil`; alternate certificate identities
 use the reviewed certificate-specific UPN. Component-CIO-only CA authorization
 remains a CAT II finding. A matching UPN or approval note alone is insufficient.
-See [2019 domain integrations](../../docs/compliance-2026-12-01/stig/windows-server-2019/validation/DOMAIN_AUTOMATION.md)
-for the typed DC certificate, dedicated-host, share relocation, password/LAPS,
-forwarding and phased krbtgt interfaces and their prerequisites.
+The 2019 domain integration handlers require exact owner inputs under
+`windows_manage_stig_2019_rule_options`:
+
+- V-205645/V-205646 require the selected DC certificate `thumbprint`, approved
+  root thumbprints, issuer authority, and an approval reference. Optional pinned
+  PFX import inputs must identify a previously issued artifact and protected
+  password; the handler never requests issuance from an unspecified CA.
+- V-205695 requires complete required role/product inventories and an approval
+  reference. Optional removals are exact identifiers and preserve core AD DS,
+  DNS, and file/storage roles.
+- V-205723 accepts explicit share relocations with source, destination,
+  backup, maintenance, and original-data deletion decisions. The destination
+  must be an empty, separate native volume; clustered and reparse-backed shares
+  are outside the adapter.
+- V-205657/V-205661/V-205847 require complete account classifications, service
+  dependency reviews, approved password rotations, and, for domain Windows LAPS,
+  AD preparation and recovery-delegation evidence. Protected receipts must bind
+  password length to actual `PasswordLastSet`.
+- V-205843 requires a distinct reachable collector, its FQDN and certificate
+  thumbprint, approved channels, and an approval reference. PASS requires actual
+  off-host event delivery and a healthy runtime heartbeat.
+- V-205877 uses an explicitly approved two-phase krbtgt rotation against the
+  PDC. Phase 2 additionally requires the exact first-reset timestamp, writable-DC
+  replication, and expiration of the effective ticket/service lifetime.
+
+These handlers validate supplied options and read back actual state; approvals
+do not create PKI, storage, recovery, network, or replication evidence. Their
+native domain qualification remains separate from the standalone test matrix.
 
 Keep passwords, tokens and private keys in Ansible Vault or an approved secret
 store. `windows_manage_stig_2019_manual_review_rules` explicitly selects rules for
 operator review. Evidence notes alone never convert a manual finding into PASS.
-See [decisions](../../docs/compliance-2026-12-01/stig/windows-server-2019/validation/decisions.md)
-and [domain validation](../../docs/compliance-2026-12-01/stig/windows-server-2019/validation/domain-validation.md)
-for required integration choices and the source procedures to follow meanwhile.
+Required integration choices and the source procedures to follow are retained in
+each finding and described in the 2019 sections of this README.
 
 The 2019 extension test tags are `stig_2019_extensions`,
 `stig_2019_standalone`, `stig_2019_coverage` and `stig_2019_domain`. They exercise owned fixtures with
@@ -383,9 +405,11 @@ built-in local account renames bind to the original SID. Neither operation
 reimports the complete security-policy export.
 
 JSON reports include canonical findings, benchmark provenance and observed
-outcome counts. The compliance score uses applicable selected rules, includes
-unresolved manual/error outcomes in that denominator and never counts them as
-passes. No fixed implementation-coverage percentage is advertised.
+outcome counts. Every selected rule must appear exactly once; a missing or
+duplicate selected rule fails before report generation. The compliance score uses
+applicable selected rules, includes unresolved manual/error outcomes in that
+denominator, and never counts them as passes. No fixed implementation-coverage
+percentage is advertised.
 
 Run the controller source/selection/comparison suite with
 `ansible-test integration windows_ops_test_stig_2019_catalog --docker default`.
@@ -586,7 +610,7 @@ License
 
 GNU General Public License v3.0 or later
 
-See [LICENCE](https://github.com/redhat-cop/infra.windows_ops/blob/main/LICENSE) to see the full text.
+See [LICENSE](https://github.com/redhat-cop/infra.windows_ops/blob/main/LICENSE) to see the full text.
 
 Author Information
 ------------------

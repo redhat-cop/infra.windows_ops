@@ -89,7 +89,7 @@
          'rule_id': windows_manage_stig_2019_control.rule_id,
          'automation_path_available': windows_manage_stig_2019_control.kind != 'manual',
          'automated_remediation_available': windows_manage_stig_2019_control.kind not in ['manual', 'type1_2019'],
-         'manual_procedure': 'docs/compliance-2026-12-01/stig/windows-server-2019/validation/manual-configuration.md#' ~ windows_manage_stig_2019_control.stig_id | lower,
+         'manual_procedure': 'Follow check_content and fix_text in this finding; see roles/windows_manage_stig/README.md for required owner inputs.',
          'title': windows_manage_stig_2019_control.title,
          'source_severity': windows_manage_stig_2019_control.severity,
          'severity': windows_manage_stig_2019_result.severity_override | default(windows_manage_stig_2019_control.severity, true),
