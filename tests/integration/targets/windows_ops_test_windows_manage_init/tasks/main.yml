@@ -6,13 +6,23 @@
         path: "{{ windows_manage_init_test_file }}"
         state: absent
 
-    - name: Run initialization
+    - name: Ensure the Ansible event source exists
+      ansible.windows.win_eventlog:
+        name: Application
+        sources:
+          - Ansible
+        state: present
+      register: windows_manage_init__event_source
+
+    - name: Run initialization with event-log write
       ansible.builtin.include_role:
         name: infra.windows_ops.windows_manage_init
       vars:
         windows_manage_init_file: "{{ windows_manage_init_test_file }}"
         windows_manage_init_message: "{{ windows_manage_init_test_message }}"
-        windows_manage_init_final_actions: []
+        windows_manage_init_log_message: "{{ windows_manage_init_test_log_message }}"
+        windows_manage_init_final_actions:
+          - syslog
 
     - name: Verify marker file exists
       ansible.windows.win_stat:
@@ -25,16 +35,73 @@
           - windows_manage_init_test_stat.stat.exists
         fail_msg: "Init marker file was not created"
 
-    - name: Run role again for idempotency
+    - name: Read the Ansible event-log entry
+      ansible.windows.win_powershell:
+        script: |
+          $Ansible.Changed = $false
+          $events = @(Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='Ansible'} -ErrorAction SilentlyContinue)
+          if (-not $events) {
+            $events = @(Get-WinEvent -LogName Application | Where-Object { $_.ProviderName -eq 'Ansible' })
+          }
+          $latest = $events | Select-Object -First 1
+          $Ansible.Result = @{
+            count = $events.Count
+            event_id = $latest.Id
+            message = $latest.Message
+          }
+      register: windows_manage_init__event
+
+    - name: Assert the event-log entry was written
+      ansible.builtin.assert:
+        that:
+          - windows_manage_init__event.result.count | int >= 1
+          - windows_manage_init__event.result.event_id | int == 1
+          - windows_manage_init__event.result.message == windows_manage_init_test_log_message
+        fail_msg: >-
+          Expected Ansible event-log entry was not written:
+          {{ windows_manage_init__event.result | default({}) | to_json }}
+
+    - name: Record the event-log entry count
+      ansible.builtin.set_fact:
+        windows_manage_init__event_count: "{{ windows_manage_init__event.result.count }}"
+
+    - name: Run role again for event-log idempotency
       ansible.builtin.include_role:
         name: infra.windows_ops.windows_manage_init
       vars:
         windows_manage_init_file: "{{ windows_manage_init_test_file }}"
         windows_manage_init_message: "{{ windows_manage_init_test_message }}"
-        windows_manage_init_final_actions: []
+        windows_manage_init_log_message: "{{ windows_manage_init_test_log_message }}"
+        windows_manage_init_final_actions:
+          - syslog
+
+    - name: Read the Ansible event-log entry count after the idempotent run
+      ansible.windows.win_powershell:
+        script: |
+          $Ansible.Changed = $false
+          $events = @(Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='Ansible'} -ErrorAction SilentlyContinue)
+          if (-not $events) {
+            $events = @(Get-WinEvent -LogName Application | Where-Object { $_.ProviderName -eq 'Ansible' })
+          }
+          $Ansible.Result = @{ count = $events.Count }
+      register: windows_manage_init__event_after
+
+    - name: Assert the event-log entry was not duplicated
+      ansible.builtin.assert:
+        that:
+          - windows_manage_init__event_after.result.count | int == windows_manage_init__event_count | int
+        fail_msg: "Init role wrote a duplicate event-log entry on the idempotent re-run"
 
   always:
     - name: Cleanup test marker file
       ansible.windows.win_file:
         path: "{{ windows_manage_init_test_file }}"
         state: absent
+
+    - name: Remove the test event source if this test created it
+      ansible.windows.win_eventlog:
+        name: Application
+        sources:
+          - Ansible
+        state: absent
+      when: windows_manage_init__event_source.sources_changed | default([]) | length > 0

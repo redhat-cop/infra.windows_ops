@@ -1,5 +1,6 @@
 ---
-# The test asserts on the NTFS last access time registry value, which is
-# deterministic and safe to capture/restore. Page file, power scheme, and
-# hibernation are held at no-op values (auto / balanced / current hibernation
-# state) with reboot disabled so the test never disrupts the host or reboots.
+# The test asserts on the NTFS last access time registry value and exercises
+# automatic and static pagefile modes. The original pagefile, power scheme, and
+# hibernation state are captured and restored, and reboot is disabled.
+windows_manage_performance_test_static_page_file_size: "512"
+windows_manage_performance_test_static_page_file_disk: C
