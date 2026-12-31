@@ -14,7 +14,7 @@
   changed_when: false
 
 - name: Configure IPv6 on all interfaces
-  community.windows.win_net_adapter_feature:
+  ansible.windows.win_net_adapter_feature:
     interface: "{{ windows_manage_network__ipv6_interfaces.result.interfaces }}"
     component_id:
       - ms_tcpip6
@@ -31,7 +31,7 @@
   register: windows_manage_network__lmhosts
 
 - name: Configure NetBIOS on all interfaces
-  community.windows.win_netbios:
+  ansible.windows.win_netbios:
     state: "{{ 'enabled' if windows_manage_network_netbios_enable | bool else 'disabled' }}"
   register: windows_manage_network__netbios
 

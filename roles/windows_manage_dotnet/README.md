@@ -12,8 +12,7 @@ responsiveness of subsequent Ansible operations over WinRM/PowerShell.
 ## Requirements
 
 - Ansible >= 2.18
-- `ansible.windows` collection
-- `community.windows` collection
+- `ansible.windows` collection `>=3.11.0`
 
 ## Role Variables
 

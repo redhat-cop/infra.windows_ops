@@ -1,7 +1,9 @@
 ---
 minor_changes:
+  - windows_manage_dotnet - Use ansible.windows.win_dotnet_ngen for all-installed .NET assembly optimization.
   - windows_manage_init - Use ansible.windows.win_eventlog_entry for event-log writes.
+  - windows_manage_network - Use ansible.windows.win_net_adapter_feature and ansible.windows.win_netbios.
   - windows_manage_performance - Use ansible.windows.win_pagefile for pagefile management.
   - run_scc - Use ansible.windows.win_unzip for portable archive extraction.
 breaking_changes:
-  - ansible.windows - Require >=3.11.0 for event-log entries, pagefile management, and archive extraction.
+  - ansible.windows - Require >=3.11.0 for event-log entries, pagefile management, archive extraction, .NET NGen, adapter bindings, and NetBIOS management.

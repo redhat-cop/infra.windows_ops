@@ -116,7 +116,8 @@ The collection is copied into WSL's native filesystem in the required
 `ansible_collections/infra/windows_ops` layout. CI installs pinned dependencies from
 `collections/ci-requirements.yml` through `.github/scripts/install-ci-dependencies.sh`.
 Until `ansible.windows` 3.11.0 is released, CI pins it to the upstream main commit
-that provides `win_eventlog_entry`, `win_pagefile`, and `win_unzip`; the project
+that provides `win_dotnet_ngen`, `win_eventlog_entry`, `win_net_adapter_feature`,
+`win_netbios`, `win_pagefile`, and `win_unzip`; the project
 requirements remain release-based and require `>=3.11.0`.
 Integration and lint jobs use ansible-core 2.22, while certification covers
 stable 2.18 through 2.22 and devel.
