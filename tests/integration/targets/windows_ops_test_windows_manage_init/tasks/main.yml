@@ -20,7 +20,8 @@
       vars:
         windows_manage_init_file: "{{ windows_manage_init_test_file }}"
         windows_manage_init_message: "{{ windows_manage_init_test_message }}"
-        windows_manage_init_log_message: "{{ windows_manage_init_test_log_message }}"
+        windows_manage_init_log_message: >-
+          {{ windows_manage_init_test_log_message }}
         windows_manage_init_final_actions:
           - syslog
 
@@ -39,11 +40,16 @@
       ansible.windows.win_powershell:
         script: |
           $Ansible.Changed = $false
-          $events = @(Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='Ansible'} -ErrorAction SilentlyContinue)
-          if (-not $events) {
-            $events = @(Get-WinEvent -LogName Application | Where-Object { $_.ProviderName -eq 'Ansible' })
-          }
-          $latest = $events | Select-Object -First 1
+          $events = @(
+            Get-WinEvent -FilterHashtable @{
+              LogName = 'Application'
+              ProviderName = 'Ansible'
+              Id = 1
+            } -ErrorAction SilentlyContinue
+          )
+          $latest = $events |
+            Sort-Object TimeCreated -Descending |
+            Select-Object -First 1
           $Ansible.Result = @{
             count = $events.Count
             event_id = $latest.Id
@@ -56,14 +62,17 @@
         that:
           - windows_manage_init__event.result.count | int >= 1
           - windows_manage_init__event.result.event_id | int == 1
-          - windows_manage_init__event.result.message == windows_manage_init_test_log_message
+          - >-
+            windows_manage_init__event.result.message ==
+            windows_manage_init_test_log_message
         fail_msg: >-
           Expected Ansible event-log entry was not written:
           {{ windows_manage_init__event.result | default({}) | to_json }}
 
     - name: Record the event-log entry count
       ansible.builtin.set_fact:
-        windows_manage_init__event_count: "{{ windows_manage_init__event.result.count }}"
+        windows_manage_init__event_count: >-
+          {{ windows_manage_init__event.result.count }}
 
     - name: Run role again for event-log idempotency
       ansible.builtin.include_role:
@@ -71,7 +80,8 @@
       vars:
         windows_manage_init_file: "{{ windows_manage_init_test_file }}"
         windows_manage_init_message: "{{ windows_manage_init_test_message }}"
-        windows_manage_init_log_message: "{{ windows_manage_init_test_log_message }}"
+        windows_manage_init_log_message: >-
+          {{ windows_manage_init_test_log_message }}
         windows_manage_init_final_actions:
           - syslog
 
@@ -79,18 +89,24 @@
       ansible.windows.win_powershell:
         script: |
           $Ansible.Changed = $false
-          $events = @(Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='Ansible'} -ErrorAction SilentlyContinue)
-          if (-not $events) {
-            $events = @(Get-WinEvent -LogName Application | Where-Object { $_.ProviderName -eq 'Ansible' })
-          }
+          $events = @(
+            Get-WinEvent -FilterHashtable @{
+              LogName = 'Application'
+              ProviderName = 'Ansible'
+              Id = 1
+            } -ErrorAction SilentlyContinue
+          )
           $Ansible.Result = @{ count = $events.Count }
       register: windows_manage_init__event_after
 
     - name: Assert the event-log entry was not duplicated
       ansible.builtin.assert:
         that:
-          - windows_manage_init__event_after.result.count | int == windows_manage_init__event_count | int
-        fail_msg: "Init role wrote a duplicate event-log entry on the idempotent re-run"
+          - >-
+            windows_manage_init__event_after.result.count | int ==
+            windows_manage_init__event_count | int
+        fail_msg: >-
+          Init role wrote a duplicate event-log entry on the idempotent re-run
 
   always:
     - name: Cleanup test marker file
@@ -104,4 +120,6 @@
         sources:
           - Ansible
         state: absent
-      when: windows_manage_init__event_source.sources_changed | default([]) | length > 0
+      when: >-
+        windows_manage_init__event_source.sources_changed | default([]) |
+        length > 0
