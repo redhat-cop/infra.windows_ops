@@ -8,7 +8,7 @@ Requirements
 
 * Windows Server 2019, 2022, or 2025
 * Ansible >= 2.18
-* `community.windows` collection (for event log support)
+* `ansible.windows` collection `>=3.11.0` (for event-log entries)
 
 Role Variables
 --------------
@@ -21,7 +21,7 @@ Role Variables
 Dependencies
 ------------
 
-- community.windows (>=3.0.0) — for `win_eventlog_entry` when using syslog action
+- ansible.windows (>=3.11.0) — for `win_eventlog_entry` when using syslog action
 
 Example Playbook
 ----------------

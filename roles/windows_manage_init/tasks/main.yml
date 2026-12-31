@@ -13,11 +13,11 @@
         dest: "{{ windows_manage_init_file }}"
 
     - name: Write event log entry
-      community.windows.win_eventlog_entry:
+      ansible.windows.win_eventlog_entry:
         log: Application
         source: Ansible
         event_id: 1
-        message: "{{ windows_manage_init_log_message }}"
+        msg: "{{ windows_manage_init_log_message }}"
       when:
         - "'syslog' in windows_manage_init_final_actions"
         - windows_manage_init_log_message | length > 0

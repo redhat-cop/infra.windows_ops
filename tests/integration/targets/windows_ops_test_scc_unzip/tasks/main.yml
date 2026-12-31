@@ -1,0 +1,51 @@
+---
+- name: Test SCC portable archive extraction
+  block:
+    - name: Create an owned extraction workspace
+      ansible.windows.win_tempfile:
+        state: directory
+        prefix: scc-unzip-
+      register: scc_unzip__workspace
+
+    - name: Create a fixed-content portable archive
+      ansible.windows.win_powershell:
+        script: |
+          $Ansible.Changed = $true
+          $root = '{{ scc_unzip__workspace.path }}'
+          $source = Join-Path $root 'source'
+          $archive = Join-Path $root 'portable.zip'
+          New-Item -ItemType Directory -Path $source -Force | Out-Null
+          Set-Content -NoNewline -Path (Join-Path $source 'payload.txt') -Value 'SCC portable archive extraction fixture'
+          Compress-Archive -Path (Join-Path $source 'payload.txt') -DestinationPath $archive -Force
+
+    - name: Extract the portable archive
+      ansible.windows.win_unzip:
+        src: "{{ scc_unzip__workspace.path }}\\portable.zip"
+        dest: "{{ scc_unzip__workspace.path }}"
+      register: scc_unzip__extract
+
+    - name: Read the extracted payload
+      ansible.windows.win_powershell:
+        script: |
+          $Ansible.Changed = $false
+          $Ansible.Result = @{
+            content = Get-Content -Raw -LiteralPath '{{ scc_unzip__workspace.path }}\payload.txt'
+          }
+      register: scc_unzip__payload
+
+    - name: Assert the portable archive was extracted
+      ansible.builtin.assert:
+        that:
+          - scc_unzip__extract.dest == scc_unzip__workspace.path
+          - scc_unzip__extract.src == scc_unzip__workspace.path ~ '\\portable.zip'
+          - scc_unzip__payload.result.content == 'SCC portable archive extraction fixture'
+        fail_msg: >-
+          Portable archive extraction did not produce the expected payload:
+          {{ scc_unzip__payload.result | default({}) | to_json }}
+
+  always:
+    - name: Remove the extraction workspace
+      ansible.windows.win_file:
+        path: "{{ scc_unzip__workspace.path }}"
+        state: absent
+      when: scc_unzip__workspace.path is defined

@@ -1,3 +1,4 @@
 ---
 windows_manage_init_test_file: C:\Windows\ansible_init_test.txt
 windows_manage_init_test_message: "Integration test init marker"
+windows_manage_init_test_log_message: "Integration test init event log entry"

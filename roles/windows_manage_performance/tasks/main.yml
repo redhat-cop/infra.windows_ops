@@ -7,7 +7,7 @@
     data: "{{ 0x80000000 if windows_manage_performance_ntfs_last_access_time_update else 0x80000001 }}"
 
 - name: Configure automatic page file setting
-  community.windows.win_pagefile:
+  ansible.windows.win_pagefile:
     automatic: "{{ windows_manage_performance_page_file_size == 'auto' }}"
   register: windows_manage_performance__page_file_automatic
 
@@ -21,7 +21,7 @@
     - windows_manage_performance_page_file_size in ['auto', 'disabled', 'system']
 
 - name: Check page file configuration
-  community.windows.win_pagefile:
+  ansible.windows.win_pagefile:
   register: windows_manage_performance__page_file_status
 
 - name: Configure page file
@@ -43,7 +43,7 @@
       windows_manage_performance__page_file_status.pagefiles | length and
       (windows_manage_performance__page_file_status.pagefiles[0].initial_size != 0 or
        windows_manage_performance__page_file_status.pagefiles[0].maximum_size != 0) }}"
-  community.windows.win_pagefile:
+  ansible.windows.win_pagefile:
     state: "{{ 'absent' if windows_manage_performance__disable_page_file
       else windows_manage_performance__page_file_state }}"
     drive: "{{ windows_manage_performance_page_file_disk
