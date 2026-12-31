@@ -115,6 +115,9 @@ execution. Only JUnit XML results are uploaded, never inventories or credentials
 The collection is copied into WSL's native filesystem in the required
 `ansible_collections/infra/windows_ops` layout. Dependencies are installed from
 `collections/requirements.yml` through `.github/scripts/install-ci-dependencies.sh`.
+Until `ansible.windows` 3.11.0 is released, `ansible.windows` is pinned to the
+upstream main commit that provides `win_eventlog_entry`, `win_pagefile`, and
+`win_unzip`.
 Integration and lint jobs use ansible-core 2.22, while certification covers
 stable 2.18 through 2.22 and devel.
 Runner setup supplies a compliant Administrator password for CIS and the actual

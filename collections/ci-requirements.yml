@@ -3,7 +3,7 @@ collections:
   - name: ansible.windows
     source: https://github.com/ansible-collections/ansible.windows.git
     type: git
-    version: 3.6.1
+    version: 9011a07fd5e8e5622c8b8a0ae4980959244d6466
   - name: microsoft.iis
     source: https://github.com/ansible-collections/microsoft.iis.git
     type: git

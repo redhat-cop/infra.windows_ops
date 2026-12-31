@@ -1,0 +1,6 @@
+---
+minor_changes:
+  - windows_manage_init - Use ansible.windows.win_eventlog_entry for event-log writes.
+  - windows_manage_performance - Use ansible.windows.win_pagefile for pagefile management.
+  - run_scc - Use ansible.windows.win_unzip for portable archive extraction.
+  - ansible.windows - Require >=3.11.0 for event-log entries, pagefile management, and archive extraction.

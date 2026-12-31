@@ -3,7 +3,9 @@ collections:
   - name: .
     type: dir
   - name: ansible.windows
-    version: ">=3.6.0"
+    source: https://github.com/ansible-collections/ansible.windows.git
+    type: git
+    version: 9011a07fd5e8e5622c8b8a0ae4980959244d6466
   - name: microsoft.iis
     version: ">=1.0.2"
   - name: community.windows
